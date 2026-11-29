@@ -301,3 +301,18 @@
 #sheet-root .room-sheet #del-room{display:block!important;position:static!important;width:100%!important;margin:12px 0!important}
 #sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important}
 #sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row button{visibility:visible!important;opacity:1!important}
+
+
+/* Fix room control hit-testing: settings sheets must sit above the fixed dock. */
+#sheet-root .room-sheet .hs-room-premium>.hs-room-owner-menu,
+#sheet-root .room-sheet .hs-room-premium>#room-settings-panel{
+  position:fixed!important;left:50%!important;right:auto!important;top:calc(env(safe-area-inset-top) + 12px)!important;
+  bottom:calc(112px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;
+  width:min(94vw,520px)!important;max-width:520px!important;overflow-y:auto!important;
+  z-index:240!important;pointer-events:auto!important;overscroll-behavior:contain!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{z-index:120!important;pointer-events:auto!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock button{position:relative!important;z-index:121!important;pointer-events:auto!important;touch-action:manipulation!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-stage{background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats{background-image:none!important;background-color:rgba(5,15,9,.10)!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
