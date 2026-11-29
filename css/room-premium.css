@@ -292,3 +292,12 @@
 #sheet-root .room-sheet .hs-room-premium #room-members .hs-room-person{background:rgba(8,22,13,.75)!important;color:#eee6d5!important}
 #sheet-root .room-sheet .hs-room-premium>.hs-v2-chat{background:linear-gradient(180deg,rgba(17,37,24,.8),rgba(8,18,11,.92))!important}
 @media(max-width:390px){#sheet-root .room-sheet .hs-room-premium .hs-v2-actions{gap:3px!important}#sheet-root .room-sheet .hs-room-premium .hs-v2-actions button{width:29px!important;height:30px!important;flex-basis:29px!important}#sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats{grid-auto-rows:minmax(60px,auto)!important;gap:6px 3px!important}}
+
+
+/* Room control dock must remain visible above the Android navigation area. */
+#sheet-root .room-sheet .hs-room-premium{padding-bottom:calc(126px + env(safe-area-inset-bottom))!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock,
+#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;transform:translateX(-50%)!important;width:min(100%,520px)!important;max-width:520px!important;margin:0!important;z-index:100!important;box-sizing:border-box!important;padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important;background:rgba(12,17,14,.98)!important;box-shadow:0 -8px 28px #0009!important}
+#sheet-root .room-sheet #del-room{display:block!important;position:static!important;width:100%!important;margin:12px 0!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row button{visibility:visible!important;opacity:1!important}
