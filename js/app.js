@@ -792,6 +792,9 @@ async function openRoom(r) {
     ${isRoomOwner ? `<button id="del-room" class="btn-danger w-full mt-3"><i data-lucide="trash-2" class="w-5 h-5"></i> حذف الغرفة</button>` : ''}
   `, async (sheet) => {
     sheet.classList.add('room-sheet');
+    const roomDeleteButton=sheet.querySelector('#del-room');
+    const roomSettingsPanel=sheet.querySelector('#room-settings-panel');
+    if(roomDeleteButton&&roomSettingsPanel)roomSettingsPanel.appendChild(roomDeleteButton);
     const applyRoomBackground=(url)=>{
       const seats=sheet.querySelector('#room-seats');
       if(!seats)return;
