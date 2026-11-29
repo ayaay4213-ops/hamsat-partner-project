@@ -1195,8 +1195,8 @@ async function openRoom(r) {
       }
       choice.classList.add('is-visible');
     };
-    sheet.querySelector('#room-private-messages').onclick=()=>{minimizeRoom();location.hash='#/inbox';};
-    sheet.querySelector('#room-open-games-page').onclick=()=>{minimizeRoom();location.hash='#/games';};
+    sheet.querySelector('#room-private-messages')?.addEventListener('click',()=>{minimizeRoom();location.hash='#/inbox';});
+    sheet.querySelector('#room-open-games-page')?.addEventListener('click',()=>{minimizeRoom();location.hash='#/games';});
     sheet.querySelector('#room-minimize').onclick=minimizeRoom;
     sheet.querySelector('#room-exit').onclick=showRoomExitChoice;
     sheet.querySelector('#room-close-prompt')?.addEventListener('click',showRoomExitChoice);
