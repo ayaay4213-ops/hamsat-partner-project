@@ -718,7 +718,7 @@ async function openRoom(r) {
     <main class="hs-room-premium">
       <header class="hs-v2-topbar">
         <div class="hs-v2-room-identity"><div class="hs-v2-avatar">${avatar({displayName:r.ownerName,color:r.ownerColor},48)}</div><div class="hs-v2-title"><h2>${esc(r.roomEmoji||'🎙️')} ${esc(r.title)}</h2><p>${esc(r.topic)} · ${esc(r.ownerName||'عضو')}</p></div><span class="hs-v2-live"><i></i> مباشر</span></div>
-        <div class="hs-v2-actions"><span class="hs-room-member-count"><i data-lucide="users"></i><b id="room-member-count">—</b></span><span class="hs-room-id-chip" dir="ltr"><b>${esc(r.publicId||"ROOM")}</b><button type="button" id="room-copy-id" aria-label="نسخ رقم الغرفة"><i data-lucide="copy"></i></button></span><button type="button" id="room-settings-toggle" aria-label="إعدادات الغرفة" aria-expanded="false"><i data-lucide="settings"></i></button><button type="button" id="room-share" aria-label="مشاركة"><i data-lucide="share-2"></i></button><button type="button" id="room-exit" aria-label="مغادرة"><i data-lucide="log-out"></i></button><button type="button" id="room-minimize" aria-label="تصغير الغرفة"><i data-lucide="minimize-2"></i></button></div>
+        <div class="hs-v2-actions"><span class="hs-room-member-count"><i data-lucide="users"></i><b id="room-member-count">—</b></span><span class="hs-room-id-chip" dir="ltr"><b>${esc(r.publicId||"ROOM")}</b><button type="button" id="room-copy-id" aria-label="نسخ رقم الغرفة"><i data-lucide="copy"></i></button></span>${isRoomOwner?'<button type="button" id="room-settings-toggle" aria-label="إعدادات الغرفة" aria-expanded="false"><i data-lucide="settings"></i></button>':''}<button type="button" id="room-share" aria-label="مشاركة"><i data-lucide="share-2"></i></button><button type="button" id="room-exit" aria-label="مغادرة"><i data-lucide="log-out"></i></button><button type="button" id="room-minimize" aria-label="تصغير الغرفة"><i data-lucide="minimize-2"></i></button></div>
         <div id="room-announcement-ticker" class="hs-room-announcement-ticker" role="status" aria-live="polite"><i data-lucide="megaphone"></i><span>مرحباً بك في غرفة همسات</span></div>
         <button type="button" id="room-bomb-floating" class="hs-room-bomb-floating" aria-label="قنبلة الغرفة"><span class="hs-bomb-art" aria-hidden="true"><span class="hs-bomb-single">💣</span><span class="hs-bomb-fuse-spark"></span></span><b id="room-bomb-level">LV.1</b><small id="room-bomb-percent">0%</small><i class="hs-room-bomb-progress"><em id="room-bomb-bar"></em></i></button>
       </header>
@@ -866,7 +866,7 @@ async function openRoom(r) {
         if(action==='gift')sheet.querySelector('#room-send-gift')?.click();
         if(action==='games')sheet.querySelector('#room-game-center-toggle')?.click();
         if(action==='invite')sheet.querySelector('#room-share')?.click();
-        if(action==='share')sheet.querySelector('#room-copy-link')?.click();
+        if(action==='share')sheet.querySelector('#room-share')?.click();
       });
       const loadRoomSettings=async()=>{
         const opening=true;
@@ -1199,7 +1199,7 @@ async function openRoom(r) {
     sheet.querySelector('#room-open-games-page').onclick=()=>{minimizeRoom();location.hash='#/games';};
     sheet.querySelector('#room-minimize').onclick=minimizeRoom;
     sheet.querySelector('#room-exit').onclick=showRoomExitChoice;
-    sheet.querySelector('#room-close-prompt').onclick=showRoomExitChoice;
+    sheet.querySelector('#room-close-prompt')?.addEventListener('click',showRoomExitChoice);
     const roomBackdrop=$('#sheet-root .sheet-backdrop');
     if(roomBackdrop)roomBackdrop.onclick=e=>{e.preventDefault();e.stopPropagation();showRoomExitChoice();};
     form.onsubmit=async e=>{e.preventDefault();const input=form.elements.message,button=form.querySelector('button'),value=input.value.trim();if(!value)return;button.disabled=true;try{await api.sendRoomMessage(r.id,value);input.value='';await drawMessages();}catch(err){toast(err.message,'error');}finally{button.disabled=false;input.focus();}};
