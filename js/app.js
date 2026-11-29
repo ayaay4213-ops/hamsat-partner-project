@@ -796,21 +796,26 @@ async function openRoom(r) {
     const roomSettingsPanel=sheet.querySelector('#room-settings-panel');
     if(roomDeleteButton&&roomSettingsPanel)roomSettingsPanel.appendChild(roomDeleteButton);
     const applyRoomBackground=(url)=>{
+      const stage=sheet.querySelector('.hs-v2-stage');
       const seats=sheet.querySelector('#room-seats');
-      if(!seats)return;
+      if(!stage)return;
       if(url){
-        seats.style.setProperty('background-image','linear-gradient(rgba(5,8,15,.24),rgba(5,8,15,.24)),url('+JSON.stringify(String(url))+')','important');
-        seats.style.setProperty('background-color','rgba(8,11,18,.22)','important');
+        stage.style.setProperty('background-image','linear-gradient(rgba(5,8,15,.30),rgba(5,8,15,.30)),url('+JSON.stringify(String(url))+')','important');
+        stage.style.setProperty('background-color','#0b1711','important');
+        stage.style.setProperty('background-size','cover','important');
+        stage.style.setProperty('background-position','center center','important');
+        stage.style.setProperty('background-repeat','no-repeat','important');
       }else{
-        seats.style.removeProperty('background-image');
-        seats.style.setProperty('background-color','transparent','important');
+        stage.style.removeProperty('background-image');
+        stage.style.removeProperty('background-size');
+        stage.style.removeProperty('background-position');
+        stage.style.removeProperty('background-repeat');
+        stage.style.setProperty('background-color','#0b1711','important');
       }
-      seats.style.setProperty('background-size','cover','important');
-      seats.style.setProperty('background-position','center center','important');
-      seats.style.setProperty('background-repeat','no-repeat','important');
-      seats.style.setProperty('background-clip','padding-box','important');
-      seats.style.setProperty('border-radius','18px','important');
-      seats.style.setProperty('padding','12px 8px 14px','important');
+      if(seats){
+        seats.style.setProperty('background-image','none','important');
+        seats.style.setProperty('background-color','rgba(5,15,9,.10)','important');
+      }
     };
     applyRoomBackground(r.backgroundUrl||null);
     api.roomBackground(r.id).then(({imageUrl})=>{r.backgroundUrl=imageUrl;applyRoomBackground(imageUrl);}).catch(error=>console.warn('تعذر تحميل خلفية الغرفة المشتركة:',error));
