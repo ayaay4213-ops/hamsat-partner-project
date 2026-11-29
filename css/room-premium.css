@@ -299,7 +299,7 @@
 #sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock,
 #sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;transform:translateX(-50%)!important;width:min(100%,520px)!important;max-width:520px!important;margin:0!important;z-index:100!important;box-sizing:border-box!important;padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important;background:rgba(12,17,14,.98)!important;box-shadow:0 -8px 28px #0009!important}
 #sheet-root .room-sheet #del-room{display:block!important;position:static!important;width:100%!important;margin:12px 0!important}
-#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important}
 #sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock .hs-room-tools-row button{visibility:visible!important;opacity:1!important}
 
 
