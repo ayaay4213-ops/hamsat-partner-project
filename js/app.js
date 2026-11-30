@@ -54,7 +54,8 @@ function avatar(p, size = 44) {
   const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#5b3a85')};font-size:${Math.round(size * 0.42)}px`;
   const equippedFrame = String(p?.equippedProfileFrameId || p?.equippedFrameId || '').toLowerCase();
   const frameStyle = /diamond|empress|crystal|ice/.test(equippedFrame) ? 'diamond' : /neon|gamer/.test(equippedFrame) ? 'neon' : /moon|celestial/.test(equippedFrame) ? 'moon' : /cat|kawaii/.test(equippedFrame) ? 'cat' : /rose|heart|butterfly/.test(equippedFrame) ? 'rose' : /gold|royal|crown|midnight/.test(equippedFrame) ? 'royal' : '';
-  const frameClass = frameStyle ? ' frame-' + frameStyle : '';
+  const managerFrame = /manager_vip_frame/.test(equippedFrame);
+  const frameClass = (frameStyle ? ' frame-' + frameStyle : '') + (managerFrame ? ' frame-manager-vip' : '');
   const frameOverlay = p?.equippedProfileFrameUrl ? `<img class="avatar-frame-overlay" src="${esc(p.equippedProfileFrameUrl)}" alt="" aria-hidden="true" loading="lazy">` : '';
   return p?.avatarUrl
     ? `<div class="avatar avatar-photo${frameClass}"${profileHandle} style="${style}"><img src="${esc(p.avatarUrl)}" alt="${esc(p.displayName || 'الصورة الشخصية')}" loading="lazy">${frameOverlay}</div>`
