@@ -35,7 +35,7 @@ async function mapProfilesWithFrames(rows) {
   const mapped=(rows||[]).map(mapProfile);
   const ids=[...new Set(mapped.map(p=>p?.equippedProfileFrameId).filter(Boolean))];
   if(!ids.length)return mapped;
-  const {data,error}=await client().from('shop_items').select('id,image_url').in('id',ids).eq('item_type','profile_frame').eq('active',true);
+  const {data,error}=await client().from('shop_items').select('id,image_url').in('id',ids).eq('item_type','profile_frame');
   fail(error);
   const urls=Object.fromEntries((data||[]).map(x=>[x.id,x.image_url]));
   return mapped.map(p=>({...p,equippedProfileFrameUrl:urls[p.equippedProfileFrameId]||null}));
