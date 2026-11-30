@@ -29,3 +29,13 @@
   #screen .avatar.frame-manager-vip::after,
   #screen .avatar.frame-manager-vip img.avatar-frame-overlay{animation:none}
 }
+
+/* Keep the equipped profile frame visible on the circular Me-tab avatar too. */
+#tabbar .avatar{position:relative;overflow:visible}
+#tabbar .avatar.avatar-photo{overflow:visible}
+#tabbar .avatar-photo>img:not(.avatar-frame-overlay){width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+#tabbar .avatar img.avatar-frame-overlay{position:absolute;inset:-17%;width:134%;height:134%;max-width:none;object-fit:contain;border-radius:0;z-index:3;pointer-events:none}
+#tabbar .avatar.frame-manager-vip{isolation:isolate;filter:drop-shadow(0 0 7px rgba(229,185,76,.28))}
+#tabbar .avatar.frame-manager-vip::after{content:"";position:absolute;inset:-22%;z-index:2;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg 245deg,rgba(255,226,151,.08) 265deg,rgba(255,239,190,.92) 282deg,rgba(190,132,35,.16) 300deg,transparent 320deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));animation:hsManagerHalo 4.8s linear infinite}
+#tabbar .avatar.frame-manager-vip img.avatar-frame-overlay{animation:hsManagerGemShine 3.2s ease-in-out infinite;transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){#tabbar .avatar.frame-manager-vip::after,#tabbar .avatar.frame-manager-vip img.avatar-frame-overlay{animation:none}}
