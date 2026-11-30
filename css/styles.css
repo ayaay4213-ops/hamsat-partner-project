@@ -697,3 +697,124 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #sheet-root .sheet.room-sheet .hs-room-chat-area{margin-inline:10px!important;padding:12px!important}
   #sheet-root .sheet.room-sheet .hs-room-seat{min-height:100px!important}
 }
+
+
+/* HAMSAT official burgundy visual identity — visual-only override.
+   Preserves layout, controls, app logic, authentication, wallet, permissions and audio. */
+:root{
+  --hs-brand-burgundy:#68263b;
+  --hs-brand-wine:#351723;
+  --hs-brand-black:#0d0a0e;
+  --hs-brand-panel:#1b1219;
+  --hs-brand-panel-2:#241720;
+  --hs-brand-gold:#e4c17e;
+  --hs-brand-border:rgba(194,139,112,.28);
+}
+html,body{
+  background-color:#0b090c!important;
+  background-image:radial-gradient(ellipse at 50% -12%,rgba(111,35,61,.34),transparent 48%),linear-gradient(160deg,#0b090c,#160d13 55%,#09080b)!important;
+  color:#f4e9e7!important;
+}
+#app,.app-shell{
+  background:linear-gradient(180deg,#130d12 0%,#0d0a0e 100%)!important;
+}
+#screen{
+  background:transparent!important;
+  color:#f3e9e6!important;
+}
+#screen>header{
+  background:linear-gradient(105deg,#4b1c2d,#24131d 72%,#171016)!important;
+  color:#f8eee9!important;
+  border-color:rgba(228,193,126,.25)!important;
+  box-shadow:0 6px 22px #0006!important;
+}
+#screen>header h1,#screen>header a,#screen>header button{color:#f7e9df!important}
+#screen :is(.card,.panel,.hs-account-group,.hs-inbox-row,.hs-dm-person,.hs-dm-bubble){
+  color:#f1e5e3!important;
+  background:linear-gradient(145deg,#241720,#171117)!important;
+  border-color:var(--hs-brand-border)!important;
+  box-shadow:0 8px 22px #0004,inset 0 1px #ffffff08!important;
+}
+#screen :is(.muted,.text-ink-500,.text-gray-500,.text-slate-500,.text-neutral-500,small){color:#bca9ac}
+#screen .chip{
+  color:#e7d7d3!important;background:#2a1a22!important;
+  border:1px solid #9d687044!important;
+}
+#screen .chip.active{
+  color:#fff5ed!important;background:linear-gradient(135deg,#81354e,#542237)!important;
+  border-color:#c48b70!important;
+}
+#screen :is(.field,input.field,textarea.field,select.field){
+  color:#f7eeeb!important;background:#171117!important;
+  border:1px solid #9c6d704d!important;
+}
+#screen :is(.btn-ghost,.ghost){
+  color:#eadbd7!important;background:#2a1a22!important;border:1px solid #a8767055!important;
+}
+#screen :is(.btn-gold,.btn-primary,button.bg-gold-500,a.bg-gold-500){
+  color:#281820!important;background:linear-gradient(135deg,#f0d99f,#d2a765 58%,#a87842)!important;
+  border-color:#f4dca4!important;
+}
+#screen :is(.text-gold-300,.text-gold-400,.text-amber-300){color:#e8c98d!important}
+#screen :is(.border-gold-500,.border-amber-500){border-color:#a9796d!important}
+
+/* Convert remaining light utility surfaces and inline white panels without touching images. */
+#screen :is(
+ .bg-white,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100,
+ .bg-neutral-50,.bg-neutral-100,.bg-zinc-50,.bg-zinc-100,
+ .bg-stone-50,.bg-stone-100,.bg-emerald-50,.bg-green-50,
+ .bg-amber-50,.bg-yellow-50,.bg-orange-50,.bg-rose-50,.bg-pink-50,
+ .bg-blue-50,.bg-indigo-50,.bg-purple-50
+){
+ color:#f5e9e5!important;
+ background:linear-gradient(145deg,#24141d,#140e15)!important;
+ border-color:rgba(185,133,124,.30)!important;
+}
+#screen :is(
+ [style*="background:#fff" i],[style*="background: #fff" i],
+ [style*="background-color:#fff" i],[style*="background-color: #fff" i],
+ [style*="background:white" i],[style*="background: white" i],
+ [style*="background-color:white" i],[style*="background-color: white" i],
+ [style*="background:rgb(255" i],[style*="background: rgb(255" i],
+ [style*="background-color:rgb(255" i],[style*="background-color: rgb(255" i]
+){
+ color:#f5e9e5!important;
+ background:linear-gradient(145deg,#24141d,#140e15)!important;
+ border-color:rgba(185,133,124,.30)!important;
+}
+#screen :is(.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-neutral-900,.text-zinc-900,.text-stone-900){color:#f5e9e5!important}
+#screen :is(.border-gray-100,.border-gray-200,.border-slate-100,.border-slate-200,.border-neutral-100,.border-neutral-200){border-color:rgba(185,133,124,.28)!important}
+
+/* Shared navigation, sheets and room surfaces use the same burgundy family. */
+#tabbar{
+ background:rgba(18,12,17,.97)!important;border-top:1px solid rgba(211,166,127,.25)!important;
+ box-shadow:0 -8px 25px #0007!important;backdrop-filter:blur(18px)!important;
+}
+#tabbar .tab{color:#b7a4aa!important}
+#tabbar .tab.active{color:#f0d39b!important;background:linear-gradient(180deg,#38202b,#1b1219)!important}
+#tabbar .tab.active svg{filter:drop-shadow(0 0 5px #d5a96c55)!important}
+#sheet-root .sheet{
+ color:#f3e9e6!important;
+ background:linear-gradient(155deg,#24141d 0%,#160e15 62%,#0d0a0e 100%)!important;
+ border-color:rgba(194,139,112,.28)!important;
+}
+#sheet-root .sheet :is(.bg-white,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100){
+ color:#f5e9e5!important;background:linear-gradient(145deg,#2a1923,#171017)!important;
+ border-color:rgba(185,133,124,.30)!important;
+}
+#sheet-root .sheet.room-sheet :is(.hs-room-stage,.hs-room-people,.hs-room-chat-area){
+ background:linear-gradient(145deg,#24141d 0%,#171017 72%,#100b10 100%)!important;
+ border-color:rgba(194,139,112,.25)!important;
+}
+#sheet-root .sheet.room-sheet .hs-room-seat{
+ background:linear-gradient(150deg,#54283b,#2a1722 70%,#171017)!important;
+ border-color:rgba(205,157,133,.28)!important;color:#f7ece7!important;
+}
+#sheet-root .sheet.room-sheet .hs-room-seat.empty{
+ background:linear-gradient(150deg,#321b28,#1b1119)!important;border-color:rgba(205,157,133,.32)!important;
+}
+#sheet-root .sheet.room-sheet .hs-room-chat{background:#100b10!important;border-color:rgba(194,139,112,.2)!important}
+#sheet-root .sheet.room-sheet .hs-room-message>div{background:linear-gradient(145deg,#38202b,#21141d)!important;border-color:rgba(194,139,112,.2)!important}
+#sheet-root .sheet.room-sheet .hs-room-compose input{background:#100b10!important;color:#f7eeeb!important;border-color:rgba(194,139,112,.3)!important}
+#sheet-root .sheet.room-sheet .hs-room-compose button{background:linear-gradient(135deg,#f0d99f,#d2a765 58%,#a87842)!important;color:#281820!important}
+@media(prefers-reduced-motion:reduce){#tabbar .tab.active svg{filter:none!important}}
