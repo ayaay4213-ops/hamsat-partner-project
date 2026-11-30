@@ -7726,3 +7726,60 @@ html,body,.app-shell{
  .border-slate-100,.border-slate-200,.border-slate-300,
  .border-neutral-100,.border-neutral-200,.border-zinc-100,.border-stone-100
 ){border-color:#a98b94!important}
+
+
+/* HAMSAT visual correction from user screenshots — activities + room discovery only.
+   Preserve banner artwork, room photos, cards' content, controls and all app behavior. */
+#screen .hs-activities-page{
+  background:linear-gradient(160deg,#24111b 0%,#321725 48%,#180d14 100%)!important;
+  color:#f3e7e3!important;
+}
+#screen .hs-activities-section-head h3{color:#f2e4df!important}
+#screen .hs-activities-section-head button{
+  background:linear-gradient(145deg,#422333,#28151f)!important;
+  border-color:rgba(207,157,133,.30)!important;
+  color:#e4c17e!important;
+}
+#screen .hs-activities-page .room-card{
+  background:linear-gradient(145deg,#d8d1d3,#c9bfc3)!important;
+  border-color:#a98b94!important;
+  color:#351827!important;
+}
+#screen .hs-activities-page .room-card-body,
+#screen .hs-activities-page .room-card-title-row,
+#screen .hs-activities-page .room-card-title-row p{color:#351827!important}
+#screen .hs-party-home{
+  background:linear-gradient(160deg,#1b0d15 0%,#2b1420 48%,#100a0f 100%)!important;
+  color:#f4e9e7!important;
+}
+#screen .hs-party-home .hs-party-header{
+  background:linear-gradient(110deg,#4b1c2d 0%,#351723 62%,#1b1018 100%)!important;
+  color:#f8eee9!important;
+  border-bottom:1px solid rgba(228,193,126,.24)!important;
+}
+#screen .hs-party-home .hs-party-top-tabs a,
+#screen .hs-party-home .hs-party-top-tabs button{color:#e5d0d0!important}
+#screen .hs-party-home .hs-party-top-tabs .active{color:#f0d39b!important}
+#screen .hs-party-home .hs-party-action{
+  background:#2a1721!important;border-color:rgba(228,193,126,.32)!important;color:#f0d39b!important;
+}
+#screen .hs-party-home .hs-party-rank-card{
+  background:linear-gradient(145deg,#d8d1d3,#c9bfc3)!important;
+  border-color:#a98b94!important;color:#351827!important;
+}
+#screen .hs-party-home .hs-party-room-heading h2{color:#f3e6e2!important}
+#screen .hs-party-home .hs-party-room-heading small,
+#screen .hs-party-home .hs-party-room-heading span{color:#cbb4b8!important}
+#screen .hs-party-home .hs-party-filters button{
+  background:#2b1922!important;border-color:#815568!important;color:#eadbd7!important;
+}
+#screen .hs-party-home .hs-party-filters button.active{
+  background:linear-gradient(135deg,#f0d99f,#d2a765 58%,#a87842)!important;
+  border-color:#d2a765!important;color:#281820!important;
+}
+#screen .hs-party-home .hs-party-room-card{
+  background:linear-gradient(145deg,#d8d1d3,#c9bfc3)!important;
+  border-color:#a98b94!important;color:#351827!important;
+}
+#screen .hs-party-home .hs-party-room-footer{color:#351827!important}
+#screen .hs-party-home .hs-party-room-footer small{color:#654653!important}
