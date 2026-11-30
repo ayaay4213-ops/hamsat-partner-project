@@ -701,3 +701,27 @@
 @media(max-width:390px){.sheet .hs-room-premium{gap:9px!important;padding-inline:9px!important}.sheet .hs-v2-stage,.sheet .hs-v2-listeners,.sheet .hs-v2-chat{padding:11px!important}.sheet #room-seats.hs-room-seats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px 3px!important;grid-auto-rows:minmax(75px,auto)!important}.sheet #room-seats>.hs-room-seat .hs-seat-ring{flex-basis:49px!important;width:49px!important;height:49px!important;min-width:49px!important;min-height:49px!important}.sheet #room-seats>.hs-room-seat .hs-seat-ring>.avatar,.sheet #room-seats>.hs-room-seat .hs-seat-ring>.avatar-photo,.sheet #room-seats>.hs-room-seat .hs-seat-ring>.hs-seat-mic{width:41px!important;height:41px!important;min-width:41px!important;min-height:41px!important}.sheet .hs-room-tools-row{gap:4px!important}.sheet .hs-room-tools-row button{height:38px!important;border-radius:10px!important}}
 @media(min-width:700px){.sheet .hs-room-premium{max-width:760px!important;margin-inline:auto!important;padding-inline:22px!important}.sheet #room-seats.hs-room-seats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:18px 12px!important}}
 @media(prefers-reduced-motion:reduce){.sheet .hs-room-premium *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Compact room settings + tap-to-manage occupied mic seats */
+.sheet .hs-room-settings-group h4{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 9px!important;font-size:13px!important;font-weight:850!important;color:#ead5a4!important}
+.sheet .hs-room-settings-group h4 svg,.sheet .hs-room-setting-row label svg,.sheet .hs-room-setting-field span svg{width:16px!important;height:16px!important;color:#d6b875!important}
+.sheet .hs-room-settings .hs-room-settings-hint,.sheet .hs-room-seat-layout-note{display:none!important}
+.sheet .hs-room-settings-group{padding:11px!important;margin-bottom:9px!important;border-radius:15px!important}
+.sheet .hs-room-settings-fields{gap:8px!important}
+.sheet .hs-room-setting-field span{display:flex!important;align-items:center!important;gap:5px!important;font-size:11px!important}
+.sheet .hs-room-settings .photo-picker,.sheet .hs-room-settings .hs-room-gallery-action{min-height:42px!important;padding:8px 10px!important}
+.sheet .hs-room-settings .hs-room-gallery-action small{display:none!important}
+.sheet .hs-room-settings .hs-room-background-heading{margin-bottom:8px!important}
+.sheet .hs-room-settings .hs-room-background-actions button{min-width:44px!important;min-height:40px!important}
+.sheet .hs-room-settings .hs-room-background-catalog:empty{display:none!important}
+.sheet .hs-room-settings #room-cover-save,.sheet .hs-room-settings #room-announcement-publish,.sheet .hs-room-settings #room-settings-save{min-height:40px!important}
+.sheet .hs-seat-action-overlay{position:absolute!important;inset:0!important;z-index:95!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:#05060ac9!important;backdrop-filter:blur(5px)!important}
+.sheet .hs-seat-action-sheet{position:relative!important;width:100%!important;padding:22px 16px calc(18px + env(safe-area-inset-bottom))!important;border:1px solid #d6b87555!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;background:linear-gradient(145deg,#26232b,#111318)!important;box-shadow:0 -12px 35px #0009!important}
+.sheet .hs-seat-action-close{position:absolute!important;top:10px!important;left:12px!important;width:30px!important;height:30px!important;border-radius:10px!important;background:#ffffff12!important;color:#f1e6d1!important;font-size:20px!important}
+.sheet .hs-seat-action-profile{display:flex!important;align-items:center!important;gap:11px!important;margin:0 0 16px!important;color:#f3e6c9!important;font-size:14px!important}
+.sheet .hs-seat-action-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.sheet .hs-seat-action{display:flex!important;align-items:center!important;gap:9px!important;min-height:48px!important;padding:10px!important;border:1px solid #d6b87538!important;border-radius:13px!important;background:#ffffff09!important;color:#eee4d2!important;text-align:right!important;font-size:12px!important}
+.sheet .hs-seat-action svg{width:18px!important;height:18px!important;color:#e4c983!important;flex:0 0 auto!important}
+.sheet .hs-seat-action.danger{border-color:#b65d5d55!important;color:#ffc5c5!important}
+.sheet .hs-seat-action.danger svg{color:#f29b9b!important}
