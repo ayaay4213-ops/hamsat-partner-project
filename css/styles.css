@@ -7412,3 +7412,118 @@ body:has(.room-sheet) #tabbar{display:none!important}
   .hs-me-reference .hs-me-quick-grid{gap:12px 5px!important}
   .hs-me-reference .hs-me-quick-grid>a>span{width:43px!important;height:43px!important}
 }
+
+
+/* HAMSAT follow-up: correct Me card order and prevent room frame clipping */
+.hs-me-reference .hs-me-user{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:8px!important;text-align:center!important;
+}
+.hs-me-reference .hs-me-avatar{
+  order:0!important;margin:0 auto!important;flex:none!important;
+  width:88px!important;height:88px!important;overflow:visible!important;
+}
+.hs-me-reference .hs-me-avatar>.avatar{
+  position:relative!important;width:100%!important;height:100%!important;
+  overflow:visible!important;border-radius:50%!important;
+}
+.hs-me-reference .hs-me-avatar .avatar-photo>img:not(.avatar-frame-overlay){
+  border-radius:50%!important;clip-path:circle(50%)!important;
+}
+.hs-me-reference .hs-me-user-copy{
+  order:1!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;gap:3px!important;width:100%!important;
+  min-width:0!important;text-align:center!important;
+}
+.hs-me-reference .hs-me-handle,
+.hs-me-reference .hs-me-edit-profile-action,
+.hs-me-reference .hs-me-uid,
+.hs-me-reference .hs-me-level{display:none!important}
+.hs-me-reference .hs-me-name{margin:0!important;font-size:16px!important;line-height:1.25!important}
+.hs-me-reference .hs-me-stats{margin:13px 0 12px!important}
+.hs-me-reference .hs-me-level-cards{
+  direction:rtl!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+}
+.hs-me-reference .hs-me-level-cards>a{
+  direction:rtl!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;min-height:88px!important;
+  padding:10px 58px 10px 10px!important;text-align:right!important;
+}
+.hs-me-reference .hs-me-level-cards>a .hs-metal-icon{
+  right:10px!important;left:auto!important;top:50%!important;
+  transform:translateY(-50%)!important;width:40px!important;height:40px!important;
+}
+.hs-me-reference .hs-me-level-cards>a small{font-size:9px!important;line-height:1.2!important}
+.hs-me-reference .hs-me-level-cards>a b{font-size:16px!important;line-height:1.25!important}
+.hs-me-reference .hs-me-level-cards>a em{display:none!important}
+.hs-me-reference .hs-me-section-heading small{display:none!important}
+.hs-me-reference .hs-me-section-heading h2{font-size:13px!important}
+.hs-me-reference .hs-me-cash>small,
+.hs-me-reference .hs-me-cash>span{display:none!important}
+
+/* Room mic: avatar remains circular but its decorative frame is never clipped */
+#sheet-root .room-sheet .hs-seat-ring{
+  position:relative!important;overflow:visible!important;isolation:isolate!important;
+}
+#sheet-root .room-sheet .hs-seat-ring>.avatar{
+  position:relative!important;z-index:2!important;overflow:visible!important;
+  width:100%!important;height:100%!important;border-radius:50%!important;
+}
+#sheet-root .room-sheet .hs-seat-ring>.avatar.avatar-photo{
+  overflow:visible!important;
+}
+#sheet-root .room-sheet .hs-seat-ring>.avatar.avatar-photo>img:not(.avatar-frame-overlay){
+  position:relative!important;z-index:1!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:50%!important;clip-path:circle(50%)!important;
+}
+#sheet-root .room-sheet .hs-seat-ring>.avatar img.avatar-frame-overlay{
+  position:absolute!important;inset:-22%!important;width:144%!important;height:144%!important;
+  max-width:none!important;object-fit:contain!important;border-radius:0!important;
+  z-index:5!important;pointer-events:none!important;overflow:visible!important;
+}
+#sheet-root .room-sheet .hs-seat-ring>.avatar.frame-manager-vip::after{
+  content:""!important;position:absolute!important;inset:-25%!important;z-index:4!important;
+  border-radius:50%!important;pointer-events:none!important;
+  background:conic-gradient(from 0deg,transparent 0deg 245deg,rgba(255,226,151,.10) 265deg,rgba(255,239,190,.9) 282deg,rgba(190,132,35,.2) 300deg,transparent 320deg 360deg)!important;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))!important;
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))!important;
+  animation:hsManagerHalo 5s linear infinite!important;
+}
+#sheet-root .room-sheet .hs-seat-ring>.avatar.frame-manager-vip img.avatar-frame-overlay{
+  animation:hsManagerGemShine 3s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+}
+/* Voice activity wave sits below the profile, separate from the frame and mic badge */
+#sheet-root .room-sheet .hs-room-seat.is-speaking .hs-seat-ring::after{
+  content:""!important;position:absolute!important;left:50%!important;bottom:-13px!important;
+  transform:translateX(-50%)!important;width:34px!important;height:9px!important;
+  z-index:6!important;pointer-events:none!important;border-radius:8px!important;
+  background:linear-gradient(to top,transparent 0 100%)!important;
+  background-image:
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%)!important;
+  background-size:3px 5px,3px 9px,3px 6px,3px 8px,3px 4px!important;
+  background-position:2px bottom,9px bottom,16px bottom,23px bottom,30px bottom!important;
+  background-repeat:no-repeat!important;
+  animation:hsSeatVoiceWave .65s ease-in-out infinite alternate!important;
+}
+@keyframes hsSeatVoiceWave{
+  from{filter:brightness(.85);transform:translateX(-50%) scaleY(.65)}
+  to{filter:brightness(1.35);transform:translateX(-50%) scaleY(1.15)}
+}
+#sheet-root .room-sheet .hs-room-seat.is-speaking .hs-seat-ring{
+  animation:none!important;filter:drop-shadow(0 0 7px rgba(244,204,99,.5))!important;
+}
+#sheet-root .room-sheet .hs-room-seat.is-speaking .hs-seat-live-mic{
+  z-index:7!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #sheet-root .room-sheet .hs-seat-ring>.avatar.frame-manager-vip::after,
+ #sheet-root .room-sheet .hs-seat-ring>.avatar.frame-manager-vip img.avatar-frame-overlay,
+ #sheet-root .room-sheet .hs-room-seat.is-speaking .hs-seat-ring::after{animation:none!important}
+}
