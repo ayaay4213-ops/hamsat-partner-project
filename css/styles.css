@@ -7826,3 +7826,46 @@ html,body,.app-shell{
 }
 #screen .hs-dm-page .hs-dm-compose input{color:#fff!important}
 #screen .hs-dm-page .hs-dm-compose input::placeholder{color:#cbb4b8!important}
+
+
+/* HAMSAT home room cards — image, room name, member count only */
+#screen .hs-party-home .hs-party-room-card{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  padding:0!important;
+  gap:0!important;
+  text-align:right!important;
+}
+#screen .hs-party-home .hs-party-room-cover{
+  width:100%!important;
+  aspect-ratio:1/1!important;
+  min-height:0!important;
+  padding:0!important;
+  flex:none!important;
+  border-radius:0!important;
+  background-color:#3a202c!important;
+}
+#screen .hs-party-home .hs-party-room-cover:after,
+#screen .hs-party-home .hs-party-room-cover .hs-party-room-placeholder,
+#screen .hs-party-home .hs-party-room-vip,
+#screen .hs-party-home .hs-party-room-live,
+#screen .hs-party-home .hs-party-room-owner{display:none!important}
+#screen .hs-party-home .hs-party-room-footer{
+  display:block!important;
+  padding:8px 9px 2px!important;
+  min-width:0!important;
+}
+#screen .hs-party-home .hs-party-room-footer>b{
+  display:block!important;
+  color:#351827!important;
+  font-size:12px!important;
+  font-weight:900!important;
+}
+#screen .hs-party-home .hs-party-room-topic{
+  display:block!important;
+  padding:2px 9px 9px!important;
+  color:#654653!important;
+  font-size:10px!important;
+  font-weight:700!important;
+}
