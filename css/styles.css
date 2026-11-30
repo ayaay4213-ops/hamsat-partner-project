@@ -7527,3 +7527,97 @@ body:has(.room-sheet) #tabbar{display:none!important}
  #sheet-root .room-sheet .hs-seat-ring>.avatar.frame-manager-vip img.avatar-frame-overlay,
  #sheet-root .room-sheet .hs-room-seat.is-speaking .hs-seat-ring::after{animation:none!important}
 }
+
+
+/* HAMSAT unified visual identity — burgundy / near-black / warm gold.
+   Applies to app screens other than the separately styled Me page and live room sheet.
+   Functional states, controls, spacing and navigation behavior are unchanged. */
+:root{
+ --hs-brand-burgundy:#68263b;
+ --hs-brand-wine:#351723;
+ --hs-brand-black:#0d0a0e;
+ --hs-brand-panel:#1b1219;
+ --hs-brand-panel-2:#241720;
+ --hs-brand-gold:#e4c17e;
+ --hs-brand-border:rgba(194,139,112,.24);
+}
+html,body{
+ background-color:#0b090c!important;
+ background-image:radial-gradient(ellipse at 50% -12%,rgba(111,35,61,.34),transparent 48%),linear-gradient(160deg,#0b090c,#160d13 55%,#09080b)!important;
+ color:#f4e9e7!important;
+}
+.app-shell{background:linear-gradient(180deg,#130d12 0%,#0d0a0e 100%)!important}
+#screen:not(:has(.hs-me-reference)){
+ background:transparent!important;color:#f3e9e6!important;
+}
+#screen:not(:has(.hs-me-reference))>header{
+ background:linear-gradient(105deg,#4b1c2d,#24131d 72%,#171016)!important;
+ color:#f8eee9!important;border:0!important;
+ border-bottom:1px solid rgba(228,193,126,.25)!important;
+ box-shadow:0 6px 22px #0006!important;
+}
+#screen:not(:has(.hs-me-reference))>header h1,
+#screen:not(:has(.hs-me-reference))>header a,
+#screen:not(:has(.hs-me-reference))>header button{color:#f7e9df!important}
+#screen:not(:has(.hs-me-reference)) .card,
+#screen:not(:has(.hs-me-reference)) .panel,
+#screen:not(:has(.hs-me-reference)) .hs-account-group,
+#screen:not(:has(.hs-me-reference)) .hs-inbox-row,
+#screen:not(:has(.hs-me-reference)) .hs-dm-person,
+#screen:not(:has(.hs-me-reference)) .hs-dm-bubble{
+ color:#f1e5e3!important;
+ background:linear-gradient(145deg,#241720,#171117)!important;
+ border-color:var(--hs-brand-border)!important;
+ box-shadow:0 8px 22px #0004,inset 0 1px #ffffff08!important;
+}
+#screen:not(:has(.hs-me-reference)) .muted,
+#screen:not(:has(.hs-me-reference)) .text-ink-500,
+#screen:not(:has(.hs-me-reference)) small{color:#bca9ac}
+#screen:not(:has(.hs-me-reference)) .chip{
+ color:#e7d7d3!important;background:#2a1a22!important;
+ border:1px solid #9d687044!important;
+}
+#screen:not(:has(.hs-me-reference)) .chip.active{
+ color:#fff5ed!important;background:linear-gradient(135deg,#81354e,#542237)!important;
+ border-color:#c48b70!important;
+}
+#screen:not(:has(.hs-me-reference)) .field,
+#screen:not(:has(.hs-me-reference)) input.field,
+#screen:not(:has(.hs-me-reference)) textarea.field,
+#screen:not(:has(.hs-me-reference)) select.field{
+ color:#f7eeeb!important;background:#171117!important;
+ border:1px solid #9c6d704d!important;
+}
+#screen:not(:has(.hs-me-reference)) .btn-ghost,
+#screen:not(:has(.hs-me-reference)) .ghost{
+ color:#eadbd7!important;background:#2a1a22!important;
+ border:1px solid #a8767055!important;
+}
+#screen:not(:has(.hs-me-reference)) .btn-gold,
+#screen:not(:has(.hs-me-reference)) .btn-primary,
+#screen:not(:has(.hs-me-reference)) button.bg-gold-500,
+#screen:not(:has(.hs-me-reference)) a.bg-gold-500{
+ color:#281820!important;background:linear-gradient(135deg,#f0d99f,#d2a765 58%,#a87842)!important;
+ border-color:#f4dca4!important;
+}
+#screen:not(:has(.hs-me-reference)) a:not(.btn-ghost):not(.btn-gold){text-decoration-color:#bd8a76}
+#screen:not(:has(.hs-me-reference)) .text-gold-300,
+#screen:not(:has(.hs-me-reference)) .text-gold-400,
+#screen:not(:has(.hs-me-reference)) .text-amber-300{color:#e8c98d!important}
+#screen:not(:has(.hs-me-reference)) .border-gold-500,
+#screen:not(:has(.hs-me-reference)) .border-amber-500{border-color:#a9796d!important}
+#tabbar{
+ background:rgba(18,12,17,.97)!important;
+ border-top:1px solid rgba(211,166,127,.25)!important;
+ box-shadow:0 -8px 25px #0007!important;
+ backdrop-filter:blur(18px)!important;
+}
+#tabbar .tab{color:#b7a4aa!important}
+#tabbar .tab.active{
+ color:#f0d39b!important;
+ background:linear-gradient(180deg,#38202b,#1b1219)!important;
+}
+#tabbar .tab.active svg{filter:drop-shadow(0 0 5px #d5a96c55)!important}
+@media(prefers-reduced-motion:reduce){
+ #tabbar .tab.active svg{filter:none!important}
+}
