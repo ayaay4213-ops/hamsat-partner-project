@@ -7783,3 +7783,46 @@ html,body,.app-shell{
 }
 #screen .hs-party-home .hs-party-room-footer{color:#351827!important}
 #screen .hs-party-home .hs-party-room-footer small{color:#654653!important}
+
+
+/* HAMSAT message screens — burgundy theme, keep chat behavior unchanged */
+#screen .hs-inbox-page,
+#screen .hs-dm-page{
+  background:linear-gradient(160deg,#24111b 0%,#321725 52%,#180d14 100%)!important;
+  color:#f3e7e3!important;
+}
+#screen .hs-inbox-page .hs-inbox-intro{
+  background:linear-gradient(125deg,#64283f 0%,#421d30 58%,#2a1521 100%)!important;
+  border:1px solid rgba(228,193,126,.32)!important;
+  color:#f8eee9!important;
+}
+#screen .hs-inbox-page .hs-inbox-intro h2{color:#f7e9df!important}
+#screen .hs-inbox-page .hs-inbox-intro p{color:#e0cbd0!important}
+#screen .hs-inbox-page .hs-inbox-row{
+  background:linear-gradient(145deg,#d8d1d3,#c9bfc3)!important;
+  border-color:#a98b94!important;
+}
+#screen .hs-inbox-page .hs-inbox-name{color:#351827!important}
+#screen .hs-inbox-page .hs-inbox-preview{color:#654653!important}
+#screen .hs-inbox-page .hs-inbox-trailing{color:#654653!important}
+#screen .hs-dm-page .hs-dm-person{
+  background:linear-gradient(145deg,#d8d1d3,#c9bfc3)!important;
+  border-color:#a98b94!important;
+}
+#screen .hs-dm-page .hs-dm-person b{color:#351827!important}
+#screen .hs-dm-page .hs-dm-person small{color:#654653!important}
+#screen .hs-dm-page .hs-dm-messages{background:transparent!important}
+#screen .hs-dm-page .hs-dm-bubble{
+  background:#d8d1d3!important;color:#351827!important;
+  border-color:#b89da5!important;
+}
+#screen .hs-dm-page .hs-dm-line.mine .hs-dm-bubble{
+  background:linear-gradient(145deg,#f0d99f,#d2a765)!important;
+  border-color:#d2a765!important;color:#281820!important;
+}
+#screen .hs-dm-page .hs-dm-bubble small{color:#765765!important}
+#screen .hs-dm-page .hs-dm-compose{
+  background:#28151f!important;border-color:rgba(228,193,126,.35)!important;
+}
+#screen .hs-dm-page .hs-dm-compose input{color:#fff!important}
+#screen .hs-dm-page .hs-dm-compose input::placeholder{color:#cbb4b8!important}
