@@ -1565,6 +1565,8 @@ async function giftsScreen() {
 
 async function shopScreen() {
   tabbar.classList.remove('hidden');
+  const meTabAvatar = tabbar.querySelector('#tab-me-avatar');
+  if (meTabAvatar) meTabAvatar.innerHTML = avatar(state.profile, 26);
   state.wallet = (await api.wallet().catch(() => ({wallet:state.wallet||{balance:0}}))).wallet || state.wallet || {balance:0};
   screen.innerHTML = `<section class="hs-vstore fade-in" dir="rtl">
       <header class="hs-vstore-header">
