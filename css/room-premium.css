@@ -693,3 +693,75 @@
  #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{gap:4px!important}
  #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{width:38px!important;height:38px!important;border-radius:13px!important}
 }
+
+
+/* HAMSAT ROOM FINAL TOUCH — cover tile and evenly spaced premium controls */
+#sheet-root .room-sheet .hs-room-premium .hs-v2-room-identity{gap:10px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-avatar.hs-room-cover-tile{
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:54px!important;height:54px!important;min-width:54px!important;
+  flex:0 0 54px!important;padding:0!important;overflow:hidden!important;
+  border:1.5px solid #e8cf98!important;border-radius:13px!important;
+  background:linear-gradient(145deg,#314d3c,#111b15)!important;
+  box-shadow:0 4px 13px #0008,0 0 0 3px #d8bd8320!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-cover-fallback,
+#sheet-root .room-sheet .hs-room-premium .hs-room-cover-fallback .avatar{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  border-radius:0!important;overflow:hidden!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-cover-fallback .avatar img,
+#sheet-root .room-sheet .hs-room-premium .hs-room-cover-fallback img{
+  width:100%!important;height:100%!important;object-fit:cover!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-header-cover{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:none!important;
+  object-fit:cover!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-header-cover[hidden],
+#sheet-root .room-sheet .hs-room-premium .hs-room-cover-fallback[hidden]{display:none!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-title p{gap:7px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:clamp(7px,2.5vw,13px)!important;
+  width:100%!important;padding:3px 2px!important;box-sizing:border-box!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{
+  display:grid!important;place-items:center!important;
+  flex:1 1 0!important;width:auto!important;min-width:0!important;
+  max-width:54px!important;height:46px!important;margin:0 auto!important;
+  padding:0!important;border:1px solid rgba(220,195,139,.28)!important;
+  border-radius:15px!important;
+  background:linear-gradient(150deg,#344b3b 0%,#18261e 58%,#101713 100%)!important;
+  color:#f3e5c4!important;
+  box-shadow:0 5px 12px #0007,inset 0 1px #ffffff18!important;
+  transition:transform .16s ease,filter .16s ease!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button:active{
+  transform:translateY(1px) scale(.96)!important;filter:brightness(1.18)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button svg{
+  display:block!important;width:21px!important;height:21px!important;
+  stroke-width:2.15!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-send-gift{
+  background:linear-gradient(145deg,#f3dfad,#c69a51)!important;
+  color:#241a0c!important;border-color:#f0d69b!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-game-center-toggle{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  background:linear-gradient(145deg,#315d4b,#183a2c)!important;
+  color:#d8f5e3!important;border-color:#7fb69a88!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #voice-mute[aria-pressed="true"],
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-audio-mute[aria-pressed="true"]{
+  background:linear-gradient(145deg,#8d4545,#512727)!important;color:#fff!important;
+}
+@media(max-width:390px){
+ #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{gap:6px!important;padding-inline:0!important}
+ #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{height:42px!important;border-radius:13px!important}
+ #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button svg{width:19px!important;height:19px!important}
+ #sheet-root .room-sheet .hs-room-premium .hs-v2-avatar.hs-room-cover-tile{width:49px!important;height:49px!important;min-width:49px!important;flex-basis:49px!important}
+}
