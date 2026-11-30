@@ -550,7 +550,7 @@ function renderAssetPreviews(kind,files,items,targetId){
  const target=$(targetId),list=Array.from(files||[]);clearAssetPreviews(kind);selectedAssets[kind]=list;
  if(!list.length){target.innerHTML='<p class="muted text-xs">لم يتم اختيار صور بعد.</p>';return;}
  target.innerHTML=list.map((file,index)=>{
-  const stem=file.name.replace(/\\.[^.]+$/,'').toLowerCase();
+  const stem=file.name.replace(/\.[^.]+$/,'').toLowerCase();
   const matched=items.find(([id])=>id.toLowerCase().endsWith(stem));
   const selectedId=matched?.[0]||items[Math.min(index,items.length-1)]?.[0];
   const options=items.map(([id,label])=>'<option value="'+esc(id)+'" '+(id===selectedId?'selected':'')+'>'+esc(label)+'</option>').join('');
