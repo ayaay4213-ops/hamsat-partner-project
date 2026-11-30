@@ -532,6 +532,11 @@ const ROOM_BACKGROUND_ASSETS=[
  ['premium_11_fantasy_castle','الخلفية المميزة 11'],['premium_12_cat_headphones','الخلفية المميزة 12']
 ];
 const PROFILE_FRAME_ASSETS=[
+ ['profile_orig_01_royal_crown','ملكي ذهبي'],['profile_orig_02_rose_pearl','ورود ولؤلؤ'],
+ ['profile_orig_03_purple_crystal','ألماس بنفسجي'],['profile_orig_04_neon_gamer','ألعاب ونيون'],
+ ['profile_orig_05_hearts_butterflies','قلوب وفراشات'],['profile_orig_06_celestial_moon','قمر ونجوم'],
+ ['profile_orig_07_ice_snowflake','ثلجي كريستالي'],['profile_orig_08_black_gold_royal','أسود وذهبي'],
+ ['profile_orig_09_kawaii_cat','قطط لطيفة'],
  ['profile_ref_01_royal_gold_crown','التاج الذهبي الملكي'],['profile_ref_02_pink_roses_pearls','الورود الوردية واللآلئ'],
  ['profile_ref_03_purple_crystal_queen','الملكة الكريستالية البنفسجية'],['profile_ref_04_neon_gamer_headset','سماعة الألعاب النيون'],
  ['profile_ref_05_pink_hearts_butterflies','القلوب والفراشات الوردية'],['profile_ref_06_emerald_celestial_moon','القمر الزمردي'],
@@ -545,7 +550,10 @@ function renderAssetPreviews(kind,files,items,targetId){
  const target=$(targetId),list=Array.from(files||[]);clearAssetPreviews(kind);selectedAssets[kind]=list;
  if(!list.length){target.innerHTML='<p class="muted text-xs">لم يتم اختيار صور بعد.</p>';return;}
  target.innerHTML=list.map((file,index)=>{
-  const options=items.map(([id,label],i)=>'<option value="'+esc(id)+'" '+(i===index?'selected':'')+'>'+esc(label)+'</option>').join('');
+  const stem=file.name.replace(/\\.[^.]+$/,'').toLowerCase();
+  const matched=items.find(([id])=>id.toLowerCase().endsWith(stem));
+  const selectedId=matched?.[0]||items[Math.min(index,items.length-1)]?.[0];
+  const options=items.map(([id,label])=>'<option value="'+esc(id)+'" '+(id===selectedId?'selected':'')+'>'+esc(label)+'</option>').join('');
   const preview=URL.createObjectURL(file);previewObjectUrls[kind].push(preview);
   const valid=['image/png','image/jpeg','image/webp'].includes(file.type)&&file.size<=5*1024*1024;
   return '<div class="item !items-start"><div class="min-w-0 w-full"><img src="'+preview+'" alt="معاينة '+(index+1)+'" class="w-full h-36 object-contain rounded-lg bg-black/30"><p class="text-xs mt-2 break-all">'+esc(file.name)+'</p><label class="text-xs muted block mt-2">ربط الصورة بالعنصر<select class="field mt-1" data-asset-kind="'+kind+'" data-asset-index="'+index+'">'+options+'</select></label><p class="text-xs mt-1 '+(valid?'text-emerald-300':'text-red-300')+'">'+(file.size/1024/1024).toFixed(2)+' MB · '+(valid?'الملف صالح':'صيغة غير مقبولة أو الحجم أكبر من 5MB')+'</p></div></div>';
@@ -568,11 +576,11 @@ $('#room-background-files').onchange=e=>renderAssetPreviews('backgrounds',e.targ
 $('#profile-frame-files').onchange=e=>renderAssetPreviews('frames',e.target.files,PROFILE_FRAME_ASSETS,'#profile-frame-preview');
 $('#asset-batch-upload').onclick=async()=>{
  const button=$('#asset-batch-upload'),result=$('#asset-batch-result'),backgrounds=selectedAssets.backgrounds,frames=selectedAssets.frames;
- if(backgrounds.length!==12||frames.length!==9){result.textContent='يجب اختيار 12 خلفية و9 إطارات بالضبط قبل الرفع.';message(result.textContent,true);return;}
+ if(backgrounds.length!==12||frames.length!==18){result.textContent='يجب اختيار 12 خلفية و9 إطارات بالضبط قبل الرفع.';message(result.textContent,true);return;}
  const all=[...backgrounds,...frames],invalid=all.find(f=>!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5*1024*1024);
  if(invalid){result.textContent='الملف '+invalid.name+' غير صالح. الصيغ المقبولة PNG/JPG/WEBP وبحد أقصى 5MB للصورة.';message(result.textContent,true);return;}
  const bgMap=assetMappings('backgrounds'),frameMap=assetMappings('frames'),mappings=[...bgMap,...frameMap];
- if(bgMap.length!==12||frameMap.length!==9||new Set(bgMap.map(x=>x.id)).size!==12||new Set(frameMap.map(x=>x.id)).size!==9){result.textContent='يوجد عنصر مكرر أو ربط ناقص. اربطي كل صورة بعنصر مختلف.';message(result.textContent,true);return;}
+ if(bgMap.length!==12||frameMap.length!==18||new Set(bgMap.map(x=>x.id)).size!==12||new Set(frameMap.map(x=>x.id)).size!==18){result.textContent='يوجد عنصر مكرر أو ربط ناقص. اربطي كل صورة بعنصر مختلف.';message(result.textContent,true);return;}
  if(bgMap.some(x=>!ROOM_BACKGROUND_ASSETS.some(y=>y[0]===x.id))||frameMap.some(x=>!PROFILE_FRAME_ASSETS.some(y=>y[0]===x.id))){result.textContent='الربط المحدد غير صحيح.';message(result.textContent,true);return;}
  button.disabled=true;let uploaded=0;const failed=[],status=[];
  try{
