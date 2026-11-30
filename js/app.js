@@ -1839,6 +1839,12 @@ function renderProfileRewards(host, rewards, profile) {
       <button type="button" data-reward-open="badges"><i data-lucide="award"></i><b>الشارات والإنجازات</b><small>${num(badges.length)} شارة</small></button>
       <button type="button" data-reward-open="items"><i data-lucide="gem"></i><b>المقتنيات</b><small>${num(items.length)} عنصر</small></button>
     </div>`;
+  if(host.closest('.hs-me-badges-card')&&badges.length){
+    host.querySelector('.hs-profile-shortcuts')?.insertAdjacentHTML('afterend',
+      '<div class="hs-me-earned-badges" aria-label="الشارات المكتسبة">'+badges.slice(0,8).map(b=>
+        '<span class="hs-me-earned-badge" title="'+esc(b.description||b.name||'')+'"><i>'+esc(b.icon||'✦')+'</i><b>'+esc(b.name||'شارة')+'</b></span>'
+      ).join('')+'</div>');
+  }
   host.querySelector('[data-reward-open="level"]').onclick=()=>openSheet('<h2 class="hs-profile-detail-title">المستوى</h2>'+levelDetails);
   host.querySelector('[data-reward-open="badges"]').onclick=()=>openSheet('<h2 class="hs-profile-detail-title">الشارات والإنجازات</h2>'+badgeDetails);
   host.querySelector('[data-reward-open="items"]').onclick=()=>openSheet('<h2 class="hs-profile-detail-title">المقتنيات</h2>'+itemDetails);
