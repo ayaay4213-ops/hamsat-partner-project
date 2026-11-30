@@ -796,25 +796,27 @@ async function openRoom(r) {
     const roomSettingsPanel=sheet.querySelector('#room-settings-panel');
     if(roomDeleteButton&&roomSettingsPanel)roomSettingsPanel.appendChild(roomDeleteButton);
     const applyRoomBackground=(url)=>{
+      const roomRoot=sheet.querySelector('.hs-room-premium');
       const stage=sheet.querySelector('.hs-v2-stage');
       const seats=sheet.querySelector('#room-seats');
-      if(!stage)return;
+      if(!roomRoot||!stage)return;
       if(url){
-        stage.style.setProperty('background-image','linear-gradient(rgba(5,8,15,.30),rgba(5,8,15,.30)),url('+JSON.stringify(String(url))+')','important');
-        stage.style.setProperty('background-color','#0b1711','important');
-        stage.style.setProperty('background-size','cover','important');
-        stage.style.setProperty('background-position','center center','important');
-        stage.style.setProperty('background-repeat','no-repeat','important');
+        const safeUrl=JSON.stringify(String(url));
+        roomRoot.style.setProperty('background-image','linear-gradient(rgba(4,9,7,.48),rgba(4,9,7,.58)),url('+safeUrl+')','important');
+        roomRoot.style.setProperty('background-size','cover','important');
+        roomRoot.style.setProperty('background-position','center center','important');
+        roomRoot.style.setProperty('background-repeat','no-repeat','important');
       }else{
-        stage.style.removeProperty('background-image');
-        stage.style.removeProperty('background-size');
-        stage.style.removeProperty('background-position');
-        stage.style.removeProperty('background-repeat');
-        stage.style.setProperty('background-color','#0b1711','important');
+        roomRoot.style.removeProperty('background-image');
+        roomRoot.style.removeProperty('background-size');
+        roomRoot.style.removeProperty('background-position');
+        roomRoot.style.removeProperty('background-repeat');
       }
+      stage.style.setProperty('background-image','none','important');
+      stage.style.setProperty('background-color','rgba(7,17,11,.22)','important');
       if(seats){
         seats.style.setProperty('background-image','none','important');
-        seats.style.setProperty('background-color','rgba(5,15,9,.10)','important');
+        seats.style.setProperty('background-color','rgba(5,15,9,.08)','important');
       }
     };
     applyRoomBackground(r.backgroundUrl||null);
@@ -965,6 +967,9 @@ async function openRoom(r) {
         const controller=createVoiceRoom({roomId:r.id,userId:state.profile.uuid,onState:syncRoomVoiceUi});
         state.voiceRoom=controller;
         await controller.join();
+        // The room-entry tap is the user's gesture: unlock remote playback here
+        // so listeners hear the room without needing to press mute/unmute first.
+        try{await controller.enableAudio();}catch(audioError){console.warn('Automatic room audio unlock was blocked by the browser:',audioError.message);voiceStatus.textContent='اتصلتِ بالغرفة؛ إذا لم تسمعي المشاركين اضغطي زر سماع الصوت مرة واحدة.';}
         try{await ensureHostSessionTracking();}catch(err){console.warn('Host session tracking unavailable',err.message);}
         voiceMute.disabled=!controller.canPublish;
         roomAudioMute.disabled=false;
