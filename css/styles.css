@@ -7682,3 +7682,47 @@ html,body,.app-shell{
   border-color:rgba(207,157,133,.38)!important;
 }
 #screen:not(:has(.hs-me-reference)) :is(input,textarea,select)::placeholder{color:#bda9ad!important}
+
+
+/* HAMSAT OFFICIAL — final neutral-surface pass.
+   Replace residual white and cool-light-gray UI panels with warm light gray,
+   coordinated with the burgundy identity. User photos and room background images remain intact. */
+#screen:not(:has(.hs-me-reference)) :is(
+ .bg-white,.bg-gray-50,.bg-gray-100,.bg-gray-200,
+ .bg-slate-50,.bg-slate-100,.bg-slate-200,
+ .bg-neutral-50,.bg-neutral-100,.bg-neutral-200,
+ .bg-zinc-50,.bg-zinc-100,.bg-zinc-200,
+ .bg-stone-50,.bg-stone-100,.bg-stone-200,
+ .bg-emerald-50,.bg-green-50,.bg-lime-50,
+ .bg-amber-50,.bg-yellow-50,.bg-orange-50,
+ .bg-rose-50,.bg-pink-50,.bg-red-50,
+ .bg-blue-50,.bg-indigo-50,.bg-violet-50,.bg-purple-50
+){
+ background:#d8d1d3!important;
+ color:#351827!important;
+ border-color:#a98b94!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(
+ [style*="background:#fff" i],[style*="background: #fff" i],
+ [style*="background-color:#fff" i],[style*="background-color: #fff" i],
+ [style*="background:white" i],[style*="background: white" i],
+ [style*="background-color:white" i],[style*="background-color: white" i],
+ [style*="background:rgb(255" i],[style*="background: rgb(255" i],
+ [style*="background-color:rgb(255" i],[style*="background-color: rgb(255" i],
+ [style*="background:#f" i],[style*="background: #f" i],
+ [style*="background-color:#f" i],[style*="background-color: #f" i]
+){
+ background:#d8d1d3!important;
+ color:#351827!important;
+ border-color:#a98b94!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(
+ .text-gray-900,.text-gray-800,.text-gray-700,
+ .text-slate-900,.text-slate-800,.text-slate-700,
+ .text-neutral-900,.text-zinc-900,.text-stone-900
+){color:#351827!important}
+#screen:not(:has(.hs-me-reference)) :is(
+ .border-gray-100,.border-gray-200,.border-gray-300,
+ .border-slate-100,.border-slate-200,.border-slate-300,
+ .border-neutral-100,.border-neutral-200,.border-zinc-100,.border-stone-100
+){border-color:#a98b94!important}
