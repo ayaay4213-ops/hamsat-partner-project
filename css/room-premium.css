@@ -608,3 +608,8 @@
   #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar-photo{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important}
   #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{gap:5px!important}
 }
+
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #voice-start:disabled{display:none!important}
+#sheet-root .room-sheet .hs-room-premium:not(:has(#room-settings-toggle)) .hs-room-tools-row{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-title small{font-size:10px!important}
