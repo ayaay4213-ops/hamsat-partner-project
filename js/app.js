@@ -657,20 +657,12 @@ async function homeScreen(params = new URLSearchParams()) {
 }
 
 function roomCard(r) {
-  const cover=r.coverUrl?`background-image:linear-gradient(180deg,rgba(0,0,0,.04) 30%,rgba(0,0,0,.78)),url('${esc(r.coverUrl)}');background-size:cover;background-position:center`:'';
-  const country=partyCountryMeta(r.ownerCountry||'');
+  const cover=r.coverUrl?`background-image:url('${esc(r.coverUrl)}');background-size:cover;background-position:center`:'';
   const count=Number(r.memberCount||0);
-  const ownerAvatar=r.ownerAvatarUrl?'<img class="hs-party-room-owner-avatar" src="'+esc(r.ownerAvatarUrl)+'" alt="" loading="lazy" />':'<span class="hs-party-room-owner-avatar hs-party-avatar-fallback">✦</span>';
-  const frame=r.ownerFrameUrl?'<img class="hs-party-room-owner-frame" src="'+esc(r.ownerFrameUrl)+'" alt="" loading="lazy" />':'';
   return `<button data-room="${esc(r.id)}" class="hs-party-room-card" type="button" aria-label="دخول غرفة ${esc(r.title)}">
-    <div class="hs-party-room-cover" style="${cover}">
-      ${!r.coverUrl?'<span class="hs-party-room-placeholder" aria-hidden="true">🎙️</span>':''}
-      <span class="hs-party-room-vip" aria-hidden="true">${Number(r.ownerVipLevel||0)>0?'VIP '+Number(r.ownerVipLevel):'✦'}</span>
-      <span class="hs-party-room-live ${count>0?'is-live':'is-idle'}">${count>0?'<i data-lucide="audio-lines"></i>':'<i data-lucide="users"></i>'}<b>${count>0?'متواجدون':'هادئة'}</b><small>${num(count)}</small></span>
-      <span class="hs-party-room-owner">${ownerAvatar}<span>${esc(r.ownerName||'عضو')}</span>${frame}</span>
-    </div>
-    <div class="hs-party-room-footer"><b>${esc(r.title||'غرفة همسات')}</b><span title="${esc(country.name)}">${country.flag}</span></div>
-    <small class="hs-party-room-topic">${esc(r.topic||'عام')}</small>
+    <div class="hs-party-room-cover" style="${cover}" aria-hidden="true"></div>
+    <div class="hs-party-room-footer"><b>${esc(r.title||'غرفة همسات')}</b></div>
+    <small class="hs-party-room-topic">${num(count)} شخص</small>
   </button>`;
 }
 function bindRoomCards(root, rooms) {
