@@ -1,0 +1,31 @@
+/* HAMSAT MANAGER VIP — animated gold halo and gemstone shimmer */
+#screen .avatar.frame-manager-vip{
+  isolation:isolate;
+  filter:drop-shadow(0 0 7px rgba(229,185,76,.28));
+}
+#screen .avatar.frame-manager-vip::after{
+  content:"";
+  position:absolute;
+  inset:-22%;
+  z-index:2;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0deg 245deg,rgba(255,226,151,.08) 265deg,rgba(255,239,190,.92) 282deg,rgba(190,132,35,.16) 300deg,transparent 320deg 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation:hsManagerHalo 4.8s linear infinite;
+}
+#screen .avatar.frame-manager-vip img.avatar-frame-overlay{
+  animation:hsManagerGemShine 3.2s ease-in-out infinite;
+  transform-origin:50% 50%;
+}
+@keyframes hsManagerHalo{to{transform:rotate(360deg)}}
+@keyframes hsManagerGemShine{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 2px rgba(245,207,112,.24));transform:scale(1)}
+  48%{filter:brightness(1.12) drop-shadow(0 0 7px rgba(255,218,125,.72));transform:scale(1.018)}
+  72%{filter:brightness(1.04) drop-shadow(0 0 4px rgba(255,245,210,.48));transform:scale(1.008)}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen .avatar.frame-manager-vip::after,
+  #screen .avatar.frame-manager-vip img.avatar-frame-overlay{animation:none}
+}
