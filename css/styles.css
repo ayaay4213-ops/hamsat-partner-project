@@ -7621,3 +7621,38 @@ html,body{
 @media(prefers-reduced-motion:reduce){
  #tabbar .tab.active svg{filter:none!important}
 }
+
+
+/* HAMSAT follow-up — replace remaining white surfaces with the Me-page burgundy palette.
+   Keep the Me page and the separate live-room sheet untouched. */
+#screen:not(:has(.hs-me-reference)) :is(
+  .bg-white,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100,
+  .bg-neutral-50,.bg-neutral-100,.bg-zinc-50,.bg-zinc-100,
+  .bg-stone-50,.bg-stone-100,.bg-emerald-50,.bg-green-50,
+  .bg-amber-50,.bg-yellow-50,.bg-orange-50,.bg-rose-50,.bg-pink-50,
+  .bg-blue-50,.bg-indigo-50,.bg-purple-50
+){
+  color:#f5e9e5!important;
+  background:linear-gradient(145deg,#24141d,#140e15)!important;
+  border-color:rgba(185,133,124,.30)!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(
+  [style*="background:#fff" i],[style*="background: #fff" i],
+  [style*="background-color:#fff" i],[style*="background-color: #fff" i],
+  [style*="background:white" i],[style*="background: white" i],
+  [style*="background-color:white" i],[style*="background-color: white" i],
+  [style*="background:rgb(255" i],[style*="background: rgb(255" i],
+  [style*="background-color:rgb(255" i],[style*="background-color: rgb(255" i]
+){
+  color:#f5e9e5!important;
+  background:linear-gradient(145deg,#24141d,#140e15)!important;
+  border-color:rgba(185,133,124,.30)!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(
+  .text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,
+  .text-neutral-900,.text-zinc-900,.text-stone-900
+){color:#f5e9e5!important}
+#screen:not(:has(.hs-me-reference)) :is(
+  .border-gray-100,.border-gray-200,.border-slate-100,.border-slate-200,
+  .border-neutral-100,.border-neutral-200
+){border-color:rgba(185,133,124,.28)!important}
