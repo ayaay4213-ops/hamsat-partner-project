@@ -487,3 +487,159 @@
  #screen .hs-me-reference .hs-me-level-badges>a>.hs-metal-icon{width:44px!important;height:44px!important;min-width:44px!important}
  #screen .hs-me-reference .hs-me-level-badges>a>b{margin-top:-34px!important;margin-bottom:16px!important;font-size:12px!important}
 }
+
+
+/* HAMSAT Me page visual rebuild — deep burgundy / black luxury profile.
+   Scoped strictly to .hs-me-reference; leaves room, wallet logic and other screens intact. */
+#screen .hs-me-reference{
+  --me-gold:#e7c879;--me-muted:#b9aeb0;
+  color:#f8f0ed!important;
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(133,28,56,.42),transparent 48%),
+    linear-gradient(180deg,#160b11 0%,#0b090d 56%,#09090c 100%)!important;
+  min-height:100dvh!important;
+}
+#screen .hs-me-reference .hs-me-hero{
+  position:relative!important;overflow:hidden!important;
+  padding:14px 13px 13px!important;
+  background:
+    radial-gradient(ellipse at 50% 20%,rgba(124,24,53,.34),transparent 55%),
+    linear-gradient(155deg,#211018 0%,#120c12 62%,#0d0b10 100%)!important;
+  border:0!important;border-bottom:1px solid rgba(231,200,121,.22)!important;
+  border-radius:0 0 27px 27px!important;
+  box-shadow:0 16px 35px #0008,inset 0 -1px #e7c87918!important;
+}
+#screen .hs-me-reference .hs-me-hero-glow{
+  background:radial-gradient(circle,rgba(173,53,80,.19),transparent 68%)!important;
+  opacity:1!important;
+}
+#screen .hs-me-reference .hs-me-hero-top{position:relative!important;z-index:2!important;margin-bottom:20px!important}
+#screen .hs-me-reference .hs-me-brand-mark{color:#e9d2a1!important;letter-spacing:3px!important;font-weight:900!important}
+#screen .hs-me-reference .hs-me-checkin,
+#screen .hs-me-reference .hs-me-admin-link{
+  color:#f0d8aa!important;background:#ffffff09!important;
+  border:1px solid #cda96b55!important;border-radius:999px!important;
+}
+#screen .hs-me-reference .hs-me-user{
+  position:relative!important;z-index:1!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:9px!important;text-align:center!important;margin:0 auto 10px!important;
+}
+#screen .hs-me-reference .hs-me-avatar{
+  width:116px!important;height:116px!important;padding:6px!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#f6e0a2,#9e633b 48%,#f1d48d)!important;
+  box-shadow:0 0 0 2px #4c202f,0 0 0 4px #d7b87988,0 10px 28px #0009!important;
+}
+#screen .hs-me-reference .hs-me-avatar>.avatar{width:100%!important;height:100%!important;border:2px solid #f4dfb5!important}
+#screen .hs-me-reference .hs-me-avatar-edit{background:#6e243a!important;color:#f7dfae!important;border:1px solid #e9ca8d!important}
+#screen .hs-me-reference .hs-me-user-copy{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:4px!important;width:100%!important;
+}
+#screen .hs-me-reference .hs-me-name{font-size:21px!important;font-weight:900!important;color:#fff2e8!important}
+#screen .hs-me-reference .hs-me-name span{font-size:14px!important}
+#screen .hs-me-reference .hs-me-handle{color:#c6aeb3!important;font-size:11px!important}
+#screen .hs-me-reference .hs-me-edit-profile-action{
+  color:#f1d8ad!important;background:#ffffff08!important;
+  border:1px solid #c99e6755!important;border-radius:999px!important;
+  padding:5px 13px!important;font-size:10px!important;
+}
+#screen .hs-me-reference .hs-me-uid{
+  color:#d7c6c3!important;background:transparent!important;font-size:10px!important;
+}
+#screen .hs-me-reference .hs-me-level{
+  color:#f1d28e!important;background:linear-gradient(90deg,#5a2934,#2a1822)!important;
+  border:1px solid #c99c5b88!important;border-radius:999px!important;
+  padding:4px 12px!important;font-size:10px!important;letter-spacing:1px!important;
+}
+#screen .hs-me-reference .hs-me-level-badges{
+  position:relative!important;z-index:2!important;
+  display:flex!important;justify-content:center!important;align-items:flex-start!important;
+  gap:21px!important;margin:16px auto 13px!important;padding:0 5px!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a{
+  flex:0 1 72px!important;width:72px!important;min-width:64px!important;
+  display:flex!important;align-items:center!important;flex-direction:column!important;
+  gap:4px!important;padding:0 0 4px!important;
+  color:#f3dfb7!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;border-radius:0!important;overflow:visible!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a::after{content:none!important}
+#screen .hs-me-reference .hs-me-level-badges>a>.hs-metal-icon{
+  order:0!important;position:relative!important;display:grid!important;place-items:center!important;
+  width:57px!important;height:57px!important;min-width:57px!important;
+  margin:0 auto!important;border-radius:50% 50% 43% 43%!important;
+  border:2px solid #f4d99a!important;outline:1px solid #8b5b5d!important;outline-offset:3px!important;
+  box-shadow:0 0 0 5px #21121b,0 0 16px #d6a85b44,inset 0 0 12px #fff5!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a:nth-child(1)>.hs-metal-icon{background:radial-gradient(circle at 35% 25%,#fff0c2,#c18a42 52%,#4b2630)!important;color:#fff1c6!important}
+#screen .hs-me-reference .hs-me-level-badges>a:nth-child(2)>.hs-metal-icon{background:radial-gradient(circle at 35% 25%,#effff2,#51a58b 48%,#173e3d)!important;color:#effff2!important;border-color:#b9e6d1!important}
+#screen .hs-me-reference .hs-me-level-badges>a:nth-child(3)>.hs-metal-icon{background:radial-gradient(circle at 35% 25%,#fff0fa,#bd7199 48%,#4b254c)!important;color:#fff0fa!important;border-color:#f0bfd9!important}
+#screen .hs-me-reference .hs-me-level-badges>a>.hs-metal-icon svg{width:25px!important;height:25px!important;stroke-width:2.2!important;filter:drop-shadow(0 2px 3px #32101b)!important}
+#screen .hs-me-reference .hs-me-level-badges>a>b{
+  order:1!important;position:relative!important;z-index:2!important;
+  display:grid!important;place-items:center!important;
+  min-width:46px!important;min-height:21px!important;margin:-17px 0 0!important;
+  padding:2px 7px!important;border-radius:999px!important;
+  color:#2b1420!important;background:linear-gradient(180deg,#fff0c7,#d9ad64)!important;
+  border:1px solid #fff0c7!important;font-size:10px!important;font-weight:1000!important;
+  line-height:1!important;text-shadow:none!important;box-shadow:0 2px 7px #0008!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a>small{
+  order:2!important;display:block!important;margin-top:2px!important;
+  color:#d6c1c2!important;font-size:9px!important;line-height:1.2!important;
+}
+#screen .hs-me-reference .hs-me-badges-card{
+  margin:12px 2px 10px!important;padding:13px 11px!important;
+  color:#f4e7e2!important;background:linear-gradient(145deg,#24141d,#140e15)!important;
+  border:1px solid #9d6a7044!important;border-radius:17px!important;
+  box-shadow:inset 0 1px #ffffff0c,0 8px 22px #0005!important;
+}
+#screen .hs-me-reference .hs-me-badges-heading{color:#f1d9b0!important}
+#screen .hs-me-reference .hs-me-badges-heading small{color:#bda9ad!important}
+#screen .hs-me-reference .hs-me-badges-card .hs-profile-shortcuts button{
+  color:#f1d8c9!important;background:linear-gradient(145deg,#3a202c,#21141d)!important;
+  border:1px solid #a16c7555!important;
+}
+#screen .hs-me-reference .hs-me-earned-badge{
+  color:#f4dfb0!important;background:linear-gradient(135deg,#5a3540,#2a1a25)!important;
+  border:1px solid #b38b5a88!important;
+}
+#screen .hs-me-reference .hs-me-stats{
+  color:#f1dfdc!important;border-top:1px solid #b78b7a33!important;
+}
+#screen .hs-me-reference .hs-me-stats button span{color:#c1aaae!important}
+#screen .hs-me-reference .hs-me-wallet-banner,
+#screen .hs-me-reference .hs-me-spin-banner,
+#screen .hs-me-reference .hs-me-quick-card,
+#screen .hs-me-reference .hs-me-settings-card{
+  color:#f5e9e5!important;
+  background:linear-gradient(145deg,#21151d,#120e14)!important;
+  border:1px solid #98666d4a!important;border-radius:19px!important;
+  box-shadow:0 8px 23px #0005,inset 0 1px #ffffff0b!important;
+}
+#screen .hs-me-reference .hs-me-wallet-copy small,
+#screen .hs-me-reference .hs-me-wallet-copy span,
+#screen .hs-me-reference .hs-me-section-heading small{color:#c5aeb2!important}
+#screen .hs-me-reference .hs-me-wallet-copy strong,
+#screen .hs-me-reference .hs-me-section-heading h2{color:#f3d99f!important}
+#screen .hs-me-reference .hs-me-first-tag{color:#f3d99f!important;background:#6b3b3e!important}
+#screen .hs-me-reference .hs-me-spin-banner{background:linear-gradient(125deg,#2d1725,#151018)!important}
+#screen .hs-me-reference .hs-me-service{
+  color:#f4e7e2!important;background:linear-gradient(145deg,#2b1b26,#18121a)!important;
+  border:1px solid #93636c55!important;border-radius:15px!important;
+}
+#screen .hs-me-reference .hs-me-settings-card>a,
+#screen .hs-me-reference .hs-me-settings-card>button{
+  color:#f0e1df!important;border-color:#9c6d7233!important;
+}
+#screen .hs-me-reference .hs-me-settings-card>a>span,
+#screen .hs-me-reference .hs-me-settings-card>button>span{
+  color:#e6c78d!important;background:#5a3440!important;
+}
+#screen .hs-me-reference .hs-me-footer{color:#d7b77d!important}
+@media(max-width:380px){
+ #screen .hs-me-reference .hs-me-level-badges{gap:13px!important}
+ #screen .hs-me-reference .hs-me-level-badges>a>.hs-metal-icon{width:52px!important;height:52px!important;min-width:52px!important}
+}
