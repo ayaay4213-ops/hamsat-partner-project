@@ -63,7 +63,7 @@ begin
 
   insert into public.notifications(recipient_id,actor_id,type,title,body,target_url)
   values (
-    v_target,v_admin,'admin_item_gift','هدية من إدارة همسات',
+    v_target,v_admin,'gift','هدية من إدارة همسات',
     'وصلتك هدية جديدة: ' || v_item.name || ' — يمكنك تفعيلها من حقيبتك.',
     '#/profile'
   );
