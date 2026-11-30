@@ -49,6 +49,7 @@ tailwind.config = { theme: { extend: {
 </script>
 <link rel="stylesheet" href="css/styles.css?v=20261128-nav-alignment-v2">
 <link rel="stylesheet" href="css/room-premium.css?v=20261130-room-final-v5">
+<link rel="stylesheet" href="css/manager-frame-animation.css?v=20261130-manager-vip-v3">
 <script src="https://js.puter.com/v2/"></script>
     <!-- puter-pwa: generated, do not edit -->
     <link rel="manifest" href="manifest.json">
@@ -94,7 +95,7 @@ tailwind.config = { theme: { extend: {
         <a href="#/home" data-tab="party" class="tab"><span class="hs-bottom-3d-icon">🎙️</span><span>حفلة</span></a>
         <a href="#/activities" data-tab="discover" class="tab"><span class="hs-bottom-3d-icon">🧭</span><span>اكتشاف</span></a>
         <a href="#/inbox" data-tab="messages" class="tab hs-bottom-message"><span class="hs-bottom-3d-icon">💬</span><span>رسالة</span><b data-unread-badge hidden></b></a>
-        <a href="#/me" data-tab="me" class="tab tab-me-text"><span class="hs-bottom-3d-icon">👑</span><span>أنا</span></a>
+        <a href="#/me" data-tab="me" class="tab tab-me-text"><span class="hs-bottom-3d-icon hs-bottom-profile-avatar" id="tab-me-avatar">👑</span><span>أنا</span></a>
       </div>
     </nav>
     <div id="side-drawer-root"></div>
@@ -135,7 +136,7 @@ tailwind.config = { theme: { extend: {
       })();
     </script>
   </div>
-  <script type="module" src="js/app.js?v=20261130-room-final-v5"></script>
+  <script type="module" src="js/app.js?v=20261130-profile-avatar-v2"></script>
   <!-- Preview safety net: keeps the existing app files intact and shows a local preview
        when TrebEdit's file preview cannot load JavaScript modules or Puter. -->
   <script>

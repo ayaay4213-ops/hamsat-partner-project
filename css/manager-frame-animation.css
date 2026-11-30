@@ -1,0 +1,265 @@
+/* HAMSAT MANAGER VIP — animated gold halo and gemstone shimmer */
+#screen .avatar.frame-manager-vip{
+  isolation:isolate;
+  filter:drop-shadow(0 0 7px rgba(229,185,76,.28));
+}
+#screen .avatar.frame-manager-vip::after{
+  content:"";
+  position:absolute;
+  inset:-22%;
+  z-index:2;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0deg 245deg,rgba(255,226,151,.08) 265deg,rgba(255,239,190,.92) 282deg,rgba(190,132,35,.16) 300deg,transparent 320deg 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation:hsManagerHalo 4.8s linear infinite;
+}
+#screen .avatar.frame-manager-vip img.avatar-frame-overlay{
+  animation:hsManagerGemShine 3.2s ease-in-out infinite;
+  transform-origin:50% 50%;
+}
+@keyframes hsManagerHalo{to{transform:rotate(360deg)}}
+@keyframes hsManagerGemShine{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 2px rgba(245,207,112,.24));transform:scale(1)}
+  48%{filter:brightness(1.12) drop-shadow(0 0 7px rgba(255,218,125,.72));transform:scale(1.018)}
+  72%{filter:brightness(1.04) drop-shadow(0 0 4px rgba(255,245,210,.48));transform:scale(1.008)}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen .avatar.frame-manager-vip::after,
+  #screen .avatar.frame-manager-vip img.avatar-frame-overlay{animation:none}
+}
+
+/* Keep the equipped profile frame visible on the circular Me-tab avatar too. */
+#tabbar .avatar{position:relative;overflow:visible}
+#tabbar .avatar.avatar-photo{overflow:visible}
+#tabbar .avatar-photo>img:not(.avatar-frame-overlay){width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+#tabbar .avatar img.avatar-frame-overlay{position:absolute;inset:-17%;width:134%;height:134%;max-width:none;object-fit:contain;border-radius:0;z-index:3;pointer-events:none}
+#tabbar .avatar.frame-manager-vip{isolation:isolate;filter:drop-shadow(0 0 7px rgba(229,185,76,.28))}
+#tabbar .avatar.frame-manager-vip::after{content:"";position:absolute;inset:-22%;z-index:2;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg 245deg,rgba(255,226,151,.08) 265deg,rgba(255,239,190,.92) 282deg,rgba(190,132,35,.16) 300deg,transparent 320deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));animation:hsManagerHalo 4.8s linear infinite}
+#tabbar .avatar.frame-manager-vip img.avatar-frame-overlay{animation:hsManagerGemShine 3.2s ease-in-out infinite;transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){#tabbar .avatar.frame-manager-vip::after,#tabbar .avatar.frame-manager-vip img.avatar-frame-overlay{animation:none}}
+
+
+/* HAMSAT verified layout repair — loaded after room-premium.css so these
+   rules win over the older room avatar clipping and card positioning rules. */
+
+/* Me page: icon and its VIP/wealth labels occupy separate, stable grid areas. */
+#screen .hs-me-reference .hs-me-level-cards{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  margin:0 12px 12px!important;
+}
+#screen .hs-me-reference .hs-me-level-cards>a{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-items:center!important;
+  align-content:center!important;
+  justify-items:start!important;
+  column-gap:9px!important;
+  row-gap:4px!important;
+  min-width:0!important;
+  min-height:82px!important;
+  padding:11px 10px!important;
+  box-sizing:border-box!important;
+  direction:rtl!important;
+  text-align:right!important;
+}
+#screen .hs-me-reference .hs-me-level-cards>a>.hs-metal-icon{
+  position:static!important;
+  inset:auto!important;
+  grid-column:1!important;
+  grid-row:1 / span 2!important;
+  align-self:center!important;
+  justify-self:center!important;
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  margin:0!important;
+  padding:4px!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#screen .hs-me-reference .hs-me-level-cards>a>small{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  font-size:10px!important;
+  line-height:1.25!important;
+  white-space:normal!important;
+}
+#screen .hs-me-reference .hs-me-level-cards>a>b{
+  grid-column:2!important;
+  grid-row:2!important;
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.25!important;
+  overflow-wrap:anywhere!important;
+}
+#screen .hs-me-reference .hs-me-level-cards>a>em{display:none!important}
+@media(max-width:360px){
+  #screen .hs-me-reference .hs-me-level-cards{gap:7px!important;margin-inline:9px!important}
+  #screen .hs-me-reference .hs-me-level-cards>a{
+    grid-template-columns:36px minmax(0,1fr)!important;
+    column-gap:6px!important;
+    padding:9px 7px!important;
+    min-height:76px!important;
+  }
+  #screen .hs-me-reference .hs-me-level-cards>a>.hs-metal-icon{
+    width:35px!important;height:35px!important;min-width:35px!important;
+  }
+  #screen .hs-me-reference .hs-me-level-cards>a>b{font-size:13px!important}
+}
+
+/* Keep the profile photo circular and center the decorative frame around it. */
+#screen .hs-me-reference .hs-me-avatar{
+  display:grid!important;
+  place-items:center!important;
+  width:94px!important;
+  height:94px!important;
+  padding:5px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+#screen .hs-me-reference .hs-me-avatar>.avatar{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  overflow:visible!important;
+  border-radius:50%!important;
+}
+#screen .hs-me-reference .hs-me-avatar>.avatar.avatar-photo>img:not(.avatar-frame-overlay){
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  border-radius:50%!important;
+  clip-path:circle(50%)!important;
+}
+#screen .hs-me-reference .hs-me-avatar>.avatar img.avatar-frame-overlay{
+  position:absolute!important;
+  inset:-19%!important;
+  width:138%!important;
+  height:138%!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  border-radius:0!important;
+  z-index:5!important;
+  pointer-events:none!important;
+}
+
+/* Room seats: room-premium.css previously forced avatar overflow:hidden and
+   object-fit:cover on every image, which cropped the frame PNG. */
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat{
+  overflow:visible!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:visible!important;
+  isolation:isolate!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar{
+  position:relative!important;
+  display:block!important;
+  flex:none!important;
+  overflow:visible!important;
+  border-radius:50%!important;
+  z-index:3!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar.avatar-photo>img:not(.avatar-frame-overlay){
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  border-radius:50%!important;
+  clip-path:circle(50%)!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar img.avatar-frame-overlay{
+  position:absolute!important;
+  inset:-22%!important;
+  width:144%!important;
+  height:144%!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  border-radius:0!important;
+  z-index:8!important;
+  display:block!important;
+  pointer-events:none!important;
+  overflow:visible!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar.frame-manager-vip{
+  isolation:isolate!important;
+  filter:drop-shadow(0 0 6px rgba(229,185,76,.38))!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar.frame-manager-vip::after{
+  content:""!important;
+  position:absolute!important;
+  inset:-23%!important;
+  z-index:7!important;
+  border-radius:50%!important;
+  pointer-events:none!important;
+  background:conic-gradient(from 0deg,transparent 0deg 245deg,rgba(255,226,151,.10) 265deg,rgba(255,239,190,.92) 282deg,rgba(190,132,35,.18) 300deg,transparent 320deg 360deg)!important;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))!important;
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))!important;
+  animation:hsManagerHalo 4.8s linear infinite!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar.frame-manager-vip img.avatar-frame-overlay{
+  animation:hsManagerGemShine 3.2s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-live-mic{
+  z-index:10!important;
+}
+/* Speaking indicator is a small waveform below the avatar, not over its frame. */
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat.is-speaking .hs-seat-ring::before{
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  bottom:-11px!important;
+  transform:translateX(-50%)!important;
+  width:31px!important;
+  height:9px!important;
+  z-index:9!important;
+  pointer-events:none!important;
+  border-radius:8px!important;
+  background-image:
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%),
+    linear-gradient(to top,#f6d77c 0 100%,transparent 100%)!important;
+  background-size:3px 5px,3px 9px,3px 6px,3px 8px,3px 4px!important;
+  background-position:1px bottom,8px bottom,15px bottom,22px bottom,29px bottom!important;
+  background-repeat:no-repeat!important;
+  animation:hsSeatVoiceWave .65s ease-in-out infinite alternate!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat.is-speaking .hs-seat-ring{
+  animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #screen .hs-me-reference .hs-me-avatar>.avatar.frame-manager-vip::after,
+  #screen .hs-me-reference .hs-me-avatar>.avatar.frame-manager-vip img.avatar-frame-overlay,
+  #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar.frame-manager-vip::after,
+  #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar.frame-manager-vip img.avatar-frame-overlay,
+  #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat.is-speaking .hs-seat-ring::before{
+    animation:none!important;
+  }
+}

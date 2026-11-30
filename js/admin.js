@@ -49,7 +49,7 @@ async function boot(){
   }
   setInterval(()=>refreshRoomPresence().catch(error=>{console.warn('Automatic room presence refresh failed:',error);}),30000);
   const ownerSections=[
-   ['الإحصاءات',loadStats],['نمو المستخدمين',loadSignupTrend],['المتجر والإطارات والخلفيات',loadItems],['الهدايا',loadGifts],['دخول الأعضاء',loadLogins],
+   ['الإحصاءات',loadStats],['نمو المستخدمين',loadSignupTrend],['المتجر والإطارات والخلفيات',loadItems],['إهداء العناصر للمستخدمين',loadAdminItemGifts],['الهدايا',loadGifts],['دخول الأعضاء',loadLogins],
    ['الألعاب',loadGames],['الغرف',loadRooms],['الأعضاء',loadUsers],['قنبلة الغرفة',loadBombLevels],
    ['الوكالات',loadAgencies],['المضيفون',loadHosts],['باقات الشحن',loadTopupPackages],['طلبات الشحن الخارجية',loadExternalTopupOrders],['المسؤولون المساعدون',loadStaffRoles],['البلاغات',loadReports],['ملاحظات الأعضاء',loadFeedback]
   ];
@@ -59,7 +59,7 @@ async function boot(){
    catch(error){
     console.error('HAMSAT admin section failed:',label,error);
     const target=({
-     'نمو المستخدمين':'#signup-trend','المضيفون':'#host-list','المتجر والإطارات والخلفيات':'#item-list','الهدايا':'#gift-list','الألعاب':'#game-list',
+     'نمو المستخدمين':'#signup-trend','المضيفون':'#host-list','المتجر والإطارات والخلفيات':'#item-list','إهداء العناصر للمستخدمين':'#admin-gift-list','الهدايا':'#gift-list','الألعاب':'#game-list',
      'الغرف':'#room-list','الأعضاء':'#user-results','دخول الأعضاء':'#login-events','قنبلة الغرفة':'#bomb-level-list',
      'الوكالات':'#agency-list','باقات الشحن':'#topup-package-list','طلبات الشحن الخارجية':'#topup-order-list','المسؤولون المساعدون':'#staff-list','البلاغات':'#report-list','ملاحظات الأعضاء':'#feedback-list'
     })[label];
@@ -139,6 +139,41 @@ async function loadSignupTrend(days=30){
  document.querySelectorAll('[data-signup-range]').forEach(button=>button.classList.toggle('active',Number(button.dataset.signupRange)===span));
 }
 document.querySelectorAll('[data-signup-range]').forEach(button=>button.addEventListener('click',()=>loadSignupTrend(Number(button.dataset.signupRange)).catch(error=>message('تعذر تحميل اتجاه التسجيلات: '+error.message,true))));
+async function loadAdminItemGifts(){
+ const root=$('#admin-gift-list');if(!root)return;
+ const {data:items,error}=await supabase.from('shop_items').select('id,name,item_type,active,duration_days,image_url').eq('active',true).order('item_type').order('name');
+ if(error)throw error;
+ const select=$('#admin-gift-item');
+ if(select)select.innerHTML='<option value="">اختاري العنصر من الكتالوج</option>'+(items||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.item_type)+' · '+(Number(x.duration_days)>0?Number(x.duration_days)+' يوم':'دائم')+'</option>').join('');
+ const {data:audit,error:auditError}=await supabase.from('staff_audit_log').select('id,target_id,reason,metadata,created_at').eq('action','grant_shop_item').order('created_at',{ascending:false}).limit(30);
+ if(auditError)throw auditError;
+ root.innerHTML=(audit||[]).length?(audit||[]).map(x=>'<div class="item"><div class="min-w-0"><b>'+esc(x.metadata?.item_name||x.target_id||'عنصر')+'</b><p class="muted text-xs">إلى HAMSAT-'+esc(String(x.metadata?.recipient_public_id||'').padStart(6,'0'))+' · '+esc(x.metadata?.item_type||'')+'</p><p class="muted text-xs">'+esc(x.created_at?new Date(x.created_at).toLocaleString('ar-DZ'):'')+(x.reason?' · '+esc(x.reason):'')+'</p></div><span class="pill">هدية إدارية</span></div>').join(''):'<p class="muted text-sm">لا توجد هدايا إدارية مسجلة بعد.</p>';
+ const form=$('#admin-item-gift-form');
+ if(form&&!form.dataset.bound){
+  form.dataset.bound='true';
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();
+   const submit=form.querySelector('button[type="submit"]');
+   const raw=String(form.elements.public_id.value||'').trim().toUpperCase();
+   const digits=raw.replace(/^HAMSAT-/,'');
+   if(!/^\d{1,18}$/.test(digits)||Number(digits)<1){message('أدخلي ID صحيحاً مثل HAMSAT-000007.',true);return;}
+   const itemId=form.elements.item_id.value;
+   if(!itemId){message('اختاري العنصر الذي تريدين إهداءه.',true);return;}
+   const item=(items||[]).find(x=>x.id===itemId);
+   if(!item){message('العنصر غير متاح حالياً.',true);return;}
+   if(!confirm('تأكيد إرسال «'+item.name+'» إلى HAMSAT-'+digits.padStart(6,'0')+'؟ سيتم إضافته إلى حقيبته دون خصم Coins.'))return;
+   submit.disabled=true;submit.textContent='جارٍ إرسال الهدية…';
+   try{
+    const {data,error}=await supabase.rpc('admin_grant_shop_item',{p_public_id:Number(digits),p_item_id:itemId,p_request_id:crypto.randomUUID(),p_reason:String(form.elements.reason.value||'').trim()||null});
+    if(error)throw error;
+    if(data?.success!==true)throw new Error('لم يؤكد الخادم إتمام الإهداء.');
+    message('تم إرسال «'+(data.item_name||item.name)+'» إلى HAMSAT-'+digits.padStart(6,'0')+' بنجاح. وصلت الهدية إلى حقيبته دون خصم Coins.');
+    form.reset();await loadAdminItemGifts();
+   }catch(err){message(err.message||'تعذّر إرسال الهدية.',true);}
+   finally{submit.disabled=false;submit.textContent='إرسال الهدية';}
+  });
+ }
+}
 async function loadItems(){
  const {data,error}=await supabase.from('shop_items').select('*').order('item_type').order('name');if(error)throw error;
  const mediaItems=data.filter(x=>['room_background','profile_frame'].includes(x.item_type));
@@ -153,7 +188,7 @@ async function loadItems(){
   const preview=x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.name)+'" loading="lazy" class="w-16 h-16 rounded-xl object-cover border border-amber-300/20">':'<div class="w-16 h-16 rounded-xl border border-dashed border-amber-300/30 grid place-items-center text-[10px] text-amber-200/70">'+(media?'بانتظار الصورة':'بدون صورة')+'</div>';
   const publishBlocked=media&&!x.image_url&&!x.active;
    const replaceControl=media?'<div class="flex items-center gap-2 mt-2"><input class="field text-xs" type="file" accept="image/png,image/jpeg,image/webp" data-replace-file="'+esc(x.id)+'"><button class="ghost text-xs" type="button" data-replace-image="'+esc(x.id)+'">استبدال الصورة</button></div>':'';
-  return '<div class="item"><div class="flex gap-3 items-center min-w-0">'+preview+'<div class="min-w-0"><b>'+esc(x.name)+'</b><p class="muted text-xs">'+esc(x.id)+' · '+esc(x.item_type)+' · '+Number(x.price).toLocaleString('en-US')+' عملة</p><p class="text-[11px] '+(x.image_url?'text-emerald-300':'text-amber-200')+'">'+(x.image_url?'الصورة مرتبطة':'الصورة لم تُرفع بعد')+' · '+(x.active?'منشور':'مخفي للمراجعة')+'</p>'+replaceControl+'</div></div><button class="ghost text-sm shrink-0" data-toggle="'+esc(x.id)+'" data-kind="item" '+(publishBlocked?'disabled title="ارفعي الصورة وراجعيها قبل النشر"':'')+'>'+(publishBlocked?'ارفع الصورة أولاً':x.active?'إخفاء':'نشر')+'</button></div>';
+  return '<div class="item"><div class="flex gap-3 items-center min-w-0">'+preview+'<div class="min-w-0"><b>'+esc(x.name)+'</b><p class="muted text-xs">'+esc(x.id)+' · '+esc(x.item_type)+' · '+Number(x.price).toLocaleString('en-US')+' عملة</p><p class="text-[11px] '+(x.image_url?'text-emerald-300':'text-amber-200')+'">'+(x.image_url?'الصورة مرتبطة':'الصورة لم تُرفع بعد')+' · '+(x.active?'تم النشر':'مخفي للمراجعة')+'</p>'+replaceControl+'</div></div><button class="ghost text-sm shrink-0" data-toggle="'+esc(x.id)+'" data-kind="item" '+(publishBlocked?'disabled title="ارفعي الصورة وراجعيها قبل النشر"':'')+'>'+(publishBlocked?'ارفع الصورة أولاً':x.active?'إخفاء':'نشر')+'</button></div>';
  }).join(''):'<p class="muted">لا توجد عناصر بعد.</p>');
  bindToggles('#item-list',data,'item');
   $('#item-list').querySelectorAll('[data-replace-image]').forEach(button=>button.onclick=()=>replaceMediaImage(button.dataset.replaceImage,$('[data-replace-file="'+button.dataset.replaceImage+'"]'),button));
@@ -591,16 +626,16 @@ $('#asset-batch-upload').onclick=async()=>{
   for(let i=0;i<mappings.length;i++){
    const {id,file}=mappings[i],type=i<12?'room_background':'profile_frame';
    try{
-    result.textContent='جارٍ رفع '+(i+1)+' من 21: '+file.name;
+    result.textContent='جارٍ رفع '+(i+1)+' من 30: '+file.name;
     const url=await upload(file,mediaFolder(type),id);
     const {error:updateError}=await supabase.from('shop_items').update({image_url:url,active:false}).eq('id',id);if(updateError)throw updateError;
     uploaded++;status.push('✓ '+file.name+' — تم الربط وبقي مخفياً');
    }catch(err){failed.push(file.name+': '+(err.message||'فشل الرفع'));status.push('✕ '+file.name+' — '+(err.message||'فشل الرفع'));}
-   result.textContent='تم '+(i+1)+' من 21\n'+status.join('\n');
+   result.textContent='تم '+(i+1)+' من 30\n'+status.join('\n');
   }
   await loadItems();
-  result.textContent='النتيجة: '+uploaded+' من 21 صورة مرتبطة.\n'+(failed.length?'صور تحتاج إعادة المحاولة:\n'+failed.join('\n'):'كل الصور ارتبطت بنجاح.')+'\nجميع العناصر بقيت مخفية للمراجعة.';
-  message(failed.length?'اكتمل الرفع جزئياً: '+uploaded+' من 21. راجعي الصور التي فشلت.':'تم ربط الصور الـ21 بنجاح، وجميع العناصر بقيت مخفية للمراجعة.',!!failed.length);
+  result.textContent='النتيجة: '+uploaded+' من 30 صورة مرتبطة.\n'+(failed.length?'صور تحتاج إعادة المحاولة:\n'+failed.join('\n'):'كل الصور ارتبطت بنجاح.')+'\nجميع العناصر بقيت مخفية للمراجعة.';
+  message(failed.length?'اكتمل الرفع جزئياً: '+uploaded+' من 30. راجعي الصور التي فشلت.':'تم ربط الصور الـ30 بنجاح، وجميع العناصر بقيت مخفية للمراجعة.',!!failed.length);
  }catch(err){result.textContent=err.message||'تعذر بدء الرفع.';message(result.textContent,true);}
  finally{button.disabled=false;}
 };
@@ -670,7 +705,7 @@ $('#seed-default-games').onclick=async()=>{
  finally{button.disabled=false;}
 };
 $('#game-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');b.disabled=true;try{let config;try{config=JSON.parse(f.elements.config.value||'{}');}catch{throw Error('إعدادات JSON غير صحيحة');}const payload={id:f.elements.id.value.trim(),name:f.elements.name.value.trim(),game_type:f.elements.game_type.value,icon:f.elements.icon.value||'🎮',description:f.elements.description.value.trim(),config,active:f.elements.active.checked};const {error}=await supabase.from('games').upsert(payload,{onConflict:'id'});if(error)throw error;f.reset();f.elements.config.value='{}';await loadGames();message('تم حفظ اللعبة.');}catch(e){message(e.message,true);}finally{b.disabled=false;}};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['catalog','gifts','users','logins','rooms','games','bomb','hosts','agencies','staff','reports','feedback'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));const showOverview=b.dataset.tab==='catalog';$('#overview')?.classList.toggle('hidden',!showOverview);document.querySelectorAll('#admin > section.panel:not([id])').forEach(section=>section.classList.toggle('hidden',!showOverview));$('#admin-menu')?.classList.remove('hidden');});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['catalog','admin-gifts','gifts','users','logins','rooms','games','bomb','hosts','agencies','staff','reports','feedback'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));const showOverview=b.dataset.tab==='catalog';$('#overview')?.classList.toggle('hidden',!showOverview);document.querySelectorAll('#admin > section.panel:not([id])').forEach(section=>section.classList.toggle('hidden',!showOverview));$('#admin-menu')?.classList.remove('hidden');});
 $('#admin-menu-toggle').onclick=()=>$('#admin-menu').classList.toggle('hidden');
 let loginChannel=null;
 function watchLoginEvents(){if(loginChannel)return;loginChannel=supabase.channel('hamsat-admin-login-events').on('postgres_changes',{event:'INSERT',schema:'public',table:'admin_login_events'},async payload=>{message('دخول عضو جديد إلى همسات · '+new Date(payload.new?.signed_in_at||Date.now()).toLocaleString('ar-DZ'));try{await loadLogins();await loadStats();}catch(e){console.warn('تعذّر تحديث إشعارات الدخول',e);}}).subscribe();}
