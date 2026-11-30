@@ -576,7 +576,7 @@ $('#room-background-files').onchange=e=>renderAssetPreviews('backgrounds',e.targ
 $('#profile-frame-files').onchange=e=>renderAssetPreviews('frames',e.target.files,PROFILE_FRAME_ASSETS,'#profile-frame-preview');
 $('#asset-batch-upload').onclick=async()=>{
  const button=$('#asset-batch-upload'),result=$('#asset-batch-result'),backgrounds=selectedAssets.backgrounds,frames=selectedAssets.frames;
- if(backgrounds.length!==12||frames.length!==18){result.textContent='يجب اختيار 12 خلفية و9 إطارات بالضبط قبل الرفع.';message(result.textContent,true);return;}
+ if(backgrounds.length!==12||frames.length!==18){result.textContent='يجب اختيار 12 خلفية و18 إطارًا ثابتًا بالضبط قبل الرفع.';message(result.textContent,true);return;}
  const all=[...backgrounds,...frames],invalid=all.find(f=>!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5*1024*1024);
  if(invalid){result.textContent='الملف '+invalid.name+' غير صالح. الصيغ المقبولة PNG/JPG/WEBP وبحد أقصى 5MB للصورة.';message(result.textContent,true);return;}
  const bgMap=assetMappings('backgrounds'),frameMap=assetMappings('frames'),mappings=[...bgMap,...frameMap];
