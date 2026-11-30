@@ -591,16 +591,16 @@ $('#asset-batch-upload').onclick=async()=>{
   for(let i=0;i<mappings.length;i++){
    const {id,file}=mappings[i],type=i<12?'room_background':'profile_frame';
    try{
-    result.textContent='جارٍ رفع '+(i+1)+' من 21: '+file.name;
+    result.textContent='جارٍ رفع '+(i+1)+' من 30: '+file.name;
     const url=await upload(file,mediaFolder(type),id);
     const {error:updateError}=await supabase.from('shop_items').update({image_url:url,active:false}).eq('id',id);if(updateError)throw updateError;
     uploaded++;status.push('✓ '+file.name+' — تم الربط وبقي مخفياً');
    }catch(err){failed.push(file.name+': '+(err.message||'فشل الرفع'));status.push('✕ '+file.name+' — '+(err.message||'فشل الرفع'));}
-   result.textContent='تم '+(i+1)+' من 21\n'+status.join('\n');
+   result.textContent='تم '+(i+1)+' من 30\n'+status.join('\n');
   }
   await loadItems();
-  result.textContent='النتيجة: '+uploaded+' من 21 صورة مرتبطة.\n'+(failed.length?'صور تحتاج إعادة المحاولة:\n'+failed.join('\n'):'كل الصور ارتبطت بنجاح.')+'\nجميع العناصر بقيت مخفية للمراجعة.';
-  message(failed.length?'اكتمل الرفع جزئياً: '+uploaded+' من 21. راجعي الصور التي فشلت.':'تم ربط الصور الـ21 بنجاح، وجميع العناصر بقيت مخفية للمراجعة.',!!failed.length);
+  result.textContent='النتيجة: '+uploaded+' من 30 صورة مرتبطة.\n'+(failed.length?'صور تحتاج إعادة المحاولة:\n'+failed.join('\n'):'كل الصور ارتبطت بنجاح.')+'\nجميع العناصر بقيت مخفية للمراجعة.';
+  message(failed.length?'اكتمل الرفع جزئياً: '+uploaded+' من 30. راجعي الصور التي فشلت.':'تم ربط الصور الـ30 بنجاح، وجميع العناصر بقيت مخفية للمراجعة.',!!failed.length);
  }catch(err){result.textContent=err.message||'تعذر بدء الرفع.';message(result.textContent,true);}
  finally{button.disabled=false;}
 };
