@@ -7656,3 +7656,29 @@ html,body{
   .border-gray-100,.border-gray-200,.border-slate-100,.border-slate-200,
   .border-neutral-100,.border-neutral-200
 ){border-color:rgba(185,133,124,.28)!important}
+
+
+/* HAMSAT OFFICIAL BURGUNDY FINISH — shared app surfaces only */
+:root{
+  --hs-burgundy-deep:#160b12;
+  --hs-burgundy-base:#28111d;
+  --hs-burgundy-mid:#421b2b;
+  --hs-burgundy-soft:#512236;
+  --hs-gold-soft:#e4c17e;
+}
+html,body,.app-shell{
+  background-color:#100a0f!important;
+}
+#screen:not(:has(.hs-me-reference)){
+  background:linear-gradient(160deg,#1b0d15 0%,#24111b 48%,#100a0f 100%)!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(.card,.panel,.modal-card,.list-card,.settings-card,.profile-card,.room-card,.wallet-card){
+  background:linear-gradient(145deg,#351827 0%,#21111b 100%)!important;
+  color:#f5e9e5!important;
+  border-color:rgba(207,157,133,.30)!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(input,textarea,select){
+  background-color:#1b1018!important;color:#f7eeeb!important;
+  border-color:rgba(207,157,133,.38)!important;
+}
+#screen:not(:has(.hs-me-reference)) :is(input,textarea,select)::placeholder{color:#bda9ad!important}
