@@ -7193,3 +7193,222 @@ body:has(.room-sheet) #tabbar{display:none!important}
 #tabbar .hs-bottom-nav>.tab.active .hs-bottom-3d-icon{font-size:24px!important;transform:translateY(-1px)!important}
 #tabbar .hs-bottom-nav>.tab>span:last-of-type{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
 @media(max-width:360px){#tabbar .hs-bottom-nav>.tab{font-size:9px!important;gap:4px!important}#tabbar .hs-bottom-nav>.tab .hs-bottom-3d-icon{font-size:20px!important}}
+
+
+/* HAMSAT ME PAGE — spacing-only repair; preserve existing visuals and features */
+.hs-me-reference{
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:visible!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+}
+.hs-me-reference *,
+.hs-me-reference *::before,
+.hs-me-reference *::after{box-sizing:border-box}
+.hs-me-reference .hs-me-hero{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  padding:15px 15px 17px!important;
+  margin:0!important;
+  overflow:visible!important;
+}
+.hs-me-reference .hs-me-hero-top{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  min-height:34px!important;
+}
+.hs-me-reference .hs-me-user{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  width:100%!important;
+  margin:16px 0 0!important;
+  text-align:center!important;
+}
+.hs-me-reference .hs-me-avatar{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:none!important;
+  width:104px!important;
+  height:104px!important;
+  margin:0 auto!important;
+  padding:5px!important;
+  border-radius:50%!important;
+  overflow:visible!important;
+}
+.hs-me-reference .hs-me-avatar>.avatar,
+.hs-me-reference .hs-me-avatar .avatar{
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  overflow:visible!important;
+}
+.hs-me-reference .hs-me-avatar .avatar-photo,
+.hs-me-reference .hs-me-avatar .avatar-photo>img:not(.avatar-frame-overlay){
+  border-radius:50%!important;
+}
+.hs-me-reference .hs-me-avatar .avatar-photo>img:not(.avatar-frame-overlay){
+  width:100%!important;height:100%!important;object-fit:cover!important;
+}
+.hs-me-reference .hs-me-user-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:center!important;
+}
+.hs-me-reference .hs-me-name{margin:0!important;line-height:1.35!important}
+.hs-me-reference .hs-me-handle{margin:0!important}
+.hs-me-reference .hs-me-edit-profile-action,
+.hs-me-reference .hs-me-uid,
+.hs-me-reference .hs-me-level{margin:2px 0 0!important}
+.hs-me-reference .hs-me-stats{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-around!important;
+  gap:5px!important;
+  width:100%!important;
+  margin:16px 0 0!important;
+  padding:10px 7px!important;
+}
+.hs-me-reference .hs-me-stats button{flex:1 1 0!important;min-width:0!important}
+.hs-me-reference .hs-me-wallet-banner{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-height:86px!important;
+  margin:14px 12px 12px!important;
+  padding:16px 12px 10px!important;
+}
+.hs-me-reference .hs-me-first-tag{
+  top:0!important;
+  right:0!important;
+  left:auto!important;
+  max-width:calc(100% - 20px)!important;
+  white-space:nowrap!important;
+}
+.hs-me-reference .hs-me-level-cards{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  margin:0 12px 12px!important;
+}
+.hs-me-reference .hs-me-level-cards>a{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:104px!important;
+  margin:0!important;
+}
+.hs-me-reference .hs-me-spin-banner{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:90px!important;
+  margin:0 12px 12px!important;
+  padding:10px!important;
+}
+.hs-me-reference .hs-me-cash{min-width:0!important;overflow-wrap:anywhere!important}
+.hs-me-reference .hs-me-quick-card,
+.hs-me-reference .hs-me-settings-card{
+  display:block!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0 12px 12px!important;
+  padding:12px!important;
+}
+.hs-me-reference .hs-me-section-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  margin:0 0 12px!important;
+}
+.hs-me-reference .hs-me-quick-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:start!important;
+  justify-items:center!important;
+  gap:14px 8px!important;
+  width:100%!important;
+}
+.hs-me-reference .hs-me-quick-grid>a{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-width:0!important;
+  width:100%!important;
+  min-height:70px!important;
+  margin:0!important;
+  text-align:center!important;
+}
+.hs-me-reference .hs-me-quick-grid>a>span{
+  display:grid!important;
+  place-items:center!important;
+  flex:none!important;
+}
+.hs-me-reference .hs-me-quick-grid>a>b{
+  display:block!important;
+  max-width:100%!important;
+  min-height:2.5em!important;
+  line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+  text-align:center!important;
+}
+.hs-me-reference .hs-me-settings-card>a,
+.hs-me-reference .hs-me-settings-card>button{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-height:48px!important;
+  padding:8px 0!important;
+}
+.hs-me-reference .hs-me-settings-card>a>span,
+.hs-me-reference .hs-me-settings-card>button>span{flex:none!important}
+.hs-me-reference .hs-me-settings-card b{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  line-height:1.4!important;
+}
+.hs-me-reference .hs-me-settings-card .hs-me-chevron{flex:none!important}
+.hs-me-reference .hs-me-footer{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  margin:0!important;
+}
+@media(max-width:380px){
+  .hs-me-reference .hs-me-hero{padding-inline:12px!important}
+  .hs-me-reference .hs-me-avatar{width:94px!important;height:94px!important}
+  .hs-me-reference .hs-me-wallet-banner,
+  .hs-me-reference .hs-me-level-cards,
+  .hs-me-reference .hs-me-spin-banner,
+  .hs-me-reference .hs-me-quick-card,
+  .hs-me-reference .hs-me-settings-card{margin-inline:9px!important}
+  .hs-me-reference .hs-me-quick-grid{gap:12px 5px!important}
+  .hs-me-reference .hs-me-quick-grid>a>span{width:43px!important;height:43px!important}
+}
