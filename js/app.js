@@ -63,7 +63,7 @@ function avatar(p, size = 44) {
 document.addEventListener('click', event => {
   const target = event.target.closest('.avatar[data-profile-handle]');
   if (!target) return;
-  if (target.closest('.hs-gift-recipient')) return;
+  if (target.closest('.hs-gift-recipient') || target.closest('.hs-room-seat')) return;
   const handle = target.dataset.profileHandle;
   if (!handle) return;
   event.preventDefault();
@@ -734,36 +734,35 @@ async function openRoom(r) {
       </div>
       <section id="room-settings-panel" class="hs-room-settings hidden" aria-label="إعدادات الغرفة">
         <header class="hs-room-settings-header"><button type="button" id="room-settings-close" aria-label="رجوع"><i data-lucide="arrow-right"></i></button><h3>إعدادات الغرفة</h3><span></span></header>
-        <div class="hs-room-settings-group hs-room-cover-settings"><h4>غلاف الغرفة</h4><p class="hs-room-settings-hint">هذا الغلاف يظهر كصورة دائرية بجانب اسم الغرفة فقط.</p><label class="photo-picker room-cover-picker" for="room-background-file"><i data-lucide="image-plus"></i><span>اختيار غلاف من الهاتف</span><input id="room-background-file" type="file" accept="image/*" hidden></label><div id="room-cover-preview" class="hs-room-cover-preview">${r.coverUrl?`<img src="${esc(r.coverUrl)}" alt="غلاف الغرفة">`:"<span>لم يتم اختيار غلاف بعد</span>"}</div><button type="button" id="room-cover-save" class="btn-gold w-full mt-2">حفظ غلاف الغرفة</button></div>
-        <div class="hs-room-settings-group hs-room-info-settings"><h4>معلومات الغرفة</h4>
+        <div class="hs-room-settings-group hs-room-cover-settings"><h4><i data-lucide="image"></i> الغلاف</h4><label class="photo-picker room-cover-picker" for="room-background-file"><i data-lucide="image-plus"></i><span>اختيار صورة</span><input id="room-background-file" type="file" accept="image/*" hidden></label><div id="room-cover-preview" class="hs-room-cover-preview">${r.coverUrl?`<img src="${esc(r.coverUrl)}" alt="غلاف الغرفة">`:"<span>لا توجد صورة</span>"}</div><button type="button" id="room-cover-save" class="btn-gold w-full mt-2"><i data-lucide="save"></i></button></div>
+        <div class="hs-room-settings-group hs-room-info-settings"><h4><i data-lucide="settings-2"></i> المعلومات</h4>
           <div class="hs-room-settings-fields"></div>
-          <div class="hs-room-setting-row"><label>رمز الغرفة</label><div id="room-emoji-pick" class="hs-room-emoji-pick">${['🎙️','👑','🌙','💎','🌹','🦋','✨','🎶','💕','🔥','☕','🎧','🪄','🥂','🩷','💜','⭐','🌸','🦄','🎤'].map(e=>`<button type="button" data-room-emoji="${e}" class="${(r.roomEmoji||'🎙️')===e?'active':''}">${e}</button>`).join('')}</div></div></div>
-        <div class="hs-room-settings-group hs-room-announcement-settings"><h4>إعلان الغرفة</h4><p class="hs-room-settings-hint">يظهر الإعلان في الشريط العلوي لجميع أعضاء الغرفة.</p><textarea id="room-announcement-input" class="field" rows="2" maxlength="160" placeholder="اكتبي إعلاناً قصيراً لأعضاء الغرفة..."></textarea><button type="button" id="room-announcement-publish" class="btn-gold w-full mt-2">نشر الإعلان</button></div>
+          <div class="hs-room-setting-row"><label><i data-lucide="smile"></i> الرمز</label><div id="room-emoji-pick" class="hs-room-emoji-pick">${['🎙️','👑','🌙','💎','🌹','🦋','✨','🎶','💕','🔥','☕','🎧','🪄','🥂','🩷','💜','⭐','🌸','🦄','🎤'].map(e=>`<button type="button" data-room-emoji="${e}" class="${(r.roomEmoji||'🎙️')===e?'active':''}">${e}</button>`).join('')}</div></div></div>
+        <div class="hs-room-settings-group hs-room-announcement-settings"><h4><i data-lucide="megaphone"></i> الإعلان</h4><textarea id="room-announcement-input" class="field" rows="2" maxlength="160" placeholder="إعلان قصير..."></textarea><button type="button" id="room-announcement-publish" class="btn-gold w-full mt-2" aria-label="نشر"><i data-lucide="send"></i></button></div>
         <div class="hs-room-settings-group hs-room-seat-layout-settings">
-          <h4>إعدادات المايكات وتوزيع المقاعد</h4>
-          <p class="hs-room-settings-hint">اختاري عدد المقاعد وشكل ترتيبها. التغييرات تظهر لجميع أعضاء الغرفة بعد الحفظ.</p>
+          <h4><i data-lucide="mic"></i> المقاعد</h4>
           <div class="hs-room-settings-fields">
-            <label class="hs-room-setting-field"><span>عدد المايكات</span><select id="room-seat-limit" class="field">
+            <label class="hs-room-setting-field"><span><i data-lucide="mic-2"></i> العدد</span><select id="room-seat-limit" class="field">
               ${Array.from({length:12},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(Number(r.seatLimit)===n?'selected':'')+'>'+(n===1?'مقعد واحد':n===2?'مقعدان':n+' مقاعد')+'</option>').join('')}
             </select></label>
-            <label class="hs-room-setting-field"><span>شكل التوزيع</span><select id="room-seat-layout" class="field">
+            <label class="hs-room-setting-field"><span><i data-lucide="layout-grid"></i> الترتيب</span><select id="room-seat-layout" class="field">
               <option value="grid" ${roomSeatLayout==='grid'?'selected':''}>شبكة متساوية</option>
               <option value="one-top" ${roomSeatLayout==='one-top'?'selected':''}>مقعد واحد بالأعلى</option>
               <option value="two-top" ${roomSeatLayout==='two-top'?'selected':''}>مقعدان بالأعلى</option>
               <option value="row" ${roomSeatLayout==='row'?'selected':''}>صف واحد متجاور</option>
             </select></label>
           </div>
-          <small class="hs-room-seat-layout-note">المقعد الأول مخصص للمضيفة. قبل تقليل العدد، أنزلي الأعضاء من المقاعد التي ستُزال.</small>
+          
         </div>
-        <div class="hs-room-settings-group hs-room-background-settings"><div class="hs-room-background-heading"><span class="hs-room-background-icon"><i data-lucide="image"></i></span><div><h4>خلفية الغرفة</h4><p class="hs-room-settings-hint">خلفية تغطي مساحة الغرفة كاملة من الأعلى إلى الأسفل، مع بقاء الدردشة وأزرار التحكم واضحة.</p></div></div>
+        <div class="hs-room-settings-group hs-room-background-settings"><div class="hs-room-background-heading"><span class="hs-room-background-icon"><i data-lucide="image"></i></span><div><h4>الخلفية</h4></div></div>
           <input id="room-background-gallery-file" class="hs-room-file-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="اختيار صورة خلفية من معرض الهاتف">
-          <button type="button" id="room-background-gallery-trigger" class="hs-room-gallery-action"><span class="hs-room-gallery-action-icon"><i data-lucide="images"></i></span><span><b>إضافة خلفية من المعرض</b><small>اختاري صورة من هاتفك · JPG أو PNG أو WEBP</small></span><i data-lucide="chevron-left" class="hs-room-gallery-chevron"></i></button>
+          <button type="button" id="room-background-gallery-trigger" class="hs-room-gallery-action" aria-label="المعرض"><span class="hs-room-gallery-action-icon"><i data-lucide="images"></i></span><span><b>المعرض</b></span><i data-lucide="chevron-left" class="hs-room-gallery-chevron"></i></button>
           <div id="room-background-preview" class="hs-room-background-preview" aria-live="polite"><div class="hs-room-background-empty"><i data-lucide="image-plus"></i><b>لم تختاري خلفية بعد</b><small>ستظهر معاينة الصورة هنا قبل الحفظ</small></div></div>
-          <div id="room-background-catalog" class="hs-room-background-catalog mt-3"><p class="text-xs opacity-60">أو اختاري من خلفيات المتجر والمقتنيات</p></div>
-          <div class="hs-room-background-actions"><button type="button" id="room-background-reset" class="btn-ghost">إزالة الخلفية</button><button type="button" id="room-background-save" class="btn-gold">حفظ وتطبيق الخلفية</button></div>
+          <div id="room-background-catalog" class="hs-room-background-catalog mt-3"></div>
+          <div class="hs-room-background-actions"><button type="button" id="room-background-reset" class="btn-ghost" aria-label="إزالة"><i data-lucide="trash-2"></i></button><button type="button" id="room-background-save" class="btn-gold" aria-label="حفظ"><i data-lucide="save"></i></button></div>
         </div>
-        <div class="hs-room-settings-group"><h4>إدارة الأعضاء</h4><p class="hs-room-settings-hint">كتم المتحدث أو إنزاله من المايك أو إخراجه من الغرفة.</p><div id="room-admin-members" class="space-y-2"><p class="text-xs opacity-60">جارٍ تحميل قائمة الأعضاء...</p></div></div>
-        <button type="button" id="room-settings-save" class="btn-gold w-full mt-4">حفظ الإعدادات</button>
+        
+        <button type="button" id="room-settings-save" class="btn-gold w-full mt-4" aria-label="حفظ"><i data-lucide="save"></i></button>
       </section>` : ''}
     <div id="room-invite-panel" class="card p-3 mb-3 hidden"><div class="flex items-center justify-between mb-2"><b class="text-gold-300">اختاري صديقًا لدعوته</b><button type="button" id="room-invite-close" class="text-sm">إغلاق</button></div><div id="room-invite-friends" class="space-y-2"></div></div>
     <div id="room-seat-invite-modal" class="hs-room-seat-invite-modal hidden" role="dialog" aria-modal="true" aria-labelledby="room-seat-invite-title">
@@ -1051,7 +1050,7 @@ async function openRoom(r) {
       // This keeps the real avatar_url and equipped frame visible on every occupied microphone seat.
       const memberById=Object.fromEntries(members.map(member=>[member.userId,member]));
       const adminMembersEl=sheet.querySelector('#room-admin-members');
-      const renderMemberRows=()=>members.length?members.map(m=>`<div class="hs-room-person">${m.handle?`<button type="button" class="hs-member-avatar-link" data-open-member-profile="${esc(m.handle)}" aria-label="عرض ملف ${esc(m.displayName)}">${avatar(m,34)}</button>`:avatar(m,34)}<span>${esc(m.displayName)}</span>${m.userId!==state.profile?.uuid?`<button type="button" class="hs-room-member-action" data-local-mute="${esc(m.userId)}">${mutedRoomUsers.has(m.userId)?'إلغاء الكتم':'كتم صوته لدي'}</button>${host&&!seatedUsers.has(m.userId)?`<button type="button" class="hs-room-member-action hs-room-invite-seat-action" data-invite-seat="${esc(m.userId)}"><i data-lucide="mic-2"></i> دعوة للمايك</button>`:``}${host?`<button type="button" class="hs-room-member-action danger" data-kick-room-member="${esc(m.userId)}">طرد من الغرفة</button>`:``}${host&&seatedUsers.has(m.userId)?`<button type="button" class="hs-room-member-action" data-host-mute="${esc(m.userId)}">${remotelyMutedUsers.has(m.userId)?'إلغاء كتم المايك':'كتم المايك'}</button><button type="button" class="hs-room-member-action danger" data-remove-seat="${esc(m.userId)}">إنزال من الكرسي</button>`:''}`:''}</div>`).join(''):'<span class="text-xs text-[#8a76a8]">لا يوجد أعضاء بعد</span>';
+      const renderMemberRows=()=>members.length?members.map(m=>`<div class="hs-room-person">${m.handle?`<button type="button" class="hs-member-avatar-link" data-open-member-profile="${esc(m.handle)}" aria-label="عرض الملف">${avatar(m,34)}</button>`:avatar(m,34)}<span>${esc(m.displayName)}</span></div>`).join(''):'<span class="text-xs text-[#8a76a8]">لا يوجد أعضاء بعد</span>';
       membersEl.innerHTML=renderMemberRows();
       if(adminMembersEl)adminMembersEl.innerHTML=renderMemberRows();
       const actionRoots=[membersEl,adminMembersEl].filter(Boolean);
@@ -1103,10 +1102,24 @@ async function openRoom(r) {
       previousSeatUsers=currentSeatUsers;
       updateRoomSeatTimers();
       seatsEl.querySelectorAll('[data-seat]').forEach(b=>b.onclick=async()=>{
-        if(b.dataset.own!=='true'&&b.dataset.userHandle){
-          location.hash='#/u/'+encodeURIComponent(b.dataset.userHandle);
+        if(b.dataset.userId&&b.dataset.own!=='true'){
+          const uid=b.dataset.userId,handle=b.dataset.userHandle||'',member=memberById[uid]||{},owner=r.ownerUuid===state.profile?.uuid;
+          const localMuted=mutedRoomUsers.has(uid),remoteMuted=remotelyMutedUsers.has(uid);
+          const actions=[
+            handle?'<button type="button" data-seat-profile class="hs-seat-action"><i data-lucide="user-round"></i><span>الملف الشخصي</span></button>':'',
+            '<button type="button" data-seat-local-mute class="hs-seat-action"><i data-lucide="volume-x"></i><span>'+(localMuted?'إلغاء الكتم لدي':'كتم الصوت لدي')+'</span></button>',
+            owner?'<button type="button" data-seat-remote-mute class="hs-seat-action"><i data-lucide="mic-off"></i><span>'+(remoteMuted?'إلغاء كتم المايك':'كتم المايك')+'</span></button><button type="button" data-seat-remove class="hs-seat-action"><i data-lucide="mic"></i><span>إنزال من المايك</span></button><button type="button" data-seat-kick class="hs-seat-action danger"><i data-lucide="user-x"></i><span>طرد من الغرفة</span></button>':''
+          ].filter(Boolean).join('');
+          openSheet('<div class="hs-seat-action-sheet"><div class="hs-seat-action-profile">'+avatar(member,52)+'<b>'+esc(member.displayName||'عضو')+'</b></div><div class="hs-seat-action-grid">'+actions+'</div></div>',menu=>{
+            menu.querySelector('[data-seat-profile]')?.addEventListener('click',()=>{closeSheet();if(handle)location.hash='#/u/'+encodeURIComponent(handle);});
+            menu.querySelector('[data-seat-local-mute]')?.addEventListener('click',()=>{const muted=!mutedRoomUsers.has(uid);if(muted)mutedRoomUsers.add(uid);else mutedRoomUsers.delete(uid);state.voiceRoom?.setParticipantMuted?.(uid,muted);closeSheet();toast(muted?'تم كتم الصوت على جهازك':'تم إلغاء الكتم');});
+            menu.querySelector('[data-seat-remote-mute]')?.addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;try{const muted=!remotelyMutedUsers.has(uid);await api.moderateRoomParticipant(r.id,uid,muted);await api.setRoomParticipantMuteState(r.id,uid,muted);if(muted)remotelyMutedUsers.add(uid);else remotelyMutedUsers.delete(uid);closeSheet();toast(muted?'تم كتم مايك العضو':'تم إلغاء كتم المايك');await drawMembers();}catch(error){toast(error.message,'error');btn.disabled=false;}});
+            menu.querySelector('[data-seat-remove]')?.addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;try{await api.hostRemoveRoomSeat(r.id,uid);if(state.voiceRoom)await state.voiceRoom.refreshPermissions();closeSheet();await drawMembers();toast('تم إنزال العضو من المايك');}catch(error){toast(error.message,'error');btn.disabled=false;}});
+            menu.querySelector('[data-seat-kick]')?.addEventListener('click',async e=>{const btn=e.currentTarget;if(!confirm('سيتم طرد العضو من هذه الغرفة. متابعة؟'))return;btn.disabled=true;try{await api.kickRoomParticipant(r.id,uid);remotelyMutedUsers.delete(uid);closeSheet();await drawMembers();toast('تم طرد العضو من الغرفة');}catch(error){toast(error.message,'error');btn.disabled=false;}});
+          });
           return;
         }
+        if(b.dataset.own!=='true'&&b.dataset.userHandle){location.hash='#/u/'+encodeURIComponent(b.dataset.userHandle);return;}
         const leaving=b.dataset.own==='true';
         try{
           b.disabled=true;
