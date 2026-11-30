@@ -263,3 +263,147 @@
     animation:none!important;
   }
 }
+
+
+/* Me page only — colorful level medallions and visible earned badges. */
+#screen .hs-me-reference .hs-me-level-badges{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin:14px 13px 10px!important;
+  align-items:stretch!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  min-width:0!important;
+  min-height:94px!important;
+  padding:9px 5px!important;
+  border-radius:15px!important;
+  overflow:hidden!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  box-shadow:inset 0 0 0 1px #ffffff55,0 5px 13px #15251d20!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a::after{
+  content:""!important;
+  position:absolute!important;
+  inset:4px!important;
+  border:1px solid #ffffff55!important;
+  border-radius:11px!important;
+  pointer-events:none!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a:nth-child(1){
+  color:#fff4d1!important;
+  background:linear-gradient(145deg,#d8a94d,#936023 54%,#56351b)!important;
+  border:1px solid #f6d98b!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a:nth-child(2){
+  color:#e8fff4!important;
+  background:linear-gradient(145deg,#3cae83,#16735c 55%,#10443d)!important;
+  border:1px solid #9be6c4!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a:nth-child(3){
+  color:#f1f3ff!important;
+  background:linear-gradient(145deg,#6e8fe2,#4058a4 55%,#27346e)!important;
+  border:1px solid #b8caff!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a>.hs-metal-icon{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:31px!important;
+  height:31px!important;
+  min-width:31px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  color:inherit!important;
+  background:#ffffff24!important;
+  border:1px solid #ffffff8a!important;
+  box-shadow:inset 0 1px 3px #ffffff55,0 2px 5px #0003!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a>.hs-metal-icon svg{
+  width:17px!important;height:17px!important;stroke:currentColor!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a>small{
+  display:block!important;
+  margin:0!important;
+  color:inherit!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+  opacity:.9!important;
+}
+#screen .hs-me-reference .hs-me-level-badges>a>b{
+  display:block!important;
+  margin:0!important;
+  color:#fff!important;
+  font-size:14px!important;
+  font-weight:1000!important;
+  line-height:1.1!important;
+  letter-spacing:.2px!important;
+  text-shadow:0 1px 3px #0005!important;
+}
+#screen .hs-me-reference .hs-me-badges-card{
+  margin:0 13px 12px!important;
+  padding:12px!important;
+  border:1px solid #e8ece7!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,#ffffff,#f4f8f4)!important;
+  box-shadow:0 6px 18px #1c392410!important;
+}
+#screen .hs-me-reference .hs-me-badges-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  margin-bottom:8px!important;
+  color:#304b3a!important;
+}
+#screen .hs-me-reference .hs-me-badges-heading b{font-size:12px!important;font-weight:900!important}
+#screen .hs-me-reference .hs-me-badges-heading small{font-size:9px!important;color:#849188!important}
+#screen .hs-me-reference .hs-me-badges-card .hs-profile-shortcuts{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+  margin:0!important;
+}
+#screen .hs-me-reference .hs-me-badges-card .hs-profile-shortcuts button{
+  min-width:0!important;
+  padding:8px 3px!important;
+  border-radius:11px!important;
+  background:#edf4ee!important;
+  color:#315c43!important;
+  border:1px solid #e0ebe1!important;
+}
+#screen .hs-me-reference .hs-me-earned-badges{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:6px!important;
+  margin-top:9px!important;
+}
+#screen .hs-me-reference .hs-me-earned-badge{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  max-width:100%!important;
+  padding:5px 8px!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#fff2c9,#f3df9c)!important;
+  border:1px solid #e4c66e!important;
+  color:#76551b!important;
+  font-size:9px!important;
+}
+#screen .hs-me-reference .hs-me-earned-badge i{font-style:normal!important;font-size:13px!important}
+#screen .hs-me-reference .hs-me-earned-badge b{font-size:9px!important;font-weight:800!important}
+@media(max-width:360px){
+  #screen .hs-me-reference .hs-me-level-badges{gap:5px!important;margin-inline:9px!important}
+  #screen .hs-me-reference .hs-me-level-badges>a{min-height:86px!important;padding:7px 3px!important}
+  #screen .hs-me-reference .hs-me-level-badges>a>small{font-size:7px!important}
+  #screen .hs-me-reference .hs-me-level-badges>a>b{font-size:12px!important}
+  #screen .hs-me-reference .hs-me-badges-card{margin-inline:9px!important;padding:9px!important}
+}
