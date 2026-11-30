@@ -316,3 +316,105 @@
 #sheet-root .room-sheet .hs-room-premium>.hs-v2-stage{background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important}
 #sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats{background-image:none!important;background-color:rgba(5,15,9,.10)!important}
 #sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+
+
+/* HAMSAT room layout — reference-inspired full-room backdrop and fixed composer */
+#sheet-root .room-sheet .hs-room-premium{
+  position:relative!important;isolation:isolate!important;min-height:100dvh!important;
+  padding:calc(env(safe-area-inset-top) + 8px) 10px calc(116px + env(safe-area-inset-bottom))!important;
+  gap:8px!important;background-color:#08130d!important;background-size:cover!important;
+  background-position:center center!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
+}
+#sheet-root .room-sheet .hs-room-premium>*{position:relative;z-index:1}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-topbar{
+  background:linear-gradient(145deg,rgba(10,31,20,.92),rgba(5,16,10,.88))!important;
+  border:1px solid rgba(221,193,132,.30)!important;backdrop-filter:blur(12px)!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-stage{
+  background:rgba(5,13,8,.24)!important;border:1px solid rgba(221,193,132,.25)!important;
+  backdrop-filter:blur(1px)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-stage-head{
+  display:flex!important;justify-content:space-between!important;align-items:center!important;
+  padding:2px 4px!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-seat-live-timer{display:none!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats[data-layout="grid"]{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-rows:minmax(68px,auto)!important;
+  align-items:start!important;justify-items:center!important;gap:7px 4px!important;
+  padding:8px 3px!important;background:rgba(4,12,7,.12)!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat{width:100%!important;min-width:0!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(1){grid-column:2!important;grid-row:1!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(2){grid-column:3!important;grid-row:1!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(3){grid-column:1!important;grid-row:2!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(4){grid-column:2!important;grid-row:2!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(5){grid-column:3!important;grid-row:2!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(6){grid-column:4!important;grid-row:2!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(7){grid-column:2!important;grid-row:3!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(8){grid-column:3!important;grid-row:3!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(9){grid-column:1!important;grid-row:3!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(10){grid-column:2!important;grid-row:3!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(11){grid-column:3!important;grid-row:4!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats[data-layout="grid"]>.hs-room-seat:nth-child(12){grid-column:4!important;grid-row:4!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring{
+  width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;flex-basis:50px!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar,
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar-photo{
+  width:43px!important;height:43px!important;min-width:43px!important;min-height:43px!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-listeners{
+  background:rgba(5,17,10,.72)!important;border-color:rgba(221,193,132,.24)!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-chat{
+  flex:0 0 auto!important;min-height:92px!important;max-height:118px!important;gap:4px!important;
+  padding:6px 8px!important;background:rgba(5,16,10,.78)!important;
+  border-color:rgba(221,193,132,.25)!important;
+}
+#sheet-root .room-sheet .hs-room-premium #room-chat.hs-room-chat{
+  min-height:38px!important;max-height:66px!important;overflow-y:auto!important;padding:3px 5px!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{
+  position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;
+  transform:translateX(-50%)!important;width:min(100%,520px)!important;z-index:300!important;
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  background:rgba(5,13,8,.98)!important;border-top:1px solid rgba(221,193,132,.34)!important;
+  box-shadow:0 -8px 26px rgba(0,0,0,.42)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose{
+  display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;
+  align-items:center!important;min-height:48px!important;width:100%!important;
+  border:1px solid rgba(221,193,132,.65)!important;border-radius:28px!important;
+  background:rgba(8,14,10,.98)!important;padding:3px 7px!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose input{
+  display:block!important;width:100%!important;min-width:0!important;height:40px!important;
+  padding:0 8px!important;color:#fff!important;background:transparent!important;
+  font-size:15px!important;outline:none!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose input::placeholder{color:#d8d0bd!important;opacity:.9!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose button{
+  display:grid!important;place-items:center!important;width:36px!important;height:36px!important;
+  border-radius:50%!important;touch-action:manipulation!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{
+  height:42px!important;min-width:0!important;border-radius:11px!important;
+  touch-action:manipulation!important;
+}
+#sheet-root .room-sheet .hs-room-premium #voice-start{background:linear-gradient(145deg,#f0dcae,#bd9858)!important;color:#17130b!important}
+#sheet-root .room-sheet .hs-room-premium #voice-mute[aria-pressed="true"]{background:#69332d!important;color:#fff!important}
+#sheet-root .room-sheet .hs-room-premium #room-audio-mute[aria-pressed="true"]{background:#69332d!important;color:#fff!important}
+@media(max-width:390px){
+  #sheet-root .room-sheet .hs-room-premium{padding-inline:7px!important}
+  #sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats[data-layout="grid"]{grid-auto-rows:minmax(62px,auto)!important;gap:5px 2px!important}
+  #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring{width:45px!important;height:45px!important;min-width:45px!important;min-height:45px!important;flex-basis:45px!important}
+  #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar,
+  #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat .hs-seat-ring>.avatar-photo{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important}
+  #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{gap:4px!important}
+}
