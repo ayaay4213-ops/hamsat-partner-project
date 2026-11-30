@@ -156,7 +156,7 @@ async function loadAdminItemGifts(){
    const submit=form.querySelector('button[type="submit"]');
    const raw=String(form.elements.public_id.value||'').trim().toUpperCase();
    const digits=raw.replace(/^HAMSAT-/,'');
-   if(!/^\\d{1,18}$/.test(digits)||Number(digits)<1){message('أدخلي ID صحيحاً مثل HAMSAT-000007.',true);return;}
+   if(!/^\d{1,18}$/.test(digits)||Number(digits)<1){message('أدخلي ID صحيحاً مثل HAMSAT-000007.',true);return;}
    const itemId=form.elements.item_id.value;
    if(!itemId){message('اختاري العنصر الذي تريدين إهداءه.',true);return;}
    const item=(items||[]).find(x=>x.id===itemId);
