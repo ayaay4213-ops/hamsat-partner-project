@@ -1635,7 +1635,8 @@ async function shopScreen() {
       const image=it.image_url?'<img class="hs-vstore-product-image" src="'+esc(it.image_url)+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async">':'<div class="hs-vstore-art-fallback"><span>'+(category==='ride'?'🏎️':category==='bubble'?'💬':category==='wave'?'🎙️':category==='banner'?'✨':'👑')+'</span><small>HAMSAT</small></div>';
       return '<article class="hs-vstore-card '+(selected?'is-selected':'')+'" data-vproduct="'+esc(it.id)+'" role="button" tabindex="0" aria-pressed="'+selected+'">'
         +'<div class="hs-vstore-art">'+image+'<span class="hs-vstore-duration">'+esc(durationLabel(it))+'</span><button type="button" class="hs-vstore-play" data-vpreview="'+esc(it.id)+'" aria-label="معاينة '+esc(it.name)+'"><i data-lucide="play"></i></button></div>'
-        +'<div class="hs-vstore-card-copy"><strong>'+esc(it.name)+'</strong><small>'+esc(it.rarity||categoryLabels[category])+'</small><div class="hs-vstore-card-meta"><span>'+num(it.price||0)+' <b>✦</b></span>'+(isOwned?'<em>في الحقيبة</em>':'')+'</div></div></article>';
+        +'<div class="hs-vstore-card-copy"><strong>'+esc(it.name)+'</strong><small>'+esc(it.rarity||categoryLabels[category])+'</small><div class="hs-vstore-card-meta"><span>'+num(it.price||0)+' <b>✦</b></span>'+(isOwned?'<em>في الحقيبة</em>':'')+'</div></div>'
+        +(mode==='store'?'<div class="hs-vstore-card-actions"><button type="button" class="hs-vstore-card-buy" data-vbuy="'+esc(it.id)+'" '+(isOwned?'disabled':'')+'><i data-lucide="shopping-bag"></i>'+(isOwned?'في الحقيبة':'شراء')+'</button><button type="button" class="hs-vstore-card-gift" data-vsend="'+esc(it.id)+'"><i data-lucide="gift"></i>إرسال لشخص</button></div>':'')+'</article>';
     }).join(''):'<div class="hs-vstore-empty"><span>✧</span><strong>'+(mode==='bag'?'لا توجد مقتنيات في هذا القسم':'لا توجد عناصر في هذا القسم')+'</strong><small>'+(mode==='bag'?'ستظهر هنا العناصر التي اقتنيتها':'اختاري قسمًا آخر أو عودي لاحقًا للعناصر الجديدة')+'</small></div>';
     grid.querySelectorAll('.hs-vstore-product-image').forEach(img=>img.addEventListener('error',()=>{
       const art=img.closest('.hs-vstore-art');if(!art)return;
@@ -1647,6 +1648,21 @@ async function shopScreen() {
       card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
     });
     grid.querySelectorAll('[data-vpreview]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const item=source.find(x=>String(x.id)===String(btn.dataset.vpreview));if(item)openVirtualPreview(item);}));
+    grid.querySelectorAll('[data-vbuy]').forEach(btn=>btn.addEventListener('click',e=>{
+      e.stopPropagation();const item=items.find(x=>String(x.id)===String(btn.dataset.vbuy));if(!item)return;
+      selectedId=item.id;draw();const footerBuy=$('#vstore-buy');if(footerBuy)footerBuy.click();
+    }));
+    grid.querySelectorAll('[data-vsend]').forEach(btn=>btn.addEventListener('click',e=>{
+      e.stopPropagation();const item=items.find(x=>String(x.id)===String(btn.dataset.vsend));if(!item)return;
+      openSheet('<div class="hs-vstore-confirm" dir="rtl"><p class="hs-vstore-confirm-kicker">إرسال كهدية</p><h3>'+esc(item.name)+'</h3><div class="hs-vstore-confirm-row"><span>السعر</span><strong>'+num(item.price||0)+' ✦</strong></div><label class="hs-vstore-gift-label" for="vstore-gift-recipient">ID المستلم</label><input id="vstore-gift-recipient" class="field" dir="ltr" autocomplete="off" placeholder="HAMSAT-000000"><p class="hs-vstore-confirm-note">واجهة الإهداء جاهزة، لكن تنفيذ الخصم وإضافة الهدية يحتاج تفعيل خدمة آمنة على الخادم. لن يتم خصم أي رصيد الآن.</p><button type="button" class="hs-vstore-confirm-buy" id="vstore-gift-request">متابعة</button></div>',sheet=>{
+        const input=sheet.querySelector('#vstore-gift-recipient');
+        sheet.querySelector('#vstore-gift-request').onclick=()=>{
+          const recipientId=input.value.trim();
+          if(!/^HAMSAT-[0-9]{6,}$/i.test(recipientId)){toast('أدخلي ID همسات صحيحًا','error');input.focus();return;}
+          toast('تم إدخال ID. الإهداء الفعلي لم يُفعّل بعد، ولم يتم خصم أي عملات.','error');
+        };
+      });
+    }));
     refreshBalance();
     const selected=findSelected(),buy=$('#vstore-buy');
     if(buy){
