@@ -765,3 +765,36 @@
  #sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button svg{width:19px!important;height:19px!important}
  #sheet-root .room-sheet .hs-room-premium .hs-v2-avatar.hs-room-cover-tile{width:49px!important;height:49px!important;min-width:49px!important;flex-basis:49px!important}
 }
+
+
+/* HAMSAT OFFICIAL ROOM PALETTE — burgundy / near-black / warm gold.
+   Preserve room cover/background images selected by users. */
+#sheet-root .room-sheet .hs-room-premium{
+  color:#f4e9e5!important;
+  background:linear-gradient(155deg,#351827 0%,#21111b 54%,#120b11 100%)!important;
+  border-color:rgba(207,157,133,.34)!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{
+  background:linear-gradient(180deg,rgba(49,22,37,.97),rgba(20,11,17,.99))!important;
+  border-top:1px solid rgba(228,193,126,.25)!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-chat{
+  background:rgba(37,15,27,.48)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{
+  background:linear-gradient(145deg,#633047 0%,#351827 60%,#21111b 100%)!important;
+  color:#f4e9e5!important;
+  border-color:rgba(228,193,126,.32)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-send-gift{
+  background:linear-gradient(145deg,#f0d99f,#d2a765 58%,#a87842)!important;
+  color:#281820!important;border-color:#f4dca4!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-game-center-toggle{
+  background:linear-gradient(145deg,#71334e,#3b1a2b)!important;
+  color:#f7e8e8!important;border-color:rgba(228,193,126,.32)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-bomb-floating{
+  background:rgba(43,18,32,.90)!important;
+  border:1px solid rgba(228,193,126,.25)!important;
+}
