@@ -1573,7 +1573,7 @@ function showGiftCelebration(gift, quantity = 1, meta = {}) {
     const effect=GIFT_EFFECTS[String(item.id||'')]||'legendary';
     const animationUrl=safeGiftAssetUrl(item.animation_url||item.animationUrl);
     const imageUrl=safeGiftAssetUrl(item.image_url||item.imageUrl||item.image);
-    const isVideo=!!animationUrl&&/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(animationUrl);
+    const isVideo=!!animationUrl&&/\.(mp4|webm|mov)(?:[?#]|$)/i.test(animationUrl);
     const emoji=GIFT_EFFECT_EMOJI[effect]||'🎁';
     const visual=isVideo
       ? '<video class="hs-gift-object-media" src="'+esc(animationUrl)+'" autoplay muted playsinline loop preload="auto"></video>'
