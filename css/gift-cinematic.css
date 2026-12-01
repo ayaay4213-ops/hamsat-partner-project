@@ -136,3 +136,19 @@
   }
   #sheet-root .room-sheet .hs-room-gift-launch-label{font-size:9px!important}
 }
+
+
+/* Gift icon only: keep it inside its own toolbar slot, separate from audio. */
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift.hs-room-gift-launch{
+  display:grid!important;place-items:center!important;
+  width:38px!important;min-width:38px!important;max-width:38px!important;
+  height:38px!important;min-height:38px!important;flex:0 0 38px!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift.hs-room-gift-launch svg{
+  display:block!important;width:19px!important;height:19px!important;
+  flex:0 0 19px!important;margin:0!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift .hs-room-gift-launch-label{
+  display:none!important;
+}
