@@ -6,9 +6,11 @@ on:
       - 'build/**'
       - 'feature/**'
       - 'work/**'
+      - 'hamsat-official'
   pull_request:
     branches:
       - main
+      - hamsat-official
   workflow_dispatch:
 
 permissions:
@@ -34,6 +36,7 @@ jobs:
         run: |
           deno check supabase/functions/admin-user-directory/index.ts
           deno check supabase/functions/admin-user-moderate/index.ts
+          deno check supabase/functions/admin-room-moderation/index.ts
           deno check supabase/functions/livekit-kick/index.ts
           deno check supabase/functions/livekit-moderate/index.ts
           deno check supabase/functions/livekit-token/index.ts
