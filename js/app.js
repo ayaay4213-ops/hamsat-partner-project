@@ -1001,7 +1001,7 @@ async function openRoom(r) {
           recentRoomGiftEffects.set(groupKey,eventAt);
           if(recentRoomGiftEffects.size>40)recentRoomGiftEffects.clear();
         }
-        const gift=await getRoomGift(event.payload?.gift_id);
+        const gift=await getRoomGift(event.payload?.gift_id).catch(error=>{console.warn('Room gift asset lookup failed:',error);return null;});
         showGiftCelebration(gift||{id:event.payload?.gift_id,name:event.payload?.gift_name||'هدية',icon:'gift'},Number(event.payload?.quantity||1),{
           sender:event.actor?.displayName||'عضو',
           recipient:event.payload?.all_recipients?'كل الجالسين على المايك':event.target?.displayName||'عضو',
