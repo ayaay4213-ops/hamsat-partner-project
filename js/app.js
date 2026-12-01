@@ -771,7 +771,7 @@ async function openRoom(r) {
         <small class="hs-room-seat-invite-expiry">الدعوة صالحة لمدة 30 ثانية</small>
       </div>
     </div>
-    <button type="button" id="room-gift-backdrop" class="hs-room-panel-backdrop hidden" aria-label="إغلاق الهدايا"></button><div id="room-gift-panel" class="hs-gift-picker hidden"><div class="hs-gift-picker-head"><span class="hs-gift-picker-mark" aria-hidden="true">✦</span><button type="button" id="room-gift-close" aria-label="إغلاق">×</button></div><form id="room-gift-form" class="space-y-3"><div class="flex items-center justify-between gap-2"><label class="label">اختاري العضو</label><button type="button" id="room-gift-all" class="hs-gift-all" aria-label="كل المايكات" title="كل المايكات"><i data-lucide="users"></i></button></div><select name="recipient" class="field" aria-label="المستلم"></select><div id="room-gift-recipient-grid" class="hs-gift-recipient-grid" aria-label="اختيار مستلم الهدية"></div><input type="hidden" name="gift" value=""><div id="room-gift-categories" class="hs-room-gift-categories"><button type="button" data-gift-category="app" class="active">هدية التطبيق</button><button type="button" data-gift-category="event">هدية الحدث</button><button type="button" data-gift-category="lucky">الهدايا المحظوظة</button><button type="button" data-gift-category="special">هدية خاصة</button></div><div id="room-gift-grid" class="hs-gift-grid"></div><label class="label">الكمية</label><select name="quantity" class="field"><option value="1">×1</option><option value="10">×10</option><option value="99">×99</option></select><p id="room-gift-selection" class="hs-gift-selection">اختاري هدية للمتابعة</p><button type="submit" id="room-gift-submit" class="hs-gift-submit btn-gold w-full" aria-label="إرسال الهدية" title="إرسال الهدية" disabled><i data-lucide="send"></i><span>إرسال الهدية</span></button><div class="hs-gift-wallet-footer"><span><i data-lucide="wallet"></i><b id="room-gift-balance">—</b></span><a href="#/wallet" aria-label="شحن الرصيد" title="شحن الرصيد"><i data-lucide="plus-circle"></i></a></div></form></div>
+    <button type="button" id="room-gift-backdrop" class="hs-room-panel-backdrop hidden" aria-label="إغلاق الهدايا"></button><div id="room-gift-panel" class="hs-gift-picker hidden"><div class="hs-gift-picker-head"><span class="hs-gift-picker-mark" aria-hidden="true">✦</span><button type="button" id="room-gift-sound-toggle" class="hs-gift-sound-toggle" aria-label="كتم مؤثرات الهدايا" title="كتم مؤثرات الهدايا"><i data-lucide="volume-2"></i></button><button type="button" id="room-gift-close" aria-label="إغلاق">×</button></div><form id="room-gift-form" class="space-y-3"><div class="flex items-center justify-between gap-2"><label class="label">اختاري العضو</label><button type="button" id="room-gift-all" class="hs-gift-all" aria-label="كل المايكات" title="كل المايكات"><i data-lucide="users"></i></button></div><select name="recipient" class="field" aria-label="المستلم"></select><div id="room-gift-recipient-grid" class="hs-gift-recipient-grid" aria-label="اختيار مستلم الهدية"></div><input type="hidden" name="gift" value=""><div id="room-gift-categories" class="hs-room-gift-categories"><button type="button" data-gift-category="app" class="active">هدية التطبيق</button><button type="button" data-gift-category="event">هدية الحدث</button><button type="button" data-gift-category="lucky">الهدايا المحظوظة</button><button type="button" data-gift-category="special">هدية خاصة</button></div><div id="room-gift-grid" class="hs-gift-grid"></div><label class="label">الكمية</label><select name="quantity" class="field"><option value="1">×1</option><option value="10">×10</option><option value="99">×99</option></select><p id="room-gift-selection" class="hs-gift-selection">اختاري هدية للمتابعة</p><button type="submit" id="room-gift-submit" class="hs-gift-submit btn-gold w-full" aria-label="إرسال الهدية" title="إرسال الهدية" disabled><i data-lucide="send"></i><span>إرسال الهدية</span></button><div class="hs-gift-wallet-footer"><span><i data-lucide="wallet"></i><b id="room-gift-balance">—</b></span><a href="#/wallet" aria-label="شحن الرصيد" title="شحن الرصيد"><i data-lucide="plus-circle"></i></a></div></form></div>
     <button type="button" id="room-game-backdrop" class="hs-room-panel-backdrop hidden" aria-label="إغلاق مركز الألعاب"></button><div id="room-game-center" class="hs-room-game-center hidden" role="dialog" aria-label="مركز الألعاب"><div class="hs-room-panel-handle"></div><div class="hs-room-game-head"><div><span>H A M S A T</span><h3>🎮 GAME CENTER</h3></div><div class="hs-room-game-head-actions"><button type="button" id="room-game-page-link" aria-label="فتح صفحة الألعاب" title="فتح صفحة الألعاب">كل الألعاب <i data-lucide="arrow-up-left"></i></button><button type="button" id="room-game-close" aria-label="إغلاق">×</button></div></div><div class="hs-room-game-balance"><span>رصيدك <b id="room-game-balance">—</b> عملة</span><button type="button" id="room-game-balance-refresh" aria-label="تحديث الرصيد">↻</button></div><div class="hs-room-game-banners"><div class="hs-room-game-banner"><b>🏆 قاعة الشهرة</b><small>أبرز نجوم همسات</small></div><div class="hs-room-game-banner"><b>🤝 شريك الغرفة</b><small>العبوا معاً</small></div></div><div id="room-games-grid" class="hs-room-games-grid"><p class="text-xs opacity-70">جارٍ تحميل الألعاب...</p></div><div id="room-game-stage" class="hs-room-game-stage hidden"></div></div>
     <button type="button" id="room-bomb-backdrop" class="hs-room-panel-backdrop hidden" aria-label="إغلاق قنبلة الغرفة"></button><div id="room-bomb-panel" class="hs-room-bomb-panel hidden" role="dialog" aria-label="قنبلة الغرفة"><div class="hs-room-panel-handle"></div><div class="hs-room-bomb-head"><div><span>HAMSAT ROOM EVENT</span><h3>💣 قنبلة الغرفة</h3></div><button type="button" id="room-bomb-close" aria-label="إغلاق">×</button></div><p class="hs-room-bomb-description">كل هدية تُرسل داخل الغرفة تزيد تقدم القنبلة. عند اكتمال المستوى تُوزّع العملات تلقائياً على الموجودين، مع مكافآت إضافية لأعلى المساهمين.</p><div class="hs-room-bomb-status"><div><b id="room-bomb-panel-level">LV.1</b><span id="room-bomb-countdown">بانتظار أول هدية</span></div><strong id="room-bomb-panel-percent">0%</strong></div><div class="hs-room-bomb-track"><i id="room-bomb-panel-bar"></i></div><div id="room-bomb-levels" class="hs-room-bomb-levels"></div><div class="hs-room-bomb-top"><h4>🏆 أعلى المساهمين</h4><div id="room-bomb-top3"><p>لا توجد مساهمات بعد.</p></div></div></div>
     <section class="hs-v2-stage"><div class="hs-v2-stage-head"><div><span class="hs-v2-kicker">HAMSAT VOICE ROOM</span><h3>منصة المتحدثين</h3></div><span class="hs-room-seat-count" aria-label="عدد المقاعد">12</span></div><div class="hs-seat-live-timer"><span class="sr-only">وقت المايك</span><strong id="room-bomb-sit-time" data-started-at="">00:00</strong></div><div id="room-seats" class="hs-room-seats hs-v2-seats"></div></section>
@@ -987,11 +987,32 @@ async function openRoom(r) {
       burst.innerHTML='<span class="hs-burst-flash"></span>'+[1,2,3,4,5].map(n=>'<i class="hs-burst-bomb lv-'+n+'">💣</i>').join('')+'<b>BOOM!</b>';
       stage.appendChild(burst);window.setTimeout(()=>burst.remove(),2100);
     };
-    const animateRoomEvent=(event)=>{
+    const recentRoomGiftEffects=new Map();
+    const animateRoomEvent=async(event)=>{
       if(event.event_type==='emoji'){
         const seat=[...sheet.querySelectorAll('#room-seats .hs-room-seat[data-user-id]')].find(el=>el.dataset.userId===event.actor_id);
         if(seat){const effect=document.createElement('span');effect.className='hs-seat-emoji-effect';effect.textContent=event.payload?.emoji||'✨';seat.appendChild(effect);window.setTimeout(()=>effect.remove(),3600);}
-      } else if(event.event_type==='gift'){showGiftCelebration({name:event.payload?.gift_name||'هدية',icon:'gift'},Number(event.payload?.quantity||1));}else if(event.event_type==='bomb'){const completed=Number(event.payload?.level_completed||1);animateBombExplosion(completed);toast('💥 اكتمل انفجار المستوى '+completed+' وتم توزيع الجوائز!');}
+      } else if(event.event_type==='gift'){
+        if(event.payload?.all_recipients){
+          const groupKey=[event.actor_id,event.payload?.gift_id,event.payload?.quantity].join(':');
+          const eventAt=Date.parse(event.created_at)||Date.now();
+          const previous=recentRoomGiftEffects.get(groupKey);
+          if(previous&&eventAt-previous<2200)return;
+          recentRoomGiftEffects.set(groupKey,eventAt);
+          if(recentRoomGiftEffects.size>40)recentRoomGiftEffects.clear();
+        }
+        const gift=await getRoomGift(event.payload?.gift_id);
+        showGiftCelebration(gift||{id:event.payload?.gift_id,name:event.payload?.gift_name||'هدية',icon:'gift'},Number(event.payload?.quantity||1),{
+          sender:event.actor?.displayName||'عضو',
+          recipient:event.payload?.all_recipients?'كل الجالسين على المايك':event.target?.displayName||'عضو',
+          allRecipients:Boolean(event.payload?.all_recipients),
+          createdAt:event.created_at
+        });
+      }else if(event.event_type==='bomb'){
+        const completed=Number(event.payload?.level_completed||1);
+        animateBombExplosion(completed);
+        toast('💥 اكتمل انفجار المستوى '+completed+' وتم توزيع الجوائز!');
+      }
     };
     let roomJoinedAt=Date.now();
     const drawMessages=async()=>{
@@ -1009,7 +1030,7 @@ async function openRoom(r) {
         ticker.querySelector('span').textContent=tickerText;
         ticker.classList.toggle('is-live',Boolean(latest));
       }
-      if(roomEventsLoaded){events.forEach(event=>{if(!seenRoomEventIds.has(event.id)){seenRoomEventIds.add(event.id);animateRoomEvent(event);}});}
+      if(roomEventsLoaded){events.forEach(event=>{if(!seenRoomEventIds.has(event.id)){seenRoomEventIds.add(event.id);void animateRoomEvent(event);}});}
       else{events.forEach(event=>seenRoomEventIds.add(event.id));roomEventsLoaded=true;}
       const items=[];
       if(roomChatFilter==='all'||roomChatFilter==='chat'){messages.forEach(m=>items.push({at:m.createdAt,html:'<div class="hs-room-message '+(m.userId===state.profile?.uuid?'mine':'')+'">'+avatar({displayName:m.displayName,color:m.color,avatarUrl:m.avatarUrl,handle:m.handle,equippedProfileFrameId:m.equippedProfileFrameId,equippedProfileFrameUrl:m.equippedProfileFrameUrl},30)+'<div><b>'+esc(m.displayName)+'</b><p>'+esc(m.body)+'</p><small>'+timeAgo(m.createdAt)+'</small></div></div>'}));}
@@ -1316,6 +1337,9 @@ async function openRoom(r) {
 
     sheet.querySelector('#room-emoji-close')?.addEventListener('click',()=>{emojiPanel.classList.add('hidden');sheet.querySelector('#room-emoji-backdrop').classList.add('hidden');});sheet.querySelector('#room-emoji-backdrop')?.addEventListener('click',()=>{emojiPanel.classList.add('hidden');sheet.querySelector('#room-emoji-backdrop').classList.add('hidden');});
     const giftPanel=sheet.querySelector('#room-gift-panel'),giftForm=sheet.querySelector('#room-gift-form'),giftGrid=sheet.querySelector('#room-gift-grid'),giftSubmit=giftForm.querySelector('[type="submit"]'),giftBalanceLabel=sheet.querySelector('#room-gift-balance');
+    const giftSoundToggle=sheet.querySelector('#room-gift-sound-toggle');
+    const syncGiftSoundToggle=()=>{if(!giftSoundToggle)return;giftSoundToggle.innerHTML='<i data-lucide="'+(giftEffectsMuted?'volume-x':'volume-2')+'"></i>';giftSoundToggle.setAttribute('aria-label',giftEffectsMuted?'تشغيل مؤثرات الهدايا':'كتم مؤثرات الهدايا');giftSoundToggle.title=giftEffectsMuted?'تشغيل مؤثرات الهدايا':'كتم مؤثرات الهدايا';giftSoundToggle.setAttribute('aria-pressed',String(giftEffectsMuted));icons_();};
+    if(giftSoundToggle){syncGiftSoundToggle();giftSoundToggle.onclick=()=>{setGiftEffectsMuted(!giftEffectsMuted);syncGiftSoundToggle();toast(giftEffectsMuted?'تم كتم مؤثرات الهدايا فقط':'تم تشغيل مؤثرات الهدايا');};}
     let selectedGiftCategory='app',roomGiftRequestId=null;
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
     giftGrid.addEventListener('click',event=>{if(event.target.closest('[data-gift]'))roomGiftRequestId=null;});
@@ -1330,6 +1354,7 @@ async function openRoom(r) {
     giftGrid.addEventListener('click',event=>{const button=event.target.closest('.hs-gift-choice[data-gift]');if(!button)return;const chosen=state.gifts?.find(g=>String(g.id)===String(button.dataset.gift));if(!chosen){toast('تعذّر العثور على بيانات الهدية. أعيدي فتح نافذة الهدايا.','error');return;}giftForm.elements.gift.value=String(chosen.id);giftGrid.querySelectorAll('.hs-gift-choice').forEach(item=>{const active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));});roomGiftRequestId=null;refreshGiftEstimate();});
      const quickGift=sheet.querySelector('#room-send-gift-quick');if(quickGift)quickGift.onclick=()=>sheet.querySelector('#room-send-gift')?.click();
     sheet.querySelector('#room-send-gift').onclick=async()=>{
+      unlockGiftEffectAudio();
       try{
         const [{members},{seats},giftData,walletData]=await Promise.all([api.roomMembers(r.id),api.roomSeats(r.id),state.gifts?Promise.resolve({gifts:state.gifts}):api.gifts(),api.wallet()]);
         state.gifts=giftData.gifts;state.wallet=walletData.wallet;if(giftBalanceLabel)giftBalanceLabel.textContent='رصيدك الحالي: '+num(state.wallet.balance)+' عملة';
@@ -1478,22 +1503,102 @@ async function newRoomSheet() {
   });
 }
 
+const GIFT_EFFECTS={
+  rose:'rose',heart:'heart',coffee:'ember',star:'starburst',moon:'moon',golden_rose:'rose',
+  gem:'gem',moonlight:'galaxy',crown:'crown',royal_crown:'crown',rocket:'rocket',
+  diamond_heart:'heart',car:'car',royal_fireworks:'fireworks',castle:'castle',
+  golden_carriage:'carriage',fireworks:'fireworks',diamond_ring:'ring'
+};
+const GIFT_EFFECT_EMOJI={
+  rose:'🌹',heart:'💖',ember:'☕',starburst:'🌟',moon:'🌙',gem:'💎',galaxy:'🌌',
+  crown:'👑',rocket:'🚀',car:'🏎️',fireworks:'🎆',castle:'🏰',carriage:'🎠',ring:'💍'
+};
+let giftEffectsMuted=(()=>{try{return localStorage.getItem('hamsat-gift-effects-muted')==='1';}catch{return false;}})();
+let giftEffectAudioContext=null;
+function setGiftEffectsMuted(muted){
+  giftEffectsMuted=Boolean(muted);
+  try{localStorage.setItem('hamsat-gift-effects-muted',giftEffectsMuted?'1':'0');}catch{}
+}
+function unlockGiftEffectAudio(){
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)return;
+    if(!giftEffectAudioContext)giftEffectAudioContext=new AudioContextClass();
+    if(giftEffectAudioContext.state==='suspended')giftEffectAudioContext.resume().catch(()=>{});
+  }catch(error){console.warn('HAMSAT gift effects audio is unavailable:',error);}
+}
+function playGiftEffectSound(){
+  if(giftEffectsMuted)return;
+  unlockGiftEffectAudio();
+  const context=giftEffectAudioContext;
+  if(!context||context.state!=='running')return;
+  const start=context.currentTime;
+  [0,0.085,0.17].forEach((delay,index)=>{
+    const oscillator=context.createOscillator(),gain=context.createGain();
+    const base=[520,780,1040][index];
+    oscillator.type='sine';
+    oscillator.frequency.setValueAtTime(base,start+delay);
+    oscillator.frequency.exponentialRampToValueAtTime(base*1.38,start+delay+0.28);
+    gain.gain.setValueAtTime(0.0001,start+delay);
+    gain.gain.exponentialRampToValueAtTime(0.035,start+delay+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+delay+0.46);
+    oscillator.connect(gain);gain.connect(context.destination);
+    oscillator.start(start+delay);oscillator.stop(start+delay+0.48);
+  });
+}
+function safeGiftAssetUrl(value){
+  const url=String(value||'').trim();
+  return /^https?:\/\//i.test(url)?url:'';
+}
+let roomGiftCatalogPromise=null;
+async function getRoomGift(giftId){
+  if(!Array.isArray(state.gifts)||!state.gifts.length){
+    if(!roomGiftCatalogPromise){
+      roomGiftCatalogPromise=api.gifts().then(({gifts})=>{state.gifts=Array.isArray(gifts)?gifts:[];return state.gifts;}).finally(()=>{roomGiftCatalogPromise=null;});
+    }
+    await roomGiftCatalogPromise;
+  }
+  return (state.gifts||[]).find(item=>String(item.id)===String(giftId))||null;
+}
 const giftCelebrationQueue=[];
 let giftCelebrationActive=false;
-function showGiftCelebration(gift, quantity = 1) {
-  giftCelebrationQueue.push({gift,quantity});
+function showGiftCelebration(gift, quantity = 1, meta = {}) {
+  giftCelebrationQueue.push({gift,quantity,meta});
   if(giftCelebrationActive)return;
   const playNext=()=>{
     const next=giftCelebrationQueue.shift();
     if(!next){giftCelebrationActive=false;return;}
     giftCelebrationActive=true;
+    const item=next.gift||{};
+    const effect=GIFT_EFFECTS[String(item.id||'')]||'legendary';
+    const animationUrl=safeGiftAssetUrl(item.animation_url||item.animationUrl);
+    const imageUrl=safeGiftAssetUrl(item.image_url||item.imageUrl||item.image);
+    const isVideo=!!animationUrl&&/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(animationUrl);
+    const emoji=GIFT_EFFECT_EMOJI[effect]||'🎁';
+    const visual=isVideo
+      ? '<video class="hs-gift-object-media" src="'+esc(animationUrl)+'" autoplay muted playsinline loop preload="auto"></video>'
+      : animationUrl
+        ? '<img class="hs-gift-object-media" src="'+esc(animationUrl)+'" alt="" aria-hidden="true">'
+        : imageUrl
+          ? '<img class="hs-gift-object-media" src="'+esc(imageUrl)+'" alt="" aria-hidden="true">'
+          : '<span class="hs-gift-object-emoji">'+emoji+'</span>';
+    const particles=Array.from({length:14},(_,index)=>'<i class="hs-gift-particle" style="--particle:'+index+'"></i>').join('');
+    const sender=next.meta?.sender||'عضو';
+    const recipient=next.meta?.recipient||'عضو';
+    const caption=next.meta?.allRecipients?'إلى جميع الجالسين على المايك':sender+' أرسل هدية إلى '+recipient;
     const root=document.createElement('div');
-    root.className='gift-celebration';
+    root.className='gift-celebration hs-gift-cinematic-root';
     root.setAttribute('role','status');
-    root.innerHTML='<div class="gift-celebration-card"><span class="gift-celebration-spark">✦</span><div class="gift-celebration-icon"><i data-lucide="'+esc(next.gift?.icon||'gift')+'"></i></div><strong>'+esc(next.gift?.name||'هدية')+'</strong><small>'+(next.quantity>1?'× '+num(next.quantity):'هدية من القلب')+'</small><span class="gift-celebration-spark second">✧</span></div>';
-    document.body.appendChild(root);icons_();
+    root.innerHTML='<div class="hs-gift-cinematic-card" data-effect="'+effect+'"><span class="hs-gift-cinematic-kicker">HAMSAT · GIFT DROP</span><div class="hs-gift-cinematic-scene"><span class="hs-gift-cinematic-halo"></span><span class="hs-gift-cinematic-orbit"></span><div class="hs-gift-cinematic-particles">'+particles+'</div><div class="hs-gift-cinematic-object">'+visual+'</div></div><strong>'+esc(item.name||'هدية')+'</strong><small class="hs-gift-cinematic-caption">'+esc(caption)+'</small><span class="hs-gift-cinematic-quantity">'+(next.quantity>1?'× '+num(next.quantity):'هدية من القلب')+'</span></div>';
+    document.body.appendChild(root);
+    const elapsed=Math.max(0,Date.now()-(Date.parse(next.meta?.createdAt)||Date.now()));
+    const video=root.querySelector('video');
+    if(video){
+      video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=(elapsed/1000)%video.duration;video.play().catch(()=>{});},{once:true});
+    }
+    playGiftEffectSound();
     requestAnimationFrame(()=>root.classList.add('show'));
-    window.setTimeout(()=>{root.classList.remove('show');window.setTimeout(()=>{root.remove();giftCelebrationActive=false;playNext();},350);},2100);
+    window.setTimeout(()=>{root.classList.remove('show');window.setTimeout(()=>{video?.pause();root.remove();giftCelebrationActive=false;playNext();},420);},2550);
   };
   playNext();
 }
