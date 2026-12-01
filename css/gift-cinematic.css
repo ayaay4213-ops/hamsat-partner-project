@@ -102,3 +102,37 @@
 @media(prefers-reduced-motion:reduce){
   .hs-gift-cinematic-card,.hs-gift-cinematic-card *{animation:none!important;transition:none!important}
 }
+
+/* HAMSAT gift launcher visibility and touch target */
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift.hs-room-gift-launch{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:8!important;flex:0 0 auto!important;
+  align-items:center!important;justify-content:center!important;gap:5px!important;
+  width:auto!important;min-width:58px!important;max-width:none!important;
+  height:40px!important;min-height:40px!important;padding:0 8px!important;
+  overflow:visible!important;border-radius:13px!important;
+  background:linear-gradient(145deg,#f7e5ad,#c99b43)!important;
+  border:1px solid #fff0c2!important;color:#211807!important;
+  box-shadow:0 4px 14px rgba(201,155,67,.28)!important;
+}
+#sheet-root .room-sheet .hs-room-gift-launch svg{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:19px!important;height:19px!important;flex:0 0 19px!important;
+}
+#sheet-root .room-sheet .hs-room-gift-launch-label{
+  display:inline!important;visibility:visible!important;opacity:1!important;
+  color:#211807!important;font-size:10px!important;font-weight:900!important;
+  white-space:nowrap!important;line-height:1!important;
+}
+#sheet-root .room-sheet #room-gift-panel:not(.hidden){
+  display:block!important;visibility:visible!important;opacity:1!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-grid{
+  min-height:100px!important;
+}
+@media(max-width:380px){
+  #sheet-root .room-sheet .hs-room-tools-row #room-send-gift.hs-room-gift-launch{
+    min-width:52px!important;padding:0 6px!important;gap:3px!important;
+  }
+  #sheet-root .room-sheet .hs-room-gift-launch-label{font-size:9px!important}
+}
