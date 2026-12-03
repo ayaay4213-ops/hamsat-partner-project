@@ -1341,6 +1341,44 @@ async function openRoom(r) {
     const syncGiftSoundToggle=()=>{if(!giftSoundToggle)return;giftSoundToggle.innerHTML='<i data-lucide="'+(giftEffectsMuted?'volume-x':'volume-2')+'"></i>';giftSoundToggle.setAttribute('aria-label',giftEffectsMuted?'تشغيل مؤثرات الهدايا':'كتم مؤثرات الهدايا');giftSoundToggle.title=giftEffectsMuted?'تشغيل مؤثرات الهدايا':'كتم مؤثرات الهدايا';giftSoundToggle.setAttribute('aria-pressed',String(giftEffectsMuted));icons_();};
     if(giftSoundToggle){syncGiftSoundToggle();giftSoundToggle.onclick=()=>{setGiftEffectsMuted(!giftEffectsMuted);syncGiftSoundToggle();toast(giftEffectsMuted?'تم كتم مؤثرات الهدايا فقط':'تم تشغيل مؤثرات الهدايا');};}
     let selectedGiftCategory='app',roomGiftRequestId=null;
+    let roomGiftComboTimer=null;
+    const stopRoomGiftCombo=()=>{
+      if(roomGiftComboTimer){clearInterval(roomGiftComboTimer);roomGiftComboTimer=null;}
+      sheet.querySelector('.hs-room-gift-combo')?.remove();
+    };
+    const startRoomGiftCombo=(gift,recipientId,recipientName)=>{
+      stopRoomGiftCombo();
+      let comboCount=1,pending=false,deadline=Date.now()+3000;
+      const root=document.createElement('div');
+      root.className='hs-room-gift-combo';
+      root.innerHTML='<button type="button" class="hs-room-gift-combo-button" aria-label="إرسال الهدية مرة أخرى"><span class="hs-room-gift-combo-ring"><i data-lucide="gift"></i></span><b class="hs-room-gift-combo-count">1×</b><small>COMBO</small></button>';
+      sheet.appendChild(root);
+      const button=root.querySelector('button'),countLabel=root.querySelector('.hs-room-gift-combo-count');
+      const paint=()=>{
+        const remaining=Math.max(0,deadline-Date.now());
+        button.style.setProperty('--combo-progress',String(remaining/3000));
+        countLabel.textContent=num(comboCount)+'×';
+      };
+      paint();icons_();
+      roomGiftComboTimer=window.setInterval(()=>{
+        if(!root.isConnected){stopRoomGiftCombo();return;}
+        if(Date.now()>=deadline){stopRoomGiftCombo();return;}
+        paint();
+      },50);
+      button.onclick=async()=>{
+        if(pending||Date.now()>=deadline)return;
+        pending=true;button.disabled=true;
+        try{
+          const requestId=crypto.randomUUID();
+          if(recipientId==='__all__')await api.sendRoomGiftToAll(r.id,String(gift.id),1,requestId);
+          else await api.sendRoomGift(r.id,recipientId,String(gift.id),1,requestId);
+          state.wallet=(await api.wallet()).wallet;
+          if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';
+          comboCount+=1;deadline=Date.now()+3000;paint();
+        }catch(error){toast(error.message,'error');}
+        finally{pending=false;if(root.isConnected)button.disabled=false;}
+      };
+    };
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
     giftGrid.addEventListener('click',event=>{if(event.target.closest('[data-gift]'))roomGiftRequestId=null;});
     const refreshGiftEstimate=()=>{const gift=state.gifts?.find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){sheet.querySelector('#room-gift-selection').textContent='اختاري الهدية والمستلم للمتابعة';giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(giftForm.elements.recipient.selectedOptions[0]?.dataset.count||1):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);sheet.querySelector('#room-gift-selection').textContent=gift.name+' · '+num(qty)+' هدية · الإجمالي '+num(total)+' عملة';giftSubmit.disabled=!recipient||total>balance;icons_();};
@@ -1387,7 +1425,7 @@ async function openRoom(r) {
       }catch(e){toast(e.message,'error');}
     };
     sheet.querySelector('#room-gift-close').onclick=()=>{giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');};sheet.querySelector('#room-gift-backdrop').onclick=()=>{giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');};
-    giftForm.onsubmit=async e=>{e.preventDefault();const b=giftSubmit;if(!giftForm.elements.gift.value){toast('اختاري هدية أولاً');return;}const chosenId=String(giftForm.elements.gift.value),recipientId=giftForm.elements.recipient.value,gift=state.gifts?.find(g=>String(g.id)===chosenId);if(!gift){toast('اختاري هدية من الصور أولاً','error');return;}if(!recipientId){toast('اختاري مستلماً أولاً','error');return;}b.disabled=true;try{const v=Object.fromEntries(new FormData(giftForm)),quantity=Number(v.quantity||1);state.wallet=(await api.wallet()).wallet;const seatsNow=recipientId==='__all__'?(await api.roomSeats(r.id)).seats.filter(x=>x.user_id!==state.profile?.uuid).length:1,total=Number(gift.price||0)*quantity*seatsNow;if(total>Number(state.wallet?.balance||0))throw new Error('رصيدك الحالي غير كافٍ لهذه الهدية. رصيدك '+num(state.wallet?.balance||0)+' عملة.');if(recipientId==='__all__'&&!confirm('سيتم إرسال '+(gift.name||'الهدية')+' ×'+quantity+' إلى '+num(seatsNow)+' أعضاء. الإجمالي المتوقع: '+num(total)+' عملة. هل تريدين المتابعة؟'))return;if(!roomGiftRequestId)roomGiftRequestId=crypto.randomUUID();const recipientName=recipientId==='__all__'?'كل المايكات':members.find(m=>m.userId===recipientId)?.displayName||'العضو';const result=recipientId==='__all__'?await api.sendRoomGiftToAll(r.id,chosenId,quantity,roomGiftRequestId):await api.sendRoomGift(r.id,recipientId,chosenId,quantity,roomGiftRequestId);state.wallet=(await api.wallet()).wallet;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';roomGiftRequestId=null;giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('أرسلتِ '+num(quantity)+' × '+gift.name+' إلى '+recipientName+(result?.recipients_count?' · '+num(result.recipients_count)+' مستلم':''));api.sendRoomMessage(r.id,'🎁 '+(state.profile?.displayName||'عضو')+' أرسل '+num(quantity)+' × '+gift.name+' إلى '+recipientName).catch(error=>console.warn('Gift room notice could not be posted:',error));refreshGiftEstimate();}catch(err){toast(err.message,'error');}finally{b.disabled=false;}};
+    giftForm.onsubmit=async e=>{e.preventDefault();const b=giftSubmit;if(!giftForm.elements.gift.value){toast('اختاري هدية أولاً');return;}const chosenId=String(giftForm.elements.gift.value),recipientId=giftForm.elements.recipient.value,gift=state.gifts?.find(g=>String(g.id)===chosenId);if(!gift){toast('اختاري هدية من الصور أولاً','error');return;}if(!recipientId){toast('اختاري مستلماً أولاً','error');return;}b.disabled=true;try{const v=Object.fromEntries(new FormData(giftForm)),quantity=Number(v.quantity||1);state.wallet=(await api.wallet()).wallet;const seatsNow=recipientId==='__all__'?(await api.roomSeats(r.id)).seats.filter(x=>x.user_id!==state.profile?.uuid).length:1,total=Number(gift.price||0)*quantity*seatsNow;if(total>Number(state.wallet?.balance||0))throw new Error('رصيدك الحالي غير كافٍ لهذه الهدية. رصيدك '+num(state.wallet?.balance||0)+' عملة.');if(recipientId==='__all__'&&!confirm('سيتم إرسال '+(gift.name||'الهدية')+' ×'+quantity+' إلى '+num(seatsNow)+' أعضاء. الإجمالي المتوقع: '+num(total)+' عملة. هل تريدين المتابعة؟'))return;if(!roomGiftRequestId)roomGiftRequestId=crypto.randomUUID();const recipientName=recipientId==='__all__'?'كل المايكات':members.find(m=>m.userId===recipientId)?.displayName||'العضو';const result=recipientId==='__all__'?await api.sendRoomGiftToAll(r.id,chosenId,quantity,roomGiftRequestId):await api.sendRoomGift(r.id,recipientId,chosenId,quantity,roomGiftRequestId);state.wallet=(await api.wallet()).wallet;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';roomGiftRequestId=null;if(quantity===1)startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('أرسلتِ '+num(quantity)+' × '+gift.name+' إلى '+recipientName+(result?.recipients_count?' · '+num(result.recipients_count)+' مستلم':''));api.sendRoomMessage(r.id,'🎁 '+(state.profile?.displayName||'عضو')+' أرسل '+num(quantity)+' × '+gift.name+' إلى '+recipientName).catch(error=>console.warn('Gift room notice could not be posted:',error));refreshGiftEstimate();}catch(err){toast(err.message,'error');}finally{b.disabled=false;}};
     drawRoomBomb();
     const del=sheet.querySelector('#del-room');if(del)del.onclick=async()=>{if(!confirm('هل تريد حذف هذه الغرفة؟'))return;del.disabled=true;try{await api.deleteRoom(r.id);closeSheet();toast('تم حذف الغرفة');render();}catch(e){toast(e.message,'error');del.disabled=false;}};
   });
