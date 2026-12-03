@@ -101,10 +101,10 @@ as $$
 declare v_user uuid:=auth.uid(); v_changed integer:=0;
 begin
   if v_user is null then raise exception 'يجب تسجيل الدخول'; end if;
-  if p_scope not in ('me','all') then raise exception 'نطاق الحذف غير صالح'; end if;
+  if p_scope is null or p_scope not in ('me','all') then raise exception 'نطاق الحذف غير صالح'; end if;
   if p_scope='me' then
     update public.dm_messages m
-      set deleted_for=array(select distinct x from unnest(coalesce(m.deleted_for,'{}'::uuid[])||v_user) x)
+      set deleted_for=array(select distinct x from unnest(array_append(coalesce(m.deleted_for,'{}'::uuid[]),v_user)) as t(x))
       where m.id=p_message_id and exists(
         select 1 from public.dm_conversations c where c.id=m.conversation_id and (c.user_a=v_user or c.user_b=v_user)
       );
@@ -151,3 +151,6 @@ grant select on public.dm_messages to authenticated;
 grant insert(conversation_id,sender_id,body,message_type,media_path,media_type,media_size,voice_duration_ms)
   on public.dm_messages to authenticated;
 grant update(read_at) on public.dm_messages to authenticated;
+grant select,insert,update on public.dm_privacy_settings to authenticated;
+grant insert on public.dm_message_reports to authenticated;
+grant select,update on public.dm_message_reports to authenticated;
