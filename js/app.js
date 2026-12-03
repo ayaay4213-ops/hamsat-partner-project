@@ -2594,84 +2594,132 @@ async function activitiesScreen() {
 }
 
 async function momentsFeedScreen() {
-  screen.innerHTML = header('اللحظات') + `
+  const categories=[['all','الكل'],['entertainment','الترفيه'],['daily','الحياة اليومية'],['travel','السفر'],['music','الموسيقى'],['love','الحب'],['humor','الفكاهة'],['gaming','الألعاب'],['other','أخرى']];
+  const tabs=[['trending','رائج'],['latest','الأحدث'],['following','متابعة']];
+  screen.innerHTML=header('اللحظات','<a href="#/notifications" class="text-xs text-gold-300">الإشعارات</a>')+`
     <section class="hs-moments-feed-page">
-      <nav class="hs-moments-switch" aria-label="اللحظات">
-        <button type="button" id="hs-moments-view" class="active"><i data-lucide="images"></i> مشاهدة اللحظات</button>
-        <button type="button" id="hs-moments-create"><i data-lucide="plus-circle"></i> نشر لحظة</button>
-      </nav>
+      <nav class="hs-moments-tabs" aria-label="ترتيب اللحظات">${tabs.map(([id,label])=>'<button type="button" data-moment-tab="'+id+'" class="'+(id==='trending'?'active':'')+'">'+label+'</button>').join('')}</nav>
+      <div class="hs-moments-categories" aria-label="تصنيفات اللحظات">${categories.map(([id,label])=>'<button type="button" data-moment-category="'+id+'" class="'+(id==='all'?'active':'')+'">'+label+'</button>').join('')}</div>
       <section id="hs-moment-create-panel" class="hs-moment-create-panel hidden">
         <form id="hs-moment-create-form">
-          <label class="hs-moment-upload" for="hs-moment-image"><i data-lucide="image-plus"></i><span>اختاري صورة من هاتفك</span><input id="hs-moment-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-          <div id="hs-moment-image-preview" class="hs-moment-image-preview hidden"></div>
-          <textarea name="body" maxlength="1000" placeholder="اكتبي ما تريدين مشاركته..." rows="4"></textarea>
+          <label class="hs-moment-upload" for="hs-moment-media"><i data-lucide="image-plus"></i><span>أضيفي صورة أو فيديو</span><input id="hs-moment-media" name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden></label>
+          <div id="hs-moment-media-preview" class="hs-moment-image-preview hidden"></div>
+          <textarea name="body" maxlength="1000" placeholder="اكتبي ما تريدين مشاركته... أضيفي #هاشتاغ" rows="4"></textarea>
           <label class="hs-moment-location"><i data-lucide="map-pin"></i><input name="location" maxlength="120" placeholder="أضيفي المكان (اختياري)"></label>
+          <div class="hs-moment-form-options">
+            <label>من يستطيع المشاهدة<select name="visibility"><option value="public">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="private">أنا فقط</option></select></label>
+            <label>من يستطيع التعليق<select name="commentPolicy"><option value="everyone">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="disabled">إيقاف التعليقات</option></select></label>
+            <label>التصنيف<select name="category">${categories.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')}</select></label>
+          </div>
           <button type="submit" class="btn-gold w-full"><i data-lucide="send"></i> نشر اللحظة</button>
         </form>
       </section>
+      <button type="button" id="hs-moment-open-create" class="hs-moment-fab" aria-label="نشر لحظة"><i data-lucide="plus"></i></button>
       <div class="hs-moments-feed-list" id="hs-moments-feed-list"><div class="hs-moment-empty">جارٍ تحميل اللحظات…</div></div>
+      <div id="hs-moments-sentinel" class="hs-moments-sentinel" aria-hidden="true"></div>
     </section>`;
   icons_();
-  const host = $('#hs-moments-feed-list'), createPanel=$('#hs-moment-create-panel'), createForm=$('#hs-moment-create-form');
-  const viewButton=$('#hs-moments-view'),createButton=$('#hs-moments-create');
-  let feedItems = [], selectedImage=null, previewUrl=null;
-  const showView = (view) => {
-    const creating=view==='create';
-    createPanel.classList.toggle('hidden',!creating);
-    host.classList.toggle('hidden',creating);
-    viewButton.classList.toggle('active',!creating);createButton.classList.toggle('active',creating);
-  };
-  viewButton.onclick=()=>showView('feed');createButton.onclick=()=>showView('create');
-  createForm.elements.image.onchange=()=>{
-    const file=createForm.elements.image.files?.[0];if(!file)return;
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('اختاري صورة JPG أو PNG أو WEBP','error');createForm.elements.image.value='';return;}
-    if(file.size>5*1024*1024){toast('حجم الصورة يجب ألا يتجاوز 5 ميغابايت','error');createForm.elements.image.value='';return;}
-    selectedImage=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);
-    const preview=$('#hs-moment-image-preview');preview.classList.remove('hidden');preview.innerHTML='<img src="'+esc(previewUrl)+'" alt="معاينة الصورة"><button type="button" id="hs-moment-remove-image" aria-label="إزالة الصورة">×</button>';
-    $('#hs-moment-remove-image').onclick=()=>{selectedImage=null;createForm.elements.image.value='';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.classList.add('hidden');preview.innerHTML='';};
+  const host=$('#hs-moments-feed-list'),createPanel=$('#hs-moment-create-panel'),createForm=$('#hs-moment-create-form');
+  const mediaInput=createForm.elements.media,preview=$('#hs-moment-media-preview');
+  let currentTab='trending',currentCategory='all',feedItems=[],cursor=null,loadingFeed=false,hasMore=true,selectedMedia=null,previewUrl=null;
+  let viewObserver=null,feedObserver=null;const countedViews=new Set();
+  const closePreview=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;selectedMedia=null;preview.classList.add('hidden');preview.innerHTML='';mediaInput.value='';};
+  const showCreate=show=>{createPanel.classList.toggle('hidden',!show);$('#hs-moment-open-create').classList.toggle('hidden',show);if(show)createForm.elements.body.focus();};
+  $('#hs-moment-open-create').onclick=()=>showCreate(true);
+  mediaInput.onchange=()=>{
+    const file=mediaInput.files?.[0];if(!file)return;
+    const isVideo=file.type.startsWith('video/');
+    const allowed=isVideo?['video/mp4','video/webm','video/quicktime']:['image/jpeg','image/png','image/webp'];
+    if(!allowed.includes(file.type)){toast('صيغة الملف غير مدعومة','error');closePreview();return;}
+    const max=isVideo?50*1024*1024:5*1024*1024;
+    if(file.size>max){toast(isVideo?'حجم الفيديو يجب ألا يتجاوز 50 ميغابايت':'حجم الصورة يجب ألا يتجاوز 5 ميغابايت','error');closePreview();return;}
+    selectedMedia=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);preview.classList.remove('hidden');
+    preview.innerHTML=(isVideo?'<video src="'+esc(previewUrl)+'" controls muted playsinline></video>':'<img src="'+esc(previewUrl)+'" alt="معاينة الصورة">')+'<button type="button" id="hs-moment-remove-media" aria-label="إزالة الملف">×</button>';
+    $('#hs-moment-remove-media').onclick=closePreview;
   };
   createForm.onsubmit=async event=>{
-    event.preventDefault();const button=createForm.querySelector('button[type="submit"]'),body=createForm.elements.body.value.trim(),locationText=createForm.elements.location.value.trim();
-    if(!body&&!selectedImage){toast('أضيفي نصاً أو صورة قبل النشر','error');return;}
-    button.disabled=true;button.textContent='جارٍ نشر اللحظة...';
+    event.preventDefault();const button=createForm.querySelector('[type=submit]'),body=createForm.elements.body.value.trim(),locationText=createForm.elements.location.value.trim();
+    if(!body&&!selectedMedia){toast('أضيفي نصاً أو صورة أو فيديو قبل النشر','error');return;}
+    button.disabled=true;button.textContent='جارٍ رفع ونشر اللحظة...';
     try{
-      let imageUrl=null;if(selectedImage){const uploaded=await api.uploadMedia(selectedImage,'moments');imageUrl=uploaded.url;}
-      await api.createMoment(body,imageUrl,locationText);
-      createForm.reset();selectedImage=null;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;$('#hs-moment-image-preview').classList.add('hidden');$('#hs-moment-image-preview').innerHTML='';
-      toast('تم نشر لحظتك للجميع');showView('feed');await refresh();
+      let imageUrl=null,videoUrl=null;
+      if(selectedMedia){const uploaded=await api.uploadMedia(selectedMedia,'moments');if(uploaded.type==='video')videoUrl=uploaded.url;else imageUrl=uploaded.url;}
+      await api.createMoment(body,imageUrl,locationText,{videoUrl,visibility:createForm.elements.visibility.value,commentPolicy:createForm.elements.commentPolicy.value,category:createForm.elements.category.value});
+      createForm.reset();closePreview();showCreate(false);toast('تم نشر اللحظة');await refresh(true);
     }catch(error){toast(error.message||'تعذر نشر اللحظة','error');}
     finally{button.disabled=false;button.innerHTML='<i data-lucide="send"></i> نشر اللحظة';icons_();}
   };
-  const draw = () => {
-    if (!host) return;
-    host.innerHTML = feedItems.length ? feedItems.map(m => {
-      const p=m.profile||{};
-      return `<article class="hs-moment-card hs-moment-feed-card" data-moment-card="${esc(m.id)}">
-        <div class="hs-moment-feed-author">${avatar(p,40)}<div><b>${esc(p.displayName||'عضو')}</b><small>@${esc(p.handle||'')}</small></div></div>
-        ${m.image_url?'<img src="'+esc(m.image_url)+'" alt="صورة لحظة" loading="lazy">':''}
-        ${m.body?'<p>'+esc(m.body)+'</p>':''}
-        ${m.location?'<div class="hs-moment-location-label"><i data-lucide="map-pin"></i>'+esc(m.location)+'</div>':''}
-        <small>${dateAr(new Date(m.created_at).getTime())}</small>
-        <div class="hs-moment-social"><button type="button" data-moment-like="${esc(m.id)}" data-liked="${m.likedByMe?'true':'false'}">${m.likedByMe?'♥':'♡'} إعجاب · ${num(m.likesCount)}</button><span>التعليقات · ${num(m.comments.length)}</span></div>
-        <div class="hs-moment-comments">${m.comments.map(c=>'<p class="hs-moment-comment-person">'+avatar(c.profile,24)+'<span><b>'+esc(c.profile?.displayName||'عضو')+'</b> '+esc(c.body)+'</span></p>').join('')}</div>
-        <form data-moment-comment="${esc(m.id)}" class="hs-moment-comment-form"><input name="body" maxlength="500" placeholder="اكتبي تعليقاً…" required><button type="submit">إرسال</button></form>
-      </article>`;
-    }).join('') : '<div class="hs-moment-empty">لا توجد لحظات منشورة بعد.</div>';
-    host.querySelectorAll('[data-moment-like]').forEach(button=>button.onclick=async()=>{
-      button.disabled=true;try{await api.toggleMomentLike(button.dataset.momentLike,button.dataset.liked==='true');await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}
+  const renderText=text=>esc(text||'').replace(/#([\\w\\u0600-\\u06FF]+)/g,(match,tag)=>'<a class="hs-moment-hashtag" href="#/hashtag/'+encodeURIComponent(tag)+'">#'+tag+'</a>');
+  const openMomentOptions=moment=>{
+    const own=moment.user_id===state.account?.id;
+    const content=own?`<h3 class="text-lg font-bold mb-3">إدارة اللحظة</h3><form id="hs-moment-edit-form" class="space-y-3"><label class="label">النص<textarea class="field" name="body" rows="3" maxlength="1000">${esc(moment.body||'')}</textarea></label><label class="label">الخصوصية<select class="field" name="visibility"><option value="public">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="private">أنا فقط</option></select></label><label class="label">التعليقات<select class="field" name="commentPolicy"><option value="everyone">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="disabled">إيقاف</option></select></label><button class="btn-gold w-full" type="submit">حفظ التعديلات</button></form><button type="button" id="hs-moment-delete" class="btn-ghost w-full mt-2">حذف اللحظة</button>`:`<h3 class="text-lg font-bold mb-3">خيارات المنشور</h3><button type="button" id="hs-moment-mute" class="btn-ghost w-full mb-2">إخفاء منشورات هذا العضو</button><form id="hs-moment-report-form" class="space-y-2"><label class="label">الإبلاغ عن المنشور<select class="field" name="reason"><option value="spam">محتوى مزعج أو احتيالي</option><option value="harassment">إساءة أو مضايقة</option><option value="inappropriate">محتوى غير مناسب</option><option value="other">سبب آخر</option></select></label><textarea class="field" name="details" rows="2" maxlength="1000" placeholder="تفاصيل إضافية (اختياري)"></textarea><button class="btn-gold w-full" type="submit">إرسال البلاغ</button></form>`;
+    openSheet(content,sheet=>{
+      if(own){
+        const form=sheet.querySelector('#hs-moment-edit-form');form.elements.visibility.value=moment.visibility||'public';form.elements.commentPolicy.value=moment.comment_policy||'everyone';
+        form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api.updateMoment(moment.id,{body:form.elements.body.value,visibility:form.elements.visibility.value,comment_policy:form.elements.commentPolicy.value});closeSheet();toast('تم تعديل اللحظة');await refresh(true);}catch(err){toast(err.message,'error');b.disabled=false;}};
+        sheet.querySelector('#hs-moment-delete').onclick=async()=>{if(!confirm('هل تريدين حذف هذه اللحظة نهائياً؟'))return;try{await api.deleteMoment(moment.id);closeSheet();toast('تم حذف اللحظة');await refresh(true);}catch(err){toast(err.message,'error');}};
+      }else{
+        sheet.querySelector('#hs-moment-mute').onclick=async()=>{try{await api.muteMomentAuthor(moment.user_id);closeSheet();toast('تم إخفاء منشورات هذا العضو');await refresh(true);}catch(err){toast(err.message,'error');}};
+        sheet.querySelector('#hs-moment-report-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector('button');b.disabled=true;try{await api.reportMoment(moment.id,moment.user_id,form.elements.reason.value,form.elements.details.value);closeSheet();toast('تم إرسال البلاغ للإدارة');}catch(err){toast(err.message,'error');b.disabled=false;}};
+      }
     });
-    host.querySelectorAll('[data-moment-comment]').forEach(form=>form.onsubmit=async event=>{
-      event.preventDefault();const button=form.querySelector('button');button.disabled=true;
-      try{await api.addMomentComment(form.dataset.momentComment,form.elements.body.value);await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}
-    });
-    icons_();
   };
-  const refresh = async () => {
-    host.innerHTML='<div class="hs-moment-empty">جارٍ تحديث اللحظات…</div>';
-    try{const result=await api.momentsFeed();feedItems=result.moments||[];draw();}
-    catch(error){host.innerHTML='<div class="hs-moment-empty">تعذر تحميل اللحظات: '+esc(error.message)+'</div>';}
+  const draw=()=>{
+    if(!host)return;
+    host.innerHTML=feedItems.length?feedItems.map(m=>{
+      const p=m.profile||{},own=m.user_id===state.account?.id;
+      const visibilityLabels={public:'عام',followers:'المتابعون',friends:'الأصدقاء',private:'خاص'};
+      const video=m.video_url?'<div class="hs-moment-video-wrap"><video src="'+esc(m.video_url)+'" controls playsinline muted preload="metadata" data-moment-video="'+esc(m.id)+'"></video><button type="button" class="hs-moment-mute" data-video-mute="'+esc(m.id)+'">تشغيل الصوت</button></div>':'';
+      return '<article class="hs-moment-card hs-moment-feed-card" data-moment-card="'+esc(m.id)+'">'+
+        '<div class="hs-moment-feed-author">'+avatar(p,42)+'<div class="hs-moment-author-meta"><b>'+esc(p.displayName||'عضو')+'</b><small>@'+esc(p.handle||'')+' · '+dateAr(new Date(m.created_at).getTime())+(m.is_edited?' · معدّل':'')+'</small></div><button type="button" class="hs-moment-options" data-moment-options="'+esc(m.id)+'" aria-label="خيارات"><i data-lucide="more-horizontal"></i></button></div>'+
+        (m.body?'<p class="hs-moment-body">'+renderText(m.body)+'</p>':'')+
+        (m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="صورة لحظة" loading="lazy">':'')+video+
+        (m.location?'<div class="hs-moment-location-label"><i data-lucide="map-pin"></i>'+esc(m.location)+'</div>':'')+
+        '<div class="hs-moment-meta-row"><span>'+esc(visibilityLabels[m.visibility||'public'])+'</span><span><i data-lucide="eye"></i> '+num(m.view_count||0)+'</span></div>'+
+        '<div class="hs-moment-social"><button type="button" data-moment-like="'+esc(m.id)+'" data-liked="'+(m.likedByMe?'true':'false')+'">'+(m.likedByMe?'♥':'♡')+' '+num(m.likesCount)+'</button><span>التعليقات · '+num(m.comments.length)+'</span><button type="button" data-moment-bookmark="'+esc(m.id)+'" data-bookmarked="'+(m.bookmarkedByMe?'true':'false')+'">'+(m.bookmarkedByMe?'★ محفوظ':'☆ حفظ')+'</button></div>'+
+        '<div class="hs-moment-comments">'+m.comments.slice(-3).map(c=>'<p class="hs-moment-comment-person">'+avatar(c.profile,24)+'<span><b>'+esc(c.profile?.displayName||'عضو')+'</b> '+renderText(c.body)+'</span></p>').join('')+'</div>'+
+        ((m.comment_policy||'everyone')==='disabled'?'<p class="hs-moment-comment-locked">أوقف صاحب المنشور التعليقات.</p>':'<form data-moment-comment="'+esc(m.id)+'" class="hs-moment-comment-form"><input name="body" maxlength="500" placeholder="اكتبي تعليقاً…" required><button type="submit">إرسال</button></form>')+
+      '</article>';
+    }).join(''):'<div class="hs-moment-empty">لا توجد لحظات في هذا القسم بعد.</div>';
+    host.querySelectorAll('[data-moment-like]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api.toggleMomentLike(b.dataset.momentLike,b.dataset.liked==='true');await refresh(true);}catch(e){toast(e.message,'error');b.disabled=false;}});
+    host.querySelectorAll('[data-moment-bookmark]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{if(b.dataset.bookmarked==='true')await api.unbookmarkMoment(b.dataset.momentBookmark);else await api.bookmarkMoment(b.dataset.momentBookmark);await refresh(true);}catch(e){toast(e.message,'error');b.disabled=false;}});
+    host.querySelectorAll('[data-moment-comment]').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api.addMomentComment(form.dataset.momentComment,form.elements.body.value);await refresh(true);}catch(err){toast(err.message,'error');b.disabled=false;}});
+    host.querySelectorAll('[data-moment-options]').forEach(b=>b.onclick=()=>{const moment=feedItems.find(x=>String(x.id)===b.dataset.momentOptions);if(moment)openMomentOptions(moment);});
+    host.querySelectorAll('[data-video-mute]').forEach(b=>b.onclick=()=>{const video=host.querySelector('[data-moment-video="'+b.dataset.videoMute+'"]');if(!video)return;video.muted=!video.muted;b.textContent=video.muted?'تشغيل الصوت':'كتم الصوت';});
+    icons_();observeCards();
   };
-  await refresh();
+  const observeCards=()=>{
+    if(viewObserver)viewObserver.disconnect();
+    if(!('IntersectionObserver' in window))return;
+    viewObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      const id=entry.target.dataset.momentCard,video=entry.target.querySelector('video[data-moment-video]');
+      if(entry.intersectionRatio>=0.5&&!countedViews.has(id)){
+        const timer=window.setTimeout(()=>{if(entry.target.isConnected&&!countedViews.has(id)){countedViews.add(id);void api.recordMomentViews([id]).catch(err=>console.warn('Moment view tracking failed',err));}},2000);
+        entry.target.dataset.viewTimer=String(timer);
+      }else if(entry.target.dataset.viewTimer){clearTimeout(Number(entry.target.dataset.viewTimer));delete entry.target.dataset.viewTimer;}
+      if(video){if(entry.intersectionRatio>=0.7){video.muted=true;video.play().catch(()=>{});}else{video.pause();}}
+    }),{threshold:[0,0.5,0.7,1]});
+    host.querySelectorAll('[data-moment-card]').forEach(card=>viewObserver.observe(card));
+  };
+  const loadMore=async()=>{
+    if(loadingFeed||!hasMore)return;loadingFeed=true;
+    try{const result=await api.momentsFeed({tab:currentTab,category:currentCategory,cursor,limit:15});const incoming=result.moments||[];const seen=new Set(feedItems.map(x=>String(x.id)));feedItems=feedItems.concat(incoming.filter(x=>!seen.has(String(x.id))));cursor=result.nextCursor||null;hasMore=incoming.length>=15;draw();}
+    catch(error){toast('تعذر تحميل المزيد: '+error.message,'error');}
+    finally{loadingFeed=false;}
+  };
+  const refresh=async(reset=false)=>{
+    if(reset){feedItems=[];cursor=null;hasMore=true;countedViews.clear();}
+    if(loadingFeed)return;loadingFeed=true;host.innerHTML='<div class="hs-moment-empty">جارٍ تحميل اللحظات…</div>';
+    try{const result=await api.momentsFeed({tab:currentTab,category:currentCategory,cursor:null,limit:15});feedItems=result.moments||[];cursor=result.nextCursor||null;hasMore=feedItems.length>=15;draw();}
+    catch(error){host.innerHTML='<div class="hs-moment-empty">تعذر تحميل اللحظات: '+esc(error.message)+'</div><button type="button" id="hs-moments-retry" class="btn-ghost">إعادة المحاولة</button>';$('#hs-moments-retry').onclick=()=>refresh(true);}
+    finally{loadingFeed=false;}
+  };
+  screen.querySelectorAll('[data-moment-tab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.momentTab;screen.querySelectorAll('[data-moment-tab]').forEach(x=>x.classList.toggle('active',x===b));void refresh(true);});
+  screen.querySelectorAll('[data-moment-category]').forEach(b=>b.onclick=()=>{currentCategory=b.dataset.momentCategory;screen.querySelectorAll('[data-moment-category]').forEach(x=>x.classList.toggle('active',x===b));void refresh(true);});
+  const sentinel=$('#hs-moments-sentinel');
+  if('IntersectionObserver' in window&&sentinel){feedObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))void loadMore();},{rootMargin:'500px'});feedObserver.observe(sentinel);}
+  window.addEventListener('hashchange',()=>{if(viewObserver)viewObserver.disconnect();if(feedObserver)feedObserver.disconnect();if(previewUrl)URL.revokeObjectURL(previewUrl);},{once:true});
+  await refresh(true);
 }
 
 function dismissHamsatSplash() {
