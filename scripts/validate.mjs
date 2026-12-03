@@ -66,7 +66,7 @@ if (fs.existsSync(themeCssPath)) {
   for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
     if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
   }
-  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v2')) {
+  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v3')) {
     errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
   }
 }
@@ -586,7 +586,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v2','js/app.js?v=20261203-moments-feed-v1']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-inbox-contacts-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -680,7 +680,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v2','js/app.js?v=20261203-moments-feed-v1']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-inbox-contacts-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
@@ -688,6 +688,23 @@ if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
+
+
+const momentsAppPath = path.join(root, 'js/app.js');
+const momentsApiPath = path.join(root, 'js/api.js');
+if (fs.existsSync(momentsAppPath) && fs.existsSync(momentsApiPath)) {
+  const app = fs.readFileSync(momentsAppPath, 'utf8');
+  const api = fs.readFileSync(momentsApiPath, 'utf8');
+  for (const token of ['data-moment-mode="trending"', 'data-moment-mode="latest"', 'data-moment-mode="following"', 'data-moment-tag="#يوميات"', 'data-moment-comment=']) {
+    if (!app.includes(token)) errors.push(`Moments feed is missing expected control: ${token}`);
+  }
+  if (!api.includes("client().from('user_follows').select('followed_id')")) {
+    errors.push('Moments following feed must be backed by the signed-in member follow list');
+  }
+  for (const token of ['data-inbox-view="messages"', 'data-inbox-view="contacts"', 'hs-inbox-search-input']) {
+    if (!app.includes(token)) errors.push(`Private inbox is missing expected control: ${token}`);
+  }
+}
 
 const oneRoomMigrationPath = path.join(root, 'supabase/migrations/0060_one_room_per_member.sql');
 if (!fs.existsSync(oneRoomMigrationPath)) {
