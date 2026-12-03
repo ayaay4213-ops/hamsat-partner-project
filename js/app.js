@@ -2096,7 +2096,8 @@ function meScreen() {
 
  '<section class="hs-me-spin-banner" aria-label="عجلة الحظ والماس"><button type="button" id="me-spin-info" class="hs-me-spin-go">GO</button><div class="hs-me-wheel-art"><span class="hs-wheel-center">✦</span><i></i></div><div class="hs-me-cash"><small>LUCKY SPIN · DIAMONDS</small><b>عجلة الحظ والسحب</b><span>الماس: غير مفعّل حالياً</span><strong>السحب <em>غير متاح</em></strong><small>سيظهر الرصيد والحد بعد اعتماد نظام الماس</small></div><i data-lucide="sparkles" class="hs-spin-arrow"></i></section>'+
  '<section class="hs-me-quick-card"><div class="hs-me-section-heading"><div><small>HAMSAT SERVICES</small><h2>الخدمات والأدوات</h2></div><span>06</span></div><div class="hs-me-quick-grid">'+tiles.map((x,i)=>'<a href="'+x[2]+'" class="hs-me-service hs-me-service-'+i+'"><span class="hs-me-3d-icon hs-me-icon-'+x[3]+'" aria-hidden="true"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b></a>').join('')+'</div></section>'+
- '<section class="hs-me-settings-card"><div class="hs-me-section-heading"><div><small>ACCOUNT & SUPPORT</small><h2>الحساب والخدمات</h2></div><i data-lucide="sliders-horizontal"></i></div>'+rows.map(x=>'<a href="'+x[2]+'"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></a>').join('')+'<button id="me-logout"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#settings"></use></svg></span><b>تسجيل الخروج</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button></section><div class="hs-me-footer">H A M S A T <i>✦</i></div></main>';
+ '<a href="#/bookmarks" class="hs-me-saved-moments-link"><i data-lucide="bookmark"></i><span><b>اللحظات المحفوظة</b><small>المنشورات التي احتفظتِ بها للعودة إليها</small></span><i data-lucide="chevron-left"></i></a>'+
+  '<section class="hs-me-settings-card"><div class="hs-me-section-heading"><div><small>ACCOUNT & SUPPORT</small><h2>الحساب والخدمات</h2></div><i data-lucide="sliders-horizontal"></i></div>'+rows.map(x=>'<a href="'+x[2]+'"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></a>').join('')+'<button id="me-logout"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#settings"></use></svg></span><b>تسجيل الخروج</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button></section><div class="hs-me-footer">H A M S A T <i>✦</i></div></main>';
  icons_(); loadProfileStats(p.uuid,false); loadProfileRewards(p.uuid,p);
  const copy=$('[data-copy-public-id]');if(copy)copy.onclick=async()=>{const value=String(p.publicId||'');if(!value){toast('لا يوجد UID لنسخه','error');return;}try{await navigator.clipboard.writeText(value);toast('تم نسخ UID');}catch(_){const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();toast(copied?'تم نسخ UID':'تعذّر النسخ؛ حددي UID وانسخيه يدوياً',copied?'':'error');}};
  const openProfileEditor=()=>openSheet('<h2 class="text-lg font-bold mb-3">تعديل الملف الشخصي</h2>'+profileForm(p,false),sheet=>bindProfileForm(sheet,()=>{closeSheet();toast('تم حفظ الملف الشخصي');meScreen();}));$('#me-edit-profile').onclick=openProfileEditor;$('#me-edit-profile-action')?.addEventListener('click',openProfileEditor);
@@ -2549,6 +2550,8 @@ async function directMessageScreen(conversationId) {
     else if (route === 'inventory') inventoryScreen();
     else if (route === 'invite') await inviteScreen();
     else if (route === 'moments') await momentsFeedScreen();
+    else if (route === 'bookmarks') await bookmarksScreen();
+    else if (route === 'hashtag' && parts[1]) await hashtagScreen(decodeURIComponent(parts[1]));
     else if (route === 'activities') await activitiesScreen();
     else if (route === 'charisma') await charismaRankingScreen();
     else if (route === 'agency') await agencyScreen();
@@ -2722,6 +2725,23 @@ async function momentsFeedScreen() {
   await refresh(true);
 }
 
+async function bookmarksScreen(){
+  screen.innerHTML=header('اللحظات المحفوظة','<a href="#/me" class="text-xs text-gold-300">ملفي</a>')+'<section class="hs-moments-feed-page"><div id="hs-bookmarks-list" class="hs-moments-feed-list">'+loading()+'</div></section>';
+  icons_();const root=$('#hs-bookmarks-list');
+  try{
+    const {moments=[]}=await api.bookmarkedMoments();
+    root.innerHTML=moments.length?moments.map(m=>'<article class="hs-moment-card"><div class="hs-moment-feed-author">'+avatar(m.profile,38)+'<div class="hs-moment-author-meta"><b>'+esc(m.profile?.displayName||'عضو')+'</b><small>'+dateAr(new Date(m.created_at).getTime())+'</small></div></div>'+(m.body?'<p class="hs-moment-body">'+esc(m.body)+'</p>':'')+(m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="لحظة محفوظة">':'')+(m.video_url?'<video class="hs-moment-media" src="'+esc(m.video_url)+'" controls playsinline muted></video>':'')+'<button type="button" class="btn-ghost w-full mt-2" data-unbookmark="'+esc(m.id)+'">إزالة من المحفوظات</button></article>').join(''):'<div class="hs-moment-empty">لا توجد لحظات محفوظة بعد.</div>';
+    root.querySelectorAll('[data-unbookmark]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api.unbookmarkMoment(b.dataset.unbookmark);b.closest('article').remove();if(!root.querySelector('article'))root.innerHTML='<div class="hs-moment-empty">لا توجد لحظات محفوظة بعد.</div>';}catch(e){toast(e.message,'error');b.disabled=false;}});
+  }catch(e){root.innerHTML='<div class="hs-moment-empty">تعذر تحميل المحفوظات: '+esc(e.message)+'</div>';}
+}
+async function hashtagScreen(tag){
+  screen.innerHTML=header('#'+tag,'<a href="#/moments" class="text-xs text-gold-300">اللحظات</a>')+'<section class="hs-moments-feed-page"><div id="hs-hashtag-list" class="hs-moments-feed-list">'+loading()+'</div></section>';
+  icons_();const root=$('#hs-hashtag-list');
+  try{
+    const {moments=[]}=await api.hashtagMoments(tag);
+    root.innerHTML=moments.length?moments.map(m=>'<article class="hs-moment-card"><div class="hs-moment-feed-author">'+avatar(m.profile,38)+'<div class="hs-moment-author-meta"><b>'+esc(m.profile?.displayName||'عضو')+'</b><small>'+dateAr(new Date(m.created_at).getTime())+'</small></div></div>'+(m.body?'<p class="hs-moment-body">'+esc(m.body).replace(/#([\\w\\u0600-\\u06FF]+)/g,'<a class="hs-moment-hashtag" href="#/hashtag/'+encodeURIComponent('$1')+'">#$1</a>')+'</p>':'')+(m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="لحظة">':'')+(m.video_url?'<video class="hs-moment-media" src="'+esc(m.video_url)+'" controls playsinline muted></video>':'')+'</article>').join(''):'<div class="hs-moment-empty">لا توجد منشورات بهذا الهاشتاغ.</div>';
+  }catch(e){root.innerHTML='<div class="hs-moment-empty">تعذر تحميل الهاشتاغ: '+esc(e.message)+'</div>';}
+}
 function dismissHamsatSplash() {
   const splash = document.getElementById('hamsat-splash');
   if (!splash || splash.dataset.dismissed) return;
