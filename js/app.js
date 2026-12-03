@@ -2056,30 +2056,68 @@ async function notificationsScreen() {
 }
 
 async function inboxScreen() {
-  screen.innerHTML = header('الرسائل الخاصة', '<a href="#/friends" class="text-xs text-gold-300">اكتشاف الأعضاء</a>') + `
-    <div class="hs-inbox-page"><div class="hs-inbox-intro"><span>HAMSAT · PRIVATE</span><h2>مساحتك الخاصة للحديث</h2><p>محادثاتك تبقى بينك وبين الشخص الذي تراسلينه، بعيداً عن الغرف.</p></div><div id="inbox-list" class="hs-inbox-list">${loading()}</div></div>`;
+  screen.innerHTML=header('الرسائل الخاصة')+`
+    <div class="hs-inbox-page">
+      <div class="hs-inbox-intro"><span>HAMSAT · PRIVATE</span><h2>مساحتك الخاصة للحديث</h2><p>محادثاتك وجهات اتصالك في مكان واحد.</p></div>
+      <label class="hs-inbox-search"><i data-lucide="search"></i><input id="hs-inbox-search-input" type="search" placeholder="ابحثي في الرسائل وجهات الاتصال..." autocomplete="off"></label>
+      <nav class="hs-inbox-tabs" aria-label="الرسائل وجهات الاتصال">
+        <button type="button" data-inbox-view="messages" class="active">الرسائل</button>
+        <button type="button" data-inbox-view="contacts">جهات الاتصال</button>
+      </nav>
+      <div id="inbox-list" class="hs-inbox-list">${loading()}</div>
+    </div>`;
   icons_();
-  const root=$('#inbox-list');let loadingList=false;
+  const root=$('#inbox-list'),search=$('#hs-inbox-search-input');
+  let loadingList=false,view='messages',conversations=[],contacts=[];
+  const draw=()=>{
+    if(!root?.isConnected)return;
+    const term=String(search.value||'').trim().toLocaleLowerCase('ar');
+    if(view==='messages'){
+      const rows=conversations.filter(c=>[c.other?.displayName,c.other?.handle,c.lastMessage].some(v=>String(v||'').toLocaleLowerCase('ar').includes(term)));
+      root.innerHTML=rows.length?rows.map(c=>`
+        <a href="#/dm/${encodeURIComponent(c.id)}" class="hs-inbox-row">
+          ${avatar(c.other,52)}
+          <div class="min-w-0 flex-1"><div class="hs-inbox-name">${esc(c.other.displayName||c.other.handle)}</div><div class="hs-inbox-preview">${esc(c.lastMessage||'ابدئي المحادثة')}</div></div>
+          <div class="hs-inbox-trailing">${c.unread?`<span>${num(c.unread)}</span>`:''}<small>${timeAgo(new Date(c.updatedAt).getTime())}</small></div>
+        </a>`).join(''):emptyBox('message-circle',term?'لا توجد محادثات مطابقة':'لا توجد محادثات بعد','افتحي جهات الاتصال وابدئي محادثة خاصة.');
+    }else{
+      const rows=contacts.filter(p=>[p.displayName,p.handle,p.publicId].some(v=>String(v||'').toLocaleLowerCase('ar').includes(term)));
+      root.innerHTML=rows.length?rows.map(p=>`
+        <button type="button" class="hs-inbox-row hs-inbox-contact" data-contact-id="${esc(p.uuid)}">
+          ${avatar(p,48)}<span class="min-w-0 flex-1 text-right"><b class="hs-inbox-name">${esc(p.displayName||p.handle)}</b><small class="hs-inbox-preview" dir="ltr">@${esc(p.handle||'')}</small></span><i data-lucide="message-circle"></i>
+        </button>`).join(''):emptyBox('users',term?'لا توجد جهات اتصال مطابقة':'لا توجد جهات اتصال بعد','يمكنك إضافة الأصدقاء من صفحة اكتشاف الأعضاء.');
+      root.querySelectorAll('[data-contact-id]').forEach(button=>button.onclick=async()=>{
+        button.disabled=true;
+        try{const result=await api.startConversation(button.dataset.contactId);location.hash='#/dm/'+encodeURIComponent(result.conversationId);}
+        catch(error){toast(error.message,'error');button.disabled=false;}
+      });
+    }
+    icons_();
+  };
   const refresh=async()=>{
     if(loadingList||!root?.isConnected)return;loadingList=true;
     try{
-      const {conversations=[]}=await api.conversations();
-      if(!root.isConnected)return;
-      root.innerHTML=conversations.length?conversations.map(c=>`
-        <a href="#/dm/${encodeURIComponent(c.id)}" class="hs-inbox-row">
-          ${avatar(c.other,52)}
-          <div class="min-w-0 flex-1"><div class="hs-inbox-name">${esc(c.other.displayName||c.other.handle)}</div>
-          <div class="hs-inbox-preview">${esc(c.lastMessage||'ابدئي المحادثة')}</div></div>
-          <div class="hs-inbox-trailing">${c.unread?`<span>${num(c.unread)}</span>`:''}<small>${timeAgo(new Date(c.updatedAt).getTime())}</small></div>
-        </a>`).join(''):emptyBox('message-circle','لا توجد محادثات بعد','افتحي ملف أي عضو واضغطي «رسالة خاصة» لبدء محادثة لا يراها الآخرون.');
-      icons_();
-    }catch(e){if(root?.isConnected)root.innerHTML=emptyBox('wifi-off','تعذّر تحميل المحادثات',e.message);}
+      const result=await api.conversations();conversations=result.conversations||[];
+      if(view==='messages')draw();
+    }catch(error){if(root?.isConnected)root.innerHTML=emptyBox('wifi-off','تعذّر تحميل المحادثات',error.message);}
     finally{loadingList=false;}
   };
+  const loadContacts=async()=>{
+    root.innerHTML=loading();
+    try{const result=await api.friends();contacts=result.friends||[];draw();}
+    catch(error){root.innerHTML=emptyBox('wifi-off','تعذّر تحميل جهات الاتصال',error.message);}
+  };
+  root.closest('.hs-inbox-page').querySelectorAll('[data-inbox-view]').forEach(button=>button.onclick=async()=>{
+    view=button.dataset.inboxView;
+    root.closest('.hs-inbox-page').querySelectorAll('[data-inbox-view]').forEach(x=>x.classList.toggle('active',x===button));
+    if(view==='contacts'&&!contacts.length)await loadContacts();else draw();
+  });
+  search.oninput=draw;
   await refresh();
-  const channel=api.subscribeInbox(()=>refresh().catch(e=>console.warn('Inbox refresh:',e.message)));
+  const channel=api.subscribeInbox(()=>refresh().catch(error=>console.warn('Inbox refresh:',error.message)));
   window.addEventListener('hashchange',()=>api.unsubscribeRoomChannel(channel),{once:true});
 }
+
 async function directMessageScreen(conversationId) {
   let conversation=null;
   try { const list=await api.conversations(); conversation=list.conversations.find(c=>String(c.id)===String(conversationId))||null; } catch(e) { toast(e.message,'error'); }
