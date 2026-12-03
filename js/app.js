@@ -2518,12 +2518,15 @@ async function directMessageScreen(conversationId) {
   try { const list=await api.conversations(); conversation=list.conversations.find(c=>String(c.id)===String(conversationId))||null; } catch(e) { toast(e.message,'error'); }
   const person=conversation?.other;
   screen.innerHTML = header(person?.displayName || 'محادثة خاصة', '<a href="#/inbox" class="text-xs text-gold-300">كل الرسائل</a>') + `
-    <div class="hs-dm-page"><div class="hs-dm-person">${person?avatar(person,48):'<span class="hs-dm-avatar">✦</span>'}<div><b>${esc(person?.displayName||'محادثة خاصة')}</b><small>محادثة خاصة · خارج الغرف</small></div></div>
+    <div class="hs-dm-page"><div class="hs-dm-person">${person?avatar(person,48):'<span class="hs-dm-avatar">✦</span>'}<div><b>${esc(person?.displayName||'محادثة خاصة')}</b><small>محادثة خاصة · خارج الغرف</small></div><a id="dm-open-profile" href="#/u/${encodeURIComponent(person?.handle||'')}" aria-label="عرض الملف الشخصي"><i data-lucide="user-round"></i></a><button type="button" id="dm-block-user" aria-label="حظر المستخدم"><i data-lucide="shield-ban"></i></button></div>
       <div id="dm-messages" class="hs-dm-messages">${loading()}</div>
       <div id="dm-attachment-preview" class="hs-dm-attachment-preview hidden"></div><form id="dm-form" class="hs-dm-compose"><input name="body" maxlength="2000" placeholder="اكتبي رسالتك هنا..." autocomplete="off"><input id="dm-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="dm-attach" aria-label="إرفاق صورة"><i data-lucide="paperclip"></i></button><button type="button" id="dm-record" aria-label="اضغطي مطولاً لتسجيل رسالة صوتية"><i data-lucide="mic"></i></button><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form>
     </div>`;
   icons_();
   const root=$('#dm-messages'), form=$('#dm-form'),fileInput=$('#dm-file'),attachButton=$('#dm-attach'),recordButton=$('#dm-record'),attachmentPreview=$('#dm-attachment-preview');
+  const dmBlockButton=$('#dm-block-user');
+  if(dmBlockButton&&person?.publicId)dmBlockButton.onclick=async()=>{if(!confirm('هل تريدين حظر هذا المستخدم؟ ستتوقف الرسائل بينكما.'))return;dmBlockButton.disabled=true;try{await api.blockUser(person.publicId);toast('تم حظر المستخدم');location.hash='#/inbox';}catch(error){toast(error.message,'error');dmBlockButton.disabled=false;}};
+
   let drawing=false, drawQueued=false,selectedAttachment=null,attachmentDurationMs=null,attachmentPreviewUrl=null,mediaRecorder=null,recorderStream=null,recordingStartedAt=0,stopRecordingRequested=false,recordChunks=[];
   const clearAttachment=()=>{selectedAttachment=null;attachmentDurationMs=null;if(attachmentPreviewUrl)URL.revokeObjectURL(attachmentPreviewUrl);attachmentPreviewUrl=null;if(attachmentPreview){attachmentPreview.classList.add('hidden');attachmentPreview.innerHTML='';}if(fileInput)fileInput.value='';};
   const showAttachment=(file,isVoice=false)=>{
