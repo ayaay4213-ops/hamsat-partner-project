@@ -762,43 +762,55 @@ export const api = {
   },
   directMessages: async (conversationId) => {
     const user=await currentUser();
-    const { data, error } = await client().from('dm_messages').select('id,sender_id,body,created_at,read_at')
-      .eq('conversation_id', conversationId).order('created_at',{ascending:false}).limit(200);
+    const {data,error}=await client().from('dm_messages').select('*')
+      .eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(200);
     fail(error);
-    const senderIds=[...new Set((data||[]).map(m=>m.sender_id))];
+    const visible=(data||[]).filter(m=>!(m.deleted_for||[]).includes(user.id));
+    const senderIds=[...new Set(visible.map(m=>m.sender_id))];
     let byId={};
     if(senderIds.length){
       const people=await client().from('profiles').select(PROFILE_COLUMNS).in('id',senderIds);
-      if(people.error){
-        // Profile decoration must never prevent the actual private message body
-        // from rendering for a participant who is allowed to read the message.
-        console.warn('DM sender profiles could not be loaded; rendering messages without profile decoration.',people.error);
-      }else{
-        try{
-          const mapped=await mapProfilesWithFrames(people.data||[]);
-          byId=Object.fromEntries(mapped.map(p=>[p.uuid,p]));
-        }catch(profileError){
-          console.warn('DM sender profile decoration failed; rendering messages without it.',profileError);
-        }
-      }
+      if(people.error)console.warn('DM sender profiles unavailable:',people.error);
+      else{try{const mapped=await mapProfilesWithFrames(people.data||[]);byId=Object.fromEntries(mapped.map(p=>[p.uuid,p]));}catch(e){console.warn('DM sender profile mapping failed:',e);}}
     }
-    // Read receipts are secondary. A permission/realtime issue here must not
-    // turn a successful SELECT into an empty conversation for the recipient.
-    const { error: readError } = await client().from('dm_messages').update({read_at:new Date().toISOString()})
-      .eq('conversation_id',conversationId).neq('sender_id',user.id).is('read_at',null);
-    if(readError)console.warn('DM messages loaded, but read receipts could not be updated.',readError);
-    return { messages:(data||[]).slice().reverse().map(m=>({...m,profile:byId[m.sender_id]||null})) };
+    const messages=await Promise.all(visible.map(async m=>{
+      let mediaUrl=null;
+      if(m.media_path&&!m.is_deleted){
+        const signed=await client().storage.from('hamsat-private-dm').createSignedUrl(m.media_path,3600);
+        if(!signed.error)mediaUrl=signed.data?.signedUrl||null;
+        else console.warn('Private DM media URL unavailable:',signed.error);
+      }
+      return {...m,media_url:mediaUrl,profile:byId[m.sender_id]||null};
+    }));
+    return {messages:messages.reverse()};
   },
-  sendDirectMessage: async (conversationId, body) => {
-    const user = await currentUser(), text = String(body || '').trim();
-    if (!text || text.length > 2000) throw new Error('الرسالة يجب أن تكون من 1 إلى 2000 حرف');
-    const { data, error } = await client().from('dm_messages')
-      .insert({conversation_id:conversationId,sender_id:user.id,body:text})
-      .select('id,conversation_id,sender_id,body,created_at,read_at').single();
-    fail(error);
-    if (!data?.id) throw new Error('لم يتم تأكيد حفظ الرسالة؛ حاولي مرة أخرى.');
-    return { success:true, message:data };
+  uploadPrivateDMMedia: async (file,conversationId) => {
+    const user=await currentUser();if(!file)throw new Error('اختاري صورة أو تسجيلاً صوتياً أولاً.');
+    const {data:conversation,error:conversationError}=await client().from('dm_conversations').select('id,user_a,user_b').eq('id',conversationId).single();fail(conversationError);
+    if(!conversation||![conversation.user_a,conversation.user_b].includes(user.id))throw new Error('لا تملكين صلاحية رفع ملف لهذه المحادثة.');
+    const ext=(file.name?.split('.').pop()||'').toLowerCase(),mime=(file.type||'').toLowerCase();
+    const types={'jpg':['image/jpeg','image'],'jpeg':['image/jpeg','image'],'png':['image/png','image'],'webp':['image/webp','image'],'m4a':['audio/mp4','voice'],'aac':['audio/aac','voice'],'ogg':['audio/ogg','voice'],'webm':['audio/webm','voice'],'mp3':['audio/mpeg','voice'],'wav':['audio/wav','voice']};
+    const spec=types[ext];if(!spec||spec[0]!==mime)throw new Error('الصيغة غير مدعومة. استخدمي JPG أو PNG أو WEBP أو M4A أو AAC أو OGG أو WEBM.');
+    if(file.size>25*1024*1024)throw new Error('حجم الملف يجب ألا يتجاوز 25 ميغابايت.');
+    const path=user.id+'/'+conversationId+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    const {data,error}=await client().storage.from('hamsat-private-dm').upload(path,file,{upsert:false,contentType:mime});fail(error);
+    const signed=await client().storage.from('hamsat-private-dm').createSignedUrl(data.path,3600);fail(signed.error);
+    return {path:data.path,url:signed.data.signedUrl,type:spec[1],mime,size:file.size};
   },
+  sendDirectMessage: async (conversationId,body,attachment=null) => {
+    const user=await currentUser(),text=String(body||'').trim();
+    if(!text&&!attachment)throw new Error('اكتبي رسالة أو أرفقي ملفاً.');
+    if(text.length>2000)throw new Error('الرسالة يجب ألا تتجاوز 2000 حرف.');
+    const payload={conversation_id:conversationId,sender_id:user.id,body:text|| (attachment?.type==='image'?'صورة':'رسالة صوتية')};
+    if(attachment){payload.message_type=attachment.type;payload.media_path=attachment.path;payload.media_type=attachment.mime;payload.media_size=attachment.size;if(attachment.durationMs)payload.voice_duration_ms=attachment.durationMs;}
+    const {data,error}=await client().from('dm_messages').insert(payload).select('*').single();
+    fail(error);if(!data?.id)throw new Error('لم يتم تأكيد حفظ الرسالة؛ حاولي مرة أخرى.');
+    return {success:true,message:data};
+  },
+  deleteDirectMessage: async (messageId,scope='me') => {const {data,error}=await client().rpc('hamsat_delete_dm_message',{p_message_id:messageId,p_scope:scope});fail(error);return data;},
+  reportDirectMessage: async (messageId,reportedUserId,reason,details='') => {const user=await currentUser();const {error}=await client().from('dm_message_reports').insert({message_id:messageId,reporter_id:user.id,reported_user_id:reportedUserId,reason,details:String(details||'').slice(0,1000)});fail(error);},
+  dmPrivacySettings: async () => {const user=await currentUser();const {data,error}=await client().from('dm_privacy_settings').select('*').eq('user_id',user.id).maybeSingle();fail(error);return data||{user_id:user.id,who_can_message:'everyone',show_online:true,read_receipts:true};},
+  saveDmPrivacySettings: async (settings={}) => {const user=await currentUser();const payload={user_id:user.id,who_can_message:settings.who_can_message||'everyone',show_online:settings.show_online!==false,read_receipts:settings.read_receipts!==false,updated_at:new Date().toISOString()};const {data,error}=await client().from('dm_privacy_settings').upsert(payload,{onConflict:'user_id'}).select('*').single();fail(error);return data;},
   subscribeDirectMessages: (conversationId, callback, onStatus) => client().channel('dm-' + conversationId)
     .on('postgres_changes',{event:'*',schema:'public',table:'dm_messages',filter:'conversation_id=eq.'+conversationId},callback)
     .subscribe((status,error)=>{if(status!=='SUBSCRIBED')console.warn('Direct-message realtime status:',status,error||'');if(onStatus)onStatus(status,error);}),
