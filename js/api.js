@@ -280,6 +280,7 @@ export const api = {
   createMoment: async (body,imageUrl=null,location=null,options={}) => {
     const user=await currentUser(),text=String(body||'').trim(),place=String(location||'').trim().slice(0,120);
     if(!text&&!imageUrl&&!options.videoUrl)throw new Error('أضيفي نصاً أو صورة أو فيديو قبل النشر.');
+    if(text.length>500)throw new Error('نص اللحظة يجب ألا يتجاوز 500 حرف.');
     const payload={user_id:user.id,body:text,image_url:imageUrl,location:place||null};
     if(options.videoUrl)payload.video_url=options.videoUrl;
     if(options.visibility)payload.visibility=options.visibility;
@@ -294,6 +295,7 @@ export const api = {
   },
   updateMoment: async (momentId,changes={}) => {
     const user=await currentUser(),payload={updated_at:new Date().toISOString(),is_edited:true};
+    if(Object.prototype.hasOwnProperty.call(changes,'body')&&String(changes.body||'').length>500)throw new Error('نص اللحظة يجب ألا يتجاوز 500 حرف.');
     for(const key of ['body','visibility','comment_policy','category'])if(Object.prototype.hasOwnProperty.call(changes,key))payload[key]=changes[key];
     const {data,error}=await client().from('moments').update(payload).eq('id',momentId).eq('user_id',user.id).select('*').single();fail(error);return data;
   },
