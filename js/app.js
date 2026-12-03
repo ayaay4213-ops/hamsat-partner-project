@@ -666,7 +666,7 @@ function roomCard(r,rank=0) {
   const cover=r.coverUrl?`background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.08)),url('${esc(r.coverUrl)}');background-size:cover;background-position:center`:'';
   const count=Number(r.memberCount||0);
   const topic=String(r.topic||'').trim();
-  const roomType=/دردشة|chat/i.test(topic)?'دردشة':'حفلة';
+  const roomType=/دردشة|chat/i.test(topic)?'دردشة':/حفلة|party/i.test(topic)?'حفلة':(topic||'غرفة');
   const ownerAvatar=r.ownerAvatarUrl?'<img class="hs-party-room-speaker" src="'+esc(r.ownerAvatarUrl)+'" alt="" loading="lazy">':'<span class="hs-party-room-speaker hs-party-room-speaker-fallback">'+esc((r.ownerName||'ع').slice(0,1))+'</span>';
   return `<button data-room="${esc(r.id)}" class="hs-party-room-card" type="button" aria-label="دخول غرفة ${esc(r.title)}">
     <div class="hs-party-room-cover" style="${cover}" aria-hidden="true">
