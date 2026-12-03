@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-review-v1']) {
+  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-nav-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -734,7 +734,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-review-v1']) {
+  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-nav-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
@@ -778,9 +778,9 @@ if (fs.existsSync(integratedCssPath)) {
 }
 if (fs.existsSync(integratedHtmlPath)) {
   const htmlSource = fs.readFileSync(integratedHtmlPath, 'utf8');
-  const bottomTabs = [...htmlSource.matchAll(/data-tab="(party|discover|messages|me)"/g)].map(match => match[1]);
-  if (bottomTabs.join(',') !== 'party,discover,messages,me' || !htmlSource.includes('grid grid-cols-4 pb-safe')) {
-    errors.push('Bottom navigation must preserve the approved four tabs: party, discover, messages, and me');
+  const bottomTabs = [...htmlSource.matchAll(/data-tab="(home|moments|discover|messages|me)"/g)].map(match => match[1]);
+  if (bottomTabs.join(',') !== 'home,moments,discover,messages,me' || !htmlSource.includes('grid grid-cols-5 pb-safe')) {
+    errors.push('Bottom navigation must keep Home first, Moments second, and Me last');
   }
 }
 const roomHistoryMigrationPath = path.join(root, 'supabase/migrations/20261120204747_0061_room_chat_history_since_join.sql');
