@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-hamsat-final-v2','js/app.js?v=20261203-hamsat-final-v12']) {
+  for (const token of ['css/styles.css?v=20261203-hamsat-final-v3','js/app.js?v=20261203-hamsat-final-v12']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -734,7 +734,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-hamsat-final-v2','js/app.js?v=20261203-hamsat-final-v12']) {
+  for (const token of ['css/styles.css?v=20261203-hamsat-final-v3','js/app.js?v=20261203-hamsat-final-v12']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
