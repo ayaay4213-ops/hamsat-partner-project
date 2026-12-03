@@ -2500,7 +2500,7 @@ async function directMessageScreen(conversationId) {
   screen.innerHTML = header(person?.displayName || 'محادثة خاصة', '<a href="#/inbox" class="text-xs text-gold-300">كل الرسائل</a>') + `
     <div class="hs-dm-page"><div class="hs-dm-person">${person?avatar(person,48):'<span class="hs-dm-avatar">✦</span>'}<div><b>${esc(person?.displayName||'محادثة خاصة')}</b><small>محادثة خاصة · خارج الغرف</small></div></div>
       <div id="dm-messages" class="hs-dm-messages">${loading()}</div>
-      <form id="dm-form" class="hs-dm-compose"><input name="body" maxlength="2000" placeholder="اكتبي رسالتك هنا..." autocomplete="off" required><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form>
+      <div id="dm-attachment-preview" class="hs-dm-attachment-preview hidden"></div><form id="dm-form" class="hs-dm-compose"><input name="body" maxlength="2000" placeholder="اكتبي رسالتك هنا..." autocomplete="off"><input id="dm-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="dm-attach" aria-label="إرفاق صورة"><i data-lucide="paperclip"></i></button><button type="button" id="dm-record" aria-label="اضغطي مطولاً لتسجيل رسالة صوتية"><i data-lucide="mic"></i></button><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form>
     </div>`;
   icons_();
   const root=$('#dm-messages'), form=$('#dm-form');
@@ -2512,7 +2512,11 @@ async function directMessageScreen(conversationId) {
     try{
       const {messages=[]}=await api.directMessages(conversationId);
       if(!root.isConnected)return;
-      root.innerHTML=messages.map(m=>{const mine=m.sender_id===state.account.id,person=m.profile||(mine?state.profile:conversation?.other);return `<div class="hs-dm-line ${mine?'mine':'theirs'}">${avatar(person,30)}<div class="hs-dm-bubble">${esc(m.body)}<small>${timeAgo(new Date(m.created_at).getTime())}${mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):''}</small></div></div>`;}).join('')||'<div class="hs-dm-empty"><span>✧</span><b>أول رسالة بينكما</b><small>ابدئي الحديث، وستظهر الردود هنا مباشرة.</small></div>';
+      root.innerHTML=messages.map(m=>{
+        const mine=m.sender_id===state.account.id,person=m.profile||(mine?state.profile:conversation?.other);
+        let content=m.is_deleted?'<span class="hs-dm-deleted">تم حذف هذه الرسالة</span>':m.message_type==='image'&&m.media_url?'<img class="hs-dm-image" src="'+esc(m.media_url)+'" alt="صورة مرفقة" loading="lazy">':m.message_type==='voice'&&m.media_url?'<audio class="hs-dm-audio" src="'+esc(m.media_url)+'" controls preload="metadata"></audio>':esc(m.body);
+        return '<div class="hs-dm-line '+(mine?'mine':'theirs')+'">'+avatar(person,30)+'<div class="hs-dm-bubble">'+content+'<small>'+timeAgo(new Date(m.created_at).getTime())+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</small><button type="button" class="hs-dm-message-options" data-dm-options="'+esc(m.id)+'" aria-label="خيارات الرسالة">⋯</button></div></div>';
+      }).join('')||'<div class="hs-dm-empty"><span>✧</span><b>أول رسالة بينكما</b><small>ابدئي الحديث، وستظهر الردود هنا مباشرة.</small></div>';
       root.scrollTop=root.scrollHeight;
     }finally{
       drawing=false;
