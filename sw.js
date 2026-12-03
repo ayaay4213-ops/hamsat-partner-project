@@ -1,15 +1,14 @@
 /* HAMSAT PWA shell worker — versioned cache, never caches authenticated API responses. */
-const CACHE_NAME = 'hamsat-shell-v34';
+const CACHE_NAME = 'hamsat-shell-v35';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=20261203-hamsat-final-v3',
+  './css/styles.css?v=20261203-hamsat-final-v4',
+  './css/manager-frame-animation.css?v=20261203-hamsat-final-me-v3',
+  './css/gift-cinematic.css?v=20261203-hamsat-final-gift-v3',
   './css/room-premium.css?v=20261203-hamsat-final-room-v2',
-  './css/manager-frame-animation.css?v=20261203-hamsat-final-me-v2',
-  './css/gift-cinematic.css?v=20261203-hamsat-final-gift-v2',
-  './css/room-premium.css?v=20261203-hamsat-final-room-v2',
-  './js/app.js?v=20261203-hamsat-final-v12',
+  './js/app.js?v=20261203-hamsat-final-v13',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
@@ -42,7 +41,7 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: 'no-store' });
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
           cache.put('./index.html', response.clone()).catch(() => {});
@@ -58,9 +57,9 @@ self.addEventListener('fetch', event => {
   if (['script', 'style', 'image', 'font'].includes(request.destination)) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
-      if (cached) return cached;
       try {
-        const response = await fetch(request);
+        // Online-first prevents a previously installed PWA from pinning old UI assets.
+        const response = await fetch(request, { cache: 'no-store' });
         if (response && response.ok && response.type === 'basic' && !response.headers.has('set-cookie')) {
           const cache = await caches.open(CACHE_NAME);
           cache.put(request, response.clone()).catch(() => {});

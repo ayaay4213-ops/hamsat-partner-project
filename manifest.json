@@ -12,8 +12,8 @@
   "description": "همسات — تطبيق اجتماعي عربي للغرف الصوتية والتواصل",
   "start_url": "./",
   "scope": "./",
-  "background_color": "#220833",
-  "theme_color": "#220833",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
   "icons": [
     {
       "src": "icon.svg",

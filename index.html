@@ -21,7 +21,7 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
 <script src="https://builder.puter.com/runtime.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#fbfaf7">
+<meta name="theme-color" content="#08090c">
 <meta name="description" content="HAMSAT — تطبيق اجتماعي عربي للغرف الصوتية والتواصل">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HAMSAT">
@@ -47,10 +47,10 @@ tailwind.config = { theme: { extend: {
   }
 }}};
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261203-hamsat-final-v3">
-<link rel="stylesheet" href="css/room-premium.css?v=20261203-hamsat-final-room-v2">
-<link rel="stylesheet" href="css/manager-frame-animation.css?v=20261203-hamsat-final-me-v2">
-<link rel="stylesheet" href="css/gift-cinematic.css?v=20261203-hamsat-final-gift-v2">
+<link rel="stylesheet" href="css/styles.css?v=20261203-hamsat-final-v4">
+<link rel="stylesheet" href="css/room-premium.css?v=20261203-hamsat-final-room-v3">
+<link rel="stylesheet" href="css/manager-frame-animation.css?v=20261203-hamsat-final-me-v3">
+<link rel="stylesheet" href="css/gift-cinematic.css?v=20261203-hamsat-final-gift-v3">
 <script src="https://js.puter.com/v2/"></script>
     <!-- puter-pwa: generated, do not edit -->
     <link rel="manifest" href="manifest.json">
@@ -64,7 +64,8 @@ tailwind.config = { theme: { extend: {
       // HAMSAT_PWA_SW_REGISTRATION — scoped to this app only.
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { scope: './' })
+          navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+            .then(registration => registration.update().catch(error => console.warn('HAMSAT service worker update check failed:', error)))
             .catch(error => console.warn('HAMSAT offline shell registration failed:', error));
         }, { once: true });
       }
@@ -138,7 +139,7 @@ tailwind.config = { theme: { extend: {
       })();
     </script>
   </div>
-  <script type="module" src="js/app.js?v=20261203-hamsat-final-v12"></script>
+  <script type="module" src="js/app.js?v=20261203-hamsat-final-v13"></script>
   <!-- Preview safety net: keeps the existing app files intact and shows a local preview
        when TrebEdit's file preview cannot load JavaScript modules or Puter. -->
   <script>
