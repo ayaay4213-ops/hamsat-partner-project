@@ -571,7 +571,7 @@ async function homeScreen(params = new URLSearchParams()) {
           <button type="button" id="party-search" class="hs-party-action" aria-label="البحث عن غرفة أو عضو" title="بحث"><i data-lucide="search"></i></button>
         </div>
         <nav class="hs-party-top-tabs" aria-label="التنقل الرئيسي">
-          <a href="#/me">أنا</a><a href="#/home" class="active" aria-current="page">حفلة</a><a href="#/activities">الأنشطة</a><button type="button" id="party-country-tab">🌐 دولة</button>
+          <a href="#/home" class="active" aria-current="page">الرئيسية</a><a href="#/activities">الأنشطة</a><a href="#/me">أنا</a><button type="button" id="party-country-tab">🌐 دولة</button>
         </nav>
         <span class="hs-party-header-mark">✦</span>
       </header>
@@ -2115,12 +2115,14 @@ function meScreen() {
  const p=state.profile||{}, wallet=Number(state.wallet?.balance||0);
  const flag=p.country&&/الجزائر|algeria/i.test(p.country)?'🇩🇿':p.country&&/tunisia/i.test(p.country)?'🇹🇳':p.country&&/morocco/i.test(p.country)?'🇲🇦':p.country&&/egypt/i.test(p.country)?'🇪🇬':'🌍';
  const tiles=[
-  ['bag','الحقيبة','#/inventory','bag'],
-  ['shop','المتجر','#/shop','shop'],
-  ['users','دعوة الأصدقاء','#/invite','invite'],
   ['agency','الوكالة','#/agency','agency'],
+  ['users','دعوة مستخدم','#/invite','invite'],
+  ['shop','متجر العناصر','#/shop','shop'],
+  ['bag','الحقيبة','#/inventory','bag'],
+  ['tasks','مركز المهام','#/tasks','tasks'],
   ['level','المستويات','#/levels','level'],
-  ['tasks','مركز المهام','#/tasks','tasks']
+  ['vip','VIP والنبـلاء','#/aristocracy','vip'],
+  ['crown','الشارات والإنجازات','#/me','crown']
  ];
  const rows=[['coins','سجل المكافآت','#/wallet'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
  screen.innerHTML='<main class="hs-me-v2 hs-me-reference" dir="rtl">'+
@@ -2132,10 +2134,11 @@ function meScreen() {
  '<a href="#/aristocracy" class="hs-me-level-vip"><span class="hs-metal-icon"><i data-lucide="crown"></i></span><small>عضوية VIP</small><b>'+(p.vipLevel>0?'VIP '+num(p.vipLevel):'—')+'</b></a>'+
  '</div>'+
  '<section class="hs-me-badges-card"><div class="hs-me-badges-heading"><b>الشارات والإنجازات</b><small>إنجازاتك ومقتنياتك</small></div><div data-profile-rewards><div class="hs-rewards-loading">جارٍ تحميل الشارات…</div></div></section>'+ '<div class="hs-me-stats"><button data-profile-stat-go="following"><b data-profile-stat="following">—</b><span>المتابعة</span></button><i></i><button data-profile-stat-go="followers"><b data-profile-stat="followers">—</b><span>المعجبون</span></button><i></i><button type="button" class="hs-me-charisma-stat"><b>'+num(p.charismaLevel||0)+'</b><span>الكاريزما</span></button></div></section>'+
- '<section class="hs-me-wallet-banner"><div class="hs-me-wallet-art" aria-hidden="true"><span class="hs-wallet-coin coin-a">✦</span><span class="hs-wallet-coin coin-b">✦</span><span class="hs-wallet-bag"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v3#coins"></use></svg></span></div><div class="hs-me-wallet-copy"><small>محفظة همسات</small><strong>'+num(wallet)+' <em>Coins</em></strong><span>رصيد العملات الحالي</span></div><span class="hs-me-first-tag">اشحني لأول مرة</span><a href="#/wallet" class="hs-me-wallet-open" aria-label="فتح المحفظة"><i data-lucide="chevron-left"></i></a></section>'+
-
- '<section class="hs-me-spin-banner" aria-label="عجلة الحظ والماس"><button type="button" id="me-spin-info" class="hs-me-spin-go">GO</button><div class="hs-me-wheel-art"><span class="hs-wheel-center">✦</span><i></i></div><div class="hs-me-cash"><small>LUCKY SPIN · DIAMONDS</small><b>عجلة الحظ والسحب</b><span>الماس: غير مفعّل حالياً</span><strong>السحب <em>غير متاح</em></strong><small>سيظهر الرصيد والحد بعد اعتماد نظام الماس</small></div><i data-lucide="sparkles" class="hs-spin-arrow"></i></section>'+
- '<section class="hs-me-quick-card"><div class="hs-me-section-heading"><div><small>HAMSAT SERVICES</small><h2>الخدمات والأدوات</h2></div><span>06</span></div><div class="hs-me-quick-grid">'+tiles.map((x,i)=>'<a href="'+x[2]+'" class="hs-me-service hs-me-service-'+i+'"><span class="hs-me-3d-icon hs-me-icon-'+x[3]+'" aria-hidden="true"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v3#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b></a>').join('')+'</div></section>'+
+ '<section class="hs-me-currency-grid" aria-label="محفظة همسات">'+
+ '<a href="#/wallet" class="hs-me-currency-card hs-me-coins-card"><span class="hs-me-currency-art"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-currency-v1#coins"></use></svg></span><span class="hs-me-currency-copy"><small>COINS · العملات</small><strong>'+num(wallet)+' <em>Coins</em></strong><span>الرصيد المتاح</span></span><i data-lucide="chevron-left"></i></a>'+
+ '<a href="#/wallet" class="hs-me-currency-card hs-me-diamonds-card"><span class="hs-me-currency-art"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-currency-v1#diamond"></use></svg></span><span class="hs-me-currency-copy"><small>DIAMONDS · الماسات</small><strong>غير مفعّل</strong><span>بانتظار اعتماد نظام الماس</span></span><i data-lucide="chevron-left"></i></a>'+
+ '</section>'+\n '<section class="hs-me-spin-banner" aria-label="عجلة الحظ والماس"><button type="button" id="me-spin-info" class="hs-me-spin-go">GO</button><div class="hs-me-wheel-art"><span class="hs-wheel-center">✦</span><i></i></div><div class="hs-me-cash"><small>LUCKY SPIN · DIAMONDS</small><b>عجلة الحظ والسحب</b><span>الماس: غير مفعّل حالياً</span><strong>السحب <em>غير متاح</em></strong><small>سيظهر الرصيد والحد بعد اعتماد نظام الماس</small></div><i data-lucide="sparkles" class="hs-spin-arrow"></i></section>'+
+ '<section class="hs-me-quick-card"><div class="hs-me-section-heading"><div><small>HAMSAT SERVICES</small><h2>الخدمات والأدوات</h2></div><span>08</span></div><div class="hs-me-quick-grid">'+tiles.map((x,i)=>'<a href="'+x[2]+'" class="hs-me-service hs-me-service-'+i+'"><span class="hs-me-3d-icon hs-me-icon-'+x[3]+'" aria-hidden="true"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v3#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b></a>').join('')+'</div></section>'+
  '<a href="#/bookmarks" class="hs-me-saved-moments-link"><i data-lucide="bookmark"></i><span><b>اللحظات المحفوظة</b><small>المنشورات التي احتفظتِ بها للعودة إليها</small></span><i data-lucide="chevron-left"></i></a>'+
   '<section class="hs-me-settings-card"><div class="hs-me-section-heading"><div><small>ACCOUNT & SUPPORT</small><h2>الحساب والخدمات</h2></div><i data-lucide="sliders-horizontal"></i></div>'+rows.map(x=>'<a href="'+x[2]+'"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v3#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></a>').join('')+'<button id="me-logout"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v3#settings"></use></svg></span><b>تسجيل الخروج</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button></section><div class="hs-me-footer">H A M S A T <i>✦</i></div></main>';
  icons_(); loadProfileStats(p.uuid,false); loadProfileRewards(p.uuid,p);

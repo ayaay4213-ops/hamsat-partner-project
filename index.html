@@ -96,11 +96,11 @@ tailwind.config = { theme: { extend: {
     <div id="screen" class="flex-1 flex flex-col"></div>
     <nav id="tabbar" class="hidden fixed bottom-0 inset-x-0 mx-auto app-width z-30 bg-ink-900/95 backdrop-blur border-t border-ink-600">
       <div class="grid grid-cols-5 pb-safe hs-bottom-nav">
-        <a href="#/home" data-tab="home" class="tab"><span class="hs-bottom-3d-icon">🏠</span><span>الرئيسية</span></a>
-        <a href="#/moments" data-tab="moments" class="tab"><span class="hs-bottom-3d-icon">📸</span><span>اللحظات</span></a>
-        <a href="#/activities" data-tab="discover" class="tab"><span class="hs-bottom-3d-icon">🧭</span><span>اكتشاف</span></a>
-        <a href="#/inbox" data-tab="messages" class="tab hs-bottom-message"><span class="hs-bottom-3d-icon">💬</span><span>رسالة</span><b data-unread-badge hidden></b></a>
-        <a href="#/me" data-tab="me" class="tab tab-me-text"><span class="hs-bottom-3d-icon hs-bottom-profile-avatar" id="tab-me-avatar">👑</span><span>أنا</span></a>
+        <a href="#/home" data-tab="home" class="tab"><span class="hs-bottom-3d-icon"><svg class="hs-bottom-asset-icon" aria-hidden="true"><use href="assets/me-icons.svg?v=20261203-nav-v1#home"></use></svg></span><span>الرئيسية</span></a>
+        <a href="#/moments" data-tab="moments" class="tab"><span class="hs-bottom-3d-icon"><svg class="hs-bottom-asset-icon" aria-hidden="true"><use href="assets/me-icons.svg?v=20261203-nav-v1#trophy"></use></svg></span><span>اللحظات</span></a>
+        <a href="#/activities" data-tab="discover" class="tab"><span class="hs-bottom-3d-icon"><svg class="hs-bottom-asset-icon" aria-hidden="true"><use href="assets/me-icons.svg?v=20261203-nav-v1#castle"></use></svg></span><span>اكتشاف</span></a>
+        <a href="#/inbox" data-tab="messages" class="tab hs-bottom-message"><span class="hs-bottom-3d-icon"><svg class="hs-bottom-asset-icon" aria-hidden="true"><use href="assets/me-icons.svg?v=20261203-nav-v1#users"></use></svg></span><span>رسالة</span><b data-unread-badge hidden></b></a>
+        <a href="#/me" data-tab="me" class="tab tab-me-text"><span class="hs-bottom-3d-icon hs-bottom-profile-avatar" id="tab-me-avatar"><svg class="hs-bottom-asset-icon" aria-hidden="true"><use href="assets/me-icons.svg?v=20261203-nav-v1#crown"></use></svg></span><span>أنا</span></a>
       </div>
     </nav>
     <div id="side-drawer-root"></div>
@@ -141,7 +141,7 @@ tailwind.config = { theme: { extend: {
       })();
     </script>
   </div>
-  <script type="module" src="js/app.js?v=20261203-hamsat-final-v13"></script>
+  <script type="module" src="js/app.js?v=20261203-main-me-icons-v1"></script>
   <!-- Preview safety net: keeps the existing app files intact and shows a local preview
        when TrebEdit's file preview cannot load JavaScript modules or Puter. -->
   <script>

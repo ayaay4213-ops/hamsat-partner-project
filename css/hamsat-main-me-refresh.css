@@ -1,0 +1,27 @@
+/* HAMSAT approved asset pass — use the existing illustrated SVG sprite, not emoji placeholders. */
+.hs-bottom-3d-icon{display:grid;place-items:center;width:34px;height:34px;margin-inline:auto}
+.hs-bottom-asset-icon{display:block;width:31px;height:31px;overflow:visible;filter:drop-shadow(0 3px 5px #0009)}
+.hs-me-currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 13px 12px;direction:rtl}
+.hs-me-currency-card{display:flex;align-items:center;gap:9px;min-width:0;min-height:86px;padding:11px 9px;border:1px solid rgba(218,184,116,.32);border-radius:17px;background:linear-gradient(145deg,#282318,#141513);color:#f3e6c9;text-decoration:none;box-shadow:0 7px 18px #0005}
+.hs-me-currency-art{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #d8bd8344;border-radius:13px;background:#090d0d}
+.hs-me-currency-art .hs-me-asset-icon{width:36px;height:36px}
+.hs-me-currency-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.hs-me-currency-copy small{font-size:8px;letter-spacing:.5px;color:#c8aa70;font-weight:800}
+.hs-me-currency-copy strong{font-size:14px;line-height:1.2;color:#fff0ce;overflow-wrap:anywhere}
+.hs-me-currency-copy strong em{font-size:9px;font-style:normal;color:#d9bd83}
+.hs-me-currency-copy span{font-size:9px;line-height:1.35;color:#a99d88}
+.hs-me-currency-card>i{flex:0 0 auto;width:14px;height:14px;color:#d8bd83}
+#screen .hs-me-reference .hs-me-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#screen .hs-me-reference .hs-me-service{min-height:100px!important;padding:10px 5px!important}
+#screen .hs-me-reference .hs-me-3d-icon{width:55px!important;height:55px!important}
+#screen .hs-me-reference .hs-me-asset-icon{width:48px;height:48px}
+#screen .hs-party-home .hs-party-top-tabs{display:flex;align-items:center;gap:14px}
+@media(max-width:360px){
+ .hs-me-currency-grid{gap:7px;margin-inline:9px}
+ .hs-me-currency-card{gap:6px;padding:8px 6px;min-height:78px}
+ .hs-me-currency-art{width:35px;height:35px;flex-basis:35px}
+ .hs-me-currency-art .hs-me-asset-icon{width:30px;height:30px}
+ .hs-me-currency-copy strong{font-size:12px}
+ #screen .hs-me-reference .hs-me-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #screen .hs-me-reference .hs-me-3d-icon{width:45px!important;height:45px!important}
+}
