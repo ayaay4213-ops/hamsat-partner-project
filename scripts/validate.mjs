@@ -715,7 +715,8 @@ if (fs.existsSync(momentsAppPath) && fs.existsSync(momentsApiPath)) {
   const api = fs.readFileSync(momentsApiPath, 'utf8');
   if (!app.includes('id="room-search"') || !app.includes('ROOM-ID')) {
     errors.push('Home screen must provide room name and ROOM-ID search');
-  }\n  for (const token of ['data-moment-mode="trending"', 'data-moment-mode="latest"', 'data-moment-mode="following"', 'data-moment-tag="#يوميات"', 'data-moment-comment=']) {
+  }
+  for (const token of ['data-moment-mode="trending"', 'data-moment-mode="latest"', 'data-moment-mode="following"', 'data-moment-tag="#يوميات"', 'data-moment-comment=']) {
     if (!app.includes(token)) errors.push(`Moments feed is missing expected control: ${token}`);
   }
   if (!api.includes("client().from('user_follows').select('followed_id')")) {
