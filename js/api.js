@@ -249,7 +249,10 @@ export const api = {
     const commentPeople=commentUserIds.length?await client().from('profiles').select(PROFILE_COLUMNS).in('id',commentUserIds):{data:[],error:null};fail(commentPeople.error);
     const commentProfiles=await mapProfilesWithFrames(commentPeople.data||[]),commentByUser=Object.fromEntries(commentProfiles.map(p=>[p.uuid,p]));
     const likeRows=likes.data||[],commentRows=comments.data||[],bookmarkIds=new Set((bookmarks.data||[]).map(x=>x.moment_id));
-    const moments=rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),bookmarkedByMe:bookmarkIds.has(m.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}));
+    const permissionResults=await Promise.all(rows.map(m=>client().rpc('hamsat_can_comment_on_moment',{p_moment_id:m.id,p_user_id:user.id})));
+    const canCommentById=Object.fromEntries(rows.map((m,i)=>[m.id,permissionResults[i].error?(m.comment_policy||'everyone')==='everyone':permissionResults[i].data===true]));
+    const moments=rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),bookmarkedByMe:bookmarkIds.has(m.id),canComment:canCommentById[m.id],comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}));
+    if(tab==='trending')moments.sort((a,b)=>(b.likesCount-a.likesCount)||(new Date(b.created_at)-new Date(a.created_at)));
     return {moments,nextCursor:rows.length?rows[rows.length-1].created_at:null};
   },
   moments: async (profileId) => {
