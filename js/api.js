@@ -227,7 +227,9 @@ export const api = {
       if(!ids.length)return {moments:[],nextCursor:null};
       query=query.in('user_id',ids);
     }
-    const {data,error}=await query;fail(error);
+    let {data,error}=await query;
+    if(error&&category&&category!=='all'&&(/column .*category.* does not exist|could not find the .*category/i.test(error.message||'')||error.code==='42703'||error.code==='PGRST204'))return {moments:[],nextCursor:null};
+    fail(error);
     let rows=data||[];
     // A muted author is hidden only from this viewer; following state is unchanged.
     const muteResult=await client().from('moment_mutes').select('muted_user_id').eq('user_id',user.id);
@@ -283,7 +285,12 @@ export const api = {
     if(options.visibility)payload.visibility=options.visibility;
     if(options.commentPolicy)payload.comment_policy=options.commentPolicy;
     if(options.category)payload.category=options.category;
-    const {data,error}=await client().from('moments').insert(payload).select('*').single();fail(error);return data;
+    let result=await client().from('moments').insert(payload).select('*').single();
+    if(result.error&&(result.error.code==='42703'||result.error.code==='PGRST204'||/column .* does not exist|could not find the .*column/i.test(result.error.message||''))){
+      const onlyLegacyDefaults=!options.videoUrl&&(!options.visibility||options.visibility==='public')&&(!options.commentPolicy||options.commentPolicy==='everyone')&&(!options.category||options.category==='all');
+      if(onlyLegacyDefaults)result=await client().from('moments').insert({user_id:user.id,body:text,image_url:imageUrl,location:place||null}).select('*').single();
+    }
+    fail(result.error);return result.data;
   },
   updateMoment: async (momentId,changes={}) => {
     const user=await currentUser(),payload={updated_at:new Date().toISOString(),is_edited:true};
