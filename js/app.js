@@ -2198,10 +2198,20 @@ async function hostDataScreen(){
   }
  }catch(error){const status=$('#hs-host-agency-status');if(status)status.textContent='تعذّر تحميل الحالة';console.warn('Host dashboard load failed',error);}
 }
+async function dmPrivacySettingsSheet(){
+  let settings;
+  try{settings=await api.dmPrivacySettings();}
+  catch(error){toast('تعذر تحميل خصوصية الرسائل: '+error.message,'error');return;}
+  const html='<h2 class="text-lg font-bold mb-3">خصوصية الرسائل</h2><form id="dm-privacy-form" class="space-y-4"><label class="label">من يستطيع بدء محادثة معي<select class="field" name="who_can_message"><option value="everyone">الجميع</option><option value="friends">الأصدقاء فقط</option><option value="nobody">لا أحد</option></select></label><label class="flex items-center gap-3"><input type="checkbox" name="show_online"><span>إظهار حالة الاتصال</span></label><label class="flex items-center gap-3"><input type="checkbox" name="read_receipts"><span>إرسال تأكيد قراءة الرسائل</span></label><button type="submit" class="btn-gold w-full">حفظ إعدادات الخصوصية</button></form>';
+  openSheet(html,sheet=>{
+    const form=sheet.querySelector('#dm-privacy-form');form.elements.who_can_message.value=settings.who_can_message||'everyone';form.elements.show_online.checked=settings.show_online!==false;form.elements.read_receipts.checked=settings.read_receipts!==false;
+    form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api.saveDmPrivacySettings({who_can_message:form.elements.who_can_message.value,show_online:form.elements.show_online.checked,read_receipts:form.elements.read_receipts.checked});closeSheet();toast('تم حفظ خصوصية الرسائل');}catch(error){toast(error.message,'error');b.disabled=false;}};
+  });
+}
 function settingsScreen(){
- const items=[['bell','إشعار الرسالة','notify'],['link','ربط الحساب','bind'],['languages','إعداد اللغة','language'],['info','حول','about'],['message-square','التعليقات والاقتراحات','feedback'],['ban','القائمة السوداء','blacklist'],['shield-check','بيان الخصوصية','privacy']];
+ const items=[['bell','إشعار الرسالة','notify'],['link','ربط الحساب','bind'],['languages','إعداد اللغة','language'],['info','حول','about'],['message-square','التعليقات والاقتراحات','feedback'],['ban','القائمة السوداء','blacklist'],['shield-check','بيان الخصوصية','privacy'],['message-square-lock','خصوصية الرسائل','dm-privacy']];
  mePage('إعدادات','<section class="hs-settings-page">'+items.map(x=>'<button data-setting="'+x[2]+'"><i data-lucide="'+x[0]+'"></i><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button>').join('')+'<button id="settings-logout" class="hs-settings-logout">تسجيل الخروج</button></section>');
- document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting;if(k==='notify'){const on=localStorage.getItem('hamsat:message-notifications')!=='off';localStorage.setItem('hamsat:message-notifications',on?'off':'on');toast(on?'تم إيقاف التفضيل المحلي':'تم تفعيل التفضيل المحلي');}else if(k==='feedback')location.hash='#/feedback';else if(k==='language')openSheet('<h2 class="font-bold mb-3">إعداد اللغة</h2><button class="btn-gold w-full" data-close>العربية</button>');else openSheet('<h2 class="font-bold mb-2">'+(k==='privacy'?'بيان الخصوصية':k==='blacklist'?'القائمة السوداء':k==='about'?'حول همسات':'ربط الحساب')+'</h2><p class="text-sm">هذه الخدمة تحتاج إلى ربط إعداداتها بالخادم.</p>');});
+ document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting;if(k==='notify'){const on=localStorage.getItem('hamsat:message-notifications')!=='off';localStorage.setItem('hamsat:message-notifications',on?'off':'on');toast(on?'تم إيقاف التفضيل المحلي':'تم تفعيل التفضيل المحلي');}else if(k==='feedback')location.hash='#/feedback';else if(k==='dm-privacy')void dmPrivacySettingsSheet();else if(k==='language')openSheet('<h2 class="font-bold mb-3">إعداد اللغة</h2><button class="btn-gold w-full" data-close>العربية</button>');else openSheet('<h2 class="font-bold mb-2">'+(k==='privacy'?'بيان الخصوصية':k==='blacklist'?'القائمة السوداء':k==='about'?'حول همسات':'ربط الحساب')+'</h2><p class="text-sm">هذه الخدمة تحتاج إلى ربط إعداداتها بالخادم.</p>');});
  $('#settings-logout').onclick=()=>openSheet('<h2 class="font-bold mb-3">تسجيل الخروج</h2><button id="settings-confirm-out" class="btn-danger w-full">تأكيد تسجيل الخروج</button>',s=>s.querySelector('#settings-confirm-out').onclick=signOut);
 }
 function feedbackScreen(){
