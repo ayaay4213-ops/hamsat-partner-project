@@ -6696,3 +6696,14 @@ body{
 .hs-moment-feed-card .hs-moment-social button{color:#FFD978}
 .hs-moment-feed-page{padding-bottom:20px}
 .hs-moment-create-panel{margin:10px 14px 16px;padding:14px;border:1px solid rgba(255,213,79,.18);border-radius:18px;background:#2B2016}
+
+
+/* Private inbox: messages / contacts navigation */
+.hs-inbox-tabs{display:flex;gap:8px;margin:12px 14px 8px;padding:4px;border:1px solid rgba(255,213,79,.14);border-radius:14px;background:#1C140D}
+.hs-inbox-tabs button{flex:1;min-height:38px;border-radius:10px;color:#A68A6D;font-size:12px;font-weight:700}
+.hs-inbox-tabs button.active{background:linear-gradient(135deg,#FFD978,#FFB300);color:#24180D}
+.hs-inbox-search{display:flex;align-items:center;gap:9px;margin:12px 14px 4px;padding:0 13px;min-height:44px;border:1px solid rgba(255,213,79,.18);border-radius:13px;background:#1C140D;color:#A68A6D}
+.hs-inbox-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#FFF7E8;font-size:12px}
+.hs-inbox-search input::placeholder{color:#A68A6D}
+.hs-inbox-contact{width:100%;text-align:inherit;color:#F7EFE2}
+.hs-inbox-contact>svg{width:18px;height:18px;color:#FFD978}
