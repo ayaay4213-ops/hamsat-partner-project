@@ -1,5 +1,5 @@
 import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+esm';
-import { api } from './api.js?v=20261203-moments-feed-v1';
+import { api } from './api.js?v=20261203-warm-theme-v2';
 import { createVoiceRoom } from './voice-room.js?v=20261122-room-controls-v5';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,7 +12,7 @@ const state = { isAdmin: false, account: null, profile: null, wallet: null, gift
 let passwordRecoveryActive = new URLSearchParams(location.hash.replace(/^#/, '')).get('type') === 'recovery'
   || new URLSearchParams(location.search).get('type') === 'recovery';
 
-const COLORS = ['#7c3aed', '#9d174d', '#0f766e', '#b45309', '#1d4ed8', '#6d28d9', '#be123c', '#047857'];
+const COLORS = ['#B8894A', '#A65A3A', '#0F766E', '#B45309', '#64748B', '#8B6B3E', '#BE123C', '#047857'];
 const TOPICS = ['عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
 
 /* ---------- helpers ---------- */
@@ -51,7 +51,7 @@ function wirePasswordTools(root = document) {
 function initial(name) { return esc((name || '؟').trim().charAt(0)); }
 function avatar(p, size = 44) {
   const profileHandle = p?.handle ? ` data-profile-handle="${esc(p.handle)}"` : '';
-  const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#5b3a85')};font-size:${Math.round(size * 0.42)}px`;
+  const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#8B6A3F')};font-size:${Math.round(size * 0.42)}px`;
   const equippedFrame = String(p?.equippedProfileFrameId || p?.equippedFrameId || '').toLowerCase();
   const frameStyle = /diamond|empress|crystal|ice/.test(equippedFrame) ? 'diamond' : /neon|gamer/.test(equippedFrame) ? 'neon' : /moon|celestial/.test(equippedFrame) ? 'moon' : /cat|kawaii/.test(equippedFrame) ? 'cat' : /rose|heart|butterfly/.test(equippedFrame) ? 'rose' : /gold|royal|crown|midnight/.test(equippedFrame) ? 'royal' : '';
   const frameClass = frameStyle ? ' frame-' + frameStyle : '';
@@ -424,7 +424,7 @@ function profileForm(p = {}, isNew = true) {
     <div><label class="label">الاسم الظاهر</label><input name="displayName" class="field" maxlength="40" required placeholder="مثال: نور الهدى" value="${esc(p.displayName || '')}"></div>
     <div><label class="label">اسم المستخدم</label>
       <div class="relative"><input name="handle" class="field ltr text-left pl-8" dir="ltr" maxlength="20" required placeholder="username" value="${esc(p.handle || state.account?.username?.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) || '')}"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6e5a8c]">@</span></div>
-      <p class="text-[11px] text-[#8a76a8] mt-1">أحرف إنجليزية صغيرة وأرقام و _ فقط</p></div>
+      <p class="text-[11px] text-[#A68A6D] mt-1">أحرف إنجليزية صغيرة وأرقام و _ فقط</p></div>
     <div><label class="label">العمر</label><input name="age" class="field" type="number" min="13" max="120" placeholder="اختياري" value="${esc(p.age || '')}"></div>
     <div><label class="label">الجنس</label><select name="gender" class="field"><option value="">غير محدد</option><option value="female" ${p.gender==='female'?'selected':''}>أنثى</option><option value="male" ${p.gender==='male'?'selected':''}>ذكر</option><option value="other" ${p.gender==='other'?'selected':''}>آخر</option></select></div>
     <div><label class="label">نبذة عنك</label><textarea name="bio" class="field resize-none" rows="3" maxlength="160" placeholder="اكتب شيئًا عن نفسك...">${esc(p.bio || '')}</textarea></div>
@@ -520,9 +520,9 @@ function onboardingScreen() {
     <div class="px-6 pt-10 pb-8 fade-in">
       <p class="text-gold-400 text-sm font-medium mb-1">خطوة أخيرة</p>
       <h1 class="text-2xl font-extrabold mb-2">أنشئ ملفك الشخصي</h1>
-      <p class="text-sm text-[#bba9d6] mb-6">أكملي بياناتك ليظهر ملفك الشخصي للأعضاء الآخرين.</p>
+      <p class="text-sm text-[#D4C1A2] mb-6">أكملي بياناتك ليظهر ملفك الشخصي للأعضاء الآخرين.</p>
       ${profileForm({}, true)}
-      <button id="ob-out" class="w-full text-sm text-[#8a76a8] mt-5 py-2">تسجيل الخروج</button>
+      <button id="ob-out" class="w-full text-sm text-[#A68A6D] mt-5 py-2">تسجيل الخروج</button>
     </div>`;
   icons_();
   bindProfileForm(screen, () => { toast('تم حفظ ملفك الشخصي بنجاح'); location.hash = '#/home'; render(); });
@@ -591,7 +591,7 @@ async function homeScreen(params = new URLSearchParams()) {
   }
 }
 function emptyBox(icon, title, sub = '') {
-  return `<div class="card p-6 text-center"><i data-lucide="${icon}" class="w-8 h-8 mx-auto text-ink-500 mb-3"></i><p class="font-bold text-sm">${esc(title)}</p>${sub ? `<p class="text-xs text-[#8a76a8] mt-1">${esc(sub)}</p>` : ''}</div>`;
+  return `<div class="card p-6 text-center"><i data-lucide="${icon}" class="w-8 h-8 mx-auto text-ink-500 mb-3"></i><p class="font-bold text-sm">${esc(title)}</p>${sub ? `<p class="text-xs text-[#A68A6D] mt-1">${esc(sub)}</p>` : ''}</div>`;
 }
 
 function roomCard(r) {
@@ -754,7 +754,7 @@ async function openRoom(r) {
         <button type="button" data-chat-filter="gifts" aria-label="الهدايا" title="الهدايا"><i data-lucide="gift"></i></button>
         <button type="button" data-chat-filter="games" aria-label="الألعاب" title="الألعاب"><i data-lucide="gamepad-2"></i></button>
       </div>
-      <div id="room-chat" class="hs-room-chat"><p class="text-xs text-[#8a76a8] text-center">جارٍ تحميل الرسائل...</p></div>
+      <div id="room-chat" class="hs-room-chat"><p class="text-xs text-[#A68A6D] text-center">جارٍ تحميل الرسائل...</p></div>
       <div class="hs-room-bottom-bar" aria-label="أدوات الغرفة والكتابة">
         <div class="hs-room-compose-wrap">
           <form id="room-chat-form" class="hs-room-compose">
@@ -1013,7 +1013,7 @@ async function openRoom(r) {
         else if(e.event_type==='game'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity"><span class="hs-room-activity-icon">🎮</span><span>'+esc(e.payload?.message||'نشاط لعبة في الغرفة')+'</span></div>'});}else if(e.event_type==='bomb'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity gift"><span class="hs-room-activity-icon">💣</span><span>انفجرت قنبلة الغرفة · تم توزيع العملات على الأعضاء</span></div>'});}
       });}
       items.sort((a,b)=>a.at-b.at);
-      chat.innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="text-xs text-[#8a76a8] text-center py-10">لا توجد عناصر في هذا التصنيف بعد 🌙</p>';
+      chat.innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="text-xs text-[#A68A6D] text-center py-10">لا توجد عناصر في هذا التصنيف بعد 🌙</p>';
       chat.scrollTop=chat.scrollHeight;
     };
     sheet.querySelectorAll('#room-chat-tabs [data-chat-filter]').forEach(button=>button.onclick=()=>{roomChatFilter=button.dataset.chatFilter;sheet.querySelectorAll('#room-chat-tabs [data-chat-filter]').forEach(x=>x.classList.toggle('active',x===button));drawMessages().catch(e=>toast(e.message,'error'));});
@@ -1036,7 +1036,7 @@ async function openRoom(r) {
       // This keeps the real avatar_url and equipped frame visible on every occupied microphone seat.
       const memberById=Object.fromEntries(members.map(member=>[member.userId,member]));
       const adminMembersEl=sheet.querySelector('#room-admin-members');
-      const renderMemberRows=()=>members.length?members.map(m=>`<div class="hs-room-person">${m.handle?`<button type="button" class="hs-member-avatar-link" data-open-member-profile="${esc(m.handle)}" aria-label="عرض ملف ${esc(m.displayName)}">${avatar(m,34)}</button>`:avatar(m,34)}<span>${esc(m.displayName)}</span>${m.userId!==state.profile?.uuid?`<button type="button" class="hs-room-member-action" data-local-mute="${esc(m.userId)}">${mutedRoomUsers.has(m.userId)?'إلغاء الكتم':'كتم صوته لدي'}</button>${host&&!seatedUsers.has(m.userId)?`<button type="button" class="hs-room-member-action hs-room-invite-seat-action" data-invite-seat="${esc(m.userId)}"><i data-lucide="mic-2"></i> دعوة للمايك</button>`:``}${host?`<button type="button" class="hs-room-member-action danger" data-kick-room-member="${esc(m.userId)}">طرد من الغرفة</button>`:``}${host&&seatedUsers.has(m.userId)?`<button type="button" class="hs-room-member-action" data-host-mute="${esc(m.userId)}">${remotelyMutedUsers.has(m.userId)?'إلغاء كتم المايك':'كتم المايك'}</button><button type="button" class="hs-room-member-action danger" data-remove-seat="${esc(m.userId)}">إنزال من الكرسي</button>`:''}`:''}</div>`).join(''):'<span class="text-xs text-[#8a76a8]">لا يوجد أعضاء بعد</span>';
+      const renderMemberRows=()=>members.length?members.map(m=>`<div class="hs-room-person">${m.handle?`<button type="button" class="hs-member-avatar-link" data-open-member-profile="${esc(m.handle)}" aria-label="عرض ملف ${esc(m.displayName)}">${avatar(m,34)}</button>`:avatar(m,34)}<span>${esc(m.displayName)}</span>${m.userId!==state.profile?.uuid?`<button type="button" class="hs-room-member-action" data-local-mute="${esc(m.userId)}">${mutedRoomUsers.has(m.userId)?'إلغاء الكتم':'كتم صوته لدي'}</button>${host&&!seatedUsers.has(m.userId)?`<button type="button" class="hs-room-member-action hs-room-invite-seat-action" data-invite-seat="${esc(m.userId)}"><i data-lucide="mic-2"></i> دعوة للمايك</button>`:``}${host?`<button type="button" class="hs-room-member-action danger" data-kick-room-member="${esc(m.userId)}">طرد من الغرفة</button>`:``}${host&&seatedUsers.has(m.userId)?`<button type="button" class="hs-room-member-action" data-host-mute="${esc(m.userId)}">${remotelyMutedUsers.has(m.userId)?'إلغاء كتم المايك':'كتم المايك'}</button><button type="button" class="hs-room-member-action danger" data-remove-seat="${esc(m.userId)}">إنزال من الكرسي</button>`:''}`:''}</div>`).join(''):'<span class="text-xs text-[#A68A6D]">لا يوجد أعضاء بعد</span>';
       membersEl.innerHTML=renderMemberRows();
       if(adminMembersEl)adminMembersEl.innerHTML=renderMemberRows();
       const actionRoots=[membersEl,adminMembersEl].filter(Boolean);
@@ -1490,7 +1490,7 @@ async function gamesScreen() {
     root.innerHTML=games.length?games.map(g=>`
       <article class="card p-4 flex items-center gap-3">
         <div class="w-14 h-14 rounded-2xl bg-[#302713] border border-amber-400/30 flex items-center justify-center text-3xl">${esc(g.icon||'🎮')}</div>
-        <div class="min-w-0 flex-1"><b class="block">${esc(g.name)}</b><p class="text-xs text-[#bba9d6] mt-1">${esc(g.description||'تحدي ممتع من مجتمع همسات')}</p><small class="text-[10px] text-gold-300">لعب جماعي مباشر داخل الغرف</small></div>
+        <div class="min-w-0 flex-1"><b class="block">${esc(g.name)}</b><p class="text-xs text-[#D4C1A2] mt-1">${esc(g.description||'تحدي ممتع من مجتمع همسات')}</p><small class="text-[10px] text-gold-300">لعب جماعي مباشر داخل الغرف</small></div>
       </article>`).join(''):emptyBox('gamepad-2','لا توجد ألعاب منشورة','ستظهر الألعاب هنا بعد نشرها من لوحة الإدارة.');
     icons_();
   } catch(e) { $('#games-grid').innerHTML=emptyBox('wifi-off','تعذّر تحميل الألعاب',e.message); }
@@ -1506,7 +1506,7 @@ async function giftsScreen() {
       <label for="gift-search" class="block text-xs font-semibold text-[#cbb9e6] mb-2">ابحثي عن هدية</label>
       <input id="gift-search" type="search" dir="rtl" autocomplete="off" placeholder="اكتبي اسم الهدية…" aria-label="البحث في الهدايا" class="w-full rounded-xl border border-[#6c5730] bg-[#17131f] px-4 py-3 text-sm text-white outline-none focus:border-amber-300 mb-3">
       <div id="gifts-grid" class="grid grid-cols-2 gap-3">${loading()}</div>
-      <section class="mt-7"><div class="flex items-center justify-between mb-3"><h3 class="font-bold">اختاري عضوًا لإرسال هدية</h3><span id="gift-member-count" class="text-xs text-[#a993c8]"></span></div><label for="gift-member-search" class="sr-only">ابحثي عن عضو</label><input id="gift-member-search" type="search" dir="rtl" autocomplete="off" placeholder="ابحثي باسم العضو أو اسم المستخدم…" aria-label="البحث عن عضو لإرسال هدية" class="w-full rounded-xl border border-[#6c5730] bg-[#17131f] px-4 py-3 text-sm text-white outline-none focus:border-amber-300 mb-3"><div id="gift-members" class="space-y-2">${loading()}</div></section>
+      <section class="mt-7"><div class="flex items-center justify-between mb-3"><h3 class="font-bold">اختاري عضوًا لإرسال هدية</h3><span id="gift-member-count" class="text-xs text-[#D4C1A2]"></span></div><label for="gift-member-search" class="sr-only">ابحثي عن عضو</label><input id="gift-member-search" type="search" dir="rtl" autocomplete="off" placeholder="ابحثي باسم العضو أو اسم المستخدم…" aria-label="البحث عن عضو لإرسال هدية" class="w-full rounded-xl border border-[#6c5730] bg-[#17131f] px-4 py-3 text-sm text-white outline-none focus:border-amber-300 mb-3"><div id="gift-members" class="space-y-2">${loading()}</div></section>
     </div>`;
   icons_();
   try {
@@ -1526,7 +1526,7 @@ async function giftsScreen() {
       const normalized=query.trim().toLocaleLowerCase('ar');
       const filtered=giftRecipients.filter(u=>[u.displayName,u.handle].some(value=>String(value||'').toLocaleLowerCase('ar').includes(normalized)));
       $('#gift-member-count').textContent=`${num(filtered.length)} من ${num(giftRecipients.length)} عضو`;
-      members.innerHTML=filtered.map(u=>`<a href="#/u/${encodeURIComponent(u.publicId || u.handle)}" class="gift-member-row card flex items-center gap-3 p-3">${avatar(u,42)}<span class="flex-1 min-w-0"><strong class="block text-sm truncate">${esc(u.displayName)}</strong><small class="text-xs text-[#a993c8]">@${esc(u.handle)}</small></span><span class="text-xs text-gold-300">إرسال هدية ←</span></a>`).join('')||emptyBox('search','لا يوجد عضو مطابق','جرّبي اسمًا آخر أو جزءًا من اسم المستخدم');
+      members.innerHTML=filtered.map(u=>`<a href="#/u/${encodeURIComponent(u.publicId || u.handle)}" class="gift-member-row card flex items-center gap-3 p-3">${avatar(u,42)}<span class="flex-1 min-w-0"><strong class="block text-sm truncate">${esc(u.displayName)}</strong><small class="text-xs text-[#D4C1A2]">@${esc(u.handle)}</small></span><span class="text-xs text-gold-300">إرسال هدية ←</span></a>`).join('')||emptyBox('search','لا يوجد عضو مطابق','جرّبي اسمًا آخر أو جزءًا من اسم المستخدم');
     };
     renderGiftRecipients();
     $('#gift-member-search')?.addEventListener('input',event=>renderGiftRecipients(event.target.value));
@@ -1595,13 +1595,13 @@ function drawWallet() {
   const hoursLeft = canClaim ? 0 : Math.ceil((w.nextDailyAt - Date.now()) / 3600000);
   el.innerHTML = `
     <div class="card ornament p-6 border-gold-600/30 mb-4">
-      <p class="text-sm text-[#bba9d6] mb-2">رصيدك الحالي</p>
-      <div class="flex items-center gap-3">${coin(36)}<span class="text-4xl font-extrabold text-gold-300">${num(w.balance)}</span><span class="text-sm text-[#a993c8] mt-2">عملة</span></div>
-      <p class="text-[12px] text-[#8a76a8] mt-4">عملات افتراضية للاستخدام داخل همسات فقط، ولا قيمة نقدية لها.</p>
+      <p class="text-sm text-[#D4C1A2] mb-2">رصيدك الحالي</p>
+      <div class="flex items-center gap-3">${coin(36)}<span class="text-4xl font-extrabold text-gold-300">${num(w.balance)}</span><span class="text-sm text-[#D4C1A2] mt-2">عملة</span></div>
+      <p class="text-[12px] text-[#A68A6D] mt-4">عملات افتراضية للاستخدام داخل همسات فقط، ولا قيمة نقدية لها.</p>
     </div>
     <div class="card p-4 flex items-center gap-3 mb-6">
       <div class="w-12 h-12 rounded-2xl bg-ink-700 flex items-center justify-center"><i data-lucide="calendar-check" class="w-6 h-6 text-gold-400"></i></div>
-      <div class="flex-1"><p class="font-bold text-sm">المكافأة اليومية</p><p class="text-xs text-[#a993c8] mt-0.5">${canClaim ? `احصل على ${num(w.dailyReward || 20)} عملة مجانًا` : `متاحة بعد ${num(hoursLeft)} ساعة`}</p></div>
+      <div class="flex-1"><p class="font-bold text-sm">المكافأة اليومية</p><p class="text-xs text-[#D4C1A2] mt-0.5">${canClaim ? `احصل على ${num(w.dailyReward || 20)} عملة مجانًا` : `متاحة بعد ${num(hoursLeft)} ساعة`}</p></div>
       <button id="claim" class="btn-gold text-sm py-2 px-4" ${canClaim ? '' : 'disabled'}>${canClaim ? 'استلام' : 'تم'}</button>
     </div>
     <h3 class="font-bold mb-3">سجل المعاملات</h3>
@@ -1609,9 +1609,9 @@ function drawWallet() {
       ${w.transactions?.length ? w.transactions.map(t => `
         <div class="flex items-center gap-3 p-4">
           <div class="w-10 h-10 rounded-full ${t.type === 'credit' ? 'bg-emerald-900/40 text-emerald-300' : 'bg-rose-900/40 text-rose-300'} flex items-center justify-center"><i data-lucide="${t.type === 'credit' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i></div>
-          <div class="flex-1"><p class="text-sm font-medium">${esc(t.label)}</p><p class="text-[11px] text-[#8a76a8]">${dateAr(t.at)}</p></div>
+          <div class="flex-1"><p class="text-sm font-medium">${esc(t.label)}</p><p class="text-[11px] text-[#A68A6D]">${dateAr(t.at)}</p></div>
           <span class="font-bold ${t.type === 'credit' ? 'text-emerald-300' : 'text-rose-300'}" dir="ltr">${t.type === 'credit' ? '+' : '-'}${num(t.amount)}</span>
-        </div>`).join('') : `<p class="p-6 text-center text-sm text-[#8a76a8]">لا توجد معاملات بعد</p>`}
+        </div>`).join('') : `<p class="p-6 text-center text-sm text-[#A68A6D]">لا توجد معاملات بعد</p>`}
     </div>`;
   icons_();
   const btn = $('#claim');
@@ -1891,7 +1891,7 @@ async function userScreen(handle) {
       const options = state.gifts.map(g => `<option value="${esc(g.id)}">${esc(g.name)} — ${num(g.price)} عملة</option>`).join('');
       openSheet(`
         <h2 class="text-lg font-bold mb-2">إرسال هدية إلى ${esc(profile.displayName)}</h2>
-        <p class="text-xs text-[#a993c8] mb-4">رصيدك الحالي: ${num(state.wallet?.balance)} عملة</p>
+        <p class="text-xs text-[#D4C1A2] mb-4">رصيدك الحالي: ${num(state.wallet?.balance)} عملة</p>
         <form id="gift-send-form" class="space-y-4">
           <div><label class="label">اختاري الهدية</label><select name="giftId" class="field">${options}</select></div>
           <div><label class="label">الكمية</label><input name="quantity" class="field" type="number" min="1" max="100" value="1" required></div>
@@ -2046,7 +2046,7 @@ async function notificationsScreen() {
   root.innerHTML=notifications.length?notifications.map(n=>`
     <a href="${esc(n.target_url||'#/home')}" data-notification="${esc(n.id)}" class="card p-3 flex gap-3 items-start ${n.read_at?'opacity-70':'border border-amber-400/40'}">
       <span class="w-10 h-10 rounded-full bg-[#302713] text-amber-300 flex items-center justify-center"><i data-lucide="${n.type==='gift'?'gift':n.type==='message'?'message-circle':'bell'}"></i></span>
-      <span class="flex-1 min-w-0"><b class="block">${esc(n.title)}</b><span class="block text-sm text-[#bba9d6]">${esc(n.body||'')}</span><small class="text-[10px] opacity-60">${timeAgo(new Date(n.created_at).getTime())}</small></span>
+      <span class="flex-1 min-w-0"><b class="block">${esc(n.title)}</b><span class="block text-sm text-[#D4C1A2]">${esc(n.body||'')}</span><small class="text-[10px] opacity-60">${timeAgo(new Date(n.created_at).getTime())}</small></span>
       ${n.read_at?'':'<span class="w-2 h-2 rounded-full bg-amber-400 mt-2"></span>'}
     </a>`).join(''):emptyBox('bell','لا توجد إشعارات','ستظهر هنا رسائل الأعضاء والهدايا الجديدة.');
   root.querySelectorAll('[data-notification]').forEach(el=>el.addEventListener('click',()=>api.markNotificationRead(el.dataset.notification).catch(()=>{})));
