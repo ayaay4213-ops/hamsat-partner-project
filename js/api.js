@@ -293,7 +293,31 @@ export const api = {
   deleteMoment: async (momentId) => { const user=await currentUser();const {error}=await client().from('moments').delete().eq('id',momentId).eq('user_id',user.id);fail(error); },
   bookmarkMoment: async (momentId) => {const user=await currentUser();const {error}=await client().from('moment_bookmarks').upsert({moment_id:momentId,user_id:user.id},{onConflict:'moment_id,user_id',ignoreDuplicates:true});fail(error);},
   unbookmarkMoment: async (momentId) => {const user=await currentUser();const {error}=await client().from('moment_bookmarks').delete().eq('moment_id',momentId).eq('user_id',user.id);fail(error);},
-  bookmarkedMoments: async () => {const user=await currentUser();const {data,error}=await client().from('moment_bookmarks').select('moment_id,created_at,moment:moments(*)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);fail(error);return {moments:(data||[]).map(x=>x.moment).filter(Boolean)};},
+  bookmarkedMoments: async () => {
+    const user=await currentUser();
+    const {data,error}=await client().from('moment_bookmarks').select('moment_id,created_at,moment:moments(*)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);fail(error);
+    const rows=(data||[]).map(x=>x.moment).filter(Boolean);const ids=[...new Set(rows.map(x=>x.user_id))];
+    const people=ids.length?await client().from('profiles').select(PROFILE_COLUMNS).in('id',ids):{data:[],error:null};fail(people.error);
+    const mapped=await mapProfilesWithFrames(people.data||[]),byUser=Object.fromEntries(mapped.map(p=>[p.uuid,p]));
+    return {moments:rows.map(m=>({...m,profile:byUser[m.user_id]||null}))};
+  },
+  hashtagMoments: async (tag) => {
+    const clean=String(tag||'').replace(/^#/,'').trim().slice(0,64);if(!clean)throw new Error('اكتبي الهاشتاغ أولاً.');
+    const {data,error}=await client().from('moments').select('*').ilike('body','%#'+clean+'%').order('created_at',{ascending:false}).limit(50);fail(error);
+    const rows=data||[];if(!rows.length)return {moments:[]};
+    const ids=rows.map(x=>x.id),userIds=[...new Set(rows.map(x=>x.user_id))];
+    const [people,likes,comments]=await Promise.all([
+      client().from('profiles').select(PROFILE_COLUMNS).in('id',userIds),
+      client().from('moment_likes').select('moment_id,user_id').in('moment_id',ids),
+      client().from('moment_comments').select('id,moment_id,user_id,body,created_at').in('moment_id',ids).order('created_at',{ascending:true})
+    ]);fail(people.error);fail(likes.error);fail(comments.error);
+    const mapped=await mapProfilesWithFrames(people.data||[]),byUser=Object.fromEntries(mapped.map(p=>[p.uuid,p]));
+    const commentIds=[...new Set((comments.data||[]).map(x=>x.user_id))];
+    const cp=commentIds.length?await client().from('profiles').select(PROFILE_COLUMNS).in('id',commentIds):{data:[],error:null};fail(cp.error);
+    const commentProfiles=await mapProfilesWithFrames(cp.data||[]),commentByUser=Object.fromEntries(commentProfiles.map(p=>[p.uuid,p]));
+    const user=await currentUser(),likeRows=likes.data||[],commentRows=comments.data||[];
+    return {moments:rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}))};
+  },
   muteMomentAuthor: async (authorId) => {const user=await currentUser();if(authorId===user.id)throw new Error('لا يمكنك إخفاء منشورات حسابك.');const {error}=await client().from('moment_mutes').upsert({user_id:user.id,muted_user_id:authorId},{onConflict:'user_id,muted_user_id',ignoreDuplicates:true});fail(error);},
   unmuteMomentAuthor: async (authorId) => {const user=await currentUser();const {error}=await client().from('moment_mutes').delete().eq('user_id',user.id).eq('muted_user_id',authorId);fail(error);},
   reportMoment: async (momentId,reportedUserId,reason,details='') => {const user=await currentUser();const {error}=await client().from('moment_reports').insert({moment_id:momentId,reporter_id:user.id,reported_user_id:reportedUserId,reason,details:String(details||'').slice(0,1000)});fail(error);},
