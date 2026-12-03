@@ -212,9 +212,17 @@ export const api = {
       items:(inventory.data||[]).map(x=>({...x.item,purchasedAt:x.purchased_at})).filter(x=>x.id)
     };
   },
-  momentsFeed: async () => {
+  momentsFeed: async (mode = 'latest') => {
     const user=await currentUser();
-    const {data,error}=await client().from('moments').select('id,user_id,body,image_url,location,created_at').order('created_at',{ascending:false}).limit(100);fail(error);
+    let query=client().from('moments').select('id,user_id,body,image_url,location,created_at').order('created_at',{ascending:false}).limit(100);
+    if(mode==='following'){
+      const {data:follows,error:followError}=await client().from('user_follows').select('followed_id').eq('follower_id',user.id).limit(500);
+      fail(followError);
+      const followedIds=[...new Set((follows||[]).map(x=>x.followed_id).filter(Boolean))];
+      if(!followedIds.length)return {moments:[]};
+      query=query.in('user_id',followedIds);
+    }
+    const {data,error}=await query;fail(error);
     const rows=data||[];if(!rows.length)return {moments:[]};
     const ids=rows.map(x=>x.id),userIds=[...new Set(rows.map(x=>x.user_id))];
     const [people,likes,comments]=await Promise.all([
@@ -228,7 +236,9 @@ export const api = {
     const commentPeople=commentUserIds.length?await client().from('profiles').select(PROFILE_COLUMNS).in('id',commentUserIds):{data:[],error:null};fail(commentPeople.error);
     const commentProfiles=await mapProfilesWithFrames(commentPeople.data||[]),commentByUser=Object.fromEntries(commentProfiles.map(p=>[p.uuid,p]));
     const likeRows=likes.data||[],commentRows=comments.data||[];
-    return {moments:rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}))};
+    let moments=rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}));
+    if(mode==='trending')moments.sort((a,b)=>b.likesCount-a.likesCount||new Date(b.created_at)-new Date(a.created_at));
+    return {moments};
   },
   moments: async (profileId) => {
     const user=await currentUser();
