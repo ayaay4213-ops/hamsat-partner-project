@@ -1356,7 +1356,7 @@ async function openRoom(r) {
       const button=root.querySelector('button'),countLabel=root.querySelector('.hs-room-gift-combo-count');
       const paint=()=>{
         const remaining=Math.max(0,deadline-Date.now());
-        button.style.setProperty('--combo-progress',String(remaining/3000));
+        button.style.setProperty('--combo-angle',String(remaining/3000*360)+'deg');
         countLabel.textContent=num(comboCount)+'×';
       };
       paint();icons_();
