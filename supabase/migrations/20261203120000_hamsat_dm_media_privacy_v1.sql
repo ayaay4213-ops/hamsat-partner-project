@@ -75,6 +75,18 @@ as $$
     );
 $$;
 
+drop policy if exists "Participants send direct messages" on public.dm_messages;
+create policy "Participants send direct messages" on public.dm_messages
+for insert to authenticated with check (
+  sender_id=auth.uid() and exists(
+    select 1 from public.dm_conversations c
+    where c.id=conversation_id
+      and (c.user_a=auth.uid() or c.user_b=auth.uid())
+      and not private.is_user_blocked(c.user_a,c.user_b)
+      and public.hamsat_can_start_dm(auth.uid(),case when c.user_a=auth.uid() then c.user_b else c.user_a end)
+  )
+);
+
 create or replace function public.get_or_create_conversation(p_other_user uuid)
 returns uuid language plpgsql security definer set search_path=''
 as $$
