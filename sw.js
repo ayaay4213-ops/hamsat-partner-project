@@ -1,5 +1,5 @@
 /* HAMSAT PWA shell worker — versioned cache, never caches authenticated API responses. */
-const CACHE_NAME = 'hamsat-shell-v40';
+const CACHE_NAME = 'hamsat-shell-v39';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,13 +8,10 @@ const APP_SHELL = [
   './css/manager-frame-animation.css?v=20261203-hamsat-final-me-v3',
   './css/gift-cinematic.css?v=20261203-hamsat-final-gift-v3',
   './css/hamsat-visual-refresh.css?v=20261203-room-v1',
-  './css/hamsat-corrections.css?v=20261203-fix1',
-  './css/hamsat-main-me-refresh.css?v=20261203-main-me-v2',
+  './css/hamsat-corrections.css?v=20261203-fix1',\n  './css/hamsat-main-me-refresh.css?v=20261203-main-me-v1',
   './css/room-premium.css?v=20261203-hamsat-final-room-v3',
   './js/app.js?v=20261203-main-me-icons-v1',
-  './assets/me-icons.svg',
-  './css/hamsat-main-me-refresh.css',
-  './icons/icon-192.png',
+  './assets/me-icons.svg',\n  './css/hamsat-main-me-refresh.css',\n  './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon-180.png'
