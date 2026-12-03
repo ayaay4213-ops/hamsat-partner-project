@@ -308,6 +308,19 @@ drop policy if exists "Staff update moment reports" on public.moment_reports;
 create policy "Staff update moment reports" on public.moment_reports for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+create or replace function public.admin_set_moment_visibility(p_moment_id uuid,p_hidden boolean)
+returns boolean language plpgsql security definer set search_path=public,private
+as $
+begin
+  if not public.is_admin() then raise exception 'غير مصرح'; end if;
+  update public.moments set is_hidden=p_hidden,hidden_at=case when p_hidden then coalesce(hidden_at,now()) else null end
+  where id=p_moment_id;
+  if not found then raise exception 'اللحظة غير موجودة'; end if;
+  return true;
+end $;
+revoke all on function public.admin_set_moment_visibility(uuid,boolean) from public,anon;
+grant execute on function public.admin_set_moment_visibility(uuid,boolean) to authenticated;
+
 grant select,insert,update,delete on public.moment_bookmarks to authenticated;
 grant select,insert,update,delete on public.moment_mutes to authenticated;
 grant select on public.moment_views to authenticated;
