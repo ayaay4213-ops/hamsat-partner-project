@@ -66,7 +66,7 @@ if (fs.existsSync(themeCssPath)) {
   for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
     if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
   }
-  if (!/css\\/styles\\.css\\?v=20261203-warm-bronze-v1/.test(html)) {
+  if (!/css\\/styles\\.css\\?v=20261203-warm-bronze-v2/.test(html)) {
     errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
   }
 }
