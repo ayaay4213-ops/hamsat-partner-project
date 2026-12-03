@@ -92,8 +92,9 @@ tailwind.config = { theme: { extend: {
     </script>
     <div id="screen" class="flex-1 flex flex-col"></div>
     <nav id="tabbar" class="hidden fixed bottom-0 inset-x-0 mx-auto app-width z-30 bg-ink-900/95 backdrop-blur border-t border-ink-600">
-      <div class="grid grid-cols-4 pb-safe hs-bottom-nav">
-        <a href="#/home" data-tab="party" class="tab"><span class="hs-bottom-3d-icon">🎙️</span><span>حفلة</span></a>
+      <div class="grid grid-cols-5 pb-safe hs-bottom-nav">
+        <a href="#/home" data-tab="home" class="tab"><span class="hs-bottom-3d-icon">🏠</span><span>الرئيسية</span></a>
+        <a href="#/moments" data-tab="moments" class="tab"><span class="hs-bottom-3d-icon">📸</span><span>اللحظات</span></a>
         <a href="#/activities" data-tab="discover" class="tab"><span class="hs-bottom-3d-icon">🧭</span><span>اكتشاف</span></a>
         <a href="#/inbox" data-tab="messages" class="tab hs-bottom-message"><span class="hs-bottom-3d-icon">💬</span><span>رسالة</span><b data-unread-badge hidden></b></a>
         <a href="#/me" data-tab="me" class="tab tab-me-text"><span class="hs-bottom-3d-icon hs-bottom-profile-avatar" id="tab-me-avatar">👑</span><span>أنا</span></a>
@@ -137,7 +138,7 @@ tailwind.config = { theme: { extend: {
       })();
     </script>
   </div>
-  <script type="module" src="js/app.js?v=20261203-moments-review-v1"></script>
+  <script type="module" src="js/app.js?v=20261203-moments-nav-v2"></script>
   <!-- Preview safety net: keeps the existing app files intact and shows a local preview
        when TrebEdit's file preview cannot load JavaScript modules or Puter. -->
   <script>
