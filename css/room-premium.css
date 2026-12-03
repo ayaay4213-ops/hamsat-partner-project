@@ -840,3 +840,19 @@
 }
 #tabbar.hs-bottom-nav .tab,
 #tabbar .hs-bottom-nav>.tab{min-width:0!important}
+
+/* Final room cleanup: replace legacy purple overlays and buttons with approved warm brown/gold */
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-topbar{background:linear-gradient(145deg,rgba(58,42,25,.98),rgba(28,20,13,.98))!important;border-color:rgba(255,213,79,.26)!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-stage{background:radial-gradient(ellipse at 50% 0%,rgba(255,213,79,.11),transparent 62%),linear-gradient(155deg,#302318,#1C140D 78%)!important;border-color:rgba(255,213,79,.22)!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-announcement-ticker{background:rgba(255,213,79,.07)!important;border-color:rgba(255,213,79,.22)!important;color:#EAD8B0!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-chat-tabs button{background:#231911!important;border-color:rgba(255,213,79,.18)!important;color:#D8BD83!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-chat-tabs button.active{background:rgba(255,213,79,.13)!important;border-color:#FFD54F!important;color:#FFE7A0!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose{background:#1C140D!important;border-color:rgba(255,213,79,.24)!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose button{background:#38291B!important;color:#FFE7A0!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-compose button[type="submit"]{background:linear-gradient(135deg,#FFE58A,#FFD54F 58%,#C89B2E)!important;color:#1C140D!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{background:linear-gradient(145deg,#38291B,#241A12)!important;border-color:rgba(255,213,79,.22)!important;color:#FFE7A0!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-send-gift{background:linear-gradient(145deg,#FFE58A,#FFD54F 58%,#C89B2E)!important;color:#1C140D!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-settings-shortcut{background:linear-gradient(145deg,#49331F,#2B2016)!important;color:#FFE7A0!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-listeners{background:rgba(35,25,17,.82)!important;border-color:rgba(255,213,79,.18)!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-member-strip{background:rgba(35,25,17,.78)!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-member-strip button{color:#EAD8B0!important}
