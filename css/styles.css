@@ -7957,3 +7957,49 @@ body{
 }
 #screen .hs-moments-feed-page .hs-moments-switch button.active{color:#FFD54F!important;border-color:#FFD54F!important}
 #screen .hs-moments-feed-page .hs-moment-empty{color:#C8AD7C!important}
+
+
+/* HAMSAT Moments v1 — responsive brown/gold feed, composer and media */
+#screen .hs-moments-feed-page{gap:12px;padding:10px 12px 100px;color:#F5E9CE}
+#screen .hs-moments-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid rgba(255,213,79,.16);border-radius:14px;background:#231911}
+#screen .hs-moments-tabs button{min-height:38px;border-radius:10px;color:#A68A6D;font-size:12px;font-weight:700}
+#screen .hs-moments-tabs button.active{background:linear-gradient(135deg,#FFE58A,#FFD54F 58%,#C89B2E);color:#1C140D}
+#screen .hs-moments-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}
+#screen .hs-moments-categories::-webkit-scrollbar{display:none}
+#screen .hs-moments-categories button{flex:0 0 auto;padding:7px 12px;border:1px solid rgba(255,213,79,.17);border-radius:999px;background:#2B2016;color:#C8AD7C;font-size:11px}
+#screen .hs-moments-categories button.active{background:rgba(255,213,79,.15);border-color:#FFD54F;color:#FFE58A}
+#screen .hs-moments-feed-page .hs-moment-create-panel{padding:13px;background:linear-gradient(145deg,#302318,#241A12);border-color:rgba(255,213,79,.20)}
+#screen .hs-moments-feed-page .hs-moment-create-panel textarea,
+#screen .hs-moments-feed-page .hs-moment-create-panel input,
+#screen .hs-moments-feed-page .hs-moment-form-options select{background:#1C140D;color:#FFF8E8;border:1px solid rgba(255,213,79,.2);border-radius:10px}
+#screen .hs-moments-feed-page .hs-moment-form-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#screen .hs-moments-feed-page .hs-moment-form-options label{display:flex;flex-direction:column;gap:5px;color:#C8AD7C;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-form-options select{width:100%;padding:9px;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-form-options label:last-child{grid-column:1/-1}
+#screen .hs-moments-feed-page .hs-moment-fab{position:fixed;z-index:20;bottom:calc(82px + env(safe-area-inset-bottom));left:16px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#FFE58A,#FFD54F 58%,#C89B2E);color:#1C140D;box-shadow:0 7px 24px #0008}
+#screen .hs-moments-feed-page .hs-moment-card{padding:13px;background:linear-gradient(145deg,#302318,#241A12);border:1px solid rgba(255,213,79,.17);border-radius:17px;box-shadow:0 8px 22px #0003}
+#screen .hs-moments-feed-page .hs-moment-feed-author{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+#screen .hs-moments-feed-page .hs-moment-author-meta{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+#screen .hs-moments-feed-page .hs-moment-author-meta b{color:#FFF2D1;font-size:12px}
+#screen .hs-moments-feed-page .hs-moment-author-meta small{color:#A68A6D;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-options{width:32px;height:32px;border-radius:50%;color:#D8BD70}
+#screen .hs-moments-feed-page .hs-moment-body{color:#F5E9CE;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#screen .hs-moments-feed-page .hs-moment-media,
+#screen .hs-moments-feed-page .hs-moment-video-wrap video{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:12px;background:#120D08;margin:8px 0}
+#screen .hs-moments-feed-page .hs-moment-video-wrap{position:relative}
+#screen .hs-moments-feed-page .hs-moment-mute{position:absolute;bottom:18px;right:10px;padding:6px 9px;border-radius:999px;background:#1C140Ddd;color:#FFE58A;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-meta-row{display:flex;justify-content:space-between;gap:10px;color:#A68A6D;font-size:10px;margin:9px 0}
+#screen .hs-moments-feed-page .hs-moment-meta-row span{display:flex;align-items:center;gap:4px}
+#screen .hs-moments-feed-page .hs-moment-social{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,213,79,.12);padding-top:10px;margin-top:8px;color:#C8AD7C;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-social button{color:#E9D49B;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-hashtag{color:#FFD54F;text-decoration:none}
+#screen .hs-moments-feed-page .hs-moment-comment-person{display:flex;align-items:center;gap:7px;margin:7px 0;color:#EADDC3;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-comment-person b{color:#FFE58A}
+#screen .hs-moments-feed-page .hs-moment-comment-form{display:flex;gap:7px;margin-top:9px}
+#screen .hs-moments-feed-page .hs-moment-comment-form input{flex:1;min-width:0;padding:9px 11px;border:1px solid rgba(255,213,79,.16);border-radius:999px;background:#1C140D;color:#FFF8E8;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-comment-form button{padding:0 12px;border-radius:999px;background:#FFD54F;color:#1C140D;font-size:11px;font-weight:700}
+#screen .hs-moments-feed-page .hs-moment-comment-locked{padding:9px 0;color:#A68A6D;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-empty{padding:24px 12px;text-align:center;color:#C8AD7C;background:#2B2016;border:1px solid rgba(255,213,79,.14);border-radius:14px;font-size:12px}
+#screen .hs-moments-feed-page .hs-moments-sentinel{height:28px}
+#screen .hs-moments-feed-page .hs-moment-image-preview video{width:100%;max-height:250px;object-fit:contain}
+@media(max-width:360px){#screen .hs-moments-feed-page .hs-moment-form-options{grid-template-columns:1fr}#screen .hs-moments-feed-page .hs-moment-form-options label:last-child{grid-column:auto}}
