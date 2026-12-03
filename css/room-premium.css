@@ -798,3 +798,37 @@
   background:rgba(43,18,32,.90)!important;
   border:1px solid rgba(228,193,126,.25)!important;
 }
+
+
+/* Approved HAMSAT room palette: warm charcoal brown + gold. Keep the selected room image intact. */
+#sheet-root .room-sheet .hs-room-premium{
+  color:#F5E9CE!important;
+  background:linear-gradient(155deg,#2B2016 0%,#1C140D 62%,#120D08 100%)!important;
+  border-color:rgba(255,213,79,.22)!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{
+  background:linear-gradient(180deg,rgba(35,25,17,.98),rgba(28,20,13,.99))!important;
+  border-top:1px solid rgba(255,213,79,.22)!important;
+}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-chat{background:rgba(28,20,13,.56)!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row button{
+  background:linear-gradient(145deg,#38291B 0%,#2B2016 70%,#21180F 100%)!important;
+  color:#F5E9CE!important;border-color:rgba(255,213,79,.24)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-send-gift{
+  background:linear-gradient(145deg,#FFE58A,#FFD54F 58%,#C89B2E)!important;
+  color:#1C140D!important;border-color:#F4DCA4!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row #room-game-center-toggle{
+  background:linear-gradient(145deg,#315D4B,#183A2C)!important;
+  color:#D8F5E3!important;border-color:#7FB69A88!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-bomb-floating{
+  background:rgba(35,25,17,.94)!important;border:1px solid rgba(255,213,79,.24)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-background-settings{
+  background:rgba(35,25,17,.72)!important;border-color:rgba(255,213,79,.18)!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-background-scope{
+  display:block!important;margin-top:4px!important;color:#A68A6D!important;font-size:11px!important;line-height:1.6!important;
+}
