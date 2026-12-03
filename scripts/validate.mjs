@@ -586,7 +586,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-inbox-contacts-v2']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-me-finance-safety-v3']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -680,7 +680,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-inbox-contacts-v2']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-me-finance-safety-v3']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
@@ -689,6 +689,17 @@ if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes
 }
 
 
+
+
+if (fs.existsSync(appRoomPath)) {
+  const profileSource = fs.readFileSync(appRoomPath, 'utf8');
+  if (profileSource.includes('PURPLE LUCKY SPIN') || profileSource.includes('Only 900000 left to withdraw')) {
+    errors.push('Me page must not display unapproved cash-out placeholders or fictional withdrawal targets');
+  }
+  if (profileSource.indexOf('class="hs-me-level-cards"') > profileSource.indexOf('class="hs-me-wallet-banner"')) {
+    errors.push('VIP and level cards should appear before the wallet summary on the Me page');
+  }
+}
 
 const momentsAppPath = path.join(root, 'js/app.js');
 const momentsApiPath = path.join(root, 'js/api.js');
