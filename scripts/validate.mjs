@@ -586,7 +586,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261123-cosmic-room-v21','js/app.js?v=20261123-cosmic-room-v21']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v2','js/app.js?v=20261203-moments-feed-v1']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -680,11 +680,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261123-cosmic-room-v21','js/app.js?v=20261123-cosmic-room-v21']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v2','js/app.js?v=20261203-moments-feed-v1']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261122-configurable-seats-v3")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-moments-feed-v1")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
