@@ -23,7 +23,8 @@ const required = [
   'supabase/migrations/20261122224438_0078_configurable_room_seat_layout.sql',
   'supabase/SETUP-AR.md',
   'workers/hamsat-api.js',
-  'assets/hamsat-hero.svg'
+  'assets/hamsat-hero.svg',
+  'docs/TECHNICAL-IMPLEMENTATION-PLAN-AR.md'
 ];
 
 for (const file of required) {
@@ -57,6 +58,18 @@ for (const ref of localRefs) {
   if (clean && !fs.existsSync(path.join(root, clean))) errors.push(`Broken local reference in index.html: ${ref}`);
 }
 
+
+
+const themeCssPath = path.join(root, 'css/styles.css');
+if (fs.existsSync(themeCssPath)) {
+  const css = fs.readFileSync(themeCssPath, 'utf8');
+  for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
+    if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
+  }
+  if (!/css\\/styles\\.css\\?v=20261203-warm-bronze-v1/.test(html)) {
+    errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
+  }
+}
 
 const configurableRoomSeatsPath = path.join(root, 'supabase/migrations/20261122224438_0078_configurable_room_seat_layout.sql');
 if (fs.existsSync(configurableRoomSeatsPath)) {
