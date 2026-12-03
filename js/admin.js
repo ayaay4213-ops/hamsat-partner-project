@@ -51,7 +51,7 @@ async function boot(){
   const ownerSections=[
    ['الإحصاءات',loadStats],['نمو المستخدمين',loadSignupTrend],['المتجر والإطارات والخلفيات',loadItems],['إهداء العناصر للمستخدمين',loadAdminItemGifts],['الهدايا',loadGifts],['دخول الأعضاء',loadLogins],
    ['الألعاب',loadGames],['الغرف',loadRooms],['الأعضاء',loadUsers],['قنبلة الغرفة',loadBombLevels],
-   ['الوكالات',loadAgencies],['المضيفون',loadHosts],['باقات الشحن',loadTopupPackages],['طلبات الشحن الخارجية',loadExternalTopupOrders],['المسؤولون المساعدون',loadStaffRoles],['البلاغات',loadReports],['ملاحظات الأعضاء',loadFeedback]
+   ['الوكالات',loadAgencies],['المضيفون',loadHosts],['باقات الشحن',loadTopupPackages],['طلبات الشحن الخارجية',loadExternalTopupOrders],['المسؤولون المساعدون',loadStaffRoles],['البلاغات',loadReports],['بلاغات اللحظات',loadMomentReports],['إعدادات إشراف اللحظات',loadMomentModerationSettings],['ملاحظات الأعضاء',loadFeedback]
   ];
   const sections=isOwner===true?ownerSections:[['الغرف',loadRooms]];
   await Promise.all(sections.map(async([label,load])=>{
@@ -61,7 +61,7 @@ async function boot(){
     const target=({
      'نمو المستخدمين':'#signup-trend','المضيفون':'#host-list','المتجر والإطارات والخلفيات':'#item-list','إهداء العناصر للمستخدمين':'#admin-gift-list','الهدايا':'#gift-list','الألعاب':'#game-list',
      'الغرف':'#room-list','الأعضاء':'#user-results','دخول الأعضاء':'#login-events','قنبلة الغرفة':'#bomb-level-list',
-     'الوكالات':'#agency-list','باقات الشحن':'#topup-package-list','طلبات الشحن الخارجية':'#topup-order-list','المسؤولون المساعدون':'#staff-list','البلاغات':'#report-list','ملاحظات الأعضاء':'#feedback-list'
+     'الوكالات':'#agency-list','باقات الشحن':'#topup-package-list','طلبات الشحن الخارجية':'#topup-order-list','المسؤولون المساعدون':'#staff-list','البلاغات':'#report-list','بلاغات اللحظات':'#moment-report-list','إعدادات إشراف اللحظات':'#moment-moderation-settings','ملاحظات الأعضاء':'#feedback-list'
     })[label];
     if(target&&$(target))$(target).innerHTML='<p class="text-red-300 text-sm">تعذر تحميل هذا القسم: '+esc(error.message||'خطأ غير معروف')+'</p>';
     message('تعذر تحميل قسم '+label+' فقط: '+(error.message||'خطأ غير معروف'),true);
@@ -321,6 +321,30 @@ async function loadReports(){
  root.querySelectorAll('[data-report-status]').forEach(b=>b.onclick=async()=>{const {error}=await supabase.rpc('staff_update_user_report',{p_report_id:Number(b.dataset.id),p_status:b.dataset.reportStatus,p_reason:'مراجعة من لوحة السوبر أدمن'});if(error){message(error.message,true);return;}await loadReports();message('تم تحديث حالة البلاغ.');});
 }
 
+async function loadMomentReports(){
+ const root=$('#moment-report-list');
+ const {data,error}=await supabase.from('moment_reports').select('*').order('created_at',{ascending:false}).limit(100);
+ if(error){root.innerHTML='<p class="muted">بلاغات اللحظات ستظهر بعد تطبيق ترحيل Moments المتقدم.</p>';return;}
+ const ids=[...new Set((data||[]).flatMap(x=>[x.reporter_id,x.reported_user_id]))];
+ const profiles=ids.length?await supabase.from('profiles').select('id,public_id,display_name,handle').in('id',ids):{data:[],error:null};
+ if(profiles.error)throw profiles.error;
+ const byId=Object.fromEntries((profiles.data||[]).map(x=>[x.id,x]));
+ root.innerHTML=(data||[]).map(x=>'<article class="item block"><div class="flex justify-between gap-3"><div><b>بلاغ لحظة #'+esc(x.id)+'</b><p class="muted text-xs">المنشور: '+esc(x.moment_id)+' · صاحب المنشور: '+esc(byId[x.reported_user_id]?.display_name||'عضو')+' · المبلّغ: '+esc(byId[x.reporter_id]?.public_id||'—')+'</p></div><span class="pill">'+esc(x.status)+'</span></div><p class="text-sm mt-2">'+esc(x.reason)+'</p><p class="muted text-xs mt-1">'+esc(x.details||'لا توجد تفاصيل إضافية')+'</p><div class="flex flex-wrap gap-2 mt-3"><button class="ghost text-xs" data-moment-report-status="reviewing" data-id="'+esc(x.id)+'">قيد المراجعة</button><button class="ghost text-xs" data-moment-report-status="resolved" data-id="'+esc(x.id)+'">تم الحل</button><button class="ghost text-xs" data-moment-report-status="dismissed" data-id="'+esc(x.id)+'">إغلاق</button></div></article>').join('')||'<p class="muted">لا توجد بلاغات لحظات حالياً.</p>';
+ root.querySelectorAll('[data-moment-report-status]').forEach(button=>button.onclick=async()=>{
+  button.disabled=true;
+  try{const {data:{user}}=await supabase.auth.getUser();const {error}=await supabase.from('moment_reports').update({status:button.dataset.momentReportStatus,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',Number(button.dataset.id));if(error)throw error;await loadMomentReports();message('تم تحديث بلاغ اللحظة.');}
+  catch(e){message(e.message,true);}finally{button.disabled=false;}
+ });
+}
+async function loadMomentModerationSettings(){
+ const root=$('#moment-moderation-settings');
+ const {data,error}=await supabase.from('moment_moderation_settings').select('*').eq('id',true).maybeSingle();
+ if(error){root.innerHTML='<p class="muted">إعدادات الإخفاء التلقائي ستظهر بعد تطبيق ترحيل Moments المتقدم.</p>';return;}
+ const settings=data||{auto_hide_enabled:true,auto_hide_threshold:5};
+ root.innerHTML='<form id="moment-moderation-form" class="grid sm:grid-cols-2 gap-3 items-end"><label class="text-sm flex items-center gap-2"><input type="checkbox" name="enabled"> تفعيل الإخفاء التلقائي بعد تكرار البلاغات</label><label class="text-sm">عدد البلاغات قبل الإخفاء<input class="field mt-1" type="number" name="threshold" min="2" max="100" required></label><button class="btn sm:col-span-2" type="submit">حفظ إعدادات الإشراف</button></form>';
+ const form=root.querySelector('#moment-moderation-form');form.elements.enabled.checked=settings.auto_hide_enabled;form.elements.threshold.value=settings.auto_hide_threshold;
+ form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{const {data:{user}}=await supabase.auth.getUser();const {error}=await supabase.from('moment_moderation_settings').upsert({id:true,auto_hide_enabled:form.elements.enabled.checked,auto_hide_threshold:Number(form.elements.threshold.value),updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;message('تم حفظ إعدادات الإخفاء التلقائي.');}catch(err){message(err.message,true);}finally{b.disabled=false;}};
+}
 async function loadFeedback(){
  const root=$('#feedback-list');
  const {data,error}=await supabase.from('user_feedback').select('*').order('created_at',{ascending:false}).limit(100);
