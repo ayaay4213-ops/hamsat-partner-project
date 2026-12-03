@@ -535,7 +535,7 @@ async function homeScreen(params = new URLSearchParams()) {
       <a href="#/activities" class="hs-weekly-banner mb-3" aria-label="استكشفي فعاليات همسات الأسبوعية">
         <div><small>HAMSAT · WEEKLY EVENTS</small><strong>نجوم همسات</strong><span>فعاليات، تحديات، وغرف مميزة بانتظارك</span><em class="hs-banner-action">اكتشفي الأنشطة <i data-lucide="arrow-left"></i></em></div><i data-lucide="crown"></i>
       </a>
-      <div class="hs-home-categories mb-4">
+      <label class="hs-home-search block mb-3"><span class="sr-only">البحث عن غرفة بالاسم أو المعرف</span><input id="room-search" class="field" type="search" placeholder="ابحثي باسم الغرفة أو ROOM-ID..." autocomplete="off"></label>\n      <div class="hs-home-categories mb-4">
         <a href="#/family"><i data-lucide="users-round"></i><span>عائلة</span></a>
         <a href="#/family"><i data-lucide="gem"></i><span>قائمة CP</span></a>
         <a href="#/me"><i data-lucide="trophy"></i><span>كارزما</span></a>
@@ -553,18 +553,18 @@ async function homeScreen(params = new URLSearchParams()) {
     history.replaceState(null, '', '#/home');
     newRoomSheet();
   }
-  let rooms = [];
+  let rooms = [], roomSearch = '';
   const draw = () => {
-    const list = roomFilter === 'الكل' ? rooms : rooms.filter(r => r.topic === roomFilter);
+    const byTopic = roomFilter === 'الكل' ? rooms : rooms.filter(r => r.topic === roomFilter);\n    const query = roomSearch.trim().toLocaleLowerCase('ar');\n    const list = query ? byTopic.filter(r => [r.title,r.publicId,r.id].some(value => String(value || '').toLocaleLowerCase('ar').includes(query))) : byTopic;
     const el = $('#rooms-list');
     if (!el) return;
-    el.innerHTML = list.length ? list.map(roomCard).join('') : emptyBox('mic-off', 'لا توجد غرف في هذا التصنيف', 'يمكنك اختيار تصنيف آخر أو إنشاء غرفة جديدة');
+    el.innerHTML = list.length ? list.map(roomCard).join('') : emptyBox('search-x', query ? 'لا توجد غرفة مطابقة' : 'لا توجد غرف في هذا التصنيف', query ? 'تحققي من الاسم أو ROOM-ID وحاولي مرة أخرى.' : 'يمكنك اختيار تصنيف آخر أو إنشاء غرفة جديدة');
     bindRoomCards(el, list);
     const badge = $('#rooms-real-count');
     if (badge) badge.textContent = num(list.length) + ' غرفة';
     icons_();
   };
-  $('#filters').querySelectorAll('[data-t]').forEach(button => button.onclick = () => {
+  $('#room-search').oninput = () => { roomSearch = $('#room-search').value; draw(); };\n  $('#filters').querySelectorAll('[data-t]').forEach(button => button.onclick = () => {
     roomFilter = button.dataset.t;
     $('#filters').querySelectorAll('.chip').forEach(chip => chip.classList.toggle('active', chip === button));
     draw();
