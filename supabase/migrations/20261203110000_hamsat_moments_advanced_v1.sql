@@ -8,7 +8,9 @@ alter table public.moments
   add column if not exists comment_policy text not null default 'everyone',
   add column if not exists is_edited boolean not null default false,
   add column if not exists updated_at timestamptz not null default now(),
-  add column if not exists view_count bigint not null default 0;
+  add column if not exists view_count bigint not null default 0,
+  add column if not exists is_hidden boolean not null default false,
+  add column if not exists hidden_at timestamptz;
 
 alter table public.moments
   drop constraint if exists moments_visibility_check,
@@ -52,6 +54,69 @@ create table if not exists public.moment_reports (
   reviewed_by uuid references auth.users(id)
 );
 
+
+create table if not exists public.moment_moderation_settings(
+  id boolean primary key default true check(id),
+  auto_hide_enabled boolean not null default true,
+  auto_hide_threshold integer not null default 5 check(auto_hide_threshold between 2 and 100),
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now()
+);
+insert into public.moment_moderation_settings(id) values(true) on conflict(id) do nothing;
+alter table public.moment_moderation_settings enable row level security;
+drop policy if exists "Staff manage Moments moderation settings" on public.moment_moderation_settings;
+create policy "Staff manage Moments moderation settings" on public.moment_moderation_settings for all to authenticated
+  using(public.is_admin()) with check(public.is_admin());
+
+create or replace function public.hamsat_apply_moment_report_threshold()
+returns trigger language plpgsql security definer set search_path=public,private
+as $
+declare v_threshold integer; v_enabled boolean; v_count integer;
+begin
+  select auto_hide_enabled,auto_hide_threshold into v_enabled,v_threshold
+  from public.moment_moderation_settings where id=true;
+  if coalesce(v_enabled,false) then
+    select count(*) into v_count from public.moment_reports
+      where moment_id=new.moment_id and status in ('pending','reviewing');
+    if v_count>=coalesce(v_threshold,5) then
+      update public.moments set is_hidden=true,hidden_at=coalesce(hidden_at,now())
+      where id=new.moment_id and is_hidden=false;
+    end if;
+  end if;
+  return new;
+end $;
+revoke all on function public.hamsat_apply_moment_report_threshold() from public,anon,authenticated;
+drop trigger if exists moment_report_auto_hide on public.moment_reports;
+create trigger moment_report_auto_hide after insert on public.moment_reports
+for each row execute function public.hamsat_apply_moment_report_threshold();
+
+create or replace function public.hamsat_notify_moment_activity()
+returns trigger language plpgsql security definer set search_path=public,private
+as $
+declare v_owner uuid; v_actor_name text; v_type text; v_title text; v_body text;
+begin
+  if tg_table_name='moment_likes' then
+    select user_id into v_owner from public.moments where id=new.moment_id;
+    v_type:='moment_like';v_title:='إعجاب جديد';v_body:='أعجب أحد الأعضاء بلحظتك.';
+  else
+    select user_id into v_owner from public.moments where id=new.moment_id;
+    v_type:='moment_comment';v_title:='تعليق جديد';v_body:=left(coalesce(new.body,''),180);
+  end if;
+  if v_owner is not null and v_owner<>new.user_id then
+    select display_name into v_actor_name from public.profiles where id=new.user_id;
+    insert into public.notifications(recipient_id,actor_id,type,title,body,target_url)
+    values(v_owner,new.user_id,v_type,v_title,coalesce(v_actor_name,'عضو')||': '||v_body,'#/moments');
+  end if;
+  return new;
+end $;
+revoke all on function public.hamsat_notify_moment_activity() from public,anon,authenticated;
+drop trigger if exists moment_like_notification on public.moment_likes;
+create trigger moment_like_notification after insert on public.moment_likes
+for each row execute function public.hamsat_notify_moment_activity();
+drop trigger if exists moment_comment_notification on public.moment_comments;
+create trigger moment_comment_notification after insert on public.moment_comments
+for each row execute function public.hamsat_notify_moment_activity();
+
 create index if not exists moments_created_at_id_idx on public.moments(created_at desc,id desc);
 create index if not exists moments_user_created_idx on public.moments(user_id,created_at desc);
 create index if not exists moment_views_moment_idx on public.moment_views(moment_id,viewed_at desc);
@@ -66,6 +131,7 @@ as $$
     select 1
     from public.moments m
     where m.id=p_moment_id
+      and (not m.is_hidden or m.user_id=p_viewer_id or coalesce(public.is_admin(),false))
       and (
         m.user_id=p_viewer_id
         or (
