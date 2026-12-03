@@ -80,18 +80,6 @@ create table if not exists public.moment_comment_reports(
   reviewed_by uuid references auth.users(id)
 );
 alter table public.moment_comment_reports enable row level security;
-drop policy if exists "Users submit moment comment reports" on public.moment_comment_reports;
-create policy "Users submit moment comment reports" on public.moment_comment_reports for insert to authenticated
-  with check(reporter_id=auth.uid() and reported_user_id<>auth.uid() and exists(
-    select 1 from public.moment_comments c join public.moments m on m.id=c.moment_id
-    where c.id=comment_id and c.user_id=reported_user_id and public.hamsat_can_view_moment(m.id,auth.uid())
-  ));
-drop policy if exists "Staff read moment comment reports" on public.moment_comment_reports;
-create policy "Staff read moment comment reports" on public.moment_comment_reports for select to authenticated using(public.is_admin());
-drop policy if exists "Staff update moment comment reports" on public.moment_comment_reports;
-create policy "Staff update moment comment reports" on public.moment_comment_reports for update to authenticated
-  using(public.is_admin()) with check(public.is_admin());
-
 create table if not exists public.moment_moderation_settings(
   id boolean primary key default true check(id),
   auto_hide_enabled boolean not null default true,
@@ -248,6 +236,18 @@ begin
   return v_count;
 end;
 $$;
+
+drop policy if exists "Users submit moment comment reports" on public.moment_comment_reports;
+create policy "Users submit moment comment reports" on public.moment_comment_reports for insert to authenticated
+  with check(reporter_id=auth.uid() and reported_user_id<>auth.uid() and exists(
+    select 1 from public.moment_comments c join public.moments m on m.id=c.moment_id
+    where c.id=comment_id and c.user_id=reported_user_id and public.hamsat_can_view_moment(m.id,auth.uid())
+  ));
+drop policy if exists "Staff read moment comment reports" on public.moment_comment_reports;
+create policy "Staff read moment comment reports" on public.moment_comment_reports for select to authenticated using(public.is_admin());
+drop policy if exists "Staff update moment comment reports" on public.moment_comment_reports;
+create policy "Staff update moment comment reports" on public.moment_comment_reports for update to authenticated
+  using(public.is_admin()) with check(public.is_admin());
 
 alter table public.moments enable row level security;
 alter table public.moment_comments enable row level security;
