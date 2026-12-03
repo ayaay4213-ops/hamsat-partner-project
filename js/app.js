@@ -2514,11 +2514,11 @@ async function directMessageScreen(conversationId) {
     </div>`;
   icons_();
   const root=$('#dm-messages'), form=$('#dm-form'),fileInput=$('#dm-file'),attachButton=$('#dm-attach'),recordButton=$('#dm-record'),attachmentPreview=$('#dm-attachment-preview');
-  let drawing=false, drawQueued=false,selectedAttachment=null,attachmentDurationMs=null,mediaRecorder=null,recorderStream=null,recordingStartedAt=0,stopRecordingRequested=false,recordChunks=[];
-  const clearAttachment=()=>{selectedAttachment=null;attachmentDurationMs=null;if(attachmentPreview){attachmentPreview.classList.add('hidden');attachmentPreview.innerHTML='';}if(fileInput)fileInput.value='';};
+  let drawing=false, drawQueued=false,selectedAttachment=null,attachmentDurationMs=null,attachmentPreviewUrl=null,mediaRecorder=null,recorderStream=null,recordingStartedAt=0,stopRecordingRequested=false,recordChunks=[];
+  const clearAttachment=()=>{selectedAttachment=null;attachmentDurationMs=null;if(attachmentPreviewUrl)URL.revokeObjectURL(attachmentPreviewUrl);attachmentPreviewUrl=null;if(attachmentPreview){attachmentPreview.classList.add('hidden');attachmentPreview.innerHTML='';}if(fileInput)fileInput.value='';};
   const showAttachment=(file,isVoice=false)=>{
-    selectedAttachment=file;attachmentPreview.classList.remove('hidden');
-    attachmentPreview.innerHTML=(isVoice?'<span>🎙️ رسالة صوتية جاهزة للإرسال</span>':'<img src="'+URL.createObjectURL(file)+'" alt="معاينة المرفق">')+'<button type="button" id="dm-remove-attachment" aria-label="إزالة المرفق">×</button>';
+    selectedAttachment=file;if(attachmentPreviewUrl)URL.revokeObjectURL(attachmentPreviewUrl);attachmentPreviewUrl=null;if(!isVoice)attachmentPreviewUrl=URL.createObjectURL(file);attachmentPreview.classList.remove('hidden');
+    attachmentPreview.innerHTML=(isVoice?'<span>🎙️ رسالة صوتية جاهزة للإرسال</span>':'<img src="'+esc(attachmentPreviewUrl)+'" alt="معاينة المرفق">')+'<button type="button" id="dm-remove-attachment" aria-label="إزالة المرفق">×</button>';
     $('#dm-remove-attachment').onclick=clearAttachment;
   };
   attachButton.onclick=()=>fileInput.click();
