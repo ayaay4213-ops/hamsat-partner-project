@@ -152,3 +152,16 @@
 #sheet-root .room-sheet .hs-room-tools-row #room-send-gift .hs-room-gift-launch-label{
   display:none!important;
 }
+
+
+/* HAMSAT room gift combo — three-second server-confirmed repeat action */
+.hs-room-gift-combo{position:fixed;z-index:145;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);pointer-events:none;animation:hs-combo-enter .22s ease-out both}
+.hs-room-gift-combo-button{--combo-progress:1;position:relative;display:grid;justify-items:center;gap:2px;min-width:76px;padding:8px 13px 9px;border:1px solid rgba(245,226,160,.7);border-radius:22px;background:linear-gradient(145deg,#342313,#111116 72%);color:#fff2c8;box-shadow:0 10px 34px rgba(0,0,0,.48),0 0 22px rgba(212,175,55,.2);pointer-events:auto}
+.hs-room-gift-combo-button:disabled{opacity:.72}
+.hs-room-gift-combo-ring{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#e7c65a calc(var(--combo-progress)*1turn),rgba(255,255,255,.13) 0);box-shadow:0 0 18px rgba(231,198,90,.25)}
+.hs-room-gift-combo-ring:before{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:#17130e}
+.hs-room-gift-combo-ring svg{position:relative;z-index:1;width:21px;height:21px;color:#f5e2a0}
+.hs-room-gift-combo-count{font-size:16px;line-height:1.1;color:#f8df8a}
+.hs-room-gift-combo-button small{font-size:8px;letter-spacing:.2em;color:#d8c7a0}
+@keyframes hs-combo-enter{from{opacity:0;transform:translate(-50%,12px) scale(.88)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.hs-room-gift-combo{animation:none}}
