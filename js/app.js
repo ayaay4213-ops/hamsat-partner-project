@@ -12,7 +12,7 @@ const state = { isAdmin: false, account: null, profile: null, wallet: null, gift
 let passwordRecoveryActive = new URLSearchParams(location.hash.replace(/^#/, '')).get('type') === 'recovery'
   || new URLSearchParams(location.search).get('type') === 'recovery';
 
-const COLORS = ['#7c3aed', '#9d174d', '#0f766e', '#b45309', '#1d4ed8', '#6d28d9', '#be123c', '#047857'];
+const COLORS = ['#8A642E', '#6B4B2E', '#0F766E', '#A65D35', '#1D4D55', '#7A3F38', '#9A7B4F', '#047857'];
 const TOPICS = ['عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
 
 /* ---------- helpers ---------- */
@@ -51,7 +51,7 @@ function wirePasswordTools(root = document) {
 function initial(name) { return esc((name || '؟').trim().charAt(0)); }
 function avatar(p, size = 44) {
   const profileHandle = p?.handle ? ` data-profile-handle="${esc(p.handle)}"` : '';
-  const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#5b3a85')};font-size:${Math.round(size * 0.42)}px`;
+  const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#6B4B2E')};font-size:${Math.round(size * 0.42)}px`;
   const equippedFrame = String(p?.equippedProfileFrameId || p?.equippedFrameId || '').toLowerCase();
   const frameStyle = /diamond|empress|crystal|ice/.test(equippedFrame) ? 'diamond' : /neon|gamer/.test(equippedFrame) ? 'neon' : /moon|celestial/.test(equippedFrame) ? 'moon' : /cat|kawaii/.test(equippedFrame) ? 'cat' : /rose|heart|butterfly/.test(equippedFrame) ? 'rose' : /gold|royal|crown|midnight/.test(equippedFrame) ? 'royal' : '';
   const managerFrame = /manager_vip_frame/.test(equippedFrame);
