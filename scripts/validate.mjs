@@ -66,10 +66,17 @@ if (fs.existsSync(themeCssPath)) {
   for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
     if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
   }
-  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v3')) {
+  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v4')) {
     errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
   }
 }
+if (fs.existsSync(themeCssPath)) {
+  const css = fs.readFileSync(themeCssPath, 'utf8').toLowerCase();
+  for (const legacy of ['#1d0b36', '#3a1d5c', '#2a1249', '#0d0418', '#5b3a85', '#a78bfa']) {
+    if (css.includes(legacy)) errors.push(`Legacy purple palette color remains in shared stylesheet: ${legacy}`);
+  }
+}
+
 
 const configurableRoomSeatsPath = path.join(root, 'supabase/migrations/20261122224438_0078_configurable_room_seat_layout.sql');
 if (fs.existsSync(configurableRoomSeatsPath)) {
@@ -586,7 +593,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-me-finance-safety-v3']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v4','js/app.js?v=20261203-warm-theme-v4']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -680,11 +687,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v3','js/app.js?v=20261203-me-finance-safety-v3']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v4','js/app.js?v=20261203-warm-theme-v4']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-moments-feed-v1")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-warm-theme-v2")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
