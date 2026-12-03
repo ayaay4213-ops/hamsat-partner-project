@@ -47,11 +47,10 @@ tailwind.config = { theme: { extend: {
   }
 }}};
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261203-approved-refresh-v2">
-<link rel="stylesheet" href="css/room-premium.css?v=20261203-approved-refresh-v2">
-<link rel="stylesheet" href="css/room-redesign.css?v=20261203-approved-refresh-v2">
-<link rel="stylesheet" href="css/manager-frame-animation.css?v=20261203-approved-refresh-v2">
-<link rel="stylesheet" href="css/gift-cinematic.css?v=20261203-self-gift-v1">
+<link rel="stylesheet" href="css/styles.css?v=20261203-review-theme-v1">
+<link rel="stylesheet" href="css/room-premium.css?v=20261203-review-room-v1">
+<link rel="stylesheet" href="css/manager-frame-animation.css?v=20261130-me-luxury-v3">
+<link rel="stylesheet" href="css/gift-cinematic.css?v=20261203-official-combo-v2">
 <script src="https://js.puter.com/v2/"></script>
     <!-- puter-pwa: generated, do not edit -->
     <link rel="manifest" href="manifest.json">
@@ -93,8 +92,9 @@ tailwind.config = { theme: { extend: {
     </script>
     <div id="screen" class="flex-1 flex flex-col"></div>
     <nav id="tabbar" class="hidden fixed bottom-0 inset-x-0 mx-auto app-width z-30 bg-ink-900/95 backdrop-blur border-t border-ink-600">
-      <div class="grid grid-cols-4 pb-safe hs-bottom-nav">
-        <a href="#/home" data-tab="party" class="tab"><span class="hs-bottom-3d-icon">🎙️</span><span>حفلة</span></a>
+      <div class="grid grid-cols-5 pb-safe hs-bottom-nav">
+        <a href="#/home" data-tab="home" class="tab"><span class="hs-bottom-3d-icon">🏠</span><span>الرئيسية</span></a>
+        <a href="#/moments" data-tab="moments" class="tab"><span class="hs-bottom-3d-icon">📸</span><span>اللحظات</span></a>
         <a href="#/activities" data-tab="discover" class="tab"><span class="hs-bottom-3d-icon">🧭</span><span>اكتشاف</span></a>
         <a href="#/inbox" data-tab="messages" class="tab hs-bottom-message"><span class="hs-bottom-3d-icon">💬</span><span>رسالة</span><b data-unread-badge hidden></b></a>
         <a href="#/me" data-tab="me" class="tab tab-me-text"><span class="hs-bottom-3d-icon hs-bottom-profile-avatar" id="tab-me-avatar">👑</span><span>أنا</span></a>
@@ -138,7 +138,7 @@ tailwind.config = { theme: { extend: {
       })();
     </script>
   </div>
-  <script type="module" src="js/app.js?v=20261203-self-gift-v1"></script>
+  <script type="module" src="js/app.js?v=20261203-moments-autoplay-v11"></script>
   <!-- Preview safety net: keeps the existing app files intact and shows a local preview
        when TrebEdit's file preview cannot load JavaScript modules or Puter. -->
   <script>
