@@ -1,0 +1,128 @@
+/* HAMSAT bronze & primary-gold identity — visual layer only */
+:root{
+  color-scheme:dark;
+  --hs-scaffold:#18130C;
+  --hs-scaffold-top:#332615;
+  --hs-card:#251D13;
+  --hs-card-border:#6E5630;
+  --hs-gold-start:#F3B73F;
+  --hs-gold-end:#C88A1E;
+  --hs-text:#FFFFFF;
+  --hs-muted:#A8987E;
+  --hs-font:'Cairo',system-ui,sans-serif;
+  --gold:var(--hs-gold-start);
+  --ink:var(--hs-scaffold);
+  --surface:var(--hs-card);
+  --glass-border:rgba(110,86,48,.72);
+}
+html,body{
+  background:var(--hs-scaffold)!important;
+  color:var(--hs-text);
+  font-family:var(--hs-font)!important;
+}
+body{
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(51,38,21,.95),transparent 48%),
+    linear-gradient(180deg,#18130C 0%,#18130C 100%)!important;
+  background-attachment:fixed;
+}
+#app,.app-shell{
+  background:linear-gradient(180deg,#332615 0%,#18130C 190px,#18130C 100%)!important;
+  color:var(--hs-text);
+}
+#screen{color:var(--hs-text)}
+#screen :is(h1,h2,h3,h4,[data-title]){color:#fff}
+#screen :is(p,small,.text-muted,.text-gray-400,.text-gray-500){ }
+#screen :is(.text-\[\#b7b2a5\],.text-\[\#c7bdab\],.text-\[\#a993c8\]){color:var(--hs-muted)!important}
+
+/* Shared surfaces and cards */
+#screen :is(.card,.hs-me-badges-card,.hs-me-quick-card,.hs-me-settings-card,
+.hs-me-saved-moments-link,.hs-me-currency-card,.hs-me-spin-banner,
+.hs-me-service,.hs-me-level-cards>a,.hs-me-stats,.hs-me-subpage>section,
+.hs-me-subpage article,.hs-home-section,.hs-home-members,.room-card){
+  border-color:var(--hs-card-border)!important;
+  border-radius:18px!important;
+}
+#screen :is(.card,.hs-me-badges-card,.hs-me-quick-card,.hs-me-settings-card,
+.hs-me-saved-moments-link,.hs-me-currency-card,.hs-me-spin-banner,
+.hs-me-service,.hs-me-stats,.hs-me-subpage article){
+  background:linear-gradient(145deg,#2B2115 0%,#251D13 75%,#1D170F 100%)!important;
+}
+#screen :is(input,textarea,select,.field){
+  background:#1D170F!important;
+  border-color:rgba(110,86,48,.85)!important;
+  color:#fff!important;
+}
+#screen :is(input,textarea,select)::placeholder{color:var(--hs-muted)!important}
+#screen :is(.hs-me-section-heading small,.hs-me-currency-copy small,.hs-me-currency-copy span,
+.hs-me-user-copy .hs-me-handle,.hs-me-level-cards small,.hs-me-settings-card a,
+.hs-me-settings-card button){color:var(--hs-muted)}
+
+/* Warm header with a very subtle geometric texture */
+#screen :is(.hs-home-top,.hs-home-top-minimal,.hs-me-hero,.hs-room-head,.hs-room-header){
+  background-color:#332615!important;
+  background-image:
+    linear-gradient(135deg,rgba(51,38,21,.97),rgba(37,29,19,.98)),
+    repeating-linear-gradient(45deg,transparent 0 17px,rgba(243,183,63,.025) 17px 18px)!important;
+  border-color:rgba(110,86,48,.7)!important;
+}
+#screen .hs-me-hero{
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(243,183,63,.12),transparent 62%),
+    linear-gradient(145deg,#332615,#251D13)!important;
+}
+#screen :is(.hs-home-brand-title,.hs-me-brand-mark,.hs-me-section-heading h2){color:#fff!important}
+
+/* Primary gold actions and selected tabs */
+#screen :is(.btn-gold,.hs-home-create,.hs-me-checkin,.hs-me-spin-go,
+#room-gift-submit,.hs-room-tools-row button.is-primary){
+  background:linear-gradient(135deg,#F3B73F 0%,#C88A1E 100%)!important;
+  border-color:#E7AC38!important;
+  color:#171108!important;
+  font-weight:800!important;
+}
+#tabbar{
+  background:#251D13!important;
+  border-top:1px solid #6E5630!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.35)!important;
+}
+#tabbar .tab{color:#A8987E!important;font-family:var(--hs-font)!important}
+#tabbar .tab.active{color:#F3B73F!important}
+#screen :is(.chip.active,.tab.active,#room-chat-tabs button.active,
+.hs-profile-tabs button.active,.hs-room-tab.active){
+  background:linear-gradient(135deg,#F3B73F,#C88A1E)!important;
+  border-color:#C88A1E!important;
+  color:#171108!important;
+  font-weight:800!important;
+}
+
+/* Membership colors on the existing My Page VIP tile; noble selectors are ready
+   for a noble membership card when that component exists. */
+#screen .hs-me-level-vip{
+  background:linear-gradient(145deg,#0E3B23 0%,#071D11 100%)!important;
+  border:1px solid rgba(65,153,96,.75)!important;
+  color:#fff!important;
+}
+#screen :is(.hs-me-level-nabil,.hs-me-level-noble,.hs-membership-nabil,
+.hs-aristocracy-nabil,.hs-noble-membership-card){
+  background:linear-gradient(145deg,#4A1212 0%,#240808 100%)!important;
+  border:1px solid rgba(160,65,65,.7)!important;
+  color:#fff!important;
+}
+
+/* Align the voice-room shell with the same bronze identity without touching audio. */
+.room-sheet .hs-room-canvas{
+  background:linear-gradient(180deg,#332615 0%,#18130C 48%,#18130C 100%)!important;
+}
+.room-sheet :is(.hs-room-head,.hs-room-stage,.hs-room-people,.hs-room-chat-area,
+.hs-room-bottom-bar,.hs-room-compose,.hs-room-meta){
+  border-color:rgba(110,86,48,.72)!important;
+}
+.room-sheet :is(.hs-room-head,.hs-room-stage,.hs-room-people,.hs-room-chat-area,
+.hs-room-compose,.hs-room-meta){
+  background-color:rgba(37,29,19,.92)!important;
+}
+.room-sheet .hs-room-bottom-bar{background:rgba(37,29,19,.97)!important}
+.room-sheet :is(.hs-room-title-row h2,.hs-room-chat-heading b){color:#fff!important}
+.room-sheet :is(.hs-room-title-row p,.hs-room-member-count,.hs-room-id-chip){color:#A8987E!important}
+@media(prefers-reduced-motion:reduce){
+  #screen *,#tabbar *{transition-duration:.01ms!important}
+}
