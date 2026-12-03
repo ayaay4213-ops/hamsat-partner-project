@@ -66,7 +66,7 @@ if (fs.existsSync(themeCssPath)) {
   for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
     if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
   }
-  if (!html.includes('css/styles.css?v=20261203-luxe-icons-v6')) {
+  if (!html.includes('css/styles.css?v=20261203-royal-assets-v8')) {
     errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
   }
 }
@@ -593,7 +593,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-luxe-icons-v6','js/app.js?v=20261203-luxe-icons-v7']) {
+  for (const token of ['css/styles.css?v=20261203-luxe-icons-v6','js/app.js?v=20261203-royal-assets-v8']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -709,18 +709,18 @@ if (fs.existsSync(appRoomPath)) {
 }
 
 
+const momentsAppPath = path.join(root, 'js/app.js');
+const momentsApiPath = path.join(root, 'js/api.js');
 if (fs.existsSync(momentsAppPath)) {
   const appIcons = fs.readFileSync(momentsAppPath, 'utf8');
   if (!appIcons.includes('function hsIcon(name, extraClass = \'\')')) {
     errors.push('HAMSAT bespoke icon renderer is missing');
   }
-  for (const token of ['hsIcon(x[0])', "hsIcon('mic')", "hsIcon('gift')"]) {
+  for (const token of ['hsIcon(x[0])', 'hs-asset-icon', 'hs-asset-vip-v', 'hs-asset-wallet']) {
     if (!appIcons.includes(token)) errors.push(`HAMSAT bespoke icon usage missing: ${token}`);
   }
 }
 
-const momentsAppPath = path.join(root, 'js/app.js');
-const momentsApiPath = path.join(root, 'js/api.js');
 if (fs.existsSync(momentsAppPath) && fs.existsSync(momentsApiPath)) {
   const app = fs.readFileSync(momentsAppPath, 'utf8');
   const api = fs.readFileSync(momentsApiPath, 'utf8');
