@@ -7869,3 +7869,219 @@ html,body,.app-shell{
   font-size:10px!important;
   font-weight:700!important;
 }
+
+
+/* HAMSAT approved dark-brown + gold palette — replaces the previous purple/burgundy surfaces */
+:root{
+  color-scheme:dark;
+  --gold:#FFD54F;
+  --ink:#1C140D;
+  --surface:#2B2016;
+  --surface-deep:#231911;
+  --text-muted:#A68A6D;
+  --glass-border:rgba(255,213,79,.20);
+}
+html,body{background:#1C140D!important;color:#F5E9CE!important}
+body{
+  background-image:
+    radial-gradient(ellipse at 14% 0%,rgba(255,213,79,.075),transparent 38%),
+    radial-gradient(ellipse at 92% 34%,rgba(139,91,42,.10),transparent 36%),
+    linear-gradient(155deg,#1C140D 0%,#17110C 58%,#100C08 100%)!important;
+  background-attachment:fixed;
+}
+.app-shell{background:linear-gradient(180deg,#21180F,#17110C)!important}
+.bg-ink-950{background-color:#120D08!important}
+.bg-ink-900{background-color:#1C140D!important}
+.bg-ink-800{background-color:#2B2016!important}
+.bg-ink-700{background-color:#38291B!important}
+.bg-ink-600{background-color:#4A3521!important}
+.text-gold-300,.text-gold-400{color:#FFD54F!important}
+.card{
+  background:linear-gradient(145deg,#302318,#241A12)!important;
+  border-color:rgba(255,213,79,.16)!important;
+  box-shadow:0 9px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+.btn-gold{
+  background:linear-gradient(135deg,#FFE58A 0%,#FFD54F 52%,#C89B2E 100%)!important;
+  color:#1C140D!important;
+  border-color:rgba(255,237,170,.35)!important;
+}
+.btn-ghost{border-color:rgba(255,213,79,.25)!important;color:#F5E9CE!important;background:rgba(255,255,255,.025)!important}
+.btn-ghost:hover{background:rgba(255,213,79,.07)!important}
+.field{background:#1C140D!important;border-color:rgba(255,213,79,.20)!important;color:#FFF8E8!important}
+.field:focus{border-color:#FFD54F!important;box-shadow:0 0 0 3px rgba(255,213,79,.10)!important}
+.field::placeholder{color:#A68A6D!important}
+.label{color:#D1B991!important}
+.chip{border-color:rgba(255,213,79,.22)!important;color:#DCC9A7!important;background:rgba(255,255,255,.025)!important}
+.chip.active{background:#FFD54F!important;border-color:#FFD54F!important;color:#1C140D!important}
+.sheet{background:linear-gradient(155deg,#302318,#1C140D)!important;border-top-color:rgba(255,213,79,.28)!important}
+.auth-page{background:radial-gradient(ellipse at 50% 8%,rgba(255,213,79,.13),transparent 38%),linear-gradient(180deg,#1C140D,#120D08)!important}
+.auth-panel{background:linear-gradient(145deg,#302318,#1C140D)!important;border-color:rgba(255,213,79,.30)!important}
+#tabbar{background:rgba(28,20,13,.94)!important;border-top-color:rgba(255,213,79,.22)!important}
+#tabbar .tab{color:#A68A6D!important}
+#tabbar .tab.active{color:#FFD54F!important;background:linear-gradient(180deg,rgba(255,213,79,.09),transparent 85%)!important}
+
+/* Private messages */
+#screen .hs-inbox-page,#screen .hs-dm-page{
+  background:linear-gradient(160deg,#1C140D 0%,#241A11 55%,#17110C 100%)!important;
+  color:#F5E9CE!important;
+}
+#screen .hs-inbox-page .hs-inbox-intro{
+  background:linear-gradient(125deg,#49331D 0%,#302217 58%,#241A12 100%)!important;
+  border:1px solid rgba(255,213,79,.30)!important;color:#FFF4D5!important;
+}
+#screen .hs-inbox-page .hs-inbox-intro h2{color:#FFE7A0!important}
+#screen .hs-inbox-page .hs-inbox-intro p{color:#D6C19A!important}
+#screen .hs-inbox-page .hs-inbox-row{
+  background:linear-gradient(145deg,#38291B,#2B2016)!important;
+  border-color:rgba(255,213,79,.18)!important;
+}
+#screen .hs-inbox-page .hs-inbox-name{color:#FFF2D1!important}
+#screen .hs-inbox-page .hs-inbox-preview,#screen .hs-inbox-page .hs-inbox-trailing{color:#C8AD7C!important}
+#screen .hs-dm-page .hs-dm-person{background:linear-gradient(145deg,#38291B,#2B2016)!important;border-color:rgba(255,213,79,.18)!important}
+#screen .hs-dm-page .hs-dm-person b{color:#FFF2D1!important}
+#screen .hs-dm-page .hs-dm-person small{color:#C8AD7C!important}
+#screen .hs-dm-page .hs-dm-bubble{background:#2B2016!important;color:#FFF2D1!important;border-color:rgba(255,213,79,.15)!important}
+#screen .hs-dm-page .hs-dm-line.mine .hs-dm-bubble{background:linear-gradient(145deg,#FFE58A,#D7AD48)!important;border-color:#D7AD48!important;color:#21170C!important}
+#screen .hs-dm-page .hs-dm-bubble small{color:#806746!important}
+#screen .hs-dm-page .hs-dm-compose{background:#231911!important;border-color:rgba(255,213,79,.25)!important}
+#screen .hs-dm-page .hs-dm-compose input{color:#FFF8E8!important}
+#screen .hs-dm-page .hs-dm-compose input::placeholder{color:#A68A6D!important}
+
+/* Moments feed cards */
+#screen .hs-moments-feed-page{color:#F5E9CE!important}
+#screen .hs-moments-feed-page .hs-moment-card,
+#screen .hs-moments-feed-page .hs-moment-create-panel{
+  background:linear-gradient(145deg,#302318,#241A12)!important;
+  border-color:rgba(255,213,79,.17)!important;
+}
+#screen .hs-moments-feed-page .hs-moments-switch button.active{color:#FFD54F!important;border-color:#FFD54F!important}
+#screen .hs-moments-feed-page .hs-moment-empty{color:#C8AD7C!important}
+
+
+/* HAMSAT Moments v1 — responsive brown/gold feed, composer and media */
+#screen .hs-moments-feed-page{gap:12px;padding:10px 12px 100px;color:#F5E9CE}
+#screen .hs-moments-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid rgba(255,213,79,.16);border-radius:14px;background:#231911}
+#screen .hs-moments-tabs button{min-height:38px;border-radius:10px;color:#A68A6D;font-size:12px;font-weight:700}
+#screen .hs-moments-tabs button.active{background:linear-gradient(135deg,#FFE58A,#FFD54F 58%,#C89B2E);color:#1C140D}
+#screen .hs-moments-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}
+#screen .hs-moments-categories::-webkit-scrollbar{display:none}
+#screen .hs-moments-categories button{flex:0 0 auto;padding:7px 12px;border:1px solid rgba(255,213,79,.17);border-radius:999px;background:#2B2016;color:#C8AD7C;font-size:11px}
+#screen .hs-moments-categories button.active{background:rgba(255,213,79,.15);border-color:#FFD54F;color:#FFE58A}
+#screen .hs-moments-feed-page .hs-moment-create-panel{padding:13px;background:linear-gradient(145deg,#302318,#241A12);border-color:rgba(255,213,79,.20)}
+#screen .hs-moments-feed-page .hs-moment-create-panel textarea,
+#screen .hs-moments-feed-page .hs-moment-create-panel input,
+#screen .hs-moments-feed-page .hs-moment-form-options select{background:#1C140D;color:#FFF8E8;border:1px solid rgba(255,213,79,.2);border-radius:10px}
+#screen .hs-moments-feed-page .hs-moment-form-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#screen .hs-moments-feed-page .hs-moment-form-options label{display:flex;flex-direction:column;gap:5px;color:#C8AD7C;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-form-options select{width:100%;padding:9px;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-form-options label:last-child{grid-column:1/-1}
+#screen .hs-moments-feed-page .hs-moment-fab{position:fixed;z-index:20;bottom:calc(82px + env(safe-area-inset-bottom));left:16px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#FFE58A,#FFD54F 58%,#C89B2E);color:#1C140D;box-shadow:0 7px 24px #0008}
+#screen .hs-moments-feed-page .hs-moment-card{padding:13px;background:linear-gradient(145deg,#302318,#241A12);border:1px solid rgba(255,213,79,.17);border-radius:17px;box-shadow:0 8px 22px #0003}
+#screen .hs-moments-feed-page .hs-moment-feed-author{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+#screen .hs-moments-feed-page .hs-moment-author-meta{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+#screen .hs-moments-feed-page .hs-moment-author-meta b{color:#FFF2D1;font-size:12px}
+#screen .hs-moments-feed-page .hs-moment-author-meta small{color:#A68A6D;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-options{width:32px;height:32px;border-radius:50%;color:#D8BD70}
+#screen .hs-moments-feed-page .hs-moment-body{color:#F5E9CE;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#screen .hs-moments-feed-page .hs-moment-media,
+#screen .hs-moments-feed-page .hs-moment-video-wrap video{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:12px;background:#120D08;margin:8px 0}
+#screen .hs-moments-feed-page .hs-moment-video-wrap{position:relative}
+#screen .hs-moments-feed-page .hs-moment-mute{position:absolute;bottom:18px;right:10px;padding:6px 9px;border-radius:999px;background:#1C140Ddd;color:#FFE58A;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-meta-row{display:flex;justify-content:space-between;gap:10px;color:#A68A6D;font-size:10px;margin:9px 0}
+#screen .hs-moments-feed-page .hs-moment-meta-row span{display:flex;align-items:center;gap:4px}
+#screen .hs-moments-feed-page .hs-moment-social{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,213,79,.12);padding-top:10px;margin-top:8px;color:#C8AD7C;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-social button{color:#E9D49B;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-hashtag{color:#FFD54F;text-decoration:none}
+#screen .hs-moments-feed-page .hs-moment-comment-person{display:flex;align-items:center;gap:7px;margin:7px 0;color:#EADDC3;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-comment-person b{color:#FFE58A}
+#screen .hs-moments-feed-page .hs-moment-comment-form{display:flex;gap:7px;margin-top:9px}
+#screen .hs-moments-feed-page .hs-moment-comment-form input{flex:1;min-width:0;padding:9px 11px;border:1px solid rgba(255,213,79,.16);border-radius:999px;background:#1C140D;color:#FFF8E8;font-size:11px}
+#screen .hs-moments-feed-page .hs-moment-comment-form button{padding:0 12px;border-radius:999px;background:#FFD54F;color:#1C140D;font-size:11px;font-weight:700}
+#screen .hs-moments-feed-page .hs-moment-comment-locked{padding:9px 0;color:#A68A6D;font-size:10px}
+#screen .hs-moments-feed-page .hs-moment-empty{padding:24px 12px;text-align:center;color:#C8AD7C;background:#2B2016;border:1px solid rgba(255,213,79,.14);border-radius:14px;font-size:12px}
+#screen .hs-moments-feed-page .hs-moments-sentinel{height:28px}
+#screen .hs-moments-feed-page .hs-moment-image-preview video{width:100%;max-height:250px;object-fit:contain}
+@media(max-width:360px){#screen .hs-moments-feed-page .hs-moment-form-options{grid-template-columns:1fr}#screen .hs-moments-feed-page .hs-moment-form-options label:last-child{grid-column:auto}}
+
+/* Saved Moments entry on the My Profile dashboard */
+#screen .hs-me-saved-moments-link{display:flex;align-items:center;gap:12px;margin:0 15px 14px;padding:14px 15px;border:1px solid rgba(255,213,79,.2);border-radius:15px;background:linear-gradient(145deg,#302318,#241A12);color:#FFE7A0}
+#screen .hs-me-saved-moments-link>i:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,213,79,.12);color:#FFD54F}
+#screen .hs-me-saved-moments-link span{display:flex;flex:1;flex-direction:column;gap:3px}
+#screen .hs-me-saved-moments-link b{font-size:12px}
+#screen .hs-me-saved-moments-link small{font-size:10px;color:#A68A6D}
+#screen .hs-me-saved-moments-link>i:last-child{color:#A68A6D}
+
+/* Private DM media and voice-note controls */
+#screen .hs-dm-attachment-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 8px;padding:9px 12px;border:1px solid rgba(255,213,79,.18);border-radius:12px;background:#2B2016;color:#FFE7A0;font-size:11px}
+#screen .hs-dm-attachment-preview img{width:58px;height:58px;object-fit:cover;border-radius:9px}
+#screen .hs-dm-attachment-preview button{width:28px;height:28px;border-radius:50%;background:#1C140D;color:#FFD54F;font-size:20px}
+#screen .hs-dm-compose{display:flex;align-items:center;gap:6px}
+#screen .hs-dm-compose input[name=body]{flex:1;min-width:0}
+#screen .hs-dm-compose button[type=button]{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#38291B;color:#FFD54F;border:1px solid rgba(255,213,79,.22)}
+#screen .hs-dm-compose button[type=button].recording{background:#6B2D22;color:#FFE2D5;border-color:#D88B72}
+#screen .hs-dm-bubble .hs-dm-image{display:block;max-width:min(230px,65vw);max-height:260px;border-radius:11px;object-fit:cover}
+#screen .hs-dm-bubble .hs-dm-audio{display:block;max-width:min(250px,70vw);height:38px}
+#screen .hs-dm-bubble .hs-dm-deleted{color:#A68A6D;font-style:italic}
+#screen .hs-dm-message-options{display:block;margin-top:4px;color:#A68A6D;font-size:16px;line-height:1}
+#screen .hs-dm-line.mine .hs-dm-message-options{margin-right:auto}
+#screen .hs-dm-line.theirs .hs-dm-message-options{margin-left:auto}
+
+/* HAMSAT My Profile: remove the old purple service chrome and match the approved luxury brown/gold reference */
+#screen .hs-me-reference .hs-me-hero{background:radial-gradient(ellipse at 15% 0%,rgba(255,213,79,.15),transparent 38%),linear-gradient(155deg,#382719 0%,#241A12 55%,#1C140D 100%)!important;color:#F5E9CE!important}
+#screen .hs-me-reference .hs-me-hero:before{background:linear-gradient(135deg,rgba(255,213,79,.08),transparent 65%)!important}
+#screen .hs-me-reference .hs-me-name,#screen .hs-me-reference .hs-me-user-copy,#screen .hs-me-reference .hs-me-brand-mark{color:#FFF2D1!important}
+#screen .hs-me-reference .hs-me-handle,#screen .hs-me-reference .hs-me-uid{color:#C8AD7C!important}
+#screen .hs-me-reference .hs-me-level-cards a{background:linear-gradient(145deg,#3A2A1B,#241A12)!important;border:1px solid rgba(255,213,79,.24)!important;color:#FFE7A0!important}
+#screen .hs-me-reference .hs-me-level-cards small{color:#C8AD7C!important}
+#screen .hs-me-reference .hs-metal-icon{background:linear-gradient(145deg,#FFE58A,#A9782C)!important;border:1px solid #F6D989!important;box-shadow:0 4px 10px #0005!important}
+#screen .hs-me-reference .hs-me-quick-card,#screen .hs-me-reference .hs-me-settings-card,#screen .hs-me-reference .hs-me-badges-card{background:linear-gradient(145deg,#302318,#21180F)!important;border:1px solid rgba(255,213,79,.17)!important;border-radius:17px!important;color:#F5E9CE!important;box-shadow:0 8px 22px #0003!important}
+#screen .hs-me-reference .hs-me-section-heading h2,#screen .hs-me-reference .hs-me-badges-heading b{color:#FFE7A0!important}
+#screen .hs-me-reference .hs-me-section-heading small,#screen .hs-me-reference .hs-me-badges-heading small{color:#A68A6D!important}
+#screen .hs-me-reference .hs-me-3d-icon{background:linear-gradient(145deg,#49331F,#241A12)!important;border:1px solid rgba(255,213,79,.38)!important;box-shadow:0 5px 0 #140E08,0 8px 13px #0007,inset 0 1px 4px #fff2!important}
+#screen .hs-me-reference .hs-me-asset-icon{filter:drop-shadow(0 3px 4px #0008)!important}
+#screen .hs-me-reference .hs-me-service b{color:#F5E9CE!important}
+#screen .hs-me-reference .hs-me-settings-card>a,#screen .hs-me-reference .hs-me-settings-card>button{color:#F5E9CE!important;border-bottom-color:rgba(255,213,79,.12)!important}
+#screen .hs-me-reference .hs-me-settings-card>a>span,#screen .hs-me-reference .hs-me-settings-card>button>span{background:#38291B!important;color:#FFD54F!important}
+#screen .hs-me-reference .hs-me-wallet-banner{background:linear-gradient(125deg,#59401F,#2B2016 70%,#1C140D)!important;border:1px solid rgba(255,213,79,.32)!important;color:#FFF2D1!important}
+#screen .hs-me-reference .hs-me-wallet-copy small,#screen .hs-me-reference .hs-me-wallet-copy span{color:#E0C58E!important}
+#screen .hs-me-reference .hs-me-spin-banner{background:linear-gradient(145deg,#302318,#1C140D)!important;border:1px solid rgba(255,213,79,.22)!important;color:#F5E9CE!important}
+#screen .hs-me-reference .hs-me-spin-banner b,#screen .hs-me-reference .hs-me-cash small{color:#FFE7A0!important}
+#screen .hs-me-reference .hs-me-footer{color:#A68A6D!important}
+#screen .hs-levels-page{padding:16px;background:linear-gradient(160deg,#1C140D,#241A12);color:#F5E9CE;min-height:65vh}
+#screen .hs-levels-intro{padding:18px;border:1px solid rgba(255,213,79,.22);border-radius:18px;background:linear-gradient(145deg,#49331F,#241A12)}
+#screen .hs-levels-intro small{color:#FFD54F;letter-spacing:.12em;font-size:10px}
+#screen .hs-levels-intro h2{margin:8px 0;color:#FFE7A0;font-size:20px;font-weight:800}
+#screen .hs-levels-intro p{color:#C8AD7C;font-size:11px}
+#screen .hs-levels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#screen .hs-level-card{padding:14px;border:1px solid rgba(255,213,79,.17);border-radius:15px;background:linear-gradient(145deg,#302318,#21180F)}
+#screen .hs-level-card>span{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#49331F;border:1px solid rgba(255,213,79,.3);margin-bottom:10px}
+#screen .hs-level-card .hs-me-asset-icon{width:31px;height:31px}
+#screen .hs-level-card small{display:block;color:#C8AD7C;font-size:10px}
+#screen .hs-level-card b{display:block;color:#FFE7A0;font-size:20px;margin:4px 0}
+#screen .hs-level-card p{color:#A68A6D;font-size:10px}
+#screen .hs-levels-ranking{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:13px;border-radius:12px;background:#38291B;color:#FFD54F;font-size:12px}
+
+#screen .hs-dm-person>a,#screen .hs-dm-person>button{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(255,213,79,.2);border-radius:11px;background:#38291B;color:#FFD54F}
+#screen .hs-dm-person>button{color:#E8A18D}
+
+#screen .hs-moments-feed-page .hs-moment-autoplay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#A68A6D;font-size:10px;padding:3px 2px}
+#screen .hs-moments-feed-page .hs-moment-autoplay-row button{padding:6px 10px;border:1px solid rgba(255,213,79,.2);border-radius:999px;background:#2B2016;color:#FFE7A0;font-size:10px}
+
+
+/* HAMSAT approved palette — dark charcoal, warm gold, restrained teal; no purple */
+:root{--gold:#e6c77a;--ink:#11110f;--surface:rgba(34,31,26,.9);--glass-border:rgba(230,199,122,.22)}
+html,body{background:#0c0d0c!important;color:#f4f0e7}
+body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),transparent 43%),radial-gradient(ellipse at 90% 28%,rgba(190,151,79,.09),transparent 36%),linear-gradient(160deg,#0b0d0c,#171713 55%,#0b0d0c)!important;background-attachment:fixed}
+.app-shell{background:linear-gradient(180deg,rgba(19,20,18,.98),rgba(10,12,11,.99))!important}
+.card{background:linear-gradient(145deg,rgba(39,39,32,.94),rgba(19,21,19,.97))!important;border-color:rgba(230,199,122,.18)!important}
+#screen .home-hero-card{background:radial-gradient(ellipse at 8% 0%,rgba(15,118,110,.16),transparent 58%),linear-gradient(145deg,rgba(43,43,34,.97),rgba(17,19,17,.99))!important;border-color:rgba(230,199,122,.28)!important}
+#screen .grid.grid-cols-4 a{background:linear-gradient(145deg,rgba(46,47,39,.72),rgba(21,23,20,.78))!important;border-color:rgba(230,199,122,.13)!important}
+.field{background:rgba(12,14,12,.82)!important;border-color:rgba(230,199,122,.22)!important;color:#f4f0e7!important}
+.field:focus{border-color:#e6c77a!important;box-shadow:0 0 0 3px rgba(230,199,122,.10)!important}
+.btn-ghost{border-color:rgba(230,199,122,.25)!important;background:rgba(15,118,110,.09)!important}
+.btn-gold{background:linear-gradient(135deg,#f4e4b4 0%,#e6c77a 48%,#a9843d 100%)!important;color:#211d14!important}
+#tabbar{background:rgba(16,18,16,.96)!important;border-top-color:rgba(230,199,122,.20)!important}
+#tabbar .tab{color:#aaa99d}#tabbar .tab.active{color:#f0d58e;background:linear-gradient(180deg,rgba(230,199,122,.09),transparent 85%)}
+.auth-page{background:radial-gradient(ellipse at 50% 8%,rgba(15,118,110,.14),transparent 38%),linear-gradient(180deg,#0c0d0c,#191a15 48%,#0b0d0c)!important}
+.auth-panel{background:linear-gradient(145deg,rgba(43,42,34,.96),rgba(17,19,17,.98))!important;border-color:rgba(230,199,122,.30)!important}
