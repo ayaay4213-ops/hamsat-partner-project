@@ -20,30 +20,9 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 function icons_() { createIcons({ icons }); }
 
 function hsIcon(name, extraClass = '') {
- const art={
- home:'<path d="M7 22.5 24 8l17 14.5v17a2.5 2.5 0 0 1-2.5 2.5h-9V31h-11v11h-9A2.5 2.5 0 0 1 7 39.5z"/><path d="m18 17 6-5 6 5M34 8l1.6-3.5L39 3l-3.4-1.5L34 0l-1.5 3.5L29 5l3.5 1.5z" class="hs-icon-detail"/>',
- rooms:'<path d="M5 41V18a8 8 0 0 1 16 0v23M27 41V18a8 8 0 0 1 16 0v23"/><path d="M2 41h44M9 23h8M31 23h8M15 11l2-4 2 4M31 11l2-4 2 4" class="hs-icon-detail"/>',
- chat:'<path d="M7 8.5A5.5 5.5 0 0 1 12.5 3h23A5.5 5.5 0 0 1 41 8.5v18a5.5 5.5 0 0 1-5.5 5.5H20l-10 8v-8.5a5.5 5.5 0 0 1-3-5z"/><path d="M16 15h16M16 22h11" class="hs-icon-detail"/>',
- games:'<path d="M10 15h28a7 7 0 0 1 6.8 8.7l-3.2 12.7a5 5 0 0 1-8.3 2.3L28 33H20l-5.3 5.7a5 5 0 0 1-8.3-2.3L3.2 23.7A7 7 0 0 1 10 15z"/><path d="M14 21v10M9 26h10M34 23h.1M39 29h.1" class="hs-icon-detail"/>',
- moments:'<rect x="5" y="7" width="38" height="34" rx="7"/><circle cx="17" cy="18" r="4"/><path d="m8 36 11-10 7 6 7-9 7 13M24 2l1.5 3L29 6.5l-3.5 1.5L24 11l-1.5-3L19 6.5l3.5-1.5z" class="hs-icon-detail"/>',
- medal:'<circle cx="24" cy="20" r="13"/><path d="m15 31-3 15 12-7 12 7-3-15M24 11l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z" class="hs-icon-detail"/>',
- family:'<circle cx="24" cy="14" r="7"/><circle cx="10" cy="19" r="5"/><circle cx="38" cy="19" r="5"/><path d="M10 43v-5a10 10 0 0 1 20 0v5M2 42v-4a8 8 0 0 1 8-8M46 42v-4a8 8 0 0 0-8-8"/>',
- shop:'<path d="M7 18h34l-3 25H10z"/><path d="M15 18a9 9 0 0 1 18 0M16 28v4M24 28v4M32 28v4" class="hs-icon-detail"/>',
- host:'<path d="M24 3 29 14l12 2-8.5 8.5L34.5 37 24 31.5 13.5 37l2-12.5L7 16l12-2z"/><path d="M24 11v13l8 5M9 42h30" class="hs-icon-detail"/>',
- tasks:'<path d="M12 6h24a4 4 0 0 1 4 4v32H8V10a4 4 0 0 1 4-4z"/><path d="M18 4h12v7H18zM15 22l4 4 7-8M15 34l4 4 7-8M31 23h4M31 35h4" class="hs-icon-detail"/>',
- inventory:'<path d="M6 14h36v29H6zM3 7h42v7H3z"/><path d="M18 23h12v9H18zM24 3v4" class="hs-icon-detail"/>',
- feedback:'<path d="M7 7h34v27H22l-11 9v-9H7z"/><path d="M15 17h18M15 24h12" class="hs-icon-detail"/>',
- settings:'<path d="m20 4 2-2h4l2 2 4 2 3-1 3 3-1 3 2 4 3 2v4l-3 2-2 4 1 3-3 3-3-1-4 2-2 3h-4l-2-3-4-2-3 1-3-3 1-3-2-4-3-2v-4l3-2 2-4-1-3 3-3 3 1z"/><circle cx="24" cy="20" r="7" class="hs-icon-detail"/>',
- mic:'<path d="M24 4a7 7 0 0 0-7 7v12a7 7 0 0 0 14 0V11a7 7 0 0 0-7-7z"/><path d="M9 21a15 15 0 0 0 30 0M24 36v8M16 44h16" class="hs-icon-detail"/>',
- micOff:'<path d="M24 4a7 7 0 0 0-7 7v8l14 14a7 7 0 0 0 0-4V11a7 7 0 0 0-7-7z"/><path d="M9 21a15 15 0 0 0 23 13M24 36v8M16 44h16M5 5l38 38" class="hs-icon-detail"/>',
- volume:'<path d="M5 18h9l12-9v30l-12-9H5z"/><path d="M32 17a10 10 0 0 1 0 14M36 11a18 18 0 0 1 0 26" class="hs-icon-detail"/>',
- headphones:'<path d="M5 25V21a19 19 0 0 1 38 0v4M5 25h9v15H9a4 4 0 0 1-4-4zM43 25h-9v15h5a4 4 0 0 0 4-4z"/><path d="M14 30v5M34 30v5" class="hs-icon-detail"/>',
- gift:'<path d="M5 20h38v24H5zM3 13h42v8H3zM24 13v31"/><path d="M24 13c-12 0-15-8-9-10 5-2 9 10 9 10zm0 0c12 0 15-8 9-10-5-2-9 10-9 10z" class="hs-icon-detail"/>',
- gem:'<path d="m9 8 7-5h16l7 5 5 9-20 27L4 17z"/><path d="m9 8 7 9 8 27 8-27 7-9M4 17h40M16 3l-1 14M32 3l1 14" class="hs-icon-detail"/>'
- };
- return '<svg class="hs-luxe-icon '+extraClass+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="hs-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C6"/><stop offset=".28" stop-color="#E8C36C"/><stop offset=".58" stop-color="#A8752C"/><stop offset=".82" stop-color="#F7DFA0"/><stop offset="1" stop-color="#8C5A1D"/></linearGradient></defs><g fill="url(#hs-metal)" stroke="#F6DFA4" stroke-width="1.15" stroke-linejoin="round">'+(art[name]||art.gem)+'</g></svg>';
+  const safe = /^[a-z0-9-]+$/.test(name) ? name : 'gem';
+  return '<span class="hs-asset-icon hs-asset-' + safe + ' ' + extraClass + '" aria-hidden="true"></span>';
 }
-
 
 function wirePasswordTools(root = document) {
   root.querySelectorAll('[data-password-tools]').forEach(group => {
