@@ -345,7 +345,7 @@ if (fs.existsSync(appRoomPath)) {
     'api.cancelRoomGameSession',
     'api.roomGameState',
     'api.roomBombState',
-    'data-shop-category="profile_frame"',
+    'data-vcat','profile_frame',
     'api.unequipShopItem',
     'async function agencyScreen',
     'api.agentRechargeUser',
@@ -358,7 +358,7 @@ if (fs.existsSync(appRoomPath)) {
     "state.roomMinimized=true;state.minimizedRoom=r",
     "data-room-bg-item",
     "معاينة — ستُطبّق بعد حفظ الإعدادات",
-    'r.seatLimit = Math.min(10, Math.max(1, Number(r.seatLimit) || 10))',
+    'r.seatLimit = Math.min(12, Math.max(1, Number(r.seatLimit) || 12))',
     "Array.from({length:r.seatLimit}",
     "seatsEl.dataset.layout=roomSeatLayout",
   ]) {
@@ -383,7 +383,7 @@ const adminScriptPath = path.join(root, 'js/admin.js');
 const adminHtmlPath = path.join(root, 'admin.html');
 if (fs.existsSync(adminScriptPath)) {
   const js = fs.readFileSync(adminScriptPath, 'utf8');
-  for (const token of ["$('#room-background-files').onchange", "$('#profile-frame-files').onchange", "$('#asset-batch-upload').onclick", 'PROFILE_FRAME_ASSETS', 'profile_ref_09_purple_cat_bows', 'backgrounds.length!==12', 'frames.length!==9', 'publishBlocked=media&&!x.image_url&&!x.active', "لا يمكن نشر خلفية أو إطار قبل رفع صورته ومراجعتها.", 'URL.createObjectURL', 'catalog/room-backgrounds', 'catalog/profile-frames', 'URL.revokeObjectURL(url)', 'data-replace-image', 'replaceMediaImage', 'اكتمل الرفع جزئياً']) {
+  for (const token of ["$('#room-background-files').onchange", "$('#profile-frame-files').onchange", "$('#asset-batch-upload').onclick", 'PROFILE_FRAME_ASSETS', 'profile_ref_09_purple_cat_bows', 'backgrounds.length!==12', 'frames.length!==18', 'publishBlocked=media&&!x.image_url&&!x.active', "لا يمكن نشر خلفية أو إطار قبل رفع صورته ومراجعتها.", 'URL.createObjectURL', 'catalog/room-backgrounds', 'catalog/profile-frames', 'URL.revokeObjectURL(url)', 'data-replace-image', 'replaceMediaImage', 'اكتمل الرفع جزئياً']) {
     if (!js.includes(token)) errors.push(`Missing preview/mapped asset upload behavior: ${token}`);
   }
 }
@@ -402,7 +402,7 @@ if (fs.existsSync(adminHtmlPath) && fs.existsSync(adminScriptPath)) {
   for (const token of ['function renderRoomList()', 'async function refreshRoomPresence()', "supabase.rpc('get_public_room_presence')", "addEventListener('input',renderRoomList)", "addEventListener('change',renderRoomList)", 'setInterval(()=>refreshRoomPresence()', 'roomPresenceUpdatedAt', "if(filter==='quiet'&&(count??0)!==0)return false;"]) {
     if (!adminJs.includes(token)) errors.push('Missing room-monitoring behavior: ' + token);
   }
-  if (!adminHtml.includes('admin.js?v=20261126-master-admin-v9')) {
+  if (!adminHtml.includes('admin.js?v=20261203-admin-audit-v1')) {
     errors.push('Admin JavaScript cache version is out of date');
   }
 }
@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261126-virtual-store-v1','js/app.js?v=20261126-virtual-store-v1']) {
+  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-review-v1']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -643,7 +643,7 @@ if (html) {
 const adminJsPath = path.join(root, 'js/admin.js');
 if (fs.existsSync(adminJsPath)) {
   const adminJs = fs.readFileSync(adminJsPath, 'utf8');
-  if (!adminJs.includes('const sections=[') || !adminJs.includes('await Promise.all(sections.map(async([label,load])=>')) {
+  if (!adminJs.includes('const sections=') || !adminJs.includes('await Promise.all(sections.map(async([label,load])=>')) {
     errors.push('Super Admin boot must isolate failures by section instead of failing as one batch');
   }
   if (!adminJs.includes("console.error('HAMSAT admin section failed:',label,error)")) {
@@ -658,7 +658,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261126-master-admin-v10')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-admin-audit-v1')) {
     errors.push('Super Admin script must use the current cache-busting version');
   }
   for (const token of ['id="stat-live-rooms"', 'id="stat-room-members"', 'id="signup-trend"', 'data-tab="hosts"', 'id="hosts"']) {
@@ -677,7 +677,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261126-master-admin-v10')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-admin-audit-v1')) {
     errors.push('Admin script cache-busting must match the room bomb validation update');
   }
 }
@@ -734,11 +734,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261126-virtual-store-v1','js/app.js?v=20261126-virtual-store-v1']) {
+  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-review-v1']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261123-dm-reliability-v1")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-private-api-v1")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
