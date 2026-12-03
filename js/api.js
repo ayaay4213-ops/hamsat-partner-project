@@ -719,7 +719,7 @@ export const api = {
   conversations: async () => {
     const user = await currentUser();
     const { data, error } = await client().from('dm_conversations')
-      .select('id,user_a,user_b,updated_at,dm_messages(id,body,sender_id,created_at,read_at)')
+      .select('id,user_a,user_b,updated_at,dm_messages(*)')
       .or('user_a.eq.' + user.id + ',user_b.eq.' + user.id)
       .order('updated_at', { ascending: false }).limit(50)
       // Order and cap the embedded relation so each conversation returns its latest preview only.
@@ -755,7 +755,7 @@ export const api = {
     }, {});
     return { conversations: rows.map(c => {
       const otherId = c.user_a === user.id ? c.user_b : c.user_a;
-      const last = (c.dm_messages || [])[0];
+      const last = (c.dm_messages || []).find(m=>!(m.deleted_for||[]).includes(user.id));
       return { id:c.id, other:byId[otherId] || {uuid:otherId,displayName:'عضو',handle:'عضو',avatarUrl:null}, lastMessage:last?.body || '', updatedAt:c.updated_at,
         unread:unreadCounts[c.id] || 0 };
     }) };
