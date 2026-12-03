@@ -193,17 +193,23 @@ create policy "Users like visible moments" on public.moment_likes for insert to 
 create policy "Users unlike own likes" on public.moment_likes for delete to authenticated
   using (user_id=auth.uid());
 
+drop policy if exists "Users manage own moment bookmarks" on public.moment_bookmarks;
 create policy "Users manage own moment bookmarks" on public.moment_bookmarks for all to authenticated
   using (user_id=auth.uid() and public.hamsat_can_view_moment(moment_id,auth.uid()))
   with check (user_id=auth.uid() and public.hamsat_can_view_moment(moment_id,auth.uid()));
+drop policy if exists "Users manage own moment mutes" on public.moment_mutes;
 create policy "Users manage own moment mutes" on public.moment_mutes for all to authenticated
   using (user_id=auth.uid()) with check (user_id=auth.uid());
+drop policy if exists "Users read own or authored moment views" on public.moment_views;
 create policy "Users read own or authored moment views" on public.moment_views for select to authenticated
   using (viewer_id=auth.uid() or exists(select 1 from public.moments m where m.id=moment_id and m.user_id=auth.uid()));
+drop policy if exists "Users submit moment reports" on public.moment_reports;
 create policy "Users submit moment reports" on public.moment_reports for insert to authenticated
   with check (reporter_id=auth.uid() and reported_user_id<>auth.uid());
+drop policy if exists "Staff read moment reports" on public.moment_reports;
 create policy "Staff read moment reports" on public.moment_reports for select to authenticated
   using (public.is_admin());
+drop policy if exists "Staff update moment reports" on public.moment_reports;
 create policy "Staff update moment reports" on public.moment_reports for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
