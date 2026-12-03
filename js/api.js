@@ -765,6 +765,11 @@ export const api = {
     const {data,error}=await client().from('dm_messages').select('*')
       .eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(200);
     fail(error);
+    const privacy=await client().from('dm_privacy_settings').select('read_receipts').eq('user_id',user.id).maybeSingle();
+    if(privacy.error||privacy.data?.read_receipts!==false){
+      const receipt=await client().from('dm_messages').update({read_at:new Date().toISOString()}).eq('conversation_id',conversationId).neq('sender_id',user.id).is('read_at',null);
+      if(receipt.error)console.warn('DM read receipt update failed:',receipt.error);
+    }
     const visible=(data||[]).filter(m=>!(m.deleted_for||[]).includes(user.id));
     const senderIds=[...new Set(visible.map(m=>m.sender_id))];
     let byId={};
