@@ -2682,7 +2682,7 @@ async function momentsFeedScreen() {
   screen.innerHTML=header('اللحظات','<a href="#/notifications" class="text-xs text-gold-300">الإشعارات</a>')+`
     <section class="hs-moments-feed-page">
       <nav class="hs-moments-tabs" aria-label="ترتيب اللحظات">${tabs.map(([id,label])=>'<button type="button" data-moment-tab="'+id+'" class="'+(id==='trending'?'active':'')+'">'+label+'</button>').join('')}</nav>
-      <div class="hs-moments-categories" aria-label="تصنيفات اللحظات">${categories.map(([id,label])=>'<button type="button" data-moment-category="'+id+'" class="'+(id==='all'?'active':'')+'">'+label+'</button>').join('')}</div>
+      <div class="hs-moments-categories" aria-label="تصنيفات اللحظات">${categories.map(([id,label])=>'<button type="button" data-moment-category="'+id+'" class="'+(id==='all'?'active':'')+'">'+label+'</button>').join('')}</div><div class="hs-moment-autoplay-row"><span>تشغيل الفيديو تلقائياً</span><button type="button" id="hs-moment-autoplay-settings">إعدادات التشغيل</button></div>
       <section id="hs-moment-create-panel" class="hs-moment-create-panel hidden">
         <form id="hs-moment-create-form">
           <label class="hs-moment-upload" for="hs-moment-media"><i data-lucide="image-plus"></i><span>أضيفي صورة أو فيديو</span><input id="hs-moment-media" name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden></label>
@@ -2709,6 +2709,10 @@ async function momentsFeedScreen() {
   const closePreview=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;selectedMedia=null;preview.classList.add('hidden');preview.innerHTML='';mediaInput.value='';};
   const showCreate=show=>{createPanel.classList.toggle('hidden',!show);$('#hs-moment-open-create').classList.toggle('hidden',show);if(show)createForm.elements.body.focus();};
   $('#hs-moment-open-create').onclick=()=>showCreate(true);
+  const autoplayMode=()=>localStorage.getItem('hamsat:moments-autoplay')||'wifi';
+  const canAutoplay=()=>{const mode=autoplayMode();if(mode==='always')return true;if(mode==='off')return false;return navigator.connection?.type==='wifi';};
+  $('#hs-moment-autoplay-settings').onclick=()=>openSheet('<h3 class="font-bold mb-3">تشغيل الفيديو تلقائياً</h3><div class="space-y-2"><button type="button" class="btn-ghost w-full" data-autoplay="always">دائماً</button><button type="button" class="btn-ghost w-full" data-autoplay="wifi">عبر Wi-Fi فقط</button><button type="button" class="btn-ghost w-full" data-autoplay="off">إيقاف التشغيل التلقائي</button></div>',sheet=>sheet.querySelectorAll('[data-autoplay]').forEach(button=>button.onclick=()=>{localStorage.setItem('hamsat:moments-autoplay',button.dataset.autoplay);closeSheet();toast('تم حفظ إعداد تشغيل الفيديو');observeCards();}));
+
   mediaInput.onchange=()=>{
     const file=mediaInput.files?.[0];if(!file)return;
     const isVideo=file.type.startsWith('video/');
@@ -2781,7 +2785,7 @@ async function momentsFeedScreen() {
         const timer=window.setTimeout(()=>{if(entry.target.isConnected&&!countedViews.has(id)){countedViews.add(id);void api.recordMomentViews([id]).catch(err=>console.warn('Moment view tracking failed',err));}},2000);
         entry.target.dataset.viewTimer=String(timer);
       }else if(entry.target.dataset.viewTimer){clearTimeout(Number(entry.target.dataset.viewTimer));delete entry.target.dataset.viewTimer;}
-      if(video){if(entry.intersectionRatio>=0.7){video.muted=true;video.play().catch(()=>{});}else{video.pause();}}
+      if(video){if(entry.intersectionRatio>=0.7&&canAutoplay()){video.muted=true;video.play().catch(()=>{});}else if(entry.intersectionRatio<0.7||autoplayMode()==='off'){video.pause();}}
     }),{threshold:[0,0.5,0.7,1]});
     host.querySelectorAll('[data-moment-card]').forEach(card=>viewObserver.observe(card));
   };
