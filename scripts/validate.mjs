@@ -916,7 +916,7 @@ if (fs.existsSync(inboxApiPath)) {
     ".limit(1, { foreignTable: 'dm_messages' })",
     ".is('read_at', null)",
     "unreadCounts[c.id] || 0",
-    ".order('created_at',conversationId).limit(200)",
+    ".order('created_at',{ascending:false}).limit(200)",
     "DM sender profiles unavailable:",
     "DM read receipt update failed:",
     "privacy.data?.read_receipts!==false",
