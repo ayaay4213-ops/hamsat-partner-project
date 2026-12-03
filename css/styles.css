@@ -8003,3 +8003,11 @@ body{
 #screen .hs-moments-feed-page .hs-moments-sentinel{height:28px}
 #screen .hs-moments-feed-page .hs-moment-image-preview video{width:100%;max-height:250px;object-fit:contain}
 @media(max-width:360px){#screen .hs-moments-feed-page .hs-moment-form-options{grid-template-columns:1fr}#screen .hs-moments-feed-page .hs-moment-form-options label:last-child{grid-column:auto}}
+
+/* Saved Moments entry on the My Profile dashboard */
+#screen .hs-me-saved-moments-link{display:flex;align-items:center;gap:12px;margin:0 15px 14px;padding:14px 15px;border:1px solid rgba(255,213,79,.2);border-radius:15px;background:linear-gradient(145deg,#302318,#241A12);color:#FFE7A0}
+#screen .hs-me-saved-moments-link>i:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,213,79,.12);color:#FFD54F}
+#screen .hs-me-saved-moments-link span{display:flex;flex:1;flex-direction:column;gap:3px}
+#screen .hs-me-saved-moments-link b{font-size:12px}
+#screen .hs-me-saved-moments-link small{font-size:10px;color:#A68A6D}
+#screen .hs-me-saved-moments-link>i:last-child{color:#A68A6D}
