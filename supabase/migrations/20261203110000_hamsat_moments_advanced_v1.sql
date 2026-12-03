@@ -205,7 +205,11 @@ create policy "Users read own or authored moment views" on public.moment_views f
   using (viewer_id=auth.uid() or exists(select 1 from public.moments m where m.id=moment_id and m.user_id=auth.uid()));
 drop policy if exists "Users submit moment reports" on public.moment_reports;
 create policy "Users submit moment reports" on public.moment_reports for insert to authenticated
-  with check (reporter_id=auth.uid() and reported_user_id<>auth.uid());
+  with check (
+    reporter_id=auth.uid() and reported_user_id<>auth.uid()
+    and exists(select 1 from public.moments m where m.id=moment_id and m.user_id=reported_user_id
+      and public.hamsat_can_view_moment(m.id,auth.uid()))
+  );
 drop policy if exists "Staff read moment reports" on public.moment_reports;
 create policy "Staff read moment reports" on public.moment_reports for select to authenticated
   using (public.is_admin());
