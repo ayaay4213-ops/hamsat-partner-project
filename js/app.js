@@ -2082,7 +2082,7 @@ function meScreen() {
   ['level','المستويات','#/levels','level'],
   ['tasks','مركز المهام','#/tasks','tasks']
  ];
- const rows=[['coins','سجل المكافآت','#/wallet'],['gift','الأدوات والمقتنيات','#/inventory'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
+ const rows=[['coins','سجل المكافآت','#/wallet'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
  screen.innerHTML='<main class="hs-me-v2 hs-me-reference" dir="rtl">'+
  '<section class="hs-me-hero"><div class="hs-me-hero-glow"></div><div class="hs-me-hero-top"><span class="hs-me-brand-mark">HAMSAT <i>✦</i></span>'+(state.isAdmin?'<a class="hs-me-admin-link" href="admin.html"><i data-lucide="shield-check"></i><span>لوحة المدير</span></a>':'')+'<button id="me-checkin" class="hs-me-checkin"><i data-lucide="calendar-check"></i><span>تسجيل الحضور</span></button></div>'+
  '<div class="hs-me-user"><button type="button" id="me-edit-profile" class="hs-me-avatar" aria-label="تعديل الملف الشخصي">'+avatar(p,80)+'<span class="hs-me-avatar-edit">✎</span></button><div class="hs-me-user-copy"><div class="hs-me-name">'+esc(p.displayName||'عضو همسات')+' <span>'+flag+'</span></div><div class="hs-me-handle" dir="ltr">@'+esc(p.handle||'hamsat_user')+'</div><button type="button" id="me-edit-profile-action" class="hs-me-edit-profile-action"><i data-lucide="user-round-pen"></i> تعديل الملف الشخصي</button><button class="hs-me-uid" data-copy-public-id="'+esc(p.publicId||'')+'" dir="ltr"><i data-lucide="copy"></i> UID: '+esc(p.publicId||'—')+'</button><span class="hs-me-level"><i data-lucide="star"></i> LEVEL '+num(p.charismaLevel||1)+'</span></div></div>'+
