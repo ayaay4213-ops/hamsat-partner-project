@@ -2737,9 +2737,10 @@ async function bookmarksScreen(){
 async function hashtagScreen(tag){
   screen.innerHTML=header('#'+tag,'<a href="#/moments" class="text-xs text-gold-300">اللحظات</a>')+'<section class="hs-moments-feed-page"><div id="hs-hashtag-list" class="hs-moments-feed-list">'+loading()+'</div></section>';
   icons_();const root=$('#hs-hashtag-list');
+  const renderTagText=text=>esc(text||'').replace(/#([\w\u0600-\u06FF]+)/g,(match,value)=>'<a class="hs-moment-hashtag" href="#/hashtag/'+encodeURIComponent(value)+'">#'+value+'</a>');
   try{
     const {moments=[]}=await api.hashtagMoments(tag);
-    root.innerHTML=moments.length?moments.map(m=>'<article class="hs-moment-card"><div class="hs-moment-feed-author">'+avatar(m.profile,38)+'<div class="hs-moment-author-meta"><b>'+esc(m.profile?.displayName||'عضو')+'</b><small>'+dateAr(new Date(m.created_at).getTime())+'</small></div></div>'+(m.body?'<p class="hs-moment-body">'+esc(m.body).replace(/#([\\w\\u0600-\\u06FF]+)/g,'<a class="hs-moment-hashtag" href="#/hashtag/'+encodeURIComponent('$1')+'">#$1</a>')+'</p>':'')+(m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="لحظة">':'')+(m.video_url?'<video class="hs-moment-media" src="'+esc(m.video_url)+'" controls playsinline muted></video>':'')+'</article>').join(''):'<div class="hs-moment-empty">لا توجد منشورات بهذا الهاشتاغ.</div>';
+    root.innerHTML=moments.length?moments.map(m=>'<article class="hs-moment-card"><div class="hs-moment-feed-author">'+avatar(m.profile,38)+'<div class="hs-moment-author-meta"><b>'+esc(m.profile?.displayName||'عضو')+'</b><small>'+dateAr(new Date(m.created_at).getTime())+'</small></div></div>'+(m.body?'<p class="hs-moment-body">'+renderTagText(m.body)+'</p>':'')+(m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="لحظة">':'')+(m.video_url?'<video class="hs-moment-media" src="'+esc(m.video_url)+'" controls playsinline muted></video>':'')+'</article>').join(''):'<div class="hs-moment-empty">لا توجد منشورات بهذا الهاشتاغ.</div>';
   }catch(e){root.innerHTML='<div class="hs-moment-empty">تعذر تحميل الهاشتاغ: '+esc(e.message)+'</div>';}
 }
 function dismissHamsatSplash() {
