@@ -120,19 +120,22 @@ export const api = {
   signOut: async () => { const { error } = await client().auth.signOut(); fail(error); },
   uploadMedia: async (file, folder) => {
     const user=await currentUser();
-    if(!file)throw new Error('اختاري صورة أولاً');
+    if(!file)throw new Error('اختاري ملفاً أولاً');
     const ext=(file.name?.split('.').pop()||'').toLowerCase();
     const mime=(file.type||'').toLowerCase();
-    const allowedExt=['jpg','jpeg','png','webp'];
-    const allowedMime=['image/jpeg','image/jpg','image/pjpeg','image/png','image/webp'];
-    if(!allowedExt.includes(ext)&&!allowedMime.includes(mime))throw new Error('الصيغ المدعومة هي JPG وPNG وWEBP فقط');
-    if(file.size>5*1024*1024)throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت');
-    const normalizedExt=allowedExt.includes(ext)?(ext==='jpeg'?'jpg':ext):(mime.includes('png')?'png':mime.includes('webp')?'webp':'jpg');
-    const contentType=normalizedExt==='png'?'image/png':normalizedExt==='webp'?'image/webp':'image/jpeg';
-    const path=user.id+'/'+folder+'/'+Date.now()+'.'+normalizedExt;
-    const {data,error}=await client().storage.from('hamsat-media').upload(path,file,{upsert:true,contentType});fail(error);
+    const imageTypes={'jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','webp':'image/webp'};
+    const videoTypes={'mp4':'video/mp4','webm':'video/webm','mov':'video/quicktime'};
+    const isVideo=folder==='moments'&&Object.prototype.hasOwnProperty.call(videoTypes,ext)&&videoTypes[ext]===mime;
+    const isImage=Object.prototype.hasOwnProperty.call(imageTypes,ext)&&imageTypes[ext]===mime;
+    if(!isImage&&!isVideo)throw new Error(folder==='moments'?'الصيغ المدعومة JPG وPNG وWEBP وMP4 وWEBM وMOV.':'الصيغ المدعومة هي JPG وPNG وWEBP فقط.');
+    const maxBytes=isVideo?50*1024*1024:5*1024*1024;
+    if(file.size>maxBytes)throw new Error(isVideo?'حجم الفيديو يجب ألا يتجاوز 50 ميغابايت.':'حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+    const normalizedExt=ext==='jpeg'?'jpg':ext;
+    const contentType=isVideo?videoTypes[ext]:imageTypes[ext];
+    const path=user.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+normalizedExt;
+    const {data,error}=await client().storage.from('hamsat-media').upload(path,file,{upsert:false,contentType});fail(error);
     const {data:publicData}=client().storage.from('hamsat-media').getPublicUrl(data.path);
-    return {url:publicData.publicUrl,path:data.path};
+    return {url:publicData.publicUrl,path:data.path,type:isVideo?'video':'image'};
   },
   me: async () => {
     const { error: expiryError } = await client().rpc('refresh_cosmetic_expirations');
