@@ -26,6 +26,12 @@ jobs:
           node-version: 22
       - name: Validate project files
         run: node scripts/validate.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < js/app.js
+          node --input-type=module --check < js/api.js
+          node --check js/admin.js
+          node --input-type=module --check < js/livekit-room.js
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
