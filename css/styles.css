@@ -6727,3 +6727,28 @@ body{
 .hs-room-quick-actions .hs-luxe-icon,.hs-owner-menu-grid .hs-luxe-icon{width:25px;height:25px}
 .hs-owner-menu-grid .hs-luxe-icon{vertical-align:middle;margin-inline-end:7px}
 .hs-room-chat-icon-tabs .hs-luxe-icon{width:20px;height:20px}
+
+
+/* HAMSAT supplied royal 3D icon sheet — original transparent artwork */
+.hs-asset-icon{display:inline-block;flex:0 0 auto;width:72px;height:72px;background-image:url("https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/9e93dda9a69444c1b2833a64156d3d62.png");background-repeat:no-repeat;background-size:313.5px 313.5px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.42));vertical-align:middle}
+.hs-asset-crown{background-position:-5.75px -2.75px}
+.hs-asset-wallet{background-position:-164.5px -4px}
+.hs-asset-coin{background-position:-242.25px -9.5px}
+.hs-asset-vip-v{background-position:-87.5px -11px}
+.hs-asset-agency-flag{background-position:-4.75px -90.75px}
+.hs-asset-shop{background-position:-85.5px -80.5px}
+.hs-asset-invite-user{background-position:-172.25px -86.25px}
+.hs-asset-gem{background-position:-242.75px -84.75px}
+.hs-asset-level-crown{background-position:-163px -157.5px}
+.hs-asset-backpack{background-position:-3.5px -160.25px}
+.hs-asset-tasks{background-position:-91.5px -162.25px}
+.hs-asset-vip-diamond{background-position:-240px -167.5px}
+.hs-asset-settings-gear{background-position:-7.75px -239px}
+.hs-asset-chat{background-position:-242.75px -240px}
+.hs-asset-home{background-position:-86.75px -241px}
+.hs-asset-saturn{background-position:-159.25px -246.25px}
+.hs-me-quick-grid .hs-me-service>span .hs-asset-icon{width:72px;height:72px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+#tabbar .tab-icon .hs-asset-icon{width:36px;height:36px;background-size:313.5px 313.5px}
+#tabbar .tab.active .tab-icon .hs-asset-icon{filter:drop-shadow(0 0 7px rgba(246,213,130,.48))}
+.hs-wallet-icon .hs-asset-icon,.hs-currency-icon .hs-asset-icon{width:54px;height:54px}
+.hs-me-settings-card .hs-asset-icon{width:28px;height:28px;background-size:313.5px 313.5px}
