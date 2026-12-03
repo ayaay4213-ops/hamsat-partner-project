@@ -832,3 +832,11 @@
 #sheet-root .room-sheet .hs-room-premium .hs-room-background-scope{
   display:block!important;margin-top:4px!important;color:#A68A6D!important;font-size:11px!important;line-height:1.6!important;
 }
+
+/* Five primary destinations: Home first, Me last. */
+#tabbar.hs-bottom-nav>div,
+#tabbar .hs-bottom-nav{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+#tabbar.hs-bottom-nav .tab,
+#tabbar .hs-bottom-nav>.tab{min-width:0!important}
