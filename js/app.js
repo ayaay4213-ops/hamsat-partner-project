@@ -121,7 +121,7 @@ async function openSideMenu() {
   const showAdmin = state.account ? await api.isAdmin().catch(() => false) : false;
   root.innerHTML = `<button class="side-drawer-backdrop" aria-label="إغلاق القائمة"></button><aside class="side-drawer" dir="rtl">
     <div class="side-drawer-brand"><span>H A M S A T</span><strong>HAMSAT ✦</strong><small>مساحتك للتواصل واللقاء</small></div>
-    <nav class="side-drawer-links"><a href="#/home"><i data-lucide="house"></i>الرئيسية</a><a href="#/recent-rooms"><i data-lucide="history"></i>غرفي الأخيرة</a><a href="#/inbox">'+hsIcon('chat')+'الرسائل الخاصة</a><a href="#/friends"><i data-lucide="users"></i>الأصدقاء والمتابعة</a><a href="#/notifications"><i data-lucide="bell"></i>الإشعارات</a><a href="#/gifts">'+hsIcon('gift')+'الهدايا</a><a href="#/games">'+hsIcon('games')+'الألعاب</a><a href="#/shop"><i data-lucide="gem"></i>المتجر والمقتنيات</a><a href="#/wallet"><i data-lucide="wallet"></i>المحفظة</a><a href="#/me"><i data-lucide="user-round"></i>حسابي</a>${showAdmin ? '<a href="admin.html"><i data-lucide="shield"></i>لوحة الإدارة</a>' : ''}</nav>
+    <nav class="side-drawer-links"><a href="#/home"><i data-lucide="house"></i>الرئيسية</a><a href="#/recent-rooms"><i data-lucide="history"></i>غرفي الأخيرة</a><a href="#/inbox">${hsIcon('chat')}الرسائل الخاصة</a><a href="#/friends"><i data-lucide="users"></i>الأصدقاء والمتابعة</a><a href="#/notifications"><i data-lucide="bell"></i>الإشعارات</a><a href="#/gifts">${hsIcon('gift')}الهدايا</a><a href="#/games">${hsIcon('games')}الألعاب</a><a href="#/shop"><i data-lucide="gem"></i>المتجر والمقتنيات</a><a href="#/wallet"><i data-lucide="wallet"></i>المحفظة</a><a href="#/me"><i data-lucide="user-round"></i>حسابي</a>${showAdmin ? '<a href="admin.html"><i data-lucide="shield"></i>لوحة الإدارة</a>' : ''}</nav>
     <p class="side-drawer-note">همسات · تواصل بأمان واحترام</p></aside>`;
   root.querySelector('.side-drawer-backdrop').onclick = closeSideMenu;
   root.querySelectorAll('a').forEach(a => a.onclick = closeSideMenu); icons_();
@@ -699,14 +699,14 @@ async function openRoom(r) {
       </div>
       <div class="hs-room-meta hs-room-meta-compact"><span class="hs-room-member-count"><i data-lucide="users"></i><b id="room-member-count">—</b></span><span class="hs-room-id-chip" dir="ltr"><b>${esc(r.publicId || "ROOM")}</b><button type="button" id="room-copy-id" aria-label="نسخ رقم الغرفة" title="نسخ رقم الغرفة"><i data-lucide="copy"></i></button></span><div class="hs-room-meta-actions"><button type="button" id="room-copy-link" aria-label="نسخ الرابط" title="نسخ الرابط"><i data-lucide="link"></i></button>${isRoomOwner ? '<button type="button" id="room-settings-toggle" class="hs-room-settings-launch" aria-label="إعدادات الغرفة" title="إعدادات الغرفة" aria-expanded="false"><i data-lucide="settings-2"></i></button>' : ''}<button type="button" id="room-share" aria-label="مشاركة الأصدقاء" title="مشاركة الأصدقاء"><i data-lucide="share-2"></i></button><button type="button" id="room-report" aria-label="الإبلاغ عن الغرفة" title="الإبلاغ عن الغرفة"><i data-lucide="flag"></i></button><button type="button" id="room-exit" class="hs-room-exit" aria-label="مغادرة الغرفة" title="مغادرة الغرفة"><i data-lucide="log-out"></i></button></div></div>
       <div id="room-announcement-ticker" class="hs-room-announcement-ticker" role="status" aria-live="polite"><i data-lucide="megaphone"></i><span>مرحباً بك في غرفة همسات</span></div>
-    <nav class="hs-room-quick-actions" aria-label="اختصارات الغرفة"><button type="button" id="room-open-games-page" aria-label="الألعاب" title="الألعاب">'+hsIcon('games')+'</button><a href="#/shop" aria-label="المتجر" title="المتجر"><i data-lucide="shopping-bag"></i></a><button type="button" id="room-send-gift-quick" aria-label="الهدايا" title="الهدايا">'+hsIcon('gift')+'</button></nav>
+    <nav class="hs-room-quick-actions" aria-label="اختصارات الغرفة"><button type="button" id="room-open-games-page" aria-label="الألعاب" title="الألعاب">${hsIcon('games')}</button><a href="#/shop" aria-label="المتجر" title="المتجر"><i data-lucide="shopping-bag"></i></a><button type="button" id="room-send-gift-quick" aria-label="الهدايا" title="الهدايا">${hsIcon('gift')}</button></nav>
     </div>
     ${isRoomOwner ? `
       <div id="room-owner-menu" class="hs-room-owner-menu hidden" role="dialog" aria-label="أدوات المضيفة">
         <div class="hs-owner-menu-grabber"></div><div class="hs-owner-menu-title">أدوات الغرفة</div>
         <div class="hs-owner-menu-grid">
-          <button type="button" data-owner-action="gift">'+hsIcon('gift')+'<span>الهدايا</span></button>
-          <button type="button" data-owner-action="games">'+hsIcon('games')+'<span>غرفة اللعب</span></button>
+          <button type="button" data-owner-action="gift">${hsIcon('gift')}<span>الهدايا</span></button>
+          <button type="button" data-owner-action="games">${hsIcon('games')}<span>غرفة اللعب</span></button>
           <button type="button" data-owner-action="invite"><i data-lucide="users"></i><span>دعوة الأصدقاء</span></button>
           <button type="button" data-owner-action="share"><i data-lucide="share-2"></i><span>مشاركة الغرفة</span></button>
           <button type="button" data-owner-action="settings" class="hs-owner-settings-tile"><i data-lucide="settings"></i><span>إعدادات الغرفة</span></button>
@@ -781,8 +781,8 @@ async function openRoom(r) {
       <div id="room-chat-tabs" class="hs-room-chat-tabs hs-room-chat-icon-tabs">
         <button type="button" data-chat-filter="all" class="active" aria-label="الكل" title="الكل"><i data-lucide="layers"></i></button>
         <button type="button" data-chat-filter="chat" aria-label="الدردشة" title="الدردشة"><i data-lucide="message-square"></i></button>
-        <button type="button" data-chat-filter="gifts" aria-label="الهدايا" title="الهدايا">'+hsIcon('gift')+'</button>
-        <button type="button" data-chat-filter="games" aria-label="الألعاب" title="الألعاب">'+hsIcon('games')+'</button>
+        <button type="button" data-chat-filter="gifts" aria-label="الهدايا" title="الهدايا">${hsIcon('gift')}</button>
+        <button type="button" data-chat-filter="games" aria-label="الألعاب" title="الألعاب">${hsIcon('games')}</button>
       </div>
       <div id="room-chat" class="hs-room-chat"><p class="text-xs text-[#A68A6D] text-center">جارٍ تحميل الرسائل...</p></div>
       <div class="hs-room-bottom-bar" aria-label="أدوات الغرفة والكتابة">
@@ -794,14 +794,14 @@ async function openRoom(r) {
           </form>
         </div>
         <div class="hs-room-tools-row" aria-label="أدوات الغرفة">
-          <button type="button" id="voice-start" class="hs-tool-mic" aria-label="تشغيل الميكروفون">'+hsIcon('mic')+'</button>
-          <button type="button" id="voice-mute" class="hs-tool-icon" aria-label="كتم الميكروفون" title="كتم الميكروفون" disabled>'+hsIcon('micOff')+'</button>
-          <button type="button" id="room-audio-mute" class="hs-tool-icon" aria-label="كتم صوت الغرفة" title="كتم صوت الغرفة" disabled>'+hsIcon('volume')+'</button>
-          <button type="button" id="voice-audio-enable" class="hs-tool-icon" aria-label="سماع المشاركين" disabled>'+hsIcon('headphones')+'</button>
-          <button type="button" id="room-private-messages" class="hs-tool-icon" aria-label="الرسائل الخاصة" title="الرسائل الخاصة">'+hsIcon('chat')+'</button>
-          <button type="button" id="room-game-center-toggle" class="hs-tool-icon" aria-label="الألعاب">'+hsIcon('games')+'</button>
-          <button type="button" id="room-send-gift" class="hs-tool-gift" aria-label="الهدايا">'+hsIcon('gift')+'</button>
-          <button type="button" id="room-settings-shortcut" class="hs-tool-icon" aria-label="إعدادات الغرفة" title="إعدادات الغرفة">'+hsIcon('gem')+'</button>
+          <button type="button" id="voice-start" class="hs-tool-mic" aria-label="تشغيل الميكروفون">${hsIcon('mic')}</button>
+          <button type="button" id="voice-mute" class="hs-tool-icon" aria-label="كتم الميكروفون" title="كتم الميكروفون" disabled>${hsIcon('micOff')}</button>
+          <button type="button" id="room-audio-mute" class="hs-tool-icon" aria-label="كتم صوت الغرفة" title="كتم صوت الغرفة" disabled>${hsIcon('volume')}</button>
+          <button type="button" id="voice-audio-enable" class="hs-tool-icon" aria-label="سماع المشاركين" disabled>${hsIcon('headphones')}</button>
+          <button type="button" id="room-private-messages" class="hs-tool-icon" aria-label="الرسائل الخاصة" title="الرسائل الخاصة">${hsIcon('chat')}</button>
+          <button type="button" id="room-game-center-toggle" class="hs-tool-icon" aria-label="الألعاب">${hsIcon('games')}</button>
+          <button type="button" id="room-send-gift" class="hs-tool-gift" aria-label="الهدايا">${hsIcon('gift')}</button>
+          <button type="button" id="room-settings-shortcut" class="hs-tool-icon" aria-label="إعدادات الغرفة" title="إعدادات الغرفة">${hsIcon('gem')}</button>
         </div>
         <p id="voice-status" class="hs-room-voice-status sr-only" role="status">الصوت غير متصل</p>
         <div class="sr-only"><button type="button" id="voice-leave" hidden>إيقاف الصوت</button><div id="voice-audio" aria-hidden="true"></div></div>
@@ -1000,7 +1000,7 @@ async function openRoom(r) {
     voiceAudioEnable.onclick=async()=>{if(!state.voiceRoom)return;voiceAudioEnable.disabled=true;try{await state.voiceRoom.enableAudio();voiceStatus.textContent='تم تفعيل سماع أصوات المشاركين';voiceAudioEnable.setAttribute('aria-label','الصوت مفعّل');voiceAudioEnable.title='الصوت مفعّل';}catch(e){voiceStatus.textContent='تعذّر تشغيل صوت الآخرين: '+e.message;voiceAudioEnable.disabled=false;}};
     voiceMute.onclick=async()=>{const controller=state.voiceRoom;if(!controller)return;voiceMute.disabled=true;try{const muted=await controller.setMuted(!controller.muted);voiceMute.innerHTML='<i data-lucide="'+(muted?'mic':'mic-off')+'"></i>';voiceMute.setAttribute('aria-label',muted?'تشغيل الميكروفون':'كتم الميكروفون');voiceMute.title=muted?'تشغيل الميكروفون':'كتم الميكروفون';icons_();voiceStatus.textContent=muted?'الميكروفون مكتوم':'الميكروفون يعمل';}catch(error){toast(error.message,'error');}finally{voiceMute.disabled=!state.voiceRoom?.canPublish;}};
      roomAudioMute.onclick=()=>{const controller=state.voiceRoom;if(!controller)return;const muted=controller.toggleRoomAudioMute();roomAudioMute.innerHTML='<i data-lucide="'+(muted?'volume-x':'volume-2')+'"></i>';roomAudioMute.setAttribute('aria-label',muted?'تشغيل صوت الغرفة':'كتم صوت الغرفة');roomAudioMute.title=muted?'تشغيل صوت الغرفة':'كتم صوت الغرفة';icons_();toast(muted?'تم كتم صوت الغرفة على جهازك':'تم تشغيل صوت الغرفة');};
-    voiceLeave.onclick=async()=>{const controller=state.voiceRoom;state.voiceRoom=null;if(controller)await controller.leave();await stopHostSessionTracking();voiceMute.disabled=true;roomAudioMute.disabled=true;voiceAudioEnable.disabled=true;voiceAudioEnable.setAttribute('aria-label','سماع المشاركين');voiceAudioEnable.title='سماع المشاركين';voiceLeave.hidden=true;voiceStart.disabled=false;voiceStart.innerHTML=''+hsIcon('mic')+'';voiceStart.setAttribute('aria-label','تشغيل الميكروفون');voiceStart.title='تشغيل الميكروفون';icons_();voiceStatus.textContent='تم إيقاف الصوت';};
+    voiceLeave.onclick=async()=>{const controller=state.voiceRoom;state.voiceRoom=null;if(controller)await controller.leave();await stopHostSessionTracking();voiceMute.disabled=true;roomAudioMute.disabled=true;voiceAudioEnable.disabled=true;voiceAudioEnable.setAttribute('aria-label','سماع المشاركين');voiceAudioEnable.title='سماع المشاركين';voiceLeave.hidden=true;voiceStart.disabled=false;voiceStart.innerHTML='${hsIcon('mic')}';voiceStart.setAttribute('aria-label','تشغيل الميكروفون');voiceStart.title='تشغيل الميكروفون';icons_();voiceStatus.textContent='تم إيقاف الصوت';};
     if(state.voiceRoom){voiceMute.disabled=!state.voiceRoom.canPublish;roomAudioMute.disabled=false;roomAudioMute.innerHTML='<i data-lucide="'+(state.voiceRoom.roomAudioMuted?'volume-x':'volume-2')+'"></i>';voiceAudioEnable.disabled=false;voiceLeave.hidden=false;voiceStart.disabled=true;voiceStart.innerHTML='<i data-lucide="'+(state.voiceRoom.canPublish?'mic':'headphones')+'"></i>';voiceStart.setAttribute('aria-label',state.voiceRoom.canPublish?'الميكروفون متصل':'متصلة كمستمعة');voiceStart.title=state.voiceRoom.canPublish?'الميكروفون متصل':'متصلة كمستمعة';icons_();voiceStatus.textContent='الغرفة الصوتية مستمرة في الخلفية.';}
     let roomChatFilter='all', roomEventsLoaded=false;
     const seenRoomEventIds=new Set();
@@ -2113,7 +2113,7 @@ async function inboxScreen() {
       const rows=contacts.filter(p=>[p.displayName,p.handle,p.publicId].some(v=>String(v||'').toLocaleLowerCase('ar').includes(term)));
       root.innerHTML=rows.length?rows.map(p=>`
         <button type="button" class="hs-inbox-row hs-inbox-contact" data-contact-id="${esc(p.uuid)}">
-          ${avatar(p,48)}<span class="min-w-0 flex-1 text-right"><b class="hs-inbox-name">${esc(p.displayName||p.handle)}</b><small class="hs-inbox-preview" dir="ltr">@${esc(p.handle||'')}</small></span>'+hsIcon('chat')+'
+          ${avatar(p,48)}<span class="min-w-0 flex-1 text-right"><b class="hs-inbox-name">${esc(p.displayName||p.handle)}</b><small class="hs-inbox-preview" dir="ltr">@${esc(p.handle||'')}</small></span>${hsIcon('chat')}
         </button>`).join(''):emptyBox('users',term?'لا توجد جهات اتصال مطابقة':'لا توجد جهات اتصال بعد','يمكنك إضافة الأصدقاء من صفحة اكتشاف الأعضاء.');
       root.querySelectorAll('[data-contact-id]').forEach(button=>button.onclick=async()=>{
         button.disabled=true;
@@ -2203,9 +2203,9 @@ async function activitiesScreen() {
     <section class="hs-activities-page">
       <div class="hs-activities-hero"><small>H A M S A T · DISCOVER</small><h2>عالم همسات مليء بالحياة</h2><p>اكتشفي الفعاليات والغرف والأصدقاء الجدد</p></div>
       <div class="hs-activity-banners">
-        <a href="#/games" class="hs-activity-banner hs-activity-games"><span><small>PLAY & WIN</small><b>تحديات وألعاب</b><em>ادخلي أجواء المنافسة</em></span>'+hsIcon('games')+'</a>
+        <a href="#/games" class="hs-activity-banner hs-activity-games"><span><small>PLAY & WIN</small><b>تحديات وألعاب</b><em>ادخلي أجواء المنافسة</em></span>${hsIcon('games')}</a>
         <a href="#/moments" class="hs-activity-banner hs-activity-moments"><span><small>SHARE YOUR MOMENT</small><b>لحظات الأصدقاء</b><em>شاهدي وشاركي أجمل اللحظات</em></span><i data-lucide="images"></i></a>
-        <a href="#/wallet" class="hs-activity-banner hs-activity-rewards"><span><small>DAILY REWARDS</small><b>مكافآت همسات</b><em>تابعي رصيدك ومكافآتك</em></span>'+hsIcon('gift')+'</a>
+        <a href="#/wallet" class="hs-activity-banner hs-activity-rewards"><span><small>DAILY REWARDS</small><b>مكافآت همسات</b><em>تابعي رصيدك ومكافآتك</em></span>${hsIcon('gift')}</a>
       </div>
       <div class="hs-activities-section-head"><div><small>LIVE NOW</small><h3>أحدث الغرف</h3></div><button id="activities-refresh" type="button" aria-label="تحديث الغرف"><i data-lucide="refresh-cw"></i></button></div>
       <div id="activities-latest-rooms" class="hs-home-room-list space-y-3"><div class="skeleton h-36"></div></div>
