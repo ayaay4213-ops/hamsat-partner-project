@@ -345,7 +345,7 @@ if (fs.existsSync(appRoomPath)) {
     'api.cancelRoomGameSession',
     'api.roomGameState',
     'api.roomBombState',
-    'data-shop-category="profile_frame"',
+    'data-vcat','profile_frame',
     'api.unequipShopItem',
     'async function agencyScreen',
     'api.agentRechargeUser',
@@ -358,7 +358,7 @@ if (fs.existsSync(appRoomPath)) {
     "state.roomMinimized=true;state.minimizedRoom=r",
     "data-room-bg-item",
     "معاينة — ستُطبّق بعد حفظ الإعدادات",
-    'r.seatLimit = Math.min(10, Math.max(1, Number(r.seatLimit) || 10))',
+    'r.seatLimit = Math.min(12, Math.max(1, Number(r.seatLimit) || 12))',
     "Array.from({length:r.seatLimit}",
     "seatsEl.dataset.layout=roomSeatLayout",
   ]) {
@@ -383,7 +383,7 @@ const adminScriptPath = path.join(root, 'js/admin.js');
 const adminHtmlPath = path.join(root, 'admin.html');
 if (fs.existsSync(adminScriptPath)) {
   const js = fs.readFileSync(adminScriptPath, 'utf8');
-  for (const token of ["$('#room-background-files').onchange", "$('#profile-frame-files').onchange", "$('#asset-batch-upload').onclick", 'PROFILE_FRAME_ASSETS', 'profile_ref_09_purple_cat_bows', 'backgrounds.length!==12', 'frames.length!==9', 'publishBlocked=media&&!x.image_url&&!x.active', "لا يمكن نشر خلفية أو إطار قبل رفع صورته ومراجعتها.", 'URL.createObjectURL', 'catalog/room-backgrounds', 'catalog/profile-frames', 'URL.revokeObjectURL(url)', 'data-replace-image', 'replaceMediaImage', 'اكتمل الرفع جزئياً']) {
+  for (const token of ["$('#room-background-files').onchange", "$('#profile-frame-files').onchange", "$('#asset-batch-upload').onclick", 'PROFILE_FRAME_ASSETS', 'profile_ref_09_purple_cat_bows', 'backgrounds.length!==12', 'frames.length!==18', 'publishBlocked=media&&!x.image_url&&!x.active', "لا يمكن نشر خلفية أو إطار قبل رفع صورته ومراجعتها.", 'URL.createObjectURL', 'catalog/room-backgrounds', 'catalog/profile-frames', 'URL.revokeObjectURL(url)', 'data-replace-image', 'replaceMediaImage', 'اكتمل الرفع جزئياً']) {
     if (!js.includes(token)) errors.push(`Missing preview/mapped asset upload behavior: ${token}`);
   }
 }
@@ -402,7 +402,7 @@ if (fs.existsSync(adminHtmlPath) && fs.existsSync(adminScriptPath)) {
   for (const token of ['function renderRoomList()', 'async function refreshRoomPresence()', "supabase.rpc('get_public_room_presence')", "addEventListener('input',renderRoomList)", "addEventListener('change',renderRoomList)", 'setInterval(()=>refreshRoomPresence()', 'roomPresenceUpdatedAt', "if(filter==='quiet'&&(count??0)!==0)return false;"]) {
     if (!adminJs.includes(token)) errors.push('Missing room-monitoring behavior: ' + token);
   }
-  if (!adminHtml.includes('admin.js?v=20261126-master-admin-v9')) {
+  if (!adminHtml.includes('admin.js?v=20261203-moments-moderation-v5')) {
     errors.push('Admin JavaScript cache version is out of date');
   }
 }
@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261126-virtual-store-v1','js/app.js?v=20261126-virtual-store-v1']) {
+  for (const token of ['css/styles.css?v=20261203-review-theme-v1','js/app.js?v=20261203-moments-autoplay-v11']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -643,7 +643,7 @@ if (html) {
 const adminJsPath = path.join(root, 'js/admin.js');
 if (fs.existsSync(adminJsPath)) {
   const adminJs = fs.readFileSync(adminJsPath, 'utf8');
-  if (!adminJs.includes('const sections=[') || !adminJs.includes('await Promise.all(sections.map(async([label,load])=>')) {
+  if (!adminJs.includes('const sections=') || !adminJs.includes('await Promise.all(sections.map(async([label,load])=>')) {
     errors.push('Super Admin boot must isolate failures by section instead of failing as one batch');
   }
   if (!adminJs.includes("console.error('HAMSAT admin section failed:',label,error)")) {
@@ -658,7 +658,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261126-master-admin-v10')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v5')) {
     errors.push('Super Admin script must use the current cache-busting version');
   }
   for (const token of ['id="stat-live-rooms"', 'id="stat-room-members"', 'id="signup-trend"', 'data-tab="hosts"', 'id="hosts"']) {
@@ -677,7 +677,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261126-master-admin-v10')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v5')) {
     errors.push('Admin script cache-busting must match the room bomb validation update');
   }
 }
@@ -734,11 +734,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261126-virtual-store-v1','js/app.js?v=20261126-virtual-store-v1']) {
+  for (const token of ['css/styles.css?v=20261203-review-theme-v1','js/app.js?v=20261203-moments-autoplay-v11']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261123-dm-reliability-v1")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-private-api-v8")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
@@ -778,9 +778,9 @@ if (fs.existsSync(integratedCssPath)) {
 }
 if (fs.existsSync(integratedHtmlPath)) {
   const htmlSource = fs.readFileSync(integratedHtmlPath, 'utf8');
-  const bottomTabs = [...htmlSource.matchAll(/data-tab="(party|discover|messages|me)"/g)].map(match => match[1]);
-  if (bottomTabs.join(',') !== 'party,discover,messages,me' || !htmlSource.includes('grid grid-cols-4 pb-safe')) {
-    errors.push('Bottom navigation must preserve the approved four tabs: party, discover, messages, and me');
+  const bottomTabs = [...htmlSource.matchAll(/data-tab="(home|moments|discover|messages|me)"/g)].map(match => match[1]);
+  if (bottomTabs.join(',') !== 'home,moments,discover,messages,me' || !htmlSource.includes('grid grid-cols-5 pb-safe')) {
+    errors.push('Bottom navigation must keep Home first, Moments second, and Me last');
   }
 }
 const roomHistoryMigrationPath = path.join(root, 'supabase/migrations/20261120204747_0061_room_chat_history_since_join.sql');
@@ -917,12 +917,15 @@ if (fs.existsSync(inboxApiPath)) {
     ".is('read_at', null)",
     "unreadCounts[c.id] || 0",
     ".order('created_at',{ascending:false}).limit(200)",
-    "DM sender profiles could not be loaded; rendering messages without profile decoration.",
-    "DM messages loaded, but read receipts could not be updated.",
-    "if(readError)console.warn(",
-    ".slice().reverse().map(m=>({...m,profile:byId[m.sender_id]||null}))",
-    ".select('id,conversation_id,sender_id,body,created_at,read_at').single()",
-    "if (!data?.id) throw new Error('لم يتم تأكيد حفظ الرسالة؛ حاولي مرة أخرى.')",
+    "DM sender profiles unavailable:",
+    "DM read receipt update failed:",
+    "privacy.data?.read_receipts!==false",
+    "return {messages:messages.reverse()};",
+    ".insert(payload).select('*').single()",
+    "if(!data?.id)throw new Error('لم يتم تأكيد حفظ الرسالة؛ حاولي مرة أخرى.')",
+    "uploadPrivateDMMedia",
+    "hamsat_delete_dm_message",
+    "dm_privacy_settings",
     ".subscribe((status,error)=>{if(status!=='SUBSCRIBED')console.warn('Direct-message realtime status:'",
     ".subscribe((status,error)=>{if(status!=='SUBSCRIBED')console.warn('Inbox realtime status:'",
     "Inbox participant profiles could not be loaded; showing neutral placeholders.",
@@ -1367,6 +1370,52 @@ if (fs.existsSync(activeMigrationDirectory)) {
     if (!/^\d{14}_/.test(file)) {
       errors.push('Active migration must use its production 14-digit timestamp: ' + file);
     }
+  }
+}
+
+const momentsMigrationPath = path.join(root, 'supabase/migrations/20261203110000_hamsat_moments_advanced_v1.sql');
+if (!fs.existsSync(momentsMigrationPath)) {
+  errors.push('Missing secure advanced Moments migration');
+} else {
+  const sql = fs.readFileSync(momentsMigrationPath, 'utf8').toLowerCase();
+  for (const token of [
+    'hamsat_can_view_moment',
+    'hamsat_can_comment_on_moment',
+    'record_moment_views',
+    'moment_bookmarks',
+    'moment_mutes',
+    'moment_comment_reports',
+    'auto_hide_threshold',
+    'notifications_type_check',
+    'admin_set_moment_visibility'
+  ]) if (!sql.includes(token)) errors.push('Moments security migration is missing: ' + token);
+}
+const dmMigrationPath = path.join(root, 'supabase/migrations/20261203120000_hamsat_dm_media_privacy_v1.sql');
+if (!fs.existsSync(dmMigrationPath)) {
+  errors.push('Missing private DM media and privacy migration');
+} else {
+  const sql = fs.readFileSync(dmMigrationPath, 'utf8').toLowerCase();
+  for (const token of [
+    'hamsat-private-dm',
+    'hamsat_can_start_dm',
+    'hamsat_delete_dm_message',
+    'dm_privacy_settings',
+    'dm_message_reports',
+    'participants send direct messages'
+  ]) if (!sql.includes(token)) errors.push('DM security migration is missing: ' + token);
+}
+const momentsApiPath = path.join(root, 'js/api.js');
+if (fs.existsSync(momentsApiPath)) {
+  const apiSource = fs.readFileSync(momentsApiPath, 'utf8');
+  for (const token of ['reportMomentComment:', 'recordMomentViews:', 'bookmarkMoment:', 'uploadPrivateDMMedia:', 'deleteDirectMessage:', 'saveDmPrivacySettings:']) {
+    if (!apiSource.includes(token)) errors.push('Missing advanced social API method: ' + token);
+  }
+}
+const momentsUiPath = path.join(root, 'js/app.js');
+if (fs.existsSync(momentsUiPath)) {
+  const uiSource = fs.readFileSync(momentsUiPath, 'utf8');
+  for (const token of ['hs-moment-autoplay-settings', 'data-comment-report', 'hs-me-saved-moments-link', 'data-moment-bookmark', 'dm-block-user']) {
+    if (!uiSource.includes(token)) errors.push('Missing approved social/profile interface: ' + token);
   }
 }
 
