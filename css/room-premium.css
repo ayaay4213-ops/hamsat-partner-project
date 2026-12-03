@@ -865,3 +865,29 @@
 #sheet-root .room-sheet .hs-room-premium .hs-v2-section-head h3{color:#FFE7A0!important}
 #sheet-root .room-sheet .hs-room-premium .hs-v2-actions button{background:#38291B!important;border-color:rgba(255,213,79,.22)!important;color:#FFE7A0!important}
 #sheet-root .room-sheet .hs-room-premium .hs-v2-actions .hs-room-id-chip{background:#1C140D!important;border-color:rgba(255,213,79,.20)!important;color:#EAD8B0!important}
+
+
+/* HAMSAT room refinement — calmer hierarchy and predictable seat grid */
+#sheet-root .room-sheet .hs-room-premium{gap:10px!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;background:#11130f!important;color:#f4f0e7!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-topbar{min-height:62px!important;padding:8px 10px!important;border-radius:16px!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-stage{padding:12px 10px!important;gap:10px!important;border-radius:18px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-stage-head{margin:0 2px 6px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-stage-head h3{font-size:14px!important;letter-spacing:0!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 8px!important;align-items:start!important;justify-items:center!important;padding:8px 2px!important}
+#sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat{width:100%!important;max-width:104px!important;min-width:0!important;margin:0 auto!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-listeners,
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-chat{border-radius:16px!important;padding:10px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-section-head{margin:0 0 8px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-section-head h3{font-size:13px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-chat-tabs{gap:7px!important;margin-bottom:8px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-chat-tabs button{width:36px!important;height:36px!important;border-radius:12px!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-bomb-floating{transform:scale(.92)!important;transform-origin:top left!important}
+#sheet-root .room-sheet .hs-room-premium>.hs-v2-control-dock{padding:9px 10px max(10px,env(safe-area-inset-bottom))!important}
+@media(min-width:600px){
+ #sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:16px 12px!important}
+ #sheet-root .room-sheet .hs-room-premium #room-seats>.hs-room-seat{max-width:112px!important}
+}
+@media(max-width:360px){
+ #sheet-root .room-sheet .hs-room-premium{padding-inline:8px!important;gap:8px!important}
+ #sheet-root .room-sheet .hs-room-premium #room-seats.hs-room-seats{gap:10px 5px!important}
+}
