@@ -66,7 +66,7 @@ if (fs.existsSync(themeCssPath)) {
   for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
     if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
   }
-  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v5')) {
+  if (!html.includes('css/styles.css?v=20261203-luxe-icons-v6')) {
     errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
   }
 }
@@ -593,7 +593,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v5','js/app.js?v=20261203-home-search-v6']) {
+  for (const token of ['css/styles.css?v=20261203-luxe-icons-v6','js/app.js?v=20261203-luxe-icons-v7']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -687,7 +687,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v5','js/app.js?v=20261203-home-search-v6']) {
+  for (const token of ['css/styles.css?v=20261203-luxe-icons-v6','js/app.js?v=20261203-luxe-icons-v7']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
@@ -705,6 +705,17 @@ if (fs.existsSync(appRoomPath)) {
   }
   if (profileSource.indexOf('class="hs-me-level-cards"') > profileSource.indexOf('class="hs-me-wallet-banner"')) {
     errors.push('VIP and level cards should appear before the wallet summary on the Me page');
+  }
+}
+
+
+if (fs.existsSync(momentsAppPath)) {
+  const appIcons = fs.readFileSync(momentsAppPath, 'utf8');
+  if (!appIcons.includes('function hsIcon(name, extraClass = \'\')')) {
+    errors.push('HAMSAT bespoke icon renderer is missing');
+  }
+  for (const token of ['hsIcon(x[0])', "hsIcon('mic')", "hsIcon('gift')"]) {
+    if (!appIcons.includes(token)) errors.push(`HAMSAT bespoke icon usage missing: ${token}`);
   }
 }
 
