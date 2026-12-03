@@ -4,7 +4,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=20261203-hamsat-final-v2',
+  './css/styles.css?v=20261203-hamsat-final-v3',
   './css/room-premium.css?v=20261203-hamsat-final-room-v2',
   './css/manager-frame-animation.css?v=20261203-hamsat-final-me-v2',
   './css/gift-cinematic.css?v=20261203-hamsat-final-gift-v2',
