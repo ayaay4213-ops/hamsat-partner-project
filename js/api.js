@@ -309,7 +309,7 @@ export const api = {
     return {moments:rows.map(m=>({...m,profile:byUser[m.user_id]||null}))};
   },
   hashtagMoments: async (tag) => {
-    const clean=String(tag||'').replace(/^#/,'').trim();if(!/^[\\p{L}\\p{N}_]{1,64}$/u.test(clean))throw new Error('الهاشتاغ غير صالح.');
+    const clean=String(tag||'').replace(/^#/,'').trim();if(!/^[A-Za-z0-9_\u0600-\u06FF]{1,64}$/.test(clean))throw new Error('الهاشتاغ غير صالح.');
     const {data,error}=await client().from('moments').select('*').ilike('body','%#'+clean+'%').order('created_at',{ascending:false}).limit(50);fail(error);
     const rows=data||[];if(!rows.length)return {moments:[]};
     const ids=rows.map(x=>x.id),userIds=[...new Set(rows.map(x=>x.user_id))];
