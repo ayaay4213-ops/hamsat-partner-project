@@ -1,5 +1,5 @@
 import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+esm';
-import { api } from './api.js?v=20261130-frame-visibility-v2';
+import { api } from './api.js?v=20261203-private-api-v1';
 import { createVoiceRoom } from './voice-room.js?v=20261122-room-controls-v5';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -747,7 +747,7 @@ async function openRoom(r) {
           </div>
           
         </div>
-        <div class="hs-room-settings-group hs-room-background-settings"><div class="hs-room-background-heading"><span class="hs-room-background-icon"><i data-lucide="image"></i></span><div><h4>الخلفية</h4></div></div>
+        <div class="hs-room-settings-group hs-room-background-settings"><div class="hs-room-background-heading"><span class="hs-room-background-icon"><i data-lucide="image"></i></span><div><h4>الخلفية</h4><small class="hs-room-background-scope">خلفية تظهر خلف المايكات فقط، ولا تغيّر غلاف الغرفة أو محتواها.</small></div></div>
           <input id="room-background-gallery-file" class="hs-room-file-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="اختيار صورة خلفية من معرض الهاتف">
           <button type="button" id="room-background-gallery-trigger" class="hs-room-gallery-action" aria-label="المعرض"><span class="hs-room-gallery-action-icon"><i data-lucide="images"></i></span><span><b>المعرض</b></span><i data-lucide="chevron-left" class="hs-room-gallery-chevron"></i></button>
           <div id="room-background-preview" class="hs-room-background-preview" aria-live="polite"><div class="hs-room-background-empty"><i data-lucide="image-plus"></i><b>لم تختاري خلفية بعد</b><small>ستظهر معاينة الصورة هنا قبل الحفظ</small></div></div>
