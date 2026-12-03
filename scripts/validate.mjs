@@ -66,13 +66,13 @@ if (fs.existsSync(themeCssPath)) {
   for (const token of ['--gold:#FFD54F', '--ink:#1C140D', '#2B2016', '#A68A6D']) {
     if (!css.includes(token)) errors.push(`Missing HAMSAT warm bronze theme token: ${token}`);
   }
-  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v4')) {
+  if (!html.includes('css/styles.css?v=20261203-warm-bronze-v5')) {
     errors.push('index.html stylesheet cache key is not updated for the warm bronze theme');
   }
 }
 if (fs.existsSync(themeCssPath)) {
   const css = fs.readFileSync(themeCssPath, 'utf8').toLowerCase();
-  for (const legacy of ['#1d0b36', '#3a1d5c', '#2a1249', '#0d0418', '#5b3a85', '#a78bfa']) {
+  for (const legacy of ['#1d0b36', '#3a1d5c', '#2a1249', '#0d0418', '#5b3a85', '#a78bfa', '#8429b7', '#401c9d', '#7835dc', '#b44ed1', '#7b25a5', '#8b4ac3', '#a66ad7', '#683a9b', '#7e4ab4', '#6041a0', '#c58aff']) {
     if (css.includes(legacy)) errors.push(`Legacy purple palette color remains in shared stylesheet: ${legacy}`);
   }
 }
@@ -593,7 +593,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v4','js/app.js?v=20261203-warm-theme-v4']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v5','js/app.js?v=20261203-warm-theme-v5']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -687,7 +687,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-warm-bronze-v4','js/app.js?v=20261203-warm-theme-v4']) {
+  for (const token of ['css/styles.css?v=20261203-warm-bronze-v5','js/app.js?v=20261203-warm-theme-v5']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
