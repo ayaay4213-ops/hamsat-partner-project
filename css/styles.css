@@ -6752,3 +6752,15 @@ body{
 #tabbar .tab.active .tab-icon .hs-asset-icon{filter:drop-shadow(0 0 7px rgba(246,213,130,.48))}
 .hs-wallet-icon .hs-asset-icon,.hs-currency-icon .hs-asset-icon{width:54px;height:54px}
 .hs-me-settings-card .hs-asset-icon{width:28px;height:28px;background-size:313.5px 313.5px}
+
+/* Floating royal navigation and scaled supplied assets */
+#tabbar{width:calc(100% - 24px);max-width:620px;left:50%;right:auto;bottom:calc(9px + env(safe-area-inset-bottom));transform:translateX(-50%);border:1px solid rgba(228,190,106,.48);border-radius:28px;background:linear-gradient(145deg,rgba(48,34,18,.97),rgba(19,15,11,.98));box-shadow:0 9px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,199,.13);padding:5px 8px 4px}
+#tabbar .tab{min-width:0}
+#tabbar .tab-icon{background:transparent!important;border:0!important;box-shadow:none!important}
+#tabbar .tab.active .tab-icon{background:linear-gradient(145deg,rgba(218,174,82,.2),rgba(90,61,25,.18))!important;border:1px solid rgba(244,211,135,.38)!important;box-shadow:0 0 15px rgba(230,184,85,.16)!important}
+.hs-me-level-cards .hs-metal-icon{display:grid;place-items:center}
+.hs-me-level-cards .hs-metal-icon .hs-asset-icon{width:66px;height:66px}
+.hs-me-wallet-art .hs-wallet-bag .hs-asset-icon{width:78px;height:78px}
+.hs-me-wallet-art .hs-wallet-coin .hs-asset-icon{width:38px;height:38px}
+.hs-me-wallet-art .hs-wallet-coin{display:grid;place-items:center}
+.hs-me-settings-card a>span:first-child .hs-asset-icon{width:30px;height:30px}
