@@ -1373,6 +1373,52 @@ if (fs.existsSync(activeMigrationDirectory)) {
   }
 }
 
+const momentsMigrationPath = path.join(root, 'supabase/migrations/20261203110000_hamsat_moments_advanced_v1.sql');
+if (!fs.existsSync(momentsMigrationPath)) {
+  errors.push('Missing secure advanced Moments migration');
+} else {
+  const sql = fs.readFileSync(momentsMigrationPath, 'utf8').toLowerCase();
+  for (const token of [
+    'hamsat_can_view_moment',
+    'hamsat_can_comment_on_moment',
+    'record_moment_views',
+    'moment_bookmarks',
+    'moment_mutes',
+    'moment_comment_reports',
+    'auto_hide_threshold',
+    'notifications_type_check',
+    'admin_set_moment_visibility'
+  ]) if (!sql.includes(token)) errors.push('Moments security migration is missing: ' + token);
+}
+const dmMigrationPath = path.join(root, 'supabase/migrations/20261203120000_hamsat_dm_media_privacy_v1.sql');
+if (!fs.existsSync(dmMigrationPath)) {
+  errors.push('Missing private DM media and privacy migration');
+} else {
+  const sql = fs.readFileSync(dmMigrationPath, 'utf8').toLowerCase();
+  for (const token of [
+    'hamsat-private-dm',
+    'hamsat_can_start_dm',
+    'hamsat_delete_dm_message',
+    'dm_privacy_settings',
+    'dm_message_reports',
+    'participants send direct messages'
+  ]) if (!sql.includes(token)) errors.push('DM security migration is missing: ' + token);
+}
+const momentsApiPath = path.join(root, 'js/api.js');
+if (fs.existsSync(momentsApiPath)) {
+  const apiSource = fs.readFileSync(momentsApiPath, 'utf8');
+  for (const token of ['reportMomentComment:', 'recordMomentViews:', 'bookmarkMoment:', 'uploadPrivateDMMedia:', 'deleteDirectMessage:', 'saveDmPrivacySettings:']) {
+    if (!apiSource.includes(token)) errors.push('Missing advanced social API method: ' + token);
+  }
+}
+const momentsUiPath = path.join(root, 'js/app.js');
+if (fs.existsSync(momentsUiPath)) {
+  const uiSource = fs.readFileSync(momentsUiPath, 'utf8');
+  for (const token of ['hs-moment-autoplay-settings', 'data-comment-report', 'hs-me-saved-moments-link', 'data-moment-bookmark', 'dm-block-user']) {
+    if (!uiSource.includes(token)) errors.push('Missing approved social/profile interface: ' + token);
+  }
+}
+
 if (errors.length) {
   console.error('Hamsat validation failed:');
   for (const error of errors) console.error(`- ${error}`);
