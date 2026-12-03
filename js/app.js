@@ -2503,8 +2503,42 @@ async function directMessageScreen(conversationId) {
       <div id="dm-attachment-preview" class="hs-dm-attachment-preview hidden"></div><form id="dm-form" class="hs-dm-compose"><input name="body" maxlength="2000" placeholder="اكتبي رسالتك هنا..." autocomplete="off"><input id="dm-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="dm-attach" aria-label="إرفاق صورة"><i data-lucide="paperclip"></i></button><button type="button" id="dm-record" aria-label="اضغطي مطولاً لتسجيل رسالة صوتية"><i data-lucide="mic"></i></button><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form>
     </div>`;
   icons_();
-  const root=$('#dm-messages'), form=$('#dm-form');
-  let drawing=false, drawQueued=false;
+  const root=$('#dm-messages'), form=$('#dm-form'),fileInput=$('#dm-file'),attachButton=$('#dm-attach'),recordButton=$('#dm-record'),attachmentPreview=$('#dm-attachment-preview');
+  let drawing=false, drawQueued=false,selectedAttachment=null,attachmentDurationMs=null,mediaRecorder=null,recorderStream=null,recordingStartedAt=0,stopRecordingRequested=false,recordChunks=[];
+  const clearAttachment=()=>{selectedAttachment=null;attachmentDurationMs=null;if(attachmentPreview){attachmentPreview.classList.add('hidden');attachmentPreview.innerHTML='';}if(fileInput)fileInput.value='';};
+  const showAttachment=(file,isVoice=false)=>{
+    selectedAttachment=file;attachmentPreview.classList.remove('hidden');
+    attachmentPreview.innerHTML=(isVoice?'<span>🎙️ رسالة صوتية جاهزة للإرسال</span>':'<img src="'+URL.createObjectURL(file)+'" alt="معاينة المرفق">')+'<button type="button" id="dm-remove-attachment" aria-label="إزالة المرفق">×</button>';
+    $('#dm-remove-attachment').onclick=clearAttachment;
+  };
+  attachButton.onclick=()=>fileInput.click();
+  fileInput.onchange=()=>{const file=fileInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('اختاري صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميغابايت','error');clearAttachment();return;}showAttachment(file,false);};
+  const startVoiceRecording=async()=>{
+    if(mediaRecorder?.state==='recording')return;
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('تسجيل الرسائل الصوتية غير مدعوم في هذا المتصفح.','error');return;}
+    try{
+      recorderStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const mimeType=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':MediaRecorder.isTypeSupported('audio/ogg')?'audio/ogg':'';
+      mediaRecorder=new MediaRecorder(recorderStream,mimeType?{mimeType}:{});
+      recordChunks=[];recordingStartedAt=Date.now();stopRecordingRequested=false;
+      const recorder=mediaRecorder;
+      recorder.ondataavailable=event=>{if(event.data?.size)recordChunks.push(event.data);};
+      recorder.onstop=()=>{
+        const mime=(recorder.mimeType||'audio/webm').split(';')[0],ext=mime.includes('ogg')?'ogg':'webm';
+        const blob=new Blob(recordChunks,{type:mime});
+        if(blob.size){selectedAttachment=new File([blob],'voice-'+Date.now()+'.'+ext,{type:mime});attachmentDurationMs=Math.max(1000,Date.now()-recordingStartedAt);showAttachment(selectedAttachment,true);}
+        recorderStream?.getTracks().forEach(track=>track.stop());recorderStream=null;mediaRecorder=null;recordButton.classList.remove('recording');recordButton.innerHTML='<i data-lucide="mic"></i>';icons_();
+      };
+      recorder.start();recordButton.classList.add('recording');recordButton.innerHTML='<i data-lucide="square"></i>';icons_();
+      if(stopRecordingRequested)recorder.stop();
+    }catch(error){recorderStream?.getTracks().forEach(track=>track.stop());recorderStream=null;mediaRecorder=null;toast('تعذر تشغيل الميكروفون: '+(error.message||'تحققي من الإذن'),'error');}
+  };
+  const stopVoiceRecording=()=>{if(mediaRecorder?.state==='recording')mediaRecorder.stop();else stopRecordingRequested=true;};
+  recordButton.onpointerdown=event=>{event.preventDefault();void startVoiceRecording();};
+  recordButton.onpointerup=event=>{event.preventDefault();stopVoiceRecording();};
+  recordButton.onpointercancel=stopVoiceRecording;
+  recordButton.onpointerleave=()=>{if(mediaRecorder?.state==='recording')stopVoiceRecording();};
+
   const draw=async()=>{
     if(!root?.isConnected)return;
     if(drawing){drawQueued=true;return;}
@@ -2517,6 +2551,16 @@ async function directMessageScreen(conversationId) {
         let content=m.is_deleted?'<span class="hs-dm-deleted">تم حذف هذه الرسالة</span>':m.message_type==='image'&&m.media_url?'<img class="hs-dm-image" src="'+esc(m.media_url)+'" alt="صورة مرفقة" loading="lazy">':m.message_type==='voice'&&m.media_url?'<audio class="hs-dm-audio" src="'+esc(m.media_url)+'" controls preload="metadata"></audio>':esc(m.body);
         return '<div class="hs-dm-line '+(mine?'mine':'theirs')+'">'+avatar(person,30)+'<div class="hs-dm-bubble">'+content+'<small>'+timeAgo(new Date(m.created_at).getTime())+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</small><button type="button" class="hs-dm-message-options" data-dm-options="'+esc(m.id)+'" aria-label="خيارات الرسالة">⋯</button></div></div>';
       }).join('')||'<div class="hs-dm-empty"><span>✧</span><b>أول رسالة بينكما</b><small>ابدئي الحديث، وستظهر الردود هنا مباشرة.</small></div>';
+      root.querySelectorAll('[data-dm-options]').forEach(button=>button.onclick=()=>{
+        const message=messages.find(x=>String(x.id)===button.dataset.dmOptions);if(!message)return;
+        const mine=message.sender_id===state.account.id,canDeleteAll=mine&&!message.is_deleted&&(Date.now()-new Date(message.created_at).getTime()<=5*60*1000);
+        const content='<h3 class="text-lg font-bold mb-3">خيارات الرسالة</h3><button type="button" id="dm-delete-me" class="btn-ghost w-full mb-2">حذف لدي فقط</button>'+(canDeleteAll?'<button type="button" id="dm-delete-all" class="btn-ghost w-full mb-2">حذف لدى الجميع</button>':'')+(!mine?'<form id="dm-report-form" class="space-y-2"><label class="label">سبب الإبلاغ<select class="field" name="reason"><option value="spam">رسائل مزعجة</option><option value="harassment">إساءة أو مضايقة</option><option value="inappropriate">محتوى غير مناسب</option><option value="other">سبب آخر</option></select></label><textarea class="field" name="details" rows="2" maxlength="1000" placeholder="تفاصيل إضافية"></textarea><button class="btn-gold w-full" type="submit">إبلاغ عن الرسالة</button></form>':'');
+        openSheet(content,sheet=>{
+          sheet.querySelector('#dm-delete-me').onclick=async()=>{try{await api.deleteDirectMessage(message.id,'me');closeSheet();await draw();}catch(e){toast(e.message,'error');}};
+          const all=sheet.querySelector('#dm-delete-all');if(all)all.onclick=async()=>{if(!confirm('حذف الرسالة لدى الطرفين؟'))return;try{await api.deleteDirectMessage(message.id,'all');closeSheet();await draw();}catch(e){toast(e.message,'error');}};
+          const report=sheet.querySelector('#dm-report-form');if(report)report.onsubmit=async e=>{e.preventDefault();const b=report.querySelector('button');b.disabled=true;try{await api.reportDirectMessage(message.id,message.sender_id,report.elements.reason.value,report.elements.details.value);closeSheet();toast('تم إرسال البلاغ للإدارة');}catch(err){toast(err.message,'error');b.disabled=false;}};
+        });
+      });
       root.scrollTop=root.scrollHeight;
     }finally{
       drawing=false;
@@ -2530,7 +2574,15 @@ async function directMessageScreen(conversationId) {
   const dmPoll=window.setInterval(()=>{if(root?.isConnected&&document.visibilityState!=='hidden')void draw().catch(e=>console.warn('DM fallback refresh failed:',e));},12000);
   window.addEventListener('hashchange',()=>{window.clearInterval(dmPoll);api.unsubscribeRoomChannel(channel);},{once:true});
   await draw();
-  form.onsubmit=async e=>{e.preventDefault();const input=form.elements.body,button=form.querySelector('button');button.disabled=true;try{await api.sendDirectMessage(conversationId,input.value);input.value='';await draw();}catch(err){toast(err.message,'error');}finally{button.disabled=false;input.focus();}};
+  form.onsubmit=async e=>{
+    e.preventDefault();const input=form.elements.body,button=form.querySelector('button[type=submit]');if(!input.value.trim()&&!selectedAttachment)return;button.disabled=true;
+    try{
+      let attachment=null;
+      if(selectedAttachment){attachment=await api.uploadPrivateDMMedia(selectedAttachment,conversationId);if(attachment.type==='voice')attachment.durationMs=attachmentDurationMs;}
+      await api.sendDirectMessage(conversationId,input.value,attachment);input.value='';clearAttachment();await draw();
+    }catch(err){toast(err.message,'error');}
+    finally{button.disabled=false;input.focus();}
+  };
 }
 
     if (route === 'notifications') await notificationsScreen();
