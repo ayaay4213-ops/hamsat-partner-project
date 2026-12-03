@@ -1,5 +1,5 @@
 import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+esm';
-import { api } from './api.js?v=20261130-frame-visibility-v2';
+import { api } from './api.js?v=20261203-private-api-v8';
 import { createVoiceRoom } from './voice-room.js?v=20261122-room-controls-v5';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,7 +12,7 @@ const state = { isAdmin: false, account: null, profile: null, wallet: null, gift
 let passwordRecoveryActive = new URLSearchParams(location.hash.replace(/^#/, '')).get('type') === 'recovery'
   || new URLSearchParams(location.search).get('type') === 'recovery';
 
-const COLORS = ['#7c3aed', '#9d174d', '#0f766e', '#b45309', '#1d4ed8', '#6d28d9', '#be123c', '#047857'];
+const COLORS = ['#8A642E', '#6B4B2E', '#0F766E', '#A65D35', '#1D4D55', '#7A3F38', '#9A7B4F', '#047857'];
 const TOPICS = ['عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
 
 /* ---------- helpers ---------- */
@@ -51,7 +51,7 @@ function wirePasswordTools(root = document) {
 function initial(name) { return esc((name || '؟').trim().charAt(0)); }
 function avatar(p, size = 44) {
   const profileHandle = p?.handle ? ` data-profile-handle="${esc(p.handle)}"` : '';
-  const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#5b3a85')};font-size:${Math.round(size * 0.42)}px`;
+  const style = `width:${size}px;height:${size}px;background:${esc(p?.color || '#6B4B2E')};font-size:${Math.round(size * 0.42)}px`;
   const equippedFrame = String(p?.equippedProfileFrameId || p?.equippedFrameId || '').toLowerCase();
   const frameStyle = /diamond|empress|crystal|ice/.test(equippedFrame) ? 'diamond' : /neon|gamer/.test(equippedFrame) ? 'neon' : /moon|celestial/.test(equippedFrame) ? 'moon' : /cat|kawaii/.test(equippedFrame) ? 'cat' : /rose|heart|butterfly/.test(equippedFrame) ? 'rose' : /gold|royal|crown|midnight/.test(equippedFrame) ? 'royal' : '';
   const managerFrame = /manager_vip_frame/.test(equippedFrame);
@@ -747,7 +747,7 @@ async function openRoom(r) {
           </div>
           
         </div>
-        <div class="hs-room-settings-group hs-room-background-settings"><div class="hs-room-background-heading"><span class="hs-room-background-icon"><i data-lucide="image"></i></span><div><h4>الخلفية</h4></div></div>
+        <div class="hs-room-settings-group hs-room-background-settings"><div class="hs-room-background-heading"><span class="hs-room-background-icon"><i data-lucide="image"></i></span><div><h4>الخلفية</h4><small class="hs-room-background-scope">خلفية تظهر خلف المايكات فقط، ولا تغيّر غلاف الغرفة أو محتواها.</small></div></div>
           <input id="room-background-gallery-file" class="hs-room-file-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="اختيار صورة خلفية من معرض الهاتف">
           <button type="button" id="room-background-gallery-trigger" class="hs-room-gallery-action" aria-label="المعرض"><span class="hs-room-gallery-action-icon"><i data-lucide="images"></i></span><span><b>المعرض</b></span><i data-lucide="chevron-left" class="hs-room-gallery-chevron"></i></button>
           <div id="room-background-preview" class="hs-room-background-preview" aria-live="polite"><div class="hs-room-background-empty"><i data-lucide="image-plus"></i><b>لم تختاري خلفية بعد</b><small>ستظهر معاينة الصورة هنا قبل الحفظ</small></div></div>
@@ -2115,14 +2115,14 @@ function meScreen() {
  const p=state.profile||{}, wallet=Number(state.wallet?.balance||0);
  const flag=p.country&&/الجزائر|algeria/i.test(p.country)?'🇩🇿':p.country&&/tunisia/i.test(p.country)?'🇹🇳':p.country&&/morocco/i.test(p.country)?'🇲🇦':p.country&&/egypt/i.test(p.country)?'🇪🇬':'🌍';
  const tiles=[
-  ['medal','ميدالية الشرف','#/honor','medal'],
-  ['castle','العائلة','#/family','family'],
+  ['bag','الحقيبة','#/inventory','bag'],
   ['shop','المتجر','#/shop','shop'],
-  ['home','منزل CP','#/cp','cp'],
-  ['mic','بيانات المضيف','#/host-data','host'],
-  ['gift','مركز المهام','#/tasks','tasks']
+  ['users','دعوة الأصدقاء','#/invite','invite'],
+  ['agency','الوكالة','#/agency','agency'],
+  ['level','المستويات','#/levels','level'],
+  ['tasks','مركز المهام','#/tasks','tasks']
  ];
- const rows=[['coins','سجل المكافآت','#/wallet'],['gift','الأدوات والمقتنيات','#/inventory'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
+ const rows=[['coins','سجل المكافآت','#/wallet'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
  screen.innerHTML='<main class="hs-me-v2 hs-me-reference" dir="rtl">'+
  '<section class="hs-me-hero"><div class="hs-me-hero-glow"></div><div class="hs-me-hero-top"><span class="hs-me-brand-mark">HAMSAT <i>✦</i></span>'+(state.isAdmin?'<a class="hs-me-admin-link" href="admin.html"><i data-lucide="shield-check"></i><span>لوحة المدير</span></a>':'')+'<button id="me-checkin" class="hs-me-checkin"><i data-lucide="calendar-check"></i><span>تسجيل الحضور</span></button></div>'+
  '<div class="hs-me-user"><button type="button" id="me-edit-profile" class="hs-me-avatar" aria-label="تعديل الملف الشخصي">'+avatar(p,80)+'<span class="hs-me-avatar-edit">✎</span></button><div class="hs-me-user-copy"><div class="hs-me-name">'+esc(p.displayName||'عضو همسات')+' <span>'+flag+'</span></div><div class="hs-me-handle" dir="ltr">@'+esc(p.handle||'hamsat_user')+'</div><button type="button" id="me-edit-profile-action" class="hs-me-edit-profile-action"><i data-lucide="user-round-pen"></i> تعديل الملف الشخصي</button><button class="hs-me-uid" data-copy-public-id="'+esc(p.publicId||'')+'" dir="ltr"><i data-lucide="copy"></i> UID: '+esc(p.publicId||'—')+'</button><span class="hs-me-level"><i data-lucide="star"></i> LEVEL '+num(p.charismaLevel||1)+'</span></div></div>'+
@@ -2132,11 +2132,12 @@ function meScreen() {
  '<a href="#/aristocracy" class="hs-me-level-vip"><span class="hs-metal-icon"><i data-lucide="crown"></i></span><small>عضوية VIP</small><b>'+(p.vipLevel>0?'VIP '+num(p.vipLevel):'—')+'</b></a>'+
  '</div>'+
  '<section class="hs-me-badges-card"><div class="hs-me-badges-heading"><b>الشارات والإنجازات</b><small>إنجازاتك ومقتنياتك</small></div><div data-profile-rewards><div class="hs-rewards-loading">جارٍ تحميل الشارات…</div></div></section>'+ '<div class="hs-me-stats"><button data-profile-stat-go="following"><b data-profile-stat="following">—</b><span>المتابعة</span></button><i></i><button data-profile-stat-go="followers"><b data-profile-stat="followers">—</b><span>المعجبون</span></button><i></i><button type="button" class="hs-me-charisma-stat"><b>'+num(p.charismaLevel||0)+'</b><span>الكاريزما</span></button></div></section>'+
- '<section class="hs-me-wallet-banner"><div class="hs-me-wallet-art" aria-hidden="true"><span class="hs-wallet-coin coin-a">✦</span><span class="hs-wallet-coin coin-b">✦</span><span class="hs-wallet-bag"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#coins"></use></svg></span></div><div class="hs-me-wallet-copy"><small>محفظة همسات</small><strong>'+num(wallet)+' <em>Coins</em></strong><span>رصيد العملات الحالي</span></div><span class="hs-me-first-tag">اشحني لأول مرة</span><a href="#/wallet" class="hs-me-wallet-open" aria-label="فتح المحفظة"><i data-lucide="chevron-left"></i></a></section>'+
+ '<section class="hs-me-wallet-banner"><div class="hs-me-wallet-art" aria-hidden="true"><span class="hs-wallet-coin coin-a">✦</span><span class="hs-wallet-coin coin-b">✦</span><span class="hs-wallet-bag"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v2#coins"></use></svg></span></div><div class="hs-me-wallet-copy"><small>محفظة همسات</small><strong>'+num(wallet)+' <em>Coins</em></strong><span>رصيد العملات الحالي</span></div><span class="hs-me-first-tag">اشحني لأول مرة</span><a href="#/wallet" class="hs-me-wallet-open" aria-label="فتح المحفظة"><i data-lucide="chevron-left"></i></a></section>'+
 
  '<section class="hs-me-spin-banner" aria-label="عجلة الحظ والماس"><button type="button" id="me-spin-info" class="hs-me-spin-go">GO</button><div class="hs-me-wheel-art"><span class="hs-wheel-center">✦</span><i></i></div><div class="hs-me-cash"><small>LUCKY SPIN · DIAMONDS</small><b>عجلة الحظ والسحب</b><span>الماس: غير مفعّل حالياً</span><strong>السحب <em>غير متاح</em></strong><small>سيظهر الرصيد والحد بعد اعتماد نظام الماس</small></div><i data-lucide="sparkles" class="hs-spin-arrow"></i></section>'+
- '<section class="hs-me-quick-card"><div class="hs-me-section-heading"><div><small>HAMSAT SERVICES</small><h2>الخدمات والأدوات</h2></div><span>06</span></div><div class="hs-me-quick-grid">'+tiles.map((x,i)=>'<a href="'+x[2]+'" class="hs-me-service hs-me-service-'+i+'"><span class="hs-me-3d-icon hs-me-icon-'+x[3]+'" aria-hidden="true"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b></a>').join('')+'</div></section>'+
- '<section class="hs-me-settings-card"><div class="hs-me-section-heading"><div><small>ACCOUNT & SUPPORT</small><h2>الحساب والخدمات</h2></div><i data-lucide="sliders-horizontal"></i></div>'+rows.map(x=>'<a href="'+x[2]+'"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></a>').join('')+'<button id="me-logout"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#settings"></use></svg></span><b>تسجيل الخروج</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button></section><div class="hs-me-footer">H A M S A T <i>✦</i></div></main>';
+ '<section class="hs-me-quick-card"><div class="hs-me-section-heading"><div><small>HAMSAT SERVICES</small><h2>الخدمات والأدوات</h2></div><span>06</span></div><div class="hs-me-quick-grid">'+tiles.map((x,i)=>'<a href="'+x[2]+'" class="hs-me-service hs-me-service-'+i+'"><span class="hs-me-3d-icon hs-me-icon-'+x[3]+'" aria-hidden="true"><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v2#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b></a>').join('')+'</div></section>'+
+ '<a href="#/bookmarks" class="hs-me-saved-moments-link"><i data-lucide="bookmark"></i><span><b>اللحظات المحفوظة</b><small>المنشورات التي احتفظتِ بها للعودة إليها</small></span><i data-lucide="chevron-left"></i></a>'+
+  '<section class="hs-me-settings-card"><div class="hs-me-section-heading"><div><small>ACCOUNT & SUPPORT</small><h2>الحساب والخدمات</h2></div><i data-lucide="sliders-horizontal"></i></div>'+rows.map(x=>'<a href="'+x[2]+'"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v2#'+x[0]+'"></use></svg></span><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></a>').join('')+'<button id="me-logout"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v2#settings"></use></svg></span><b>تسجيل الخروج</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button></section><div class="hs-me-footer">H A M S A T <i>✦</i></div></main>';
  icons_(); loadProfileStats(p.uuid,false); loadProfileRewards(p.uuid,p);
  const copy=$('[data-copy-public-id]');if(copy)copy.onclick=async()=>{const value=String(p.publicId||'');if(!value){toast('لا يوجد UID لنسخه','error');return;}try{await navigator.clipboard.writeText(value);toast('تم نسخ UID');}catch(_){const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();toast(copied?'تم نسخ UID':'تعذّر النسخ؛ حددي UID وانسخيه يدوياً',copied?'':'error');}};
  const openProfileEditor=()=>openSheet('<h2 class="text-lg font-bold mb-3">تعديل الملف الشخصي</h2>'+profileForm(p,false),sheet=>bindProfileForm(sheet,()=>{closeSheet();toast('تم حفظ الملف الشخصي');meScreen();}));$('#me-edit-profile').onclick=openProfileEditor;$('#me-edit-profile-action')?.addEventListener('click',openProfileEditor);
@@ -2144,6 +2145,16 @@ function meScreen() {
  $('#me-spin-info').onclick=()=>toast('عجلة الحظ ونظام الماس والسحب لم تُفعّل بعد، ولن نعرض رصيداً أو هدف سحب غير حقيقي.');
  $('#me-logout').onclick=()=>openSheet('<h2 class="font-bold mb-2">تسجيل الخروج</h2><p class="text-sm mb-4">هل تريدين تسجيل الخروج من همسات؟</p><div class="grid grid-cols-2 gap-2"><button data-close class="btn-ghost">إلغاء</button><button id="confirm-me-logout" class="btn-danger">تسجيل الخروج</button></div>',s=>s.querySelector('#confirm-me-logout').onclick=signOut);
  document.querySelectorAll('[data-profile-stat-go]').forEach(x=>x.onclick=()=>location.hash='#/friends');
+}
+function levelsScreen(){
+ const p=state.profile||{};
+ const cards=[
+  ['level','المستوى العام',p.level??'—','التقدم العام للحساب'],
+  ['mic','الكاريزما',p.charismaLevel??'—','نشاطك وتفاعلك في همسات'],
+  ['diamond','الثروة',p.wealthLevel??'—','مستوى الثروة المعتمد من الخادم'],
+  ['vip','VIP',p.vipLevel>0?'VIP '+p.vipLevel:'غير مشترك','عضوية VIP الحالية']
+ ];
+ mePage('المستويات','<section class="hs-levels-page" dir="rtl"><div class="hs-levels-intro"><small>HAMSAT LEVEL CENTER</small><h2>مستوياتك وإنجازاتك</h2><p>تعرض هذه الصفحة المستويات المسجلة فعلياً في حسابك.</p></div><div class="hs-levels-grid">'+cards.map(x=>'<article class="hs-level-card"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg?v=20261203-3d-icons-v2#'+x[0]+'"></use></svg></span><small>'+x[1]+'</small><b>'+x[2]+'</b><p>'+x[3]+'</p></article>').join('')+'</div><a href="#/charisma" class="hs-levels-ranking">عرض ترتيب الكاريزما <i data-lucide="chevron-left"></i></a></section>');
 }
 async function dailyCheckinSheet(){
  let wallet=state.wallet;
@@ -2237,10 +2248,20 @@ async function hostDataScreen(){
   }
  }catch(error){const status=$('#hs-host-agency-status');if(status)status.textContent='تعذّر تحميل الحالة';console.warn('Host dashboard load failed',error);}
 }
+async function dmPrivacySettingsSheet(){
+  let settings;
+  try{settings=await api.dmPrivacySettings();}
+  catch(error){toast('تعذر تحميل خصوصية الرسائل: '+error.message,'error');return;}
+  const html='<h2 class="text-lg font-bold mb-3">خصوصية الرسائل</h2><form id="dm-privacy-form" class="space-y-4"><label class="label">من يستطيع بدء محادثة معي<select class="field" name="who_can_message"><option value="everyone">الجميع</option><option value="friends">الأصدقاء فقط</option><option value="nobody">لا أحد</option></select></label><label class="flex items-center gap-3"><input type="checkbox" name="show_online"><span>إظهار حالة الاتصال</span></label><label class="flex items-center gap-3"><input type="checkbox" name="read_receipts"><span>إرسال تأكيد قراءة الرسائل</span></label><button type="submit" class="btn-gold w-full">حفظ إعدادات الخصوصية</button></form>';
+  openSheet(html,sheet=>{
+    const form=sheet.querySelector('#dm-privacy-form');form.elements.who_can_message.value=settings.who_can_message||'everyone';form.elements.show_online.checked=settings.show_online!==false;form.elements.read_receipts.checked=settings.read_receipts!==false;
+    form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api.saveDmPrivacySettings({who_can_message:form.elements.who_can_message.value,show_online:form.elements.show_online.checked,read_receipts:form.elements.read_receipts.checked});closeSheet();toast('تم حفظ خصوصية الرسائل');}catch(error){toast(error.message,'error');b.disabled=false;}};
+  });
+}
 function settingsScreen(){
- const items=[['bell','إشعار الرسالة','notify'],['link','ربط الحساب','bind'],['languages','إعداد اللغة','language'],['info','حول','about'],['message-square','التعليقات والاقتراحات','feedback'],['ban','القائمة السوداء','blacklist'],['shield-check','بيان الخصوصية','privacy']];
+ const items=[['bell','إشعار الرسالة','notify'],['link','ربط الحساب','bind'],['languages','إعداد اللغة','language'],['info','حول','about'],['message-square','التعليقات والاقتراحات','feedback'],['ban','القائمة السوداء','blacklist'],['shield-check','بيان الخصوصية','privacy'],['message-square-lock','خصوصية الرسائل','dm-privacy']];
  mePage('إعدادات','<section class="hs-settings-page">'+items.map(x=>'<button data-setting="'+x[2]+'"><i data-lucide="'+x[0]+'"></i><b>'+x[1]+'</b><i data-lucide="chevron-left" class="hs-me-chevron"></i></button>').join('')+'<button id="settings-logout" class="hs-settings-logout">تسجيل الخروج</button></section>');
- document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting;if(k==='notify'){const on=localStorage.getItem('hamsat:message-notifications')!=='off';localStorage.setItem('hamsat:message-notifications',on?'off':'on');toast(on?'تم إيقاف التفضيل المحلي':'تم تفعيل التفضيل المحلي');}else if(k==='feedback')location.hash='#/feedback';else if(k==='language')openSheet('<h2 class="font-bold mb-3">إعداد اللغة</h2><button class="btn-gold w-full" data-close>العربية</button>');else openSheet('<h2 class="font-bold mb-2">'+(k==='privacy'?'بيان الخصوصية':k==='blacklist'?'القائمة السوداء':k==='about'?'حول همسات':'ربط الحساب')+'</h2><p class="text-sm">هذه الخدمة تحتاج إلى ربط إعداداتها بالخادم.</p>');});
+ document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting;if(k==='notify'){const on=localStorage.getItem('hamsat:message-notifications')!=='off';localStorage.setItem('hamsat:message-notifications',on?'off':'on');toast(on?'تم إيقاف التفضيل المحلي':'تم تفعيل التفضيل المحلي');}else if(k==='feedback')location.hash='#/feedback';else if(k==='dm-privacy')void dmPrivacySettingsSheet();else if(k==='language')openSheet('<h2 class="font-bold mb-3">إعداد اللغة</h2><button class="btn-gold w-full" data-close>العربية</button>');else openSheet('<h2 class="font-bold mb-2">'+(k==='privacy'?'بيان الخصوصية':k==='blacklist'?'القائمة السوداء':k==='about'?'حول همسات':'ربط الحساب')+'</h2><p class="text-sm">هذه الخدمة تحتاج إلى ربط إعداداتها بالخادم.</p>');});
  $('#settings-logout').onclick=()=>openSheet('<h2 class="font-bold mb-3">تسجيل الخروج</h2><button id="settings-confirm-out" class="btn-danger w-full">تأكيد تسجيل الخروج</button>',s=>s.querySelector('#settings-confirm-out').onclick=signOut);
 }
 function feedbackScreen(){
@@ -2432,7 +2453,7 @@ async function render() {
   closeSideMenu();
   tabbar.classList.remove('hidden');
   screen.className = 'flex-1 flex flex-col has-tabbar';
-  const activeTab = route === 'inbox' || route === 'dm' ? 'messages' : route === 'activities' ? 'discover' : ['rooms','home','recent-rooms','charisma'].includes(route) ? 'party' : route;
+  const activeTab = route === 'inbox' || route === 'dm' ? 'messages' : route === 'activities' ? 'discover' : ['rooms','home','recent-rooms','charisma'].includes(route) ? 'home' : route;
   tabbar.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
   refreshBottomUnreadBadge();
   window.scrollTo(0, 0);
@@ -2537,13 +2558,50 @@ async function directMessageScreen(conversationId) {
   try { const list=await api.conversations(); conversation=list.conversations.find(c=>String(c.id)===String(conversationId))||null; } catch(e) { toast(e.message,'error'); }
   const person=conversation?.other;
   screen.innerHTML = header(person?.displayName || 'محادثة خاصة', '<a href="#/inbox" class="text-xs text-gold-300">كل الرسائل</a>') + `
-    <div class="hs-dm-page"><div class="hs-dm-person">${person?avatar(person,48):'<span class="hs-dm-avatar">✦</span>'}<div><b>${esc(person?.displayName||'محادثة خاصة')}</b><small>محادثة خاصة · خارج الغرف</small></div></div>
+    <div class="hs-dm-page"><div class="hs-dm-person">${person?avatar(person,48):'<span class="hs-dm-avatar">✦</span>'}<div><b>${esc(person?.displayName||'محادثة خاصة')}</b><small>محادثة خاصة · خارج الغرف</small></div><a id="dm-open-profile" href="#/u/${encodeURIComponent(person?.handle||'')}" aria-label="عرض الملف الشخصي"><i data-lucide="user-round"></i></a><button type="button" id="dm-block-user" aria-label="حظر المستخدم"><i data-lucide="shield-ban"></i></button></div>
       <div id="dm-messages" class="hs-dm-messages">${loading()}</div>
-      <form id="dm-form" class="hs-dm-compose"><input name="body" maxlength="2000" placeholder="اكتبي رسالتك هنا..." autocomplete="off" required><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form>
+      <div id="dm-attachment-preview" class="hs-dm-attachment-preview hidden"></div><form id="dm-form" class="hs-dm-compose"><input name="body" maxlength="2000" placeholder="اكتبي رسالتك هنا..." autocomplete="off"><input id="dm-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="dm-attach" aria-label="إرفاق صورة"><i data-lucide="paperclip"></i></button><button type="button" id="dm-record" aria-label="اضغطي مطولاً لتسجيل رسالة صوتية"><i data-lucide="mic"></i></button><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form>
     </div>`;
   icons_();
-  const root=$('#dm-messages'), form=$('#dm-form');
-  let drawing=false, drawQueued=false;
+  const root=$('#dm-messages'), form=$('#dm-form'),fileInput=$('#dm-file'),attachButton=$('#dm-attach'),recordButton=$('#dm-record'),attachmentPreview=$('#dm-attachment-preview');
+  const dmBlockButton=$('#dm-block-user');
+  if(dmBlockButton&&person?.publicId)dmBlockButton.onclick=async()=>{if(!confirm('هل تريدين حظر هذا المستخدم؟ ستتوقف الرسائل بينكما.'))return;dmBlockButton.disabled=true;try{await api.blockUser(person.publicId);toast('تم حظر المستخدم');location.hash='#/inbox';}catch(error){toast(error.message,'error');dmBlockButton.disabled=false;}};
+
+  let drawing=false, drawQueued=false,selectedAttachment=null,attachmentDurationMs=null,attachmentPreviewUrl=null,mediaRecorder=null,recorderStream=null,recordingStartedAt=0,stopRecordingRequested=false,recordChunks=[];
+  const clearAttachment=()=>{selectedAttachment=null;attachmentDurationMs=null;if(attachmentPreviewUrl)URL.revokeObjectURL(attachmentPreviewUrl);attachmentPreviewUrl=null;if(attachmentPreview){attachmentPreview.classList.add('hidden');attachmentPreview.innerHTML='';}if(fileInput)fileInput.value='';};
+  const showAttachment=(file,isVoice=false)=>{
+    selectedAttachment=file;if(attachmentPreviewUrl)URL.revokeObjectURL(attachmentPreviewUrl);attachmentPreviewUrl=null;if(!isVoice)attachmentPreviewUrl=URL.createObjectURL(file);attachmentPreview.classList.remove('hidden');
+    attachmentPreview.innerHTML=(isVoice?'<span>🎙️ رسالة صوتية جاهزة للإرسال</span>':'<img src="'+esc(attachmentPreviewUrl)+'" alt="معاينة المرفق">')+'<button type="button" id="dm-remove-attachment" aria-label="إزالة المرفق">×</button>';
+    $('#dm-remove-attachment').onclick=clearAttachment;
+  };
+  attachButton.onclick=()=>fileInput.click();
+  fileInput.onchange=()=>{const file=fileInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('اختاري صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميغابايت','error');clearAttachment();return;}showAttachment(file,false);};
+  const startVoiceRecording=async()=>{
+    if(mediaRecorder?.state==='recording')return;
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('تسجيل الرسائل الصوتية غير مدعوم في هذا المتصفح.','error');return;}
+    try{
+      recorderStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const mimeType=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':MediaRecorder.isTypeSupported('audio/ogg')?'audio/ogg':'';
+      mediaRecorder=new MediaRecorder(recorderStream,mimeType?{mimeType}:{});
+      recordChunks=[];recordingStartedAt=Date.now();stopRecordingRequested=false;
+      const recorder=mediaRecorder;
+      recorder.ondataavailable=event=>{if(event.data?.size)recordChunks.push(event.data);};
+      recorder.onstop=()=>{
+        const mime=(recorder.mimeType||'audio/webm').split(';')[0],ext=mime.includes('ogg')?'ogg':'webm';
+        const blob=new Blob(recordChunks,{type:mime});
+        if(blob.size){selectedAttachment=new File([blob],'voice-'+Date.now()+'.'+ext,{type:mime});attachmentDurationMs=Math.max(1000,Date.now()-recordingStartedAt);showAttachment(selectedAttachment,true);}
+        recorderStream?.getTracks().forEach(track=>track.stop());recorderStream=null;mediaRecorder=null;recordButton.classList.remove('recording');recordButton.innerHTML='<i data-lucide="mic"></i>';icons_();
+      };
+      recorder.start();recordButton.classList.add('recording');recordButton.innerHTML='<i data-lucide="square"></i>';icons_();
+      if(stopRecordingRequested)recorder.stop();
+    }catch(error){recorderStream?.getTracks().forEach(track=>track.stop());recorderStream=null;mediaRecorder=null;toast('تعذر تشغيل الميكروفون: '+(error.message||'تحققي من الإذن'),'error');}
+  };
+  const stopVoiceRecording=()=>{if(mediaRecorder?.state==='recording')mediaRecorder.stop();else stopRecordingRequested=true;};
+  recordButton.onpointerdown=event=>{event.preventDefault();void startVoiceRecording();};
+  recordButton.onpointerup=event=>{event.preventDefault();stopVoiceRecording();};
+  recordButton.onpointercancel=stopVoiceRecording;
+  recordButton.onpointerleave=()=>{if(mediaRecorder?.state==='recording')stopVoiceRecording();};
+
   const draw=async()=>{
     if(!root?.isConnected)return;
     if(drawing){drawQueued=true;return;}
@@ -2551,7 +2609,21 @@ async function directMessageScreen(conversationId) {
     try{
       const {messages=[]}=await api.directMessages(conversationId);
       if(!root.isConnected)return;
-      root.innerHTML=messages.map(m=>{const mine=m.sender_id===state.account.id,person=m.profile||(mine?state.profile:conversation?.other);return `<div class="hs-dm-line ${mine?'mine':'theirs'}">${avatar(person,30)}<div class="hs-dm-bubble">${esc(m.body)}<small>${timeAgo(new Date(m.created_at).getTime())}${mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):''}</small></div></div>`;}).join('')||'<div class="hs-dm-empty"><span>✧</span><b>أول رسالة بينكما</b><small>ابدئي الحديث، وستظهر الردود هنا مباشرة.</small></div>';
+      root.innerHTML=messages.map(m=>{
+        const mine=m.sender_id===state.account.id,person=m.profile||(mine?state.profile:conversation?.other);
+        let content=m.is_deleted?'<span class="hs-dm-deleted">تم حذف هذه الرسالة</span>':m.message_type==='image'&&m.media_url?'<img class="hs-dm-image" src="'+esc(m.media_url)+'" alt="صورة مرفقة" loading="lazy">':m.message_type==='voice'&&m.media_url?'<audio class="hs-dm-audio" src="'+esc(m.media_url)+'" controls preload="metadata"></audio>':esc(m.body);
+        return '<div class="hs-dm-line '+(mine?'mine':'theirs')+'">'+avatar(person,30)+'<div class="hs-dm-bubble">'+content+'<small>'+timeAgo(new Date(m.created_at).getTime())+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</small><button type="button" class="hs-dm-message-options" data-dm-options="'+esc(m.id)+'" aria-label="خيارات الرسالة">⋯</button></div></div>';
+      }).join('')||'<div class="hs-dm-empty"><span>✧</span><b>أول رسالة بينكما</b><small>ابدئي الحديث، وستظهر الردود هنا مباشرة.</small></div>';
+      root.querySelectorAll('[data-dm-options]').forEach(button=>button.onclick=()=>{
+        const message=messages.find(x=>String(x.id)===button.dataset.dmOptions);if(!message)return;
+        const mine=message.sender_id===state.account.id,canDeleteAll=mine&&!message.is_deleted&&(Date.now()-new Date(message.created_at).getTime()<=5*60*1000);
+        const content='<h3 class="text-lg font-bold mb-3">خيارات الرسالة</h3><button type="button" id="dm-delete-me" class="btn-ghost w-full mb-2">حذف لدي فقط</button>'+(canDeleteAll?'<button type="button" id="dm-delete-all" class="btn-ghost w-full mb-2">حذف لدى الجميع</button>':'')+(!mine?'<form id="dm-report-form" class="space-y-2"><label class="label">سبب الإبلاغ<select class="field" name="reason"><option value="spam">رسائل مزعجة</option><option value="harassment">إساءة أو مضايقة</option><option value="inappropriate">محتوى غير مناسب</option><option value="other">سبب آخر</option></select></label><textarea class="field" name="details" rows="2" maxlength="1000" placeholder="تفاصيل إضافية"></textarea><button class="btn-gold w-full" type="submit">إبلاغ عن الرسالة</button></form>':'');
+        openSheet(content,sheet=>{
+          sheet.querySelector('#dm-delete-me').onclick=async()=>{try{await api.deleteDirectMessage(message.id,'me');closeSheet();await draw();}catch(e){toast(e.message,'error');}};
+          const all=sheet.querySelector('#dm-delete-all');if(all)all.onclick=async()=>{if(!confirm('حذف الرسالة لدى الطرفين؟'))return;try{await api.deleteDirectMessage(message.id,'all');closeSheet();await draw();}catch(e){toast(e.message,'error');}};
+          const report=sheet.querySelector('#dm-report-form');if(report)report.onsubmit=async e=>{e.preventDefault();const b=report.querySelector('button');b.disabled=true;try{await api.reportDirectMessage(message.id,message.sender_id,report.elements.reason.value,report.elements.details.value);closeSheet();toast('تم إرسال البلاغ للإدارة');}catch(err){toast(err.message,'error');b.disabled=false;}};
+        });
+      });
       root.scrollTop=root.scrollHeight;
     }finally{
       drawing=false;
@@ -2565,7 +2637,15 @@ async function directMessageScreen(conversationId) {
   const dmPoll=window.setInterval(()=>{if(root?.isConnected&&document.visibilityState!=='hidden')void draw().catch(e=>console.warn('DM fallback refresh failed:',e));},12000);
   window.addEventListener('hashchange',()=>{window.clearInterval(dmPoll);api.unsubscribeRoomChannel(channel);},{once:true});
   await draw();
-  form.onsubmit=async e=>{e.preventDefault();const input=form.elements.body,button=form.querySelector('button');button.disabled=true;try{await api.sendDirectMessage(conversationId,input.value);input.value='';await draw();}catch(err){toast(err.message,'error');}finally{button.disabled=false;input.focus();}};
+  form.onsubmit=async e=>{
+    e.preventDefault();const input=form.elements.body,button=form.querySelector('button[type=submit]');if(!input.value.trim()&&!selectedAttachment)return;button.disabled=true;
+    try{
+      let attachment=null;
+      if(selectedAttachment){attachment=await api.uploadPrivateDMMedia(selectedAttachment,conversationId);if(attachment.type==='voice')attachment.durationMs=attachmentDurationMs;}
+      await api.sendDirectMessage(conversationId,input.value,attachment);input.value='';clearAttachment();await draw();
+    }catch(err){toast(err.message,'error');}
+    finally{button.disabled=false;input.focus();}
+  };
 }
 
     if (route === 'notifications') await notificationsScreen();
@@ -2581,6 +2661,7 @@ async function directMessageScreen(conversationId) {
     else if (route === 'me') meScreen();
     else if (route === 'cp') await cpHouseScreen();
     else if (route === 'honor') honorScreen();
+    else if (route === 'levels') levelsScreen();
     else if (route === 'family') familyScreen();
     else if (route === 'tasks') tasksScreen();
     else if (route === 'host-data') await hostDataScreen();
@@ -2589,6 +2670,8 @@ async function directMessageScreen(conversationId) {
     else if (route === 'inventory') inventoryScreen();
     else if (route === 'invite') await inviteScreen();
     else if (route === 'moments') await momentsFeedScreen();
+    else if (route === 'bookmarks') await bookmarksScreen();
+    else if (route === 'hashtag' && parts[1]) await hashtagScreen(decodeURIComponent(parts[1]));
     else if (route === 'activities') await activitiesScreen();
     else if (route === 'charisma') await charismaRankingScreen();
     else if (route === 'agency') await agencyScreen();
@@ -2634,86 +2717,157 @@ async function activitiesScreen() {
 }
 
 async function momentsFeedScreen() {
-  screen.innerHTML = header('اللحظات') + `
+  const categories=[['all','الكل'],['entertainment','الترفيه'],['daily','الحياة اليومية'],['travel','السفر'],['music','الموسيقى'],['love','الحب'],['humor','الفكاهة'],['gaming','الألعاب'],['other','أخرى']];
+  const tabs=[['trending','رائج'],['latest','الأحدث'],['following','متابعة']];
+  screen.innerHTML=header('اللحظات','<a href="#/notifications" class="text-xs text-gold-300">الإشعارات</a>')+`
     <section class="hs-moments-feed-page">
-      <nav class="hs-moments-switch" aria-label="اللحظات">
-        <button type="button" id="hs-moments-view" class="active"><i data-lucide="images"></i> مشاهدة اللحظات</button>
-        <button type="button" id="hs-moments-create"><i data-lucide="plus-circle"></i> نشر لحظة</button>
-      </nav>
+      <nav class="hs-moments-tabs" aria-label="ترتيب اللحظات">${tabs.map(([id,label])=>'<button type="button" data-moment-tab="'+id+'" class="'+(id==='trending'?'active':'')+'">'+label+'</button>').join('')}</nav>
+      <div class="hs-moments-categories" aria-label="تصنيفات اللحظات">${categories.map(([id,label])=>'<button type="button" data-moment-category="'+id+'" class="'+(id==='all'?'active':'')+'">'+label+'</button>').join('')}</div><div class="hs-moment-autoplay-row"><span>تشغيل الفيديو تلقائياً</span><button type="button" id="hs-moment-autoplay-settings">إعدادات التشغيل</button></div>
       <section id="hs-moment-create-panel" class="hs-moment-create-panel hidden">
         <form id="hs-moment-create-form">
-          <label class="hs-moment-upload" for="hs-moment-image"><i data-lucide="image-plus"></i><span>اختاري صورة من هاتفك</span><input id="hs-moment-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-          <div id="hs-moment-image-preview" class="hs-moment-image-preview hidden"></div>
-          <textarea name="body" maxlength="1000" placeholder="اكتبي ما تريدين مشاركته..." rows="4"></textarea>
+          <label class="hs-moment-upload" for="hs-moment-media"><i data-lucide="image-plus"></i><span>أضيفي صورة أو فيديو</span><input id="hs-moment-media" name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden></label>
+          <div id="hs-moment-media-preview" class="hs-moment-image-preview hidden"></div>
+          <textarea name="body" maxlength="500" placeholder="اكتبي ما تريدين مشاركته... أضيفي #هاشتاغ" rows="4"></textarea>
           <label class="hs-moment-location"><i data-lucide="map-pin"></i><input name="location" maxlength="120" placeholder="أضيفي المكان (اختياري)"></label>
+          <div class="hs-moment-form-options">
+            <label>من يستطيع المشاهدة<select name="visibility"><option value="public">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="private">أنا فقط</option></select></label>
+            <label>من يستطيع التعليق<select name="commentPolicy"><option value="everyone">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="disabled">إيقاف التعليقات</option></select></label>
+            <label>التصنيف<select name="category">${categories.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')}</select></label>
+          </div>
           <button type="submit" class="btn-gold w-full"><i data-lucide="send"></i> نشر اللحظة</button>
         </form>
       </section>
+      <button type="button" id="hs-moment-open-create" class="hs-moment-fab" aria-label="نشر لحظة"><i data-lucide="plus"></i></button>
       <div class="hs-moments-feed-list" id="hs-moments-feed-list"><div class="hs-moment-empty">جارٍ تحميل اللحظات…</div></div>
+      <div id="hs-moments-sentinel" class="hs-moments-sentinel" aria-hidden="true"></div>
     </section>`;
   icons_();
-  const host = $('#hs-moments-feed-list'), createPanel=$('#hs-moment-create-panel'), createForm=$('#hs-moment-create-form');
-  const viewButton=$('#hs-moments-view'),createButton=$('#hs-moments-create');
-  let feedItems = [], selectedImage=null, previewUrl=null;
-  const showView = (view) => {
-    const creating=view==='create';
-    createPanel.classList.toggle('hidden',!creating);
-    host.classList.toggle('hidden',creating);
-    viewButton.classList.toggle('active',!creating);createButton.classList.toggle('active',creating);
-  };
-  viewButton.onclick=()=>showView('feed');createButton.onclick=()=>showView('create');
-  createForm.elements.image.onchange=()=>{
-    const file=createForm.elements.image.files?.[0];if(!file)return;
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('اختاري صورة JPG أو PNG أو WEBP','error');createForm.elements.image.value='';return;}
-    if(file.size>5*1024*1024){toast('حجم الصورة يجب ألا يتجاوز 5 ميغابايت','error');createForm.elements.image.value='';return;}
-    selectedImage=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);
-    const preview=$('#hs-moment-image-preview');preview.classList.remove('hidden');preview.innerHTML='<img src="'+esc(previewUrl)+'" alt="معاينة الصورة"><button type="button" id="hs-moment-remove-image" aria-label="إزالة الصورة">×</button>';
-    $('#hs-moment-remove-image').onclick=()=>{selectedImage=null;createForm.elements.image.value='';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.classList.add('hidden');preview.innerHTML='';};
+  const host=$('#hs-moments-feed-list'),createPanel=$('#hs-moment-create-panel'),createForm=$('#hs-moment-create-form');
+  const mediaInput=createForm.elements.media,preview=$('#hs-moment-media-preview');
+  let currentTab='trending',currentCategory='all',feedItems=[],cursor=null,loadingFeed=false,hasMore=true,selectedMedia=null,previewUrl=null;
+  let viewObserver=null,feedObserver=null;const countedViews=new Set();
+  const closePreview=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;selectedMedia=null;preview.classList.add('hidden');preview.innerHTML='';mediaInput.value='';};
+  const showCreate=show=>{createPanel.classList.toggle('hidden',!show);$('#hs-moment-open-create').classList.toggle('hidden',show);if(show)createForm.elements.body.focus();};
+  $('#hs-moment-open-create').onclick=()=>showCreate(true);
+  const autoplayMode=()=>localStorage.getItem('hamsat:moments-autoplay')||'wifi';
+  const canAutoplay=()=>{const mode=autoplayMode();if(mode==='always')return true;if(mode==='off')return false;return navigator.connection?.type==='wifi';};
+  $('#hs-moment-autoplay-settings').onclick=()=>openSheet('<h3 class="font-bold mb-3">تشغيل الفيديو تلقائياً</h3><div class="space-y-2"><button type="button" class="btn-ghost w-full" data-autoplay="always">دائماً</button><button type="button" class="btn-ghost w-full" data-autoplay="wifi">عبر Wi-Fi فقط</button><button type="button" class="btn-ghost w-full" data-autoplay="off">إيقاف التشغيل التلقائي</button></div>',sheet=>sheet.querySelectorAll('[data-autoplay]').forEach(button=>button.onclick=()=>{localStorage.setItem('hamsat:moments-autoplay',button.dataset.autoplay);closeSheet();toast('تم حفظ إعداد تشغيل الفيديو');observeCards();}));
+
+  mediaInput.onchange=()=>{
+    const file=mediaInput.files?.[0];if(!file)return;
+    const isVideo=file.type.startsWith('video/');
+    const allowed=isVideo?['video/mp4','video/webm','video/quicktime']:['image/jpeg','image/png','image/webp'];
+    if(!allowed.includes(file.type)){toast('صيغة الملف غير مدعومة','error');closePreview();return;}
+    const max=isVideo?50*1024*1024:5*1024*1024;
+    if(file.size>max){toast(isVideo?'حجم الفيديو يجب ألا يتجاوز 50 ميغابايت':'حجم الصورة يجب ألا يتجاوز 5 ميغابايت','error');closePreview();return;}
+    selectedMedia=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);preview.classList.remove('hidden');
+    preview.innerHTML=(isVideo?'<video src="'+esc(previewUrl)+'" controls muted playsinline></video>':'<img src="'+esc(previewUrl)+'" alt="معاينة الصورة">')+'<button type="button" id="hs-moment-remove-media" aria-label="إزالة الملف">×</button>';
+    $('#hs-moment-remove-media').onclick=closePreview;
   };
   createForm.onsubmit=async event=>{
-    event.preventDefault();const button=createForm.querySelector('button[type="submit"]'),body=createForm.elements.body.value.trim(),locationText=createForm.elements.location.value.trim();
-    if(!body&&!selectedImage){toast('أضيفي نصاً أو صورة قبل النشر','error');return;}
-    button.disabled=true;button.textContent='جارٍ نشر اللحظة...';
+    event.preventDefault();const button=createForm.querySelector('[type=submit]'),body=createForm.elements.body.value.trim(),locationText=createForm.elements.location.value.trim();
+    if(!body&&!selectedMedia){toast('أضيفي نصاً أو صورة أو فيديو قبل النشر','error');return;}
+    button.disabled=true;button.textContent='جارٍ رفع ونشر اللحظة...';
     try{
-      let imageUrl=null;if(selectedImage){const uploaded=await api.uploadMedia(selectedImage,'moments');imageUrl=uploaded.url;}
-      await api.createMoment(body,imageUrl,locationText);
-      createForm.reset();selectedImage=null;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;$('#hs-moment-image-preview').classList.add('hidden');$('#hs-moment-image-preview').innerHTML='';
-      toast('تم نشر لحظتك للجميع');showView('feed');await refresh();
+      let imageUrl=null,videoUrl=null;
+      if(selectedMedia){const uploaded=await api.uploadMedia(selectedMedia,'moments');if(uploaded.type==='video')videoUrl=uploaded.url;else imageUrl=uploaded.url;}
+      await api.createMoment(body,imageUrl,locationText,{videoUrl,visibility:createForm.elements.visibility.value,commentPolicy:createForm.elements.commentPolicy.value,category:createForm.elements.category.value});
+      createForm.reset();closePreview();showCreate(false);toast('تم نشر اللحظة');await refresh(true);
     }catch(error){toast(error.message||'تعذر نشر اللحظة','error');}
     finally{button.disabled=false;button.innerHTML='<i data-lucide="send"></i> نشر اللحظة';icons_();}
   };
-  const draw = () => {
-    if (!host) return;
-    host.innerHTML = feedItems.length ? feedItems.map(m => {
-      const p=m.profile||{};
-      return `<article class="hs-moment-card hs-moment-feed-card" data-moment-card="${esc(m.id)}">
-        <div class="hs-moment-feed-author">${avatar(p,40)}<div><b>${esc(p.displayName||'عضو')}</b><small>@${esc(p.handle||'')}</small></div></div>
-        ${m.image_url?'<img src="'+esc(m.image_url)+'" alt="صورة لحظة" loading="lazy">':''}
-        ${m.body?'<p>'+esc(m.body)+'</p>':''}
-        ${m.location?'<div class="hs-moment-location-label"><i data-lucide="map-pin"></i>'+esc(m.location)+'</div>':''}
-        <small>${dateAr(new Date(m.created_at).getTime())}</small>
-        <div class="hs-moment-social"><button type="button" data-moment-like="${esc(m.id)}" data-liked="${m.likedByMe?'true':'false'}">${m.likedByMe?'♥':'♡'} إعجاب · ${num(m.likesCount)}</button><span>التعليقات · ${num(m.comments.length)}</span></div>
-        <div class="hs-moment-comments">${m.comments.map(c=>'<p class="hs-moment-comment-person">'+avatar(c.profile,24)+'<span><b>'+esc(c.profile?.displayName||'عضو')+'</b> '+esc(c.body)+'</span></p>').join('')}</div>
-        <form data-moment-comment="${esc(m.id)}" class="hs-moment-comment-form"><input name="body" maxlength="500" placeholder="اكتبي تعليقاً…" required><button type="submit">إرسال</button></form>
-      </article>`;
-    }).join('') : '<div class="hs-moment-empty">لا توجد لحظات منشورة بعد.</div>';
-    host.querySelectorAll('[data-moment-like]').forEach(button=>button.onclick=async()=>{
-      button.disabled=true;try{await api.toggleMomentLike(button.dataset.momentLike,button.dataset.liked==='true');await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}
+  const renderText=text=>esc(text||'').replace(/#([\w\u0600-\u06FF]+)/g,(match,tag)=>'<a class="hs-moment-hashtag" href="#/hashtag/'+encodeURIComponent(tag)+'">#'+tag+'</a>');
+  const openMomentOptions=moment=>{
+    const own=moment.user_id===state.account?.id;
+    const content=own?`<h3 class="text-lg font-bold mb-3">إدارة اللحظة</h3><form id="hs-moment-edit-form" class="space-y-3"><label class="label">النص<textarea class="field" name="body" rows="3" maxlength="500">${esc(moment.body||'')}</textarea></label><label class="label">الخصوصية<select class="field" name="visibility"><option value="public">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="private">أنا فقط</option></select></label><label class="label">التعليقات<select class="field" name="commentPolicy"><option value="everyone">الجميع</option><option value="followers">المتابعون</option><option value="friends">الأصدقاء</option><option value="disabled">إيقاف</option></select></label><button class="btn-gold w-full" type="submit">حفظ التعديلات</button></form><button type="button" id="hs-moment-delete" class="btn-ghost w-full mt-2">حذف اللحظة</button>`:`<h3 class="text-lg font-bold mb-3">خيارات المنشور</h3><button type="button" id="hs-moment-mute" class="btn-ghost w-full mb-2">إخفاء منشورات هذا العضو</button><form id="hs-moment-report-form" class="space-y-2"><label class="label">الإبلاغ عن المنشور<select class="field" name="reason"><option value="spam">محتوى مزعج أو احتيالي</option><option value="harassment">إساءة أو مضايقة</option><option value="inappropriate">محتوى غير مناسب</option><option value="other">سبب آخر</option></select></label><textarea class="field" name="details" rows="2" maxlength="1000" placeholder="تفاصيل إضافية (اختياري)"></textarea><button class="btn-gold w-full" type="submit">إرسال البلاغ</button></form>`;
+    openSheet(content,sheet=>{
+      if(own){
+        const form=sheet.querySelector('#hs-moment-edit-form');form.elements.visibility.value=moment.visibility||'public';form.elements.commentPolicy.value=moment.comment_policy||'everyone';
+        form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api.updateMoment(moment.id,{body:form.elements.body.value,visibility:form.elements.visibility.value,comment_policy:form.elements.commentPolicy.value});closeSheet();toast('تم تعديل اللحظة');await refresh(true);}catch(err){toast(err.message,'error');b.disabled=false;}};
+        sheet.querySelector('#hs-moment-delete').onclick=async()=>{if(!confirm('هل تريدين حذف هذه اللحظة نهائياً؟'))return;try{await api.deleteMoment(moment.id);closeSheet();toast('تم حذف اللحظة');await refresh(true);}catch(err){toast(err.message,'error');}};
+      }else{
+        sheet.querySelector('#hs-moment-mute').onclick=async()=>{try{await api.muteMomentAuthor(moment.user_id);closeSheet();toast('تم إخفاء منشورات هذا العضو');await refresh(true);}catch(err){toast(err.message,'error');}};
+        sheet.querySelector('#hs-moment-report-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector('button');b.disabled=true;try{await api.reportMoment(moment.id,moment.user_id,form.elements.reason.value,form.elements.details.value);closeSheet();toast('تم إرسال البلاغ للإدارة');}catch(err){toast(err.message,'error');b.disabled=false;}};
+      }
     });
-    host.querySelectorAll('[data-moment-comment]').forEach(form=>form.onsubmit=async event=>{
-      event.preventDefault();const button=form.querySelector('button');button.disabled=true;
-      try{await api.addMomentComment(form.dataset.momentComment,form.elements.body.value);await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}
-    });
-    icons_();
   };
-  const refresh = async () => {
-    host.innerHTML='<div class="hs-moment-empty">جارٍ تحديث اللحظات…</div>';
-    try{const result=await api.momentsFeed();feedItems=result.moments||[];draw();}
-    catch(error){host.innerHTML='<div class="hs-moment-empty">تعذر تحميل اللحظات: '+esc(error.message)+'</div>';}
+  const draw=()=>{
+    if(!host)return;
+    host.innerHTML=feedItems.length?feedItems.map(m=>{
+      const p=m.profile||{},own=m.user_id===state.account?.id;
+      const visibilityLabels={public:'عام',followers:'المتابعون',friends:'الأصدقاء',private:'خاص'};
+      const video=m.video_url?'<div class="hs-moment-video-wrap"><video src="'+esc(m.video_url)+'" controls playsinline muted preload="metadata" data-moment-video="'+esc(m.id)+'"></video><button type="button" class="hs-moment-mute" data-video-mute="'+esc(m.id)+'">تشغيل الصوت</button></div>':'';
+      return '<article class="hs-moment-card hs-moment-feed-card" data-moment-card="'+esc(m.id)+'">'+
+        '<div class="hs-moment-feed-author">'+avatar(p,42)+'<div class="hs-moment-author-meta"><b>'+esc(p.displayName||'عضو')+'</b><small>@'+esc(p.handle||'')+' · '+dateAr(new Date(m.created_at).getTime())+(m.is_edited?' · معدّل':'')+'</small></div><button type="button" class="hs-moment-options" data-moment-options="'+esc(m.id)+'" aria-label="خيارات"><i data-lucide="more-horizontal"></i></button></div>'+
+        (m.body?'<p class="hs-moment-body">'+renderText(m.body)+'</p>':'')+
+        (m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="صورة لحظة" loading="lazy">':'')+video+
+        (m.location?'<div class="hs-moment-location-label"><i data-lucide="map-pin"></i>'+esc(m.location)+'</div>':'')+
+        '<div class="hs-moment-meta-row"><span>'+esc(visibilityLabels[m.visibility||'public'])+'</span><span><i data-lucide="eye"></i> '+num(m.view_count||0)+'</span></div>'+
+        '<div class="hs-moment-social"><button type="button" data-moment-like="'+esc(m.id)+'" data-liked="'+(m.likedByMe?'true':'false')+'">'+(m.likedByMe?'♥':'♡')+' '+num(m.likesCount)+'</button><span>التعليقات · '+num(m.comments.length)+'</span><button type="button" data-moment-bookmark="'+esc(m.id)+'" data-bookmarked="'+(m.bookmarkedByMe?'true':'false')+'">'+(m.bookmarkedByMe?'★ محفوظ':'☆ حفظ')+'</button></div>'+
+        '<div class="hs-moment-comments">'+m.comments.slice(-3).map(c=>'<p class="hs-moment-comment-person">'+avatar(c.profile,24)+'<span><b>'+esc(c.profile?.displayName||'عضو')+'</b> '+renderText(c.body)+'</span>'+(c.user_id!==state.account?.id?'<button type="button" data-comment-report="'+esc(c.id)+'" data-comment-owner="'+esc(c.user_id)+'" aria-label="الإبلاغ عن التعليق">⋯</button>':'')+'</p>').join('')+'</div>'+
+        ((m.comment_policy||'everyone')==='disabled'?'<p class="hs-moment-comment-locked">أوقف صاحب المنشور التعليقات.</p>':m.canComment===false?'<p class="hs-moment-comment-locked">التعليق متاح '+((m.comment_policy||'everyone')==='friends'?'للأصدقاء فقط':'للمتابعين فقط')+'.</p>':'<form data-moment-comment="'+esc(m.id)+'" class="hs-moment-comment-form"><input name="body" maxlength="500" placeholder="اكتبي تعليقاً…" required><button type="submit">إرسال</button></form>')+
+      '</article>';
+    }).join(''):'<div class="hs-moment-empty">لا توجد لحظات في هذا القسم بعد.</div>';
+    host.querySelectorAll('[data-moment-like]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api.toggleMomentLike(b.dataset.momentLike,b.dataset.liked==='true');await refresh(true);}catch(e){toast(e.message,'error');b.disabled=false;}});
+    host.querySelectorAll('[data-moment-bookmark]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{if(b.dataset.bookmarked==='true')await api.unbookmarkMoment(b.dataset.momentBookmark);else await api.bookmarkMoment(b.dataset.momentBookmark);await refresh(true);}catch(e){toast(e.message,'error');b.disabled=false;}});
+    host.querySelectorAll('[data-moment-comment]').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api.addMomentComment(form.dataset.momentComment,form.elements.body.value);await refresh(true);}catch(err){toast(err.message,'error');b.disabled=false;}});
+    host.querySelectorAll('[data-moment-options]').forEach(b=>b.onclick=()=>{const moment=feedItems.find(x=>String(x.id)===b.dataset.momentOptions);if(moment)openMomentOptions(moment);});
+    host.querySelectorAll('[data-comment-report]').forEach(b=>b.onclick=()=>openSheet('<h3 class="font-bold mb-3">الإبلاغ عن التعليق</h3><form id="hs-comment-report-form" class="space-y-2"><label class="label">السبب<select class="field" name="reason"><option value="spam">محتوى مزعج</option><option value="harassment">إساءة أو مضايقة</option><option value="inappropriate">محتوى غير مناسب</option><option value="other">سبب آخر</option></select></label><textarea class="field" name="details" rows="2" maxlength="1000" placeholder="تفاصيل إضافية"></textarea><button class="btn-gold w-full" type="submit">إرسال البلاغ</button></form>',sheet=>{const form=sheet.querySelector('#hs-comment-report-form');form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{await api.reportMomentComment(b.dataset.commentReport,b.dataset.commentOwner,form.elements.reason.value,form.elements.details.value);closeSheet();toast('تم إرسال بلاغ التعليق للإدارة');}catch(error){toast(error.message,'error');button.disabled=false;}};}));
+    host.querySelectorAll('[data-video-mute]').forEach(b=>b.onclick=()=>{const video=host.querySelector('[data-moment-video="'+b.dataset.videoMute+'"]');if(!video)return;video.muted=!video.muted;b.textContent=video.muted?'تشغيل الصوت':'كتم الصوت';});
+    icons_();observeCards();
   };
-  await refresh();
+  const observeCards=()=>{
+    if(viewObserver)viewObserver.disconnect();
+    if(!('IntersectionObserver' in window))return;
+    viewObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      const id=entry.target.dataset.momentCard,video=entry.target.querySelector('video[data-moment-video]');
+      if(entry.intersectionRatio>=0.5&&!countedViews.has(id)){
+        const timer=window.setTimeout(()=>{if(entry.target.isConnected&&!countedViews.has(id)){countedViews.add(id);void api.recordMomentViews([id]).catch(err=>console.warn('Moment view tracking failed',err));}},2000);
+        entry.target.dataset.viewTimer=String(timer);
+      }else if(entry.target.dataset.viewTimer){clearTimeout(Number(entry.target.dataset.viewTimer));delete entry.target.dataset.viewTimer;}
+      if(video){if(entry.intersectionRatio>=0.7&&canAutoplay()){video.muted=true;video.play().catch(()=>{});}else if(entry.intersectionRatio<0.7||autoplayMode()==='off'){video.pause();}}
+    }),{threshold:[0,0.5,0.7,1]});
+    host.querySelectorAll('[data-moment-card]').forEach(card=>viewObserver.observe(card));
+  };
+  const loadMore=async()=>{
+    if(loadingFeed||!hasMore)return;loadingFeed=true;
+    try{const result=await api.momentsFeed({tab:currentTab,category:currentCategory,cursor,limit:15});const incoming=result.moments||[];const seen=new Set(feedItems.map(x=>String(x.id)));feedItems=feedItems.concat(incoming.filter(x=>!seen.has(String(x.id))));cursor=result.nextCursor||null;hasMore=incoming.length>=15;draw();}
+    catch(error){toast('تعذر تحميل المزيد: '+error.message,'error');}
+    finally{loadingFeed=false;}
+  };
+  const refresh=async(reset=false)=>{
+    if(reset){feedItems=[];cursor=null;hasMore=true;countedViews.clear();}
+    if(loadingFeed)return;loadingFeed=true;host.innerHTML='<div class="hs-moment-empty">جارٍ تحميل اللحظات…</div>';
+    try{const result=await api.momentsFeed({tab:currentTab,category:currentCategory,cursor:null,limit:15});feedItems=result.moments||[];cursor=result.nextCursor||null;hasMore=feedItems.length>=15;draw();}
+    catch(error){host.innerHTML='<div class="hs-moment-empty">تعذر تحميل اللحظات: '+esc(error.message)+'</div><button type="button" id="hs-moments-retry" class="btn-ghost">إعادة المحاولة</button>';$('#hs-moments-retry').onclick=()=>refresh(true);}
+    finally{loadingFeed=false;}
+  };
+  screen.querySelectorAll('[data-moment-tab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.momentTab;screen.querySelectorAll('[data-moment-tab]').forEach(x=>x.classList.toggle('active',x===b));void refresh(true);});
+  screen.querySelectorAll('[data-moment-category]').forEach(b=>b.onclick=()=>{currentCategory=b.dataset.momentCategory;screen.querySelectorAll('[data-moment-category]').forEach(x=>x.classList.toggle('active',x===b));void refresh(true);});
+  const sentinel=$('#hs-moments-sentinel');
+  if('IntersectionObserver' in window&&sentinel){feedObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))void loadMore();},{rootMargin:'500px'});feedObserver.observe(sentinel);}
+  window.addEventListener('hashchange',()=>{if(viewObserver)viewObserver.disconnect();if(feedObserver)feedObserver.disconnect();if(previewUrl)URL.revokeObjectURL(previewUrl);},{once:true});
+  await refresh(true);
 }
 
+async function bookmarksScreen(){
+  screen.innerHTML=header('اللحظات المحفوظة','<a href="#/me" class="text-xs text-gold-300">ملفي</a>')+'<section class="hs-moments-feed-page"><div id="hs-bookmarks-list" class="hs-moments-feed-list">'+loading()+'</div></section>';
+  icons_();const root=$('#hs-bookmarks-list');
+  try{
+    const {moments=[]}=await api.bookmarkedMoments();
+    root.innerHTML=moments.length?moments.map(m=>'<article class="hs-moment-card"><div class="hs-moment-feed-author">'+avatar(m.profile,38)+'<div class="hs-moment-author-meta"><b>'+esc(m.profile?.displayName||'عضو')+'</b><small>'+dateAr(new Date(m.created_at).getTime())+'</small></div></div>'+(m.body?'<p class="hs-moment-body">'+esc(m.body)+'</p>':'')+(m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="لحظة محفوظة">':'')+(m.video_url?'<video class="hs-moment-media" src="'+esc(m.video_url)+'" controls playsinline muted></video>':'')+'<button type="button" class="btn-ghost w-full mt-2" data-unbookmark="'+esc(m.id)+'">إزالة من المحفوظات</button></article>').join(''):'<div class="hs-moment-empty">لا توجد لحظات محفوظة بعد.</div>';
+    root.querySelectorAll('[data-unbookmark]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api.unbookmarkMoment(b.dataset.unbookmark);b.closest('article').remove();if(!root.querySelector('article'))root.innerHTML='<div class="hs-moment-empty">لا توجد لحظات محفوظة بعد.</div>';}catch(e){toast(e.message,'error');b.disabled=false;}});
+  }catch(e){root.innerHTML='<div class="hs-moment-empty">تعذر تحميل المحفوظات: '+esc(e.message)+'</div>';}
+}
+async function hashtagScreen(tag){
+  screen.innerHTML=header('#'+tag,'<a href="#/moments" class="text-xs text-gold-300">اللحظات</a>')+'<section class="hs-moments-feed-page"><div id="hs-hashtag-list" class="hs-moments-feed-list">'+loading()+'</div></section>';
+  icons_();const root=$('#hs-hashtag-list');
+  const renderTagText=text=>esc(text||'').replace(/#([\w\u0600-\u06FF]+)/g,(match,value)=>'<a class="hs-moment-hashtag" href="#/hashtag/'+encodeURIComponent(value)+'">#'+value+'</a>');
+  try{
+    const {moments=[]}=await api.hashtagMoments(tag);
+    root.innerHTML=moments.length?moments.map(m=>'<article class="hs-moment-card"><div class="hs-moment-feed-author">'+avatar(m.profile,38)+'<div class="hs-moment-author-meta"><b>'+esc(m.profile?.displayName||'عضو')+'</b><small>'+dateAr(new Date(m.created_at).getTime())+'</small></div></div>'+(m.body?'<p class="hs-moment-body">'+renderTagText(m.body)+'</p>':'')+(m.image_url?'<img class="hs-moment-media" src="'+esc(m.image_url)+'" alt="لحظة">':'')+(m.video_url?'<video class="hs-moment-media" src="'+esc(m.video_url)+'" controls playsinline muted></video>':'')+'</article>').join(''):'<div class="hs-moment-empty">لا توجد منشورات بهذا الهاشتاغ.</div>';
+  }catch(e){root.innerHTML='<div class="hs-moment-empty">تعذر تحميل الهاشتاغ: '+esc(e.message)+'</div>';}
+}
 function dismissHamsatSplash() {
   const splash = document.getElementById('hamsat-splash');
   if (!splash || splash.dataset.dismissed) return;
