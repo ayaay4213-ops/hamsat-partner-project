@@ -283,6 +283,13 @@ drop policy if exists "Staff update moment reports" on public.moment_reports;
 create policy "Staff update moment reports" on public.moment_reports for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+grant select,insert,update,delete on public.moment_bookmarks to authenticated;
+grant select,insert,update,delete on public.moment_mutes to authenticated;
+grant select on public.moment_views to authenticated;
+grant insert,select,update on public.moment_reports to authenticated;
+grant select,insert,update,delete on public.moment_moderation_settings to authenticated;
+grant usage,select on sequence public.moment_reports_id_seq to authenticated;
+
 revoke all on function public.record_moment_views(uuid[]) from public, anon;
 grant execute on function public.record_moment_views(uuid[]) to authenticated;
 grant execute on function public.hamsat_can_view_moment(uuid,uuid) to authenticated;
