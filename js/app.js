@@ -1801,8 +1801,8 @@ function profileView(p, own) {
 }
 function meScreen() {
  const p=state.profile||{}, wallet=Number(state.wallet?.balance||0), flag=p.country&&/الجزائر|algeria/i.test(p.country)?'🇩🇿':p.country&&/tunisia/i.test(p.country)?'🇹🇳':p.country&&/morocco/i.test(p.country)?'🇲🇦':p.country&&/egypt/i.test(p.country)?'🇪🇬':'🌍';
- const tiles=[['medal','ميدالية الشرف','#/honor'],['family','العائلة','#/family'],['shop','المتجر','#/shop'],['host','منزل CP','#/cp'],['mic','بيانات المضيف','#/host-data'],['tasks','مركز المهام','#/tasks']];
- const rows=[['rooms','سجل المكافآت','#/wallet'],['inventory','الأدوات والمقتنيات','#/inventory'],['feedback','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
+ const tiles=[['level-crown','ميدالية الشرف','#/honor'],['invite-user','العائلة','#/family'],['shop','المتجر','#/shop'],['agency-flag','منزل CP','#/cp'],['wallet','بيانات المضيف','#/host-data'],['tasks','مركز المهام','#/tasks']];
+ const rows=[['coin','سجل المكافآت','#/wallet'],['backpack','الأدوات والمقتنيات','#/inventory'],['chat','التعليقات والاقتراحات','#/feedback'],['settings-gear','الإعدادات','#/settings']];
  screen.innerHTML='<main class="hs-me-v2 hs-me-reference" dir="rtl">'+
  '<section class="hs-me-hero"><div class="hs-me-hero-glow"></div><div class="hs-me-hero-top"><span class="hs-me-brand-mark">HAMSAT <i>✦</i></span><button id="me-checkin" class="hs-me-checkin"><i data-lucide="calendar-check"></i><span>تسجيل الحضور</span></button></div>'+
  '<div class="hs-me-user"><div class="hs-me-avatar">'+avatar(p,82)+'</div><div class="hs-me-user-copy"><div class="hs-me-name">'+esc(p.displayName||'عضو همسات')+' <span>'+flag+'</span></div><div class="hs-me-handle" dir="ltr">@'+esc(p.handle||'hamsat_user')+'</div><button class="hs-me-uid" data-copy-public-id="'+esc(p.publicId||'')+'" dir="ltr"><i data-lucide="copy"></i> UID: '+esc(p.publicId||'—')+'</button><span class="hs-me-level"><i data-lucide="star"></i> LEVEL '+num(p.charismaLevel||1)+'</span></div></div>'+
