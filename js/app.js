@@ -590,7 +590,7 @@ async function homeScreen(params = new URLSearchParams()) {
           <a href="#/family" class="hs-party-rank-card hs-rank-family" id="party-family-card"><span class="hs-party-rank-title">عائلة</span><span class="hs-party-rank-symbol">♛</span><span class="hs-party-rank-avatars"><i>—</i></span><small>نظام العائلات غير مفعّل</small></a>
         </section>
         <div class="hs-party-room-heading"><div><small>HAMSAT VOICE ROOMS</small><h2>اكتشفي الغرف</h2></div><span id="rooms-real-count">—</span></div>
-        <div id="filters" class="hs-party-filters" role="group" aria-label="فلترة الغرف"><button type="button" class="active" data-room-filter="popular">🔥 شائع</button><button type="button" data-room-filter="new">🎉 غرفة جديدة</button></div>
+        <div id="country-filters" class="hs-party-filters hs-party-country-filters" role="group" aria-label="تصفية الغرف حسب الدولة"><button type="button" class="active" data-country-filter="all">الكل</button></div><div id="filters" class="hs-party-sort-filters" role="group" aria-label="ترتيب الغرف"><button type="button" class="active" data-room-filter="popular">الأكثر نشاطاً</button><button type="button" data-room-filter="new">الأحدث</button></div>
         <div id="rooms-list" class="hs-party-rooms-grid"><div class="skeleton h-40"></div><div class="skeleton h-40"></div></div>
       </section>
       <button type="button" class="hs-party-spin" id="party-spin" aria-label="عجلة الحظ"><span>✦</span><b>SPIN</b><small>قريباً</small></button>
@@ -635,10 +635,16 @@ async function homeScreen(params = new URLSearchParams()) {
     if(cp){const pairs=data.couples||[];cp.querySelector('.hs-party-rank-avatars').innerHTML=pairs.length?pairs.map(pair=>'<span class="hs-party-couple-mini">'+partyAvatarMarkup(pair.owner,19)+partyAvatarMarkup(pair.partner,19)+'</span>').join(''):'<i>♡</i>';cp.querySelector('small').textContent=pairs.length?num(pairs.length)+' مساحات CP نشطة':'لا توجد مساحات CP نشطة';}
   };
   const draw=()=>{
+    const countries=[...new Map(rooms.filter(room=>room.ownerCountry).map(room=>{const meta=partyCountryMeta(room.ownerCountry);return [meta.name,meta];})).values()].sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+    const countryBar=$('#country-filters');
+    if(countryBar){
+      countryBar.innerHTML='<button type="button" class="'+(countryFilter==='all'?'active':'')+'" data-country-filter="all">الكل</button>'+countries.map(meta=>'<button type="button" class="'+(countryFilter===meta.name?'active':'')+'" data-country-filter="'+esc(meta.name)+'">'+esc(meta.name)+'</button>').join('');
+      countryBar.querySelectorAll('[data-country-filter]').forEach(button=>button.onclick=()=>{countryFilter=button.dataset.countryFilter;draw();});
+    }
     let list=rooms.filter(room=>countryFilter==='all'||partyCountryMeta(room.ownerCountry).name===countryFilter);
     list=activeFilter==='new'?[...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)):[...list].sort((a,b)=>(b.memberCount||0)-(a.memberCount||0)||(b.createdAt||0)-(a.createdAt||0));
     const el=$('#rooms-list');if(!el)return;
-    el.innerHTML=list.length?list.map(roomCard).join(''):emptyBox('mic-off','لا توجد غرف في هذا الاختيار','جرّبي دولة أخرى أو اختاري كل الدول.');
+    el.innerHTML=list.length?list.map((room,index)=>roomCard(room,index+1)).join(''):emptyBox('mic-off','لا توجد غرف في هذا الاختيار','جرّبي دولة أخرى أو اختاري الكل.');
     bindRoomCards(el,list);
     const badge=$('#rooms-real-count');if(badge)badge.textContent=num(list.length)+' غرفة'+(countryFilter!=='all'?' · '+countryFilter:'');
     icons_();
@@ -656,13 +662,21 @@ async function homeScreen(params = new URLSearchParams()) {
   }catch(error){const el=$('#rooms-list');if(el)el.innerHTML=emptyBox('wifi-off','تعذّر تحميل الغرف',error.message||'حاولي مرة أخرى');icons_();}
 }
 
-function roomCard(r) {
-  const cover=r.coverUrl?`background-image:url('${esc(r.coverUrl)}');background-size:cover;background-position:center`:'';
+function roomCard(r,rank=0) {
+  const cover=r.coverUrl?`background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.08)),url('${esc(r.coverUrl)}');background-size:cover;background-position:center`:'';
   const count=Number(r.memberCount||0);
+  const topic=String(r.topic||'').trim();
+  const roomType=/دردشة|chat/i.test(topic)?'دردشة':'حفلة';
+  const ownerAvatar=r.ownerAvatarUrl?'<img class="hs-party-room-speaker" src="'+esc(r.ownerAvatarUrl)+'" alt="" loading="lazy">':'<span class="hs-party-room-speaker hs-party-room-speaker-fallback">'+esc((r.ownerName||'ع').slice(0,1))+'</span>';
   return `<button data-room="${esc(r.id)}" class="hs-party-room-card" type="button" aria-label="دخول غرفة ${esc(r.title)}">
-    <div class="hs-party-room-cover" style="${cover}" aria-hidden="true"></div>
-    <div class="hs-party-room-footer"><b>${esc(r.title||'غرفة همسات')}</b></div>
-    <small class="hs-party-room-topic">${num(count)} شخص</small>
+    <div class="hs-party-room-cover" style="${cover}" aria-hidden="true">
+      <span class="hs-party-room-type">${roomType}</span>
+      ${rank<=3?'<span class="hs-party-room-rank" aria-label="الترتيب '+rank+'">♛ '+rank+'</span>':''}
+      <div class="hs-party-room-overlay">
+        <div class="hs-party-room-info"><b>${esc(r.title||'غرفة همسات')}</b><small><i data-lucide="users"></i> ${num(count)} متواجد</small></div>
+        <div class="hs-party-room-speakers" aria-label="صورة صاحب الغرفة">${ownerAvatar}</div>
+      </div>
+    </div>
   </button>`;
 }
 function bindRoomCards(root, rooms) {
