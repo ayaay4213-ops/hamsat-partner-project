@@ -8061,3 +8061,6 @@ body{
 #screen .hs-level-card b{display:block;color:#FFE7A0;font-size:20px;margin:4px 0}
 #screen .hs-level-card p{color:#A68A6D;font-size:10px}
 #screen .hs-levels-ranking{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:13px;border-radius:12px;background:#38291B;color:#FFD54F;font-size:12px}
+
+#screen .hs-dm-person>a,#screen .hs-dm-person>button{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(255,213,79,.2);border-radius:11px;background:#38291B;color:#FFD54F}
+#screen .hs-dm-person>button{color:#E8A18D}
