@@ -402,7 +402,7 @@ if (fs.existsSync(adminHtmlPath) && fs.existsSync(adminScriptPath)) {
   for (const token of ['function renderRoomList()', 'async function refreshRoomPresence()', "supabase.rpc('get_public_room_presence')", "addEventListener('input',renderRoomList)", "addEventListener('change',renderRoomList)", 'setInterval(()=>refreshRoomPresence()', 'roomPresenceUpdatedAt', "if(filter==='quiet'&&(count??0)!==0)return false;"]) {
     if (!adminJs.includes(token)) errors.push('Missing room-monitoring behavior: ' + token);
   }
-  if (!adminHtml.includes('admin.js?v=20261203-moments-moderation-v4')) {
+  if (!adminHtml.includes('admin.js?v=20261203-moments-moderation-v5')) {
     errors.push('Admin JavaScript cache version is out of date');
   }
 }
@@ -658,7 +658,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v4')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v5')) {
     errors.push('Super Admin script must use the current cache-busting version');
   }
   for (const token of ['id="stat-live-rooms"', 'id="stat-room-members"', 'id="signup-trend"', 'data-tab="hosts"', 'id="hosts"']) {
@@ -677,7 +677,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v4')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v5')) {
     errors.push('Admin script cache-busting must match the room bomb validation update');
   }
 }
