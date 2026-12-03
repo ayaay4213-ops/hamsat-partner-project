@@ -402,7 +402,7 @@ if (fs.existsSync(adminHtmlPath) && fs.existsSync(adminScriptPath)) {
   for (const token of ['function renderRoomList()', 'async function refreshRoomPresence()', "supabase.rpc('get_public_room_presence')", "addEventListener('input',renderRoomList)", "addEventListener('change',renderRoomList)", 'setInterval(()=>refreshRoomPresence()', 'roomPresenceUpdatedAt', "if(filter==='quiet'&&(count??0)!==0)return false;"]) {
     if (!adminJs.includes(token)) errors.push('Missing room-monitoring behavior: ' + token);
   }
-  if (!adminHtml.includes('admin.js?v=20261203-moments-moderation-v3')) {
+  if (!adminHtml.includes('admin.js?v=20261203-moments-moderation-v4')) {
     errors.push('Admin JavaScript cache version is out of date');
   }
 }
@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-profile-room-v6','js/app.js?v=20261203-profile-room-v8']) {
+  for (const token of ['css/styles.css?v=20261203-profile-room-v6','js/app.js?v=20261203-profile-room-v9']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -658,7 +658,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v3')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v4')) {
     errors.push('Super Admin script must use the current cache-busting version');
   }
   for (const token of ['id="stat-live-rooms"', 'id="stat-room-members"', 'id="signup-trend"', 'data-tab="hosts"', 'id="hosts"']) {
@@ -677,7 +677,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v3')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v4')) {
     errors.push('Admin script cache-busting must match the room bomb validation update');
   }
 }
@@ -734,11 +734,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-profile-room-v6','js/app.js?v=20261203-profile-room-v8']) {
+  for (const token of ['css/styles.css?v=20261203-profile-room-v6','js/app.js?v=20261203-profile-room-v9']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-private-api-v6")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-private-api-v7")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
