@@ -212,37 +212,55 @@ export const api = {
       items:(inventory.data||[]).map(x=>({...x.item,purchasedAt:x.purchased_at})).filter(x=>x.id)
     };
   },
-  momentsFeed: async () => {
+  momentsFeed: async ({tab='trending',category='all',cursor=null,limit=15}={}) => {
     const user=await currentUser();
-    const {data,error}=await client().from('moments').select('id,user_id,body,image_url,location,created_at').order('created_at',{ascending:false}).limit(100);fail(error);
-    const rows=data||[];if(!rows.length)return {moments:[]};
+    let query=client().from('moments').select('*').order('created_at',{ascending:false}).limit(Math.min(30,Math.max(1,Number(limit)||15)));
+    if(category&&category!=='all')query=query.eq('category',category);
+    if(cursor)query=query.lt('created_at',cursor);
+    if(tab==='following'){
+      const follows=await client().from('user_follows').select('followed_id').eq('follower_id',user.id);
+      fail(follows.error);
+      const ids=(follows.data||[]).map(x=>x.followed_id);
+      if(!ids.length)return {moments:[],nextCursor:null};
+      query=query.in('user_id',ids);
+    }
+    const {data,error}=await query;fail(error);
+    let rows=data||[];
+    // A muted author is hidden only from this viewer; following state is unchanged.
+    const muteResult=await client().from('moment_mutes').select('muted_user_id').eq('user_id',user.id);
+    const mutedIds=muteResult.error?[]:(muteResult.data||[]).map(x=>x.muted_user_id);
+    if(mutedIds.length)rows=rows.filter(x=>!mutedIds.includes(x.user_id));
+    if(!rows.length)return {moments:[],nextCursor:null};
     const ids=rows.map(x=>x.id),userIds=[...new Set(rows.map(x=>x.user_id))];
-    const [people,likes,comments]=await Promise.all([
+    const [people,likes,comments,bookmarks]=await Promise.all([
       client().from('profiles').select(PROFILE_COLUMNS).in('id',userIds),
       client().from('moment_likes').select('moment_id,user_id').in('moment_id',ids),
-      client().from('moment_comments').select('id,moment_id,user_id,body,created_at').in('moment_id',ids).order('created_at',{ascending:true})
+      client().from('moment_comments').select('id,moment_id,user_id,body,created_at').in('moment_id',ids).order('created_at',{ascending:true}),
+      client().from('moment_bookmarks').select('moment_id').eq('user_id',user.id).in('moment_id',ids)
     ]);
     fail(people.error);fail(likes.error);fail(comments.error);
     const mapped=await mapProfilesWithFrames(people.data||[]),byUser=Object.fromEntries(mapped.map(p=>[p.uuid,p]));
     const commentUserIds=[...new Set((comments.data||[]).map(x=>x.user_id))];
     const commentPeople=commentUserIds.length?await client().from('profiles').select(PROFILE_COLUMNS).in('id',commentUserIds):{data:[],error:null};fail(commentPeople.error);
     const commentProfiles=await mapProfilesWithFrames(commentPeople.data||[]),commentByUser=Object.fromEntries(commentProfiles.map(p=>[p.uuid,p]));
-    const likeRows=likes.data||[],commentRows=comments.data||[];
-    return {moments:rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}))};
+    const likeRows=likes.data||[],commentRows=comments.data||[],bookmarkIds=new Set((bookmarks.data||[]).map(x=>x.moment_id));
+    const moments=rows.map(m=>({...m,profile:byUser[m.user_id]||null,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),bookmarkedByMe:bookmarkIds.has(m.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:commentByUser[c.user_id]||null}))}));
+    return {moments,nextCursor:rows.length?rows[rows.length-1].created_at:null};
   },
   moments: async (profileId) => {
     const user=await currentUser();
-    const {data,error}=await client().from('moments').select('id,user_id,body,image_url,location,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(30);fail(error);
+    const {data,error}=await client().from('moments').select('*').eq('user_id',profileId).order('created_at',{ascending:false}).limit(30);fail(error);
     const ids=(data||[]).map(x=>x.id);if(!ids.length)return {moments:[]};
-    const [likes,comments]=await Promise.all([
+    const [likes,comments,bookmarks]=await Promise.all([
       client().from('moment_likes').select('moment_id,user_id').in('moment_id',ids),
-      client().from('moment_comments').select('id,moment_id,user_id,body,created_at').in('moment_id',ids).order('created_at',{ascending:true})
+      client().from('moment_comments').select('id,moment_id,user_id,body,created_at').in('moment_id',ids).order('created_at',{ascending:true}),
+      client().from('moment_bookmarks').select('moment_id').eq('user_id',user.id).in('moment_id',ids)
     ]);fail(likes.error);fail(comments.error);
     const userIds=[...new Set((comments.data||[]).map(x=>x.user_id))];
     const people=userIds.length?await client().from('profiles').select('id,display_name,handle,avatar_url').in('id',userIds):{data:[],error:null};fail(people.error);
     const byUser=Object.fromEntries((people.data||[]).map(x=>[x.id,x]));
-    const likeRows=likes.data||[],commentRows=comments.data||[];
-    return {moments:data.map(m=>({...m,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:byUser[c.user_id]||null}))}))};
+    const likeRows=likes.data||[],commentRows=comments.data||[],bookmarkIds=new Set((bookmarks.data||[]).map(x=>x.moment_id));
+    return {moments:data.map(m=>({...m,likesCount:likeRows.filter(x=>x.moment_id===m.id).length,likedByMe:likeRows.some(x=>x.moment_id===m.id&&x.user_id===user.id),bookmarkedByMe:bookmarkIds.has(m.id),comments:commentRows.filter(x=>x.moment_id===m.id).map(c=>({...c,profile:byUser[c.user_id]||null}))}))};
   },
   toggleMomentLike: async (momentId,liked) => {
     const user=await currentUser();
@@ -254,8 +272,29 @@ export const api = {
     if(!text||text.length>500)throw new Error('اكتبي تعليقاً من 1 إلى 500 حرف.');
     const {data,error}=await client().from('moment_comments').insert({moment_id:momentId,user_id:user.id,body:text}).select('id,moment_id,user_id,body,created_at').single();fail(error);return data;
   },
-  createMoment: async (body,imageUrl=null,location=null) => { const user=await currentUser();const text=String(body||'').trim(),place=String(location||'').trim().slice(0,120);if(!text&&!imageUrl)throw new Error('أضيفي نصاً أو صورة قبل النشر.');const {data,error}=await client().from('moments').insert({user_id:user.id,body:text,image_url:imageUrl,location:place||null}).select('id,user_id,body,image_url,location,created_at').single();fail(error);return data; },
+  createMoment: async (body,imageUrl=null,location=null,options={}) => {
+    const user=await currentUser(),text=String(body||'').trim(),place=String(location||'').trim().slice(0,120);
+    if(!text&&!imageUrl&&!options.videoUrl)throw new Error('أضيفي نصاً أو صورة أو فيديو قبل النشر.');
+    const payload={user_id:user.id,body:text,image_url:imageUrl,location:place||null};
+    if(options.videoUrl)payload.video_url=options.videoUrl;
+    if(options.visibility)payload.visibility=options.visibility;
+    if(options.commentPolicy)payload.comment_policy=options.commentPolicy;
+    if(options.category)payload.category=options.category;
+    const {data,error}=await client().from('moments').insert(payload).select('*').single();fail(error);return data;
+  },
+  updateMoment: async (momentId,changes={}) => {
+    const user=await currentUser(),payload={updated_at:new Date().toISOString(),is_edited:true};
+    for(const key of ['body','visibility','comment_policy','category'])if(Object.prototype.hasOwnProperty.call(changes,key))payload[key]=changes[key];
+    const {data,error}=await client().from('moments').update(payload).eq('id',momentId).eq('user_id',user.id).select('*').single();fail(error);return data;
+  },
   deleteMoment: async (momentId) => { const user=await currentUser();const {error}=await client().from('moments').delete().eq('id',momentId).eq('user_id',user.id);fail(error); },
+  bookmarkMoment: async (momentId) => {const user=await currentUser();const {error}=await client().from('moment_bookmarks').upsert({moment_id:momentId,user_id:user.id},{onConflict:'moment_id,user_id',ignoreDuplicates:true});fail(error);},
+  unbookmarkMoment: async (momentId) => {const user=await currentUser();const {error}=await client().from('moment_bookmarks').delete().eq('moment_id',momentId).eq('user_id',user.id);fail(error);},
+  bookmarkedMoments: async () => {const user=await currentUser();const {data,error}=await client().from('moment_bookmarks').select('moment_id,created_at,moment:moments(*)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);fail(error);return {moments:(data||[]).map(x=>x.moment).filter(Boolean)};},
+  muteMomentAuthor: async (authorId) => {const user=await currentUser();if(authorId===user.id)throw new Error('لا يمكنك إخفاء منشورات حسابك.');const {error}=await client().from('moment_mutes').upsert({user_id:user.id,muted_user_id:authorId},{onConflict:'user_id,muted_user_id',ignoreDuplicates:true});fail(error);},
+  unmuteMomentAuthor: async (authorId) => {const user=await currentUser();const {error}=await client().from('moment_mutes').delete().eq('user_id',user.id).eq('muted_user_id',authorId);fail(error);},
+  reportMoment: async (momentId,reportedUserId,reason,details='') => {const user=await currentUser();const {error}=await client().from('moment_reports').insert({moment_id:momentId,reporter_id:user.id,reported_user_id:reportedUserId,reason,details:String(details||'').slice(0,1000)});fail(error);},
+  recordMomentViews: async (momentIds=[]) => {const unique=[...new Set(momentIds)].slice(0,50);if(!unique.length)return 0;const {data,error}=await client().rpc('record_moment_views',{p_moment_ids:unique});fail(error);return data||0;},
   coupleSpace: async (profileId) => { const {data,error}=await client().from('couple_spaces').select('*').or('owner_id.eq.'+profileId+',partner_id.eq.'+profileId).in('status',['pending','active']).order('created_at',{ascending:false}).limit(1).maybeSingle();fail(error);if(!data)return {space:null,partner:null};const partnerId=data.owner_id===profileId?data.partner_id:data.owner_id;const {data:partner,error:pe}=await client().from('profiles').select(PROFILE_COLUMNS).eq('id',partnerId).maybeSingle();fail(pe);return {space:data,partner:await mapProfileWithFrame(partner)}; },
   inviteCouple: async (partnerId) => { const user=await currentUser();const {data,error}=await client().from('couple_spaces').insert({owner_id:user.id,partner_id:partnerId,status:'pending'}).select('*').single();fail(error);return data; },
   respondCoupleSpace: async (spaceId,accept) => { const {error}=await client().from('couple_spaces').update({status:accept?'active':'rejected',updated_at:new Date().toISOString()}).eq('id',spaceId);fail(error); },
