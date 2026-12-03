@@ -658,7 +658,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261203-admin-audit-v1')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v3')) {
     errors.push('Super Admin script must use the current cache-busting version');
   }
   for (const token of ['id="stat-live-rooms"', 'id="stat-room-members"', 'id="signup-trend"', 'data-tab="hosts"', 'id="hosts"']) {
@@ -677,7 +677,7 @@ if (fs.existsSync(adminJsPath)) {
 }
 if (fs.existsSync(adminHtmlPath)) {
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  if (!adminHtml.includes('js/admin.js?v=20261203-admin-audit-v1')) {
+  if (!adminHtml.includes('js/admin.js?v=20261203-moments-moderation-v3')) {
     errors.push('Admin script cache-busting must match the room bomb validation update');
   }
 }
@@ -916,13 +916,16 @@ if (fs.existsSync(inboxApiPath)) {
     ".limit(1, { foreignTable: 'dm_messages' })",
     ".is('read_at', null)",
     "unreadCounts[c.id] || 0",
-    ".order('created_at',{ascending:false}).limit(200)",
-    "DM sender profiles could not be loaded; rendering messages without profile decoration.",
-    "DM messages loaded, but read receipts could not be updated.",
-    "if(readError)console.warn(",
-    ".slice().reverse().map(m=>({...m,profile:byId[m.sender_id]||null}))",
-    ".select('id,conversation_id,sender_id,body,created_at,read_at').single()",
-    "if (!data?.id) throw new Error('لم يتم تأكيد حفظ الرسالة؛ حاولي مرة أخرى.')",
+    ".order('created_at',conversationId).limit(200)",
+    "DM sender profiles unavailable:",
+    "DM read receipt update failed:",
+    "privacy.data?.read_receipts!==false",
+    "return {messages:messages.reverse()};",
+    ".insert(payload).select('*').single()",
+    "if(!data?.id)throw new Error('لم يتم تأكيد حفظ الرسالة؛ حاولي مرة أخرى.')",
+    "uploadPrivateDMMedia",
+    "hamsat_delete_dm_message",
+    "dm_privacy_settings",
     ".subscribe((status,error)=>{if(status!=='SUBSCRIBED')console.warn('Direct-message realtime status:'",
     ".subscribe((status,error)=>{if(status!=='SUBSCRIBED')console.warn('Inbox realtime status:'",
     "Inbox participant profiles could not be loaded; showing neutral placeholders.",
