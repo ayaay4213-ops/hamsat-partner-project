@@ -13,6 +13,18 @@ alter table public.moments
   add column if not exists hidden_at timestamptz;
 
 alter table public.moments
+  drop constraint if exists moments_content_required,
+  add constraint moments_content_required check (
+    char_length(trim(body))>0 or image_url is not null or video_url is not null
+  );
+
+alter table public.notifications
+  drop constraint if exists notifications_type_check,
+  add constraint notifications_type_check check (
+    type in ('message','gift','system','moment_like','moment_comment','moment_gift','moment_follow')
+  );
+
+alter table public.moments
   drop constraint if exists moments_visibility_check,
   add constraint moments_visibility_check check (visibility in ('public','friends','followers','private')),
   drop constraint if exists moments_comment_policy_check,
