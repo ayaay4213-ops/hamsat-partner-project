@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-nav-v2']) {
+  for (const token of ['css/styles.css?v=20261203-moments-v2','js/app.js?v=20261203-moments-v3']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -734,11 +734,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-dark-gold-v1','js/app.js?v=20261203-moments-nav-v2']) {
+  for (const token of ['css/styles.css?v=20261203-moments-v2','js/app.js?v=20261203-moments-v3']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-private-api-v1")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-private-api-v2")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
