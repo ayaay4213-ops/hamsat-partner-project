@@ -2163,17 +2163,26 @@ async function activitiesScreen() {
 }
 
 async function momentsFeedScreen() {
-  screen.innerHTML = header('اللحظات') + `
+  screen.innerHTML = header('اللحظات', '<button type="button" id="hs-moment-compose-shortcut" class="text-xs text-gold-300"><i data-lucide="plus-circle"></i> لحظة جديدة</button>') + `
     <section class="hs-moments-feed-page">
-      <nav class="hs-moments-switch" aria-label="اللحظات">
-        <button type="button" id="hs-moments-view" class="active"><i data-lucide="images"></i> مشاهدة اللحظات</button>
-        <button type="button" id="hs-moments-create"><i data-lucide="plus-circle"></i> نشر لحظة</button>
+      <nav class="hs-moments-feed-tabs" aria-label="ترتيب اللحظات">
+        <button type="button" data-moment-mode="trending" class="active">رائج</button>
+        <button type="button" data-moment-mode="latest">الأحدث</button>
+        <button type="button" data-moment-mode="following">متابعة</button>
       </nav>
+      <div class="hs-moments-categories" aria-label="تصنيفات الوسوم">
+        <button type="button" data-moment-tag="" class="active">الكل</button>
+        <button type="button" data-moment-tag="#يوميات">يوميات</button>
+        <button type="button" data-moment-tag="#موسيقى">موسيقى</button>
+        <button type="button" data-moment-tag="#ألعاب">ألعاب</button>
+        <button type="button" data-moment-tag="#سفر">سفر</button>
+        <button type="button" data-moment-tag="#أصدقاء">أصدقاء</button>
+      </div>
       <section id="hs-moment-create-panel" class="hs-moment-create-panel hidden">
         <form id="hs-moment-create-form">
           <label class="hs-moment-upload" for="hs-moment-image"><i data-lucide="image-plus"></i><span>اختاري صورة من هاتفك</span><input id="hs-moment-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
           <div id="hs-moment-image-preview" class="hs-moment-image-preview hidden"></div>
-          <textarea name="body" maxlength="1000" placeholder="اكتبي ما تريدين مشاركته..." rows="4"></textarea>
+          <textarea name="body" maxlength="1000" placeholder="اكتبي ما تريدين مشاركته... أضيفي وسماً مثل #يوميات" rows="4"></textarea>
           <label class="hs-moment-location"><i data-lucide="map-pin"></i><input name="location" maxlength="120" placeholder="أضيفي المكان (اختياري)"></label>
           <button type="submit" class="btn-gold w-full"><i data-lucide="send"></i> نشر اللحظة</button>
         </form>
@@ -2181,16 +2190,10 @@ async function momentsFeedScreen() {
       <div class="hs-moments-feed-list" id="hs-moments-feed-list"><div class="hs-moment-empty">جارٍ تحميل اللحظات…</div></div>
     </section>`;
   icons_();
-  const host = $('#hs-moments-feed-list'), createPanel=$('#hs-moment-create-panel'), createForm=$('#hs-moment-create-form');
-  const viewButton=$('#hs-moments-view'),createButton=$('#hs-moments-create');
-  let feedItems = [], selectedImage=null, previewUrl=null;
-  const showView = (view) => {
-    const creating=view==='create';
-    createPanel.classList.toggle('hidden',!creating);
-    host.classList.toggle('hidden',creating);
-    viewButton.classList.toggle('active',!creating);createButton.classList.toggle('active',creating);
-  };
-  viewButton.onclick=()=>showView('feed');createButton.onclick=()=>showView('create');
+  const host=$('#hs-moments-feed-list'),createPanel=$('#hs-moment-create-panel'),createForm=$('#hs-moment-create-form');
+  let feedItems=[],selectedImage=null,previewUrl=null,activeMode='trending',activeTag='';
+  const showCreate=show=>{createPanel.classList.toggle('hidden',!show);host.classList.toggle('hidden',show);};
+  $('#hs-moment-compose-shortcut').onclick=()=>{showCreate(true);createForm.elements.body.focus();};
   createForm.elements.image.onchange=()=>{
     const file=createForm.elements.image.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('اختاري صورة JPG أو PNG أو WEBP','error');createForm.elements.image.value='';return;}
@@ -2207,48 +2210,41 @@ async function momentsFeedScreen() {
       let imageUrl=null;if(selectedImage){const uploaded=await api.uploadMedia(selectedImage,'moments');imageUrl=uploaded.url;}
       await api.createMoment(body,imageUrl,locationText);
       createForm.reset();selectedImage=null;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;$('#hs-moment-image-preview').classList.add('hidden');$('#hs-moment-image-preview').innerHTML='';
-      toast('تم نشر لحظتك للجميع');showView('feed');await refresh();
+      toast('تم نشر لحظتك');showCreate(false);activeMode='latest';await refresh();
     }catch(error){toast(error.message||'تعذر نشر اللحظة','error');}
     finally{button.disabled=false;button.innerHTML='<i data-lucide="send"></i> نشر اللحظة';icons_();}
   };
-  const draw = () => {
-    if (!host) return;
-    host.innerHTML = feedItems.length ? feedItems.map(m => {
+  const draw=()=>{
+    if(!host)return;
+    const visible=activeTag?feedItems.filter(m=>String(m.body||'').toLocaleLowerCase('ar').includes(activeTag.toLocaleLowerCase('ar'))):feedItems;
+    host.innerHTML=visible.length?visible.map(m=>{
       const p=m.profile||{};
       return `<article class="hs-moment-card hs-moment-feed-card" data-moment-card="${esc(m.id)}">
-        <div class="hs-moment-feed-author">${avatar(p,40)}<div><b>${esc(p.displayName||'عضو')}</b><small>@${esc(p.handle||'')}</small></div></div>
+        <div class="hs-moment-feed-author">${avatar(p,42)}<div><b>${esc(p.displayName||'عضو')}</b><small dir="ltr">@${esc(p.handle||'')}</small></div><small class="hs-moment-time">${timeAgo(new Date(m.created_at).getTime())}</small></div>
+        ${m.body?'<p class="hs-moment-caption">'+esc(m.body)+'</p>':''}
         ${m.image_url?'<img src="'+esc(m.image_url)+'" alt="صورة لحظة" loading="lazy">':''}
-        ${m.body?'<p>'+esc(m.body)+'</p>':''}
         ${m.location?'<div class="hs-moment-location-label"><i data-lucide="map-pin"></i>'+esc(m.location)+'</div>':''}
-        <small>${dateAr(new Date(m.created_at).getTime())}</small>
         <div class="hs-moment-social"><button type="button" data-moment-like="${esc(m.id)}" data-liked="${m.likedByMe?'true':'false'}">${m.likedByMe?'♥':'♡'} إعجاب · ${num(m.likesCount)}</button><span>التعليقات · ${num(m.comments.length)}</span></div>
         <div class="hs-moment-comments">${m.comments.map(c=>'<p class="hs-moment-comment-person">'+avatar(c.profile,24)+'<span><b>'+esc(c.profile?.displayName||'عضو')+'</b> '+esc(c.body)+'</span></p>').join('')}</div>
         <form data-moment-comment="${esc(m.id)}" class="hs-moment-comment-form"><input name="body" maxlength="500" placeholder="اكتبي تعليقاً…" required><button type="submit">إرسال</button></form>
       </article>`;
-    }).join('') : '<div class="hs-moment-empty">لا توجد لحظات منشورة بعد.</div>';
-    host.querySelectorAll('[data-moment-like]').forEach(button=>button.onclick=async()=>{
-      button.disabled=true;try{await api.toggleMomentLike(button.dataset.momentLike,button.dataset.liked==='true');await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}
-    });
-    host.querySelectorAll('[data-moment-comment]').forEach(form=>form.onsubmit=async event=>{
-      event.preventDefault();const button=form.querySelector('button');button.disabled=true;
-      try{await api.addMomentComment(form.dataset.momentComment,form.elements.body.value);await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}
-    });
+    }).join(''):'<div class="hs-moment-empty">'+(activeMode==='following'&&!feedItems.length?'تابعي الأعضاء لتشاهدي لحظاتهم هنا.':activeTag?'لا توجد لحظات بهذا الوسم بعد.':'لا توجد لحظات منشورة بعد.')+'</div>';
+    host.querySelectorAll('[data-moment-like]').forEach(button=>button.onclick=async()=>{button.disabled=true;try{await api.toggleMomentLike(button.dataset.momentLike,button.dataset.liked==='true');await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}});
+    host.querySelectorAll('[data-moment-comment]').forEach(form=>form.onsubmit=async event=>{event.preventDefault();const button=form.querySelector('button');button.disabled=true;try{await api.addMomentComment(form.dataset.momentComment,form.elements.body.value);await refresh();}catch(error){toast(error.message,'error');button.disabled=false;}});
     icons_();
   };
-  const refresh = async () => {
+  const refresh=async()=>{
     host.innerHTML='<div class="hs-moment-empty">جارٍ تحديث اللحظات…</div>';
-    try{const result=await api.momentsFeed();feedItems=result.moments||[];draw();}
+    try{const result=await api.momentsFeed(activeMode);feedItems=result.moments||[];draw();}
     catch(error){host.innerHTML='<div class="hs-moment-empty">تعذر تحميل اللحظات: '+esc(error.message)+'</div>';}
   };
+  screen.querySelectorAll('[data-moment-mode]').forEach(button=>button.onclick=async()=>{
+    activeMode=button.dataset.momentMode;screen.querySelectorAll('[data-moment-mode]').forEach(x=>x.classList.toggle('active',x===button));await refresh();
+  });
+  screen.querySelectorAll('[data-moment-tag]').forEach(button=>button.onclick=()=>{
+    activeTag=button.dataset.momentTag;screen.querySelectorAll('[data-moment-tag]').forEach(x=>x.classList.toggle('active',x===button));draw();
+  });
   await refresh();
-}
-
-function dismissHamsatSplash() {
-  const splash = document.getElementById('hamsat-splash');
-  if (!splash || splash.dataset.dismissed) return;
-  splash.dataset.dismissed = '1';
-  splash.classList.add('splash-hide');
-  window.setTimeout(() => splash.remove(), 750);
 }
 
 async function boot() {
