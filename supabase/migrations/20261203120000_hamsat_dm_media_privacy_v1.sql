@@ -164,5 +164,5 @@ grant insert(conversation_id,sender_id,body,message_type,media_path,media_type,m
   on public.dm_messages to authenticated;
 grant update(read_at) on public.dm_messages to authenticated;
 grant select,insert,update on public.dm_privacy_settings to authenticated;
-grant insert on public.dm_message_reports to authenticated;
-grant select,update on public.dm_message_reports to authenticated;
+grant insert,select,update on public.dm_message_reports to authenticated;
+grant usage,select on sequence public.dm_message_reports_id_seq to authenticated;
