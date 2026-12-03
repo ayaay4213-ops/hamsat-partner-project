@@ -2075,12 +2075,12 @@ function meScreen() {
  const p=state.profile||{}, wallet=Number(state.wallet?.balance||0);
  const flag=p.country&&/الجزائر|algeria/i.test(p.country)?'🇩🇿':p.country&&/tunisia/i.test(p.country)?'🇹🇳':p.country&&/morocco/i.test(p.country)?'🇲🇦':p.country&&/egypt/i.test(p.country)?'🇪🇬':'🌍';
  const tiles=[
-  ['medal','ميدالية الشرف','#/honor','medal'],
-  ['castle','العائلة','#/family','family'],
+  ['bag','الحقيبة','#/inventory','bag'],
   ['shop','المتجر','#/shop','shop'],
-  ['home','منزل CP','#/cp','cp'],
-  ['mic','بيانات المضيف','#/host-data','host'],
-  ['gift','مركز المهام','#/tasks','tasks']
+  ['users','دعوة الأصدقاء','#/invite','invite'],
+  ['agency','الوكالة','#/agency','agency'],
+  ['level','المستويات','#/levels','level'],
+  ['tasks','مركز المهام','#/tasks','tasks']
  ];
  const rows=[['coins','سجل المكافآت','#/wallet'],['gift','الأدوات والمقتنيات','#/inventory'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
  screen.innerHTML='<main class="hs-me-v2 hs-me-reference" dir="rtl">'+
@@ -2105,6 +2105,16 @@ function meScreen() {
  $('#me-spin-info').onclick=()=>toast('عجلة الحظ ونظام الماس والسحب لم تُفعّل بعد، ولن نعرض رصيداً أو هدف سحب غير حقيقي.');
  $('#me-logout').onclick=()=>openSheet('<h2 class="font-bold mb-2">تسجيل الخروج</h2><p class="text-sm mb-4">هل تريدين تسجيل الخروج من همسات؟</p><div class="grid grid-cols-2 gap-2"><button data-close class="btn-ghost">إلغاء</button><button id="confirm-me-logout" class="btn-danger">تسجيل الخروج</button></div>',s=>s.querySelector('#confirm-me-logout').onclick=signOut);
  document.querySelectorAll('[data-profile-stat-go]').forEach(x=>x.onclick=()=>location.hash='#/friends');
+}
+function levelsScreen(){
+ const p=state.profile||{};
+ const cards=[
+  ['level','المستوى العام',p.level??'—','التقدم العام للحساب'],
+  ['mic','الكاريزما',p.charismaLevel??'—','نشاطك وتفاعلك في همسات'],
+  ['diamond','الثروة',p.wealthLevel??'—','مستوى الثروة المعتمد من الخادم'],
+  ['vip','VIP',p.vipLevel>0?'VIP '+p.vipLevel:'غير مشترك','عضوية VIP الحالية']
+ ];
+ mePage('المستويات','<section class="hs-levels-page" dir="rtl"><div class="hs-levels-intro"><small>HAMSAT LEVEL CENTER</small><h2>مستوياتك وإنجازاتك</h2><p>تعرض هذه الصفحة المستويات المسجلة فعلياً في حسابك.</p></div><div class="hs-levels-grid">'+cards.map(x=>'<article class="hs-level-card"><span><svg class="hs-me-asset-icon"><use href="assets/me-icons.svg#'+x[0]+'"></use></svg></span><small>'+x[1]+'</small><b>'+x[2]+'</b><p>'+x[3]+'</p></article>').join('')+'</div><a href="#/charisma" class="hs-levels-ranking">عرض ترتيب الكاريزما <i data-lucide="chevron-left"></i></a></section>');
 }
 async function dailyCheckinSheet(){
  let wallet=state.wallet;
@@ -2608,6 +2618,7 @@ async function directMessageScreen(conversationId) {
     else if (route === 'me') meScreen();
     else if (route === 'cp') await cpHouseScreen();
     else if (route === 'honor') honorScreen();
+    else if (route === 'levels') levelsScreen();
     else if (route === 'family') familyScreen();
     else if (route === 'tasks') tasksScreen();
     else if (route === 'host-data') await hostDataScreen();
