@@ -6626,3 +6626,51 @@ body:has(.room-sheet) #tabbar{display:none!important}
  .room-sheet #room-seats>.hs-room-seat .hs-seat-ring{flex-basis:62px!important;width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important}
  .room-sheet #room-seats>.hs-room-seat .hs-seat-ring>.avatar,.room-sheet #room-seats>.hs-room-seat .hs-seat-ring>.avatar-photo{width:53px!important;height:53px!important;min-width:53px!important;min-height:53px!important}
 }
+
+
+/* HAMSAT WARM BRONZE / CHAMPAGNE THEME — shared surface layer */
+:root{
+  --gold:#FFD54F;
+  --ink:#1C140D;
+  --surface:#2B2016;
+  --glass-border:rgba(255,213,79,.22);
+  --text-muted:#A68A6D;
+}
+html,body{background:#1C140D!important;color:#F7EFE2}
+body{
+  background-image:
+    radial-gradient(ellipse at 12% 0%,rgba(255,213,79,.075),transparent 38%),
+    radial-gradient(ellipse at 92% 36%,rgba(151,103,48,.08),transparent 35%),
+    linear-gradient(145deg,#1C140D 0%,#17110C 58%,#1C140D 100%)!important;
+}
+.app-shell{background:linear-gradient(160deg,#2B2016 0%,#1C140D 100%)!important}
+.bg-ink-950{background-color:#1C140D!important}
+.bg-ink-900{background-color:#2B2016!important}
+.bg-ink-800{background-color:#34271B!important}
+.bg-ink-700{background-color:#403020!important}
+.text-gold-300,.text-gold-400{color:#FFD978!important}
+.border-ink-600,.border-ink-700{border-color:rgba(255,213,79,.17)!important}
+.tab{color:#A68A6D!important}
+.tab.active{color:#FFD54F!important}
+.btn-gold{background:linear-gradient(135deg,#FFD978,#FFB300)!important;color:#24180D!important}
+.btn-ghost{border-color:rgba(255,213,79,.24)!important;color:#F4E6CB!important;background:rgba(43,32,22,.55)!important}
+.btn-ghost:hover{background:rgba(83,59,35,.72)!important}
+.card{background:#2B2016!important;border-color:rgba(255,213,79,.16)!important}
+.field{background:#1C140D!important;border-color:rgba(255,213,79,.22)!important;color:#FFF7E8!important}
+.field::placeholder{color:#A68A6D!important}
+.label{color:#D4B98E!important}
+.chip{border-color:rgba(255,213,79,.2)!important;color:#D9C5A5!important;background:rgba(43,32,22,.7)!important}
+.chip.active{background:#FFD54F!important;border-color:#FFD54F!important;color:#24180D!important}
+.sheet{background:#2B2016!important;border-color:rgba(255,213,79,.2)!important}
+.toast{background:#34271B!important;border-color:rgba(255,213,79,.25)!important;color:#FFF7E8!important}
+.side-drawer{background:#21180F!important;border-color:rgba(255,213,79,.18)!important}
+.hs-room-stage{background:linear-gradient(180deg,rgba(28,20,13,.18),rgba(28,20,13,.34))!important}
+.room-sheet .hs-room-stage{background:linear-gradient(180deg,rgba(43,32,22,.22),rgba(28,20,13,.14))!important}
+.room-sheet .hs-room-seat{background:linear-gradient(160deg,rgba(68,48,29,.48),rgba(28,20,13,.3))!important;border-color:rgba(255,213,79,.18)!important}
+.room-sheet #room-seats>.hs-room-seat .hs-seat-ring{background:linear-gradient(145deg,rgba(255,213,79,.16),rgba(86,61,35,.34))!important}
+.room-sheet .hs-room-gallery-action{background:linear-gradient(110deg,rgba(91,65,37,.72),rgba(43,32,22,.96))!important}
+.room-sheet .hs-room-background-icon{background:linear-gradient(145deg,rgba(255,213,79,.24),rgba(91,65,37,.35))!important}
+.hs-inbox-page,.hs-dm-page{color:#F7EFE2}
+.hs-inbox-row,.hs-dm-person,.hs-dm-bubble{background:#2B2016!important;border-color:rgba(255,213,79,.16)!important}
+.hs-inbox-preview,.hs-dm-person small{color:#A68A6D!important}
+.hs-dm-compose input{background:#1C140D!important;color:#FFF7E8!important;border-color:rgba(255,213,79,.22)!important}
