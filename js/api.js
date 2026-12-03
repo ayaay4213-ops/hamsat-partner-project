@@ -27,7 +27,7 @@ function mapProfile(p) {
   if (!p) return null;
   return {
     uuid: p.id, publicId: p.public_id == null ? '' : 'HAMSAT-' + String(p.public_id).padStart(6, '0'), handle: safePublicHandle(p.handle,p.public_id), displayName: p.display_name || 'عضو جديد',
-    bio: p.bio || '', country: p.country || '', age: p.age == null ? null : Number(p.age), gender: p.gender || '', role: p.role || 'user', vipLevel: Number(p.vip_level || 0), wealthLevel: Number(p.wealth_level || 1), charismaLevel: Number(p.charisma_level || 1), color: p.color || '#7c3aed',
+    bio: p.bio || '', country: p.country || '', age: p.age == null ? null : Number(p.age), gender: p.gender || '', role: p.role || 'user', vipLevel: Number(p.vip_level || 0), wealthLevel: Number(p.wealth_level || 1), charismaLevel: Number(p.charisma_level || 1), color: p.color || '#B8894A',
     avatarUrl: p.avatar_url || null, coverUrl: p.cover_url || null, backgroundUrl: p.background_url || null, equippedFrameId: p.equipped_frame_id || null, equippedEmojiPackId: p.equipped_emoji_pack_id || null, equippedEntranceId: p.equipped_entrance_id || null, equippedBubbleId: p.equipped_bubble_id || null, equippedSpecialId: p.equipped_special_id || null, equippedProfileFrameId: p.equipped_profile_frame_id || null, equippedSoundFrameId: p.equipped_sound_frame_id || null, equippedVoiceWaveId: p.equipped_voice_wave_id || null, createdAt: p.created_at ? new Date(p.created_at).getTime() : Date.now()
   };
 }
@@ -154,7 +154,7 @@ export const api = {
     const payload = {
       id: user.id, handle: requestedHandle,
       display_name: String(p.displayName || '').trim(), bio: String(p.bio || ''),
-      country: String(p.country || ''), age: p.age ? Number(p.age) : null, gender: p.gender || null, color: String(p.color || '#7c3aed'),
+      country: String(p.country || ''), age: p.age ? Number(p.age) : null, gender: p.gender || null, color: String(p.color || '#B8894A'),
       avatar_url: p.avatarUrl || null, cover_url: p.coverUrl || null, background_url: p.backgroundUrl || null
     };
     const { data, error } = await client().from('profiles').upsert(payload, { onConflict: 'id' }).select(PROFILE_COLUMNS).single();
@@ -360,7 +360,7 @@ export const api = {
       return { id: r.id, publicId: 'ROOM-' + String(r.public_id).padStart(6,'0'), seatLimit: r.seat_limit || 10, seatLayout: r.seat_layout || 'grid', ownerUuid: r.owner_id, title: r.title, topic: r.topic,
         description: r.description, coverUrl: r.cover_url || null, backgroundItemId: r.background_item_id || null, roomEmoji: r.room_emoji || '🎙️', createdAt: new Date(r.created_at).getTime(),
         ownerName: p.displayName || 'عضو', ownerHandle: p.handle || '',
-        ownerColor: p.color || '#7c3aed' };
+        ownerColor: p.color || '#B8894A' };
     }) };
   },
   createRoom: async (r) => {
@@ -514,7 +514,7 @@ export const api = {
       avatarUrl: byId[x.user_id]?.avatarUrl || null,
       equippedProfileFrameId: byId[x.user_id]?.equippedProfileFrameId || null,
       equippedProfileFrameUrl: byId[x.user_id]?.equippedProfileFrameUrl || null,
-      color: byId[x.user_id]?.color || '#7c3aed',
+      color: byId[x.user_id]?.color || '#B8894A',
       createdAt: new Date(x.created_at).getTime() })) };
   },
   sendRoomMessage: async (roomId, body) => {
