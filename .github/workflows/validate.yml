@@ -6,9 +6,13 @@ on:
       - 'build/**'
       - 'feature/**'
       - 'work/**'
+      - 'hamsat-official'
+      - 'hamsat-approved-baseline-2026-11-25'
   pull_request:
     branches:
       - main
+      - hamsat-official
+      - hamsat-approved-baseline-2026-11-25'
   workflow_dispatch:
 
 permissions:
