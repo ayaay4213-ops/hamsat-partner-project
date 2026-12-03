@@ -444,6 +444,7 @@ body{background:linear-gradient(135deg,#f7f9fc 0%,#f1f4f8 100%)!important}
 <section id="reports" class="panel space-y-4 hidden">
 <div><h2 class="text-xl font-bold">بلاغات المستخدمين والغرف</h2><p class="muted text-sm">راجعي البلاغات وغيّري حالتها بعد اتخاذ الإجراء المناسب.</p></div>
 <div id="report-list" class="space-y-2"></div>
+<div class="border-t border-white/10 pt-4 space-y-3"><h3 class="font-bold">بلاغات اللحظات</h3><div id="moment-moderation-settings" class="item"><p class="muted">جارٍ تحميل إعدادات إخفاء المحتوى...</p></div><div id="moment-report-list" class="space-y-2"><p class="muted">جارٍ تحميل بلاغات اللحظات...</p></div></div>
 </section>
 <section id="feedback" class="panel space-y-4 hidden">
 <div><h2 class="text-xl font-bold">ملاحظات الأعضاء</h2><p class="muted text-sm">اقتراحات الأعضاء والمشكلات التقنية والشكاوى الواردة إلى فريق همسات.</p></div>
@@ -460,4 +461,4 @@ window.addEventListener('unhandledrejection',function(e){
  if(n)n.textContent='تعذر إكمال تحميل لوحة الإدارة: '+(e.reason?.message||String(e.reason||'خطأ غير معروف'));
 });
 </script>
-<script type="module" src="js/admin.js?v=20261203-admin-audit-v1" onerror="document.getElementById('notice').textContent='تعذر تحميل ملفات لوحة الإدارة. تحققي من اتصال الإنترنت ثم أعيدي فتح الرابط.'"></script></body></html>
+<script type="module" src="js/admin.js?v=20261203-moments-moderation-v2" onerror="document.getElementById('notice').textContent='تعذر تحميل ملفات لوحة الإدارة. تحققي من اتصال الإنترنت ثم أعيدي فتح الرابط.'"></script></body></html>
