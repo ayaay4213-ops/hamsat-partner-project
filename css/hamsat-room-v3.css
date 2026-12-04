@@ -128,3 +128,32 @@
 #sheet-root .room-sheet #room-gift-panel #room-gift-submit *{color:#211709!important}
 #sheet-root .room-sheet #room-gift-panel #room-gift-submit:disabled,
 #sheet-root .room-sheet #room-gift-panel #room-gift-submit:disabled *{color:#eadcc2!important}
+
+
+/* Focused correction: keep gift submit reachable and place mic beside gifts */
+#sheet-root .room-sheet #room-gift-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  max-height:82dvh!important;
+  overflow:hidden!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-picker-head{flex:0 0 auto!important}
+#sheet-root .room-sheet #room-gift-form{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:calc(82dvh - 54px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit{
+  position:sticky!important;
+  bottom:0!important;
+  flex:0 0 auto!important;
+  margin-top:8px!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #voice-mute{grid-column:3!important;grid-row:2!important}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift{grid-column:2!important;grid-row:2!important}
+#sheet-root .room-sheet .hs-room-tools-row #voice-start{grid-column:3!important;grid-row:2!important}
