@@ -752,6 +752,9 @@ async function openRoom(r) {
             <label class="hs-room-setting-field"><span><i data-lucide="mic-2"></i> العدد</span><select id="room-seat-limit" class="field">
               ${[9,10,15,...([9,10,15].includes(Number(r.seatLimit))?[]:[Number(r.seatLimit)])].map(n=>'<option value="'+n+'" '+(Number(r.seatLimit)===n?'selected':'')+'>'+(n===1?'مقعد واحد':n===2?'مقعدان':n+' مقاعد')+'</option>').join('')}
             </select></label>
+            <div class="hs-seat-layout-picker" role="group" aria-label="اختيار عدد المقاعد">
+              ${[9,10,15].map(n=>'<button type="button" data-room-seat-choice="'+n+'" class="hs-seat-layout-option '+(Number(r.seatLimit)===n?'active':'')+'"><span class="hs-seat-layout-preview" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i class="'+(i===0?'host-dot':'')+'"></i>').join('')+'</span><b>'+n+' مقاعد</b><small>المضيف ضمن العدد</small></button>').join('')}
+            </div>
             <label class="hs-room-setting-field"><span><i data-lucide="layout-grid"></i> الترتيب</span><select id="room-seat-layout" class="field">
               <option value="grid" ${roomSeatLayout==='grid'?'selected':''}>شبكة متساوية</option>
               <option value="one-top" ${roomSeatLayout==='one-top'?'selected':''}>مقعد واحد بالأعلى</option>
@@ -876,6 +879,8 @@ async function openRoom(r) {
         if(action==='share')sheet.querySelector('#room-share')?.click();
       });
       const loadRoomSettings=async()=>{
+        const seatLimitSelect=sheet.querySelector('#room-seat-limit');
+        sheet.querySelectorAll('[data-room-seat-choice]').forEach(card=>{card.onclick=()=>{seatLimitSelect.value=card.dataset.roomSeatChoice;sheet.querySelectorAll('[data-room-seat-choice]').forEach(option=>option.classList.toggle('active',option===card));};});
         const opening=true;
         if(opening){
           const catalog=sheet.querySelector('#room-background-catalog');
