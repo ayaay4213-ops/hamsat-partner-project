@@ -25,3 +25,22 @@
  #screen .hs-me-reference .hs-me-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
  #screen .hs-me-reference .hs-me-3d-icon{width:45px!important;height:45px!important}
 }
+
+
+/* Me page — remove stark white, keep a warm bronze / champagne finish */
+#screen .hs-me-reference{background:radial-gradient(ellipse at 50% 0%,#332615 0%,#18130c 50%,#100d08 100%)!important;color:#eadcc2!important}
+#screen .hs-me-reference h1,#screen .hs-me-reference h2,#screen .hs-me-reference h3,
+#screen .hs-me-reference b,#screen .hs-me-reference strong,#screen .hs-me-reference .hs-me-name{color:#ead8b5!important}
+#screen .hs-me-reference p,#screen .hs-me-reference small,#screen .hs-me-reference span{color:#c8b695}
+#screen .hs-me-reference .hs-me-hero,
+#screen .hs-me-reference .hs-me-quick-card,
+#screen .hs-me-reference .hs-me-settings-card,
+#screen .hs-me-reference .hs-me-saved-moments-link,
+#screen .hs-me-reference .hs-me-currency-card{background:linear-gradient(145deg,#2b2115,#17120c)!important;border-color:#6e5630!important;color:#eadcc2!important}
+#screen .hs-me-reference .hs-me-service b,
+#screen .hs-me-reference .hs-me-settings-card a b{color:#e8d4a8!important}
+#screen .hs-me-reference .hs-me-3d-icon{filter:drop-shadow(0 5px 8px #0009)}
+#screen .hs-me-reference .hs-me-checkin,
+#screen .hs-me-reference .hs-me-edit-profile-action{background:linear-gradient(120deg,#f3b73f,#c88a1e)!important;color:#211709!important;border-color:#6e5630!important}
+#screen .hs-me-reference .hs-me-checkin *,
+#screen .hs-me-reference .hs-me-edit-profile-action *{color:#211709!important}
