@@ -488,7 +488,7 @@ export const api = {
     const user = await currentUser();
     const seatLimit = Number(settings.seatLimit ?? 10);
     const seatLayout = String(settings.seatLayout || 'grid');
-    if (![9,10,12,15].includes(seatLimit)) throw new Error('اختاري 9 أو 10 أو 15 مقعداً إجمالاً. يمكن الاحتفاظ بتخطيط 12 الحالي للغرف القديمة.');
+    if (!Number.isInteger(seatLimit) || seatLimit < 1 || seatLimit > 15) throw new Error('عدد المقاعد يجب أن يكون بين 1 و15 للحفاظ على توافق الغرف القديمة.');
     if (!['grid','one-top','two-top','row'].includes(seatLayout)) throw new Error('اختيار توزيع المقاعد غير صالح');
     const payload = {
       title: String(settings.title || '').trim().slice(0, 50),
