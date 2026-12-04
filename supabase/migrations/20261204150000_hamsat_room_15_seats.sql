@@ -1,7 +1,7 @@
 -- HAMSAT: support 9 / 10 / 15 total microphone seats. Seat 1 is included.
 -- Keep 12 valid temporarily for existing rooms already using that layout.
 alter table public.rooms drop constraint if exists rooms_reference_layout_fixed_check, drop constraint if exists rooms_seat_limit_check;
-alter table public.rooms add constraint rooms_seat_limit_check check (seat_limit in (9,10,12,15));
+alter table public.rooms add constraint rooms_seat_limit_check check (seat_limit between 1 and 15);
 alter table public.rooms alter column seat_limit set default 10;
 alter table public.room_seats drop constraint if exists room_seats_reference_range_check, drop constraint if exists room_seats_seat_no_check;
 alter table public.room_seats add constraint room_seats_seat_no_check check (seat_no between 1 and 15);
