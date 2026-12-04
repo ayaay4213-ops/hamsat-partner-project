@@ -114,3 +114,17 @@
  #sheet-root .room-sheet .hs-room-tools-row>button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
  #sheet-root .room-sheet .hs-room-tools-row #room-send-gift{width:46px!important;height:46px!important}
 }
+
+/* Final warm-text pass: no stark white typography inside the room */
+#sheet-root .room-sheet .hs-room-premium *{color:#eadcc2!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-title h2,
+#sheet-root .room-sheet .hs-room-premium .hs-v2-section-head h3,
+#sheet-root .room-sheet .hs-room-premium .hs-room-settings-header h3{color:#f0d39a!important}
+#sheet-root .room-sheet .hs-room-premium button svg,
+#sheet-root .room-sheet .hs-room-premium button i{color:#dfbd75!important}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift,
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift *{color:#211709!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit,
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit *{color:#211709!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit:disabled,
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit:disabled *{color:#eadcc2!important}
