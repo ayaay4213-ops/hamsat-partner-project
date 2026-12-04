@@ -55,3 +55,62 @@
 .sheet.room-sheet .hs-room-chat .hs-room-message p{color:#eee4d1!important}
 .sheet.room-sheet .hs-room-chat .hs-room-activity-icon{filter:drop-shadow(0 2px 5px #0008)}
 .sheet.room-sheet .hs-room-people-live i{background:#f3b73f!important;box-shadow:0 0 7px #f3b73f!important}
+
+
+/* FINAL ROOM REPAIR — bronze / dark only, clear controls and gift selection */
+#sheet-root .room-sheet .hs-room-premium,
+#sheet-root .room-sheet .hs-room-premium *{color-scheme:dark}
+#sheet-root .room-sheet .hs-room-premium{color:#eadcc2!important;background:radial-gradient(ellipse at 50% 0%,#332615 0%,#18130c 48%,#100d08 100%)!important}
+#sheet-root .room-sheet .hs-room-premium h1,
+#sheet-root .room-sheet .hs-room-premium h2,
+#sheet-root .room-sheet .hs-room-premium h3,
+#sheet-root .room-sheet .hs-room-premium h4,
+#sheet-root .room-sheet .hs-room-premium p,
+#sheet-root .room-sheet .hs-room-premium span,
+#sheet-root .room-sheet .hs-room-premium small,
+#sheet-root .room-sheet .hs-room-premium label{color:#e8dcc6}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-title h2,
+#sheet-root .room-sheet .hs-room-premium .hs-v2-section-head h3{color:#f2d79b!important}
+#sheet-root .room-sheet .hs-room-premium .hs-v2-control-dock,
+#sheet-root .room-sheet .hs-room-premium .hs-room-clean-dock{background:rgba(27,21,14,.97)!important;border-color:#6e5630!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:38px 48px!important;gap:7px!important;align-items:center!important;justify-items:center!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row>button{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:14px!important;background:linear-gradient(145deg,#332615,#1c160e)!important;border:1px solid #6e5630!important;color:#e8c77f!important;box-shadow:0 5px 12px #0007,inset 0 1px #f3d28a20!important}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row>button svg{width:21px!important;height:21px!important;color:#e8c77f!important}
+#sheet-root .room-sheet .hs-room-tools-row #voice-mute{grid-column:2;grid-row:1}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift{grid-column:2;grid-row:2;width:48px!important;height:48px!important;border-radius:50%!important;background:linear-gradient(145deg,#f3b73f,#c88a1e)!important;color:#211709!important;box-shadow:0 0 0 4px #6e563044,0 8px 18px #0009!important}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift svg{color:#211709!important;width:23px!important;height:23px!important}
+#sheet-root .room-sheet .hs-room-tools-row #room-game-center-toggle{grid-column:1;grid-row:1}
+#sheet-root .room-sheet .hs-room-tools-row #room-audio-mute{grid-column:3;grid-row:1}
+#sheet-root .room-sheet .hs-room-tools-row #room-settings-toggle{grid-column:4;grid-row:1}
+#sheet-root .room-sheet .hs-room-tools-row #room-minimize{grid-column:1;grid-row:2}
+#sheet-root .room-sheet .hs-room-tools-row #voice-start{grid-column:3;grid-row:2}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift .hs-room-gift-launch-label{display:none!important}
+#sheet-root .room-sheet #room-gift-panel{background:linear-gradient(160deg,#2b2115,#17120c 72%,#100d08)!important;border:1px solid #6e5630!important;color:#eadcc2!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit,
+#sheet-root .room-sheet #room-gift-panel #room-gift-form>#room-gift-submit,
+#sheet-root .room-sheet #room-gift-panel .hs-gift-submit{display:flex!important;position:sticky!important;bottom:0!important;width:100%!important;height:auto!important;min-height:48px!important;padding:11px 16px!important;grid-template-columns:none!important;border:1px solid #f3b73f!important;border-radius:14px!important;background:linear-gradient(120deg,#f3b73f,#c88a1e)!important;color:#211709!important;box-shadow:0 -6px 20px #0008!important;z-index:10!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit span{display:inline!important;color:#211709!important;font-size:14px!important;font-weight:900!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit svg{display:block!important;width:20px!important;height:20px!important;color:#211709!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit:disabled{opacity:.62!important;filter:none!important;background:linear-gradient(120deg,#9b793d,#71501f)!important;color:#f1dfb8!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice{background:linear-gradient(145deg,#2c2114,#1a140d)!important;border:1px solid #6e5630!important;color:#eadcc2!important;min-height:104px!important;border-radius:13px!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice b,
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice small{color:#e8dcc6!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice.selected{border:2px solid #f3b73f!important;background:linear-gradient(145deg,#57401d,#2a1d0e)!important;box-shadow:0 0 0 2px #f3b73f44,0 0 18px #f3b73f33!important;transform:translateY(-2px)!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice.selected em{display:block!important;color:#f8d889!important;font-style:normal!important;font-weight:900!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient{border:1px solid #6e5630!important;background:#251d13!important;color:#eadcc2!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient.selected{border:2px solid #f3b73f!important;box-shadow:0 0 0 3px #f3b73f33!important;background:#49351b!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-selection{color:#f0d89f!important;background:#251d13!important;border:1px solid #6e5630!important;border-radius:10px!important;padding:9px!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-categories button{background:#251d13!important;border:1px solid #6e5630!important;color:#cbb894!important}
+#sheet-root .room-sheet #room-gift-panel #room-gift-categories button.active{background:linear-gradient(120deg,#f3b73f,#c88a1e)!important;color:#211709!important;border-color:#f3b73f!important}
+#sheet-root .room-sheet #room-gift-panel input,
+#sheet-root .room-sheet #room-gift-panel select{background:#1b150e!important;border:1px solid #6e5630!important;color:#eadcc2!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-footer{background:#251d13!important;border-color:#6e5630!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-footer *{color:#e8c77f!important}
+#sheet-root .room-sheet .hs-room-chat-tabs button,
+#sheet-root .room-sheet .hs-room-chat button{color:#e8dcc6!important}
+#sheet-root .room-sheet .hs-room-chat-tabs button.active{color:#f3c96e!important;border-color:#c88a1e!important}
+@media(max-width:380px){
+ #sheet-root .room-sheet .hs-room-tools-row{gap:5px!important}
+ #sheet-root .room-sheet .hs-room-tools-row>button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+ #sheet-root .room-sheet .hs-room-tools-row #room-send-gift{width:46px!important;height:46px!important}
+}
