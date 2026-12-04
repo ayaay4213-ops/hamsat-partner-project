@@ -286,3 +286,25 @@
     min-height:46px!important;height:46px!important;flex-basis:46px!important;
   }
 }
+
+
+/* Illustrated fallback art for catalog gifts without a custom image URL */
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-art{
+  display:grid!important;place-items:center!important;min-width:0!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-fallback-art{
+  display:block!important;width:58px!important;height:58px!important;max-width:100%!important;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-art img{
+  display:block!important;width:64px!important;height:64px!important;object-fit:contain!important;
+  max-width:100%!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:5px!important;min-width:0!important;overflow:hidden!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice em{
+  display:block!important;font-style:normal!important;font-size:9px!important;
+  color:#f3d58f!important;
+}
