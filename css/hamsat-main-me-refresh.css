@@ -58,3 +58,47 @@
 #screen .hs-me-reference .hs-me-settings-card,
 #screen .hs-me-reference .hs-me-saved-moments-link,
 #screen .hs-me-reference .hs-me-currency-card{border-color:#6e5630!important}
+
+
+/* Premium membership shortcuts for the Me page */
+#screen .hs-me-reference .hs-me-vip-strip{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  margin:12px 13px!important;
+  direction:rtl!important;
+}
+#screen .hs-me-reference .hs-me-vip-tile{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  min-height:82px!important;
+  padding:10px 9px!important;
+  border:1px solid rgba(227,190,110,.52)!important;
+  border-radius:16px!important;
+  text-decoration:none!important;
+  box-shadow:0 8px 20px #0007,inset 0 1px #ffffff20!important;
+}
+#screen .hs-me-reference .hs-me-vip-gold{background:linear-gradient(135deg,#6e1d20,#2c0e10 75%)!important}
+#screen .hs-me-reference .hs-me-vip-green{background:linear-gradient(135deg,#176044,#0c2d22 75%)!important}
+#screen .hs-me-reference .hs-me-vip-art{
+  display:grid!important;place-items:center!important;flex:0 0 42px!important;
+  width:42px!important;height:42px!important;border-radius:12px!important;
+  background:#090b09aa!important;border:1px solid #e8c87877!important;
+}
+#screen .hs-me-reference .hs-me-vip-art .hs-me-asset-icon{width:37px!important;height:37px!important}
+#screen .hs-me-reference .hs-me-vip-tile>span:nth-child(2){
+  display:flex!important;flex:1!important;flex-direction:column!important;gap:3px!important;min-width:0!important;
+}
+#screen .hs-me-reference .hs-me-vip-tile small{font-size:7px!important;letter-spacing:.4px!important;color:#e6c987!important;font-weight:900!important}
+#screen .hs-me-reference .hs-me-vip-tile b{font-size:14px!important;line-height:1.2!important;color:#fff0c9!important}
+#screen .hs-me-reference .hs-me-vip-tile em{font-size:8px!important;line-height:1.25!important;font-style:normal!important;color:#e1cfaa!important}
+#screen .hs-me-reference .hs-me-vip-tile>i{flex:0 0 auto!important;width:14px!important;height:14px!important;color:#f3d58f!important}
+@media(max-width:360px){
+ #screen .hs-me-reference .hs-me-vip-strip{gap:7px!important;margin-inline:9px!important}
+ #screen .hs-me-reference .hs-me-vip-tile{gap:5px!important;padding:8px 6px!important;min-height:76px!important}
+ #screen .hs-me-reference .hs-me-vip-art{width:34px!important;height:34px!important;flex-basis:34px!important}
+ #screen .hs-me-reference .hs-me-vip-art .hs-me-asset-icon{width:30px!important;height:30px!important}
+ #screen .hs-me-reference .hs-me-vip-tile b{font-size:12px!important}
+}
