@@ -157,3 +157,43 @@
 #sheet-root .room-sheet .hs-room-tools-row #voice-mute{grid-column:3!important;grid-row:2!important}
 #sheet-root .room-sheet .hs-room-tools-row #room-send-gift{grid-column:2!important;grid-row:2!important}
 #sheet-root .room-sheet .hs-room-tools-row #voice-start{grid-column:4!important;grid-row:2!important}
+
+
+/* Gift mode + requested single-row control order */
+#sheet-root .room-sheet .hs-room-premium:has(#room-gift-panel:not(.hidden)) #room-chat-form{
+  display:none!important;
+}
+#sheet-root .room-sheet .hs-room-premium .hs-room-tools-row{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-template-rows:48px!important;
+  gap:6px!important;
+  align-items:center!important;
+  justify-items:center!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-send-gift{
+  grid-column:1!important;grid-row:1!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #voice-start{
+  grid-column:2!important;grid-row:1!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #voice-mute{
+  grid-column:3!important;grid-row:1!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-game-center-toggle{
+  grid-column:4!important;grid-row:1!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-audio-mute{
+  grid-column:5!important;grid-row:1!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-minimize{
+  grid-column:6!important;grid-row:1!important;
+}
+#sheet-root .room-sheet .hs-room-tools-row #room-settings-toggle{
+  grid-column:7!important;grid-row:1!important;
+}
+@media(max-width:380px){
+  #sheet-root .room-sheet .hs-room-tools-row{gap:3px!important}
+  #sheet-root .room-sheet .hs-room-tools-row>button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+  #sheet-root .room-sheet .hs-room-tools-row #room-send-gift{width:42px!important;height:42px!important}
+}
