@@ -308,3 +308,53 @@
   display:block!important;font-style:normal!important;font-size:9px!important;
   color:#f3d58f!important;
 }
+
+
+/* Room emoji picker — compact, touch-friendly premium reaction grid */
+#sheet-root .room-sheet #room-emoji-panel{
+  max-width:min(94vw,440px)!important;
+  max-height:min(70dvh,560px)!important;
+  overflow:hidden!important;
+  border:1px solid rgba(221,185,111,.45)!important;
+  border-radius:20px!important;
+  background:linear-gradient(155deg,#211a10,#0d0d0b 78%)!important;
+  box-shadow:0 18px 48px #000b!important;
+}
+#sheet-root .room-sheet #room-emoji-grid{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:7px!important;
+  max-height:min(48dvh,360px)!important;
+  overflow-y:auto!important;
+  padding:10px!important;
+}
+#sheet-root .room-sheet #room-emoji-grid button{
+  display:grid!important;place-items:center!important;
+  min-width:0!important;min-height:52px!important;
+  border:1px solid rgba(220,187,120,.18)!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,#332719,#17120d)!important;
+  font-size:27px!important;line-height:1!important;
+  box-shadow:inset 0 1px #ffffff12,0 4px 10px #0006!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#sheet-root .room-sheet #room-emoji-grid button:active{
+  transform:scale(.94)!important;
+  border-color:#e9c77e!important;
+  background:linear-gradient(145deg,#5a4220,#24190e)!important;
+}
+#sheet-root .room-sheet #room-emoji-pagination{
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  gap:8px!important;padding:8px!important;
+}
+#sheet-root .room-sheet #room-emoji-pagination button{
+  width:8px!important;height:8px!important;border-radius:50%!important;
+  background:#75664b!important;border:0!important;padding:0!important;
+}
+#sheet-root .room-sheet #room-emoji-pagination button.active{
+  width:22px!important;border-radius:8px!important;background:#e6bd68!important;
+}
+@media(max-width:360px){
+ #sheet-root .room-sheet #room-emoji-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:8px!important}
+ #sheet-root .room-sheet #room-emoji-grid button{min-height:46px!important;font-size:24px!important}
+}
