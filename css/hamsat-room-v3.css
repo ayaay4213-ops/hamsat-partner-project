@@ -40,3 +40,18 @@
 .sheet.room-sheet .hs-seat-layout-preview i.host-dot{background:#f3b73f!important;box-shadow:0 0 5px #f3b73f!important}
 .sheet.room-sheet .hs-seat-layout-option b{font-size:12px!important;color:#f5d58d!important}
 .sheet.room-sheet .hs-seat-layout-option small{font-size:9px!important;color:#a8987e!important;text-align:center!important}
+
+/* Arabic labels and room feed hierarchy */
+.sheet.room-sheet .hs-room-chat-tabs button{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:11px!important}
+.sheet.room-sheet .hs-room-chat-tabs [data-chat-filter="all"]::after{content:"الكل"}
+.sheet.room-sheet .hs-room-chat-tabs [data-chat-filter="chat"]::after{content:"الدردشة"}
+.sheet.room-sheet .hs-room-chat-tabs [data-chat-filter="gifts"]::after{content:"الهدايا"}
+.sheet.room-sheet .hs-room-chat-tabs [data-chat-filter="games"]::after{content:"اللعبة"}
+.sheet.room-sheet .hs-room-chat-tabs button.active{font-weight:800!important}
+.sheet.room-sheet .hs-room-chat .hs-room-activity{border:1px solid rgba(110,86,48,.32)!important;background:rgba(37,29,19,.68)!important;border-radius:12px!important;color:#eee4d1!important}
+.sheet.room-sheet .hs-room-chat .hs-room-activity small{color:#f3d58f!important}
+.sheet.room-sheet .hs-room-chat .hs-room-message{color:#fff!important}
+.sheet.room-sheet .hs-room-chat .hs-room-message small{color:#a8987e!important}
+.sheet.room-sheet .hs-room-chat .hs-room-message p{color:#eee4d1!important}
+.sheet.room-sheet .hs-room-chat .hs-room-activity-icon{filter:drop-shadow(0 2px 5px #0008)}
+.sheet.room-sheet .hs-room-people-live i{background:#f3b73f!important;box-shadow:0 0 7px #f3b73f!important}
