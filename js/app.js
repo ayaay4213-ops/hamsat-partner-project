@@ -1424,7 +1424,7 @@ async function openRoom(r) {
           const selfRecipient=selfId?{...state.profile,userId:selfId,displayName:'أنا'}:null;
           const recipients=[...seatedRecipients,...(selfRecipient?[selfRecipient]:[])];
           const options=recipients.map(m=>'<option value="'+esc(m.userId)+'">'+(String(m.userId)===selfId?'أنا · إرسال الهدية لنفسي':esc(m.displayName)+(seatedIds.has(m.userId)?' · مقعد '+num(seatNumbers[m.userId]||''):'') )+'</option>');
-          if(seatedRecipients.length)options.push('<option value="__all__" data-count="'+seatedRecipients.length+'">All · كل المايكات ('+num(seatedRecipients.length)+')</option>');
+          if(seatedRecipients.length)options.push('<option value="__all__" data-count="'+seatedRecipients.length+'">الكل · جميع المايكات ('+num(seatedRecipients.length)+')</option>');
           giftForm.elements.recipient.innerHTML=options.join('')||'<option value="" selected disabled>لا يوجد أعضاء في الغرفة</option>';
           giftForm.elements.recipient.value=selfId||recipients[0]?.userId||'';
           const selfButton=selfRecipient?'<button type="button" class="hs-gift-recipient hs-gift-recipient-self" data-gift-recipient="'+esc(selfId)+'" title="إرسال الهدية لنفسي" aria-label="إرسال الهدية لنفسي">'+avatar(selfRecipient,42)+'<span>أنا</span></button>':'';
@@ -1438,6 +1438,11 @@ async function openRoom(r) {
           if(!recipients.length)toast('لا يوجد أعضاء في الغرفة حالياً');
         };
         renderRoomGiftRecipients();
+        giftForm.elements.recipient.addEventListener('change',()=>{
+          roomGiftRequestId=null;
+          recipientGrid.querySelectorAll('.hs-gift-recipient').forEach(item=>item.classList.toggle('selected',item.dataset.giftRecipient===giftForm.elements.recipient.value));
+          refreshGiftEstimate();
+        });
         sheet.querySelector('#room-gift-all').onclick=()=>{roomGiftRequestId=null;renderRoomGiftRecipients();const allOption=giftForm.elements.recipient.querySelector('option[value="__all__"]');if(!allOption){toast('لا يوجد أعضاء آخرون على المايك');return;}giftForm.elements.recipient.value='__all__';recipientGrid.querySelectorAll('.hs-gift-recipient').forEach(item=>item.classList.toggle('selected',item.dataset.giftRecipient==='__all__'));sheet.querySelector('#room-gift-selection').textContent='سيتم إرسال الهدية إلى جميع الجالسين على المايك';refreshGiftEstimate();};
         roomGiftRequestId=null;giftForm.elements.gift.value='';giftSubmit.disabled=true;
         sheet.querySelector('#room-gift-selection').textContent='اختاري هدية للمتابعة';
