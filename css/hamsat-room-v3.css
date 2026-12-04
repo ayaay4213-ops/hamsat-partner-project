@@ -29,3 +29,14 @@
 .sheet.room-sheet .hs-gift-submit,.sheet.room-sheet .hs-room-settings .btn-gold{background:linear-gradient(135deg,#f3b73f,#c88a1e)!important;color:#1b1308!important}
 .sheet.room-sheet .hs-room-settings .field{background:#171109!important;border-color:#6e5630!important;color:#fff!important}
 @media(max-width:380px){.sheet.room-sheet .hs-room-seats{gap:10px 3px!important}.sheet.room-sheet #room-seats>.hs-room-seat .hs-seat-ring{transform:scale(.92)}}
+
+/* Visual selector for 9 / 10 / 15 total seats */
+.sheet.room-sheet #room-seat-limit{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.sheet.room-sheet .hs-seat-layout-picker{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 14px!important}
+.sheet.room-sheet .hs-seat-layout-option{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;padding:10px 5px!important;border:1px solid rgba(168,152,126,.3)!important;border-radius:14px!important;background:rgba(20,15,9,.72)!important;color:#fff!important}
+.sheet.room-sheet .hs-seat-layout-option.active{border:1.5px solid #f3b73f!important;background:linear-gradient(145deg,rgba(243,183,63,.18),rgba(200,138,30,.07))!important;box-shadow:0 0 0 2px rgba(243,183,63,.1),0 8px 18px #0005!important}
+.sheet.room-sheet .hs-seat-layout-preview{display:grid!important;grid-template-columns:repeat(5,5px)!important;grid-auto-rows:5px!important;gap:3px!important;min-height:26px!important;align-content:center!important;justify-content:center!important}
+.sheet.room-sheet .hs-seat-layout-preview i{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;background:#a8987e!important}
+.sheet.room-sheet .hs-seat-layout-preview i.host-dot{background:#f3b73f!important;box-shadow:0 0 5px #f3b73f!important}
+.sheet.room-sheet .hs-seat-layout-option b{font-size:12px!important;color:#f5d58d!important}
+.sheet.room-sheet .hs-seat-layout-option small{font-size:9px!important;color:#a8987e!important;text-align:center!important}
