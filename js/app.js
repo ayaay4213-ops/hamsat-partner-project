@@ -1,5 +1,5 @@
 import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+esm';
-import { api } from './api.js?v=20261203-hamsat-final-api-v9';
+import { api } from './api.js?v=20261205-room-gift-counts-v10';
 import { createVoiceRoom } from './voice-room.js?v=20261122-room-controls-v5';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1071,7 +1071,7 @@ async function openRoom(r) {
     const remotelyMutedUsers=new Set();
     let muteStateLoaded=false;
     const drawMembers=async()=>{
-      const {members}=await api.roomMembers(r.id);const {seats}=await api.roomSeats(r.id);
+      const {members}=await api.roomMembers(r.id);const {seats}=await api.roomSeats(r.id);const giftCounts=await api.roomGiftCounts(r.id);
       if(!membersEl.isConnected)return;
       countEl.textContent=num(members.length);
       const seatCountBadge=sheet.querySelector('.hs-room-seat-count');
@@ -1128,7 +1128,7 @@ async function openRoom(r) {
       seatsEl.innerHTML=Array.from({length:r.seatLimit},(_,i)=>{
         const n=i+1,seat=bySeat[n],m=seat?(seat.member||memberById[seat.user_id]||null):null,own=seat?.user_id===state.profile?.uuid,isHost=r.ownerUuid===state.profile?.uuid&&n===1;
         if(!seat)return `<button type="button" data-seat="${n}" class="hs-room-seat empty" data-seat-state="empty" aria-label="طلب المايك ${n}"><span class="hs-seat-ring"><span class="hs-seat-orbit" aria-hidden="true"></span><span class="hs-seat-chair"><i data-lucide="armchair"></i></span><i class="hs-seat-center-mic" data-lucide="mic"></i></span><b>${isHost?'مقعد المضيفة':'مقعد '+n}</b><small>${isHost?'مقعد المضيفة':'اضغطي لطلب المايك'}</small><span class="hs-seat-number">${n}</span></button>`;
-        return `<button type="button" data-seat="${n}" data-user-id="${esc(seat.user_id)}" data-user-handle="${esc(m?.handle||'')}" data-own="${own}" class="hs-room-seat occupied ${own?'mine':''}" data-seat-state="occupied" aria-label="${own?'مقعدك على المايك':'عرض ملف '+esc(m?.displayName||'العضو')}"><span class="hs-seat-ring occupied-ring"><span class="hs-seat-orbit" aria-hidden="true"></span>${m?avatar(m,58):'<span class="hs-seat-mic"><i data-lucide="user-round"></i></span>'}<i class="hs-seat-live-mic" data-lucide="mic"></i></span><b>${esc(m?.displayName||'عضو')}</b><small>${own?'أنتِ على المايك':'متحدث'}</small><small class="hs-seat-duration" data-started-at="${esc(seat.seated_at||'')}">00:00</small>${isHost?'<em>المضيفة</em>':''}<span class="hs-seat-number">${n}</span></button>`;
+        return `<button type="button" data-seat="${n}" data-user-id="${esc(seat.user_id)}" data-user-handle="${esc(m?.handle||'')}" data-own="${own}" class="hs-room-seat occupied ${own?'mine':''}" data-seat-state="occupied" aria-label="${own?'مقعدك على المايك':'عرض ملف '+esc(m?.displayName||'العضو')}"><span class="hs-seat-ring occupied-ring"><span class="hs-seat-orbit" aria-hidden="true"></span>${m?avatar(m,58):'<span class="hs-seat-mic"><i data-lucide="user-round"></i></span>'}<i class="hs-seat-live-mic" data-lucide="mic"></i></span><b>${esc(m?.displayName||'عضو')}</b><small>${own?'أنتِ على المايك':'متحدث'}</small><small class="hs-seat-duration" data-started-at="${esc(seat.seated_at||'')}">00:00</small><small class="hs-seat-gift-count">🎁 ${num(giftCounts[seat.user_id]||0)} هدية</small>${isHost?'<em>المضيفة</em>':''}<span class="hs-seat-number">${n}</span></button>`;
       }).join('');
       const currentSeatUsers=new Set(seats.map(x=>x.user_id));
       seatsEl.querySelectorAll('.hs-room-seat.occupied[data-user-id]').forEach(el=>{if(!previousSeatUsers.has(el.dataset.userId))el.classList.add('hs-seat-arrive');});
