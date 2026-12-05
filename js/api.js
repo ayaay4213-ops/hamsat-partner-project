@@ -965,6 +965,11 @@ export const api = {
       contributors: (contributionResult.data || []).map(x => ({ ...x, profile: byId[x.user_id] || null }))
     };
   },
+  roomGiftCounts: async (roomId) => {
+    const { data, error } = await client().rpc('room_member_received_gift_counts', { p_room_id: roomId });
+    fail(error);
+    return Object.fromEntries((data || []).map(row => [row.user_id, Number(row.gift_count || 0)]));
+  },
   roomEvents: async (roomId, since = null) => {
     let query = client().from('room_activity_events').select('id,room_id,actor_id,target_user_id,event_type,payload,created_at').eq('room_id', roomId);
     if (since) query = query.gte('created_at', new Date(since).toISOString());
