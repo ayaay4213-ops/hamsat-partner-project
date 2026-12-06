@@ -8116,3 +8116,68 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 .hs-room-emoji-sprite-14{background-position:-236px -407px}
 .hs-room-emoji-sprite-15{background-position:-294px -409px}
 .hs-room-emoji-sprite-16{background-position:-336px -408px}
+
+/* HAMSAT original supplied 3D artwork — sprites, transparent PNG source sheets */
+.hs-me-user-sprite,.hs-bottom-sprite,.hs-gift-sprite,.hs-room-emoji-sprite{display:block;flex:0 0 auto;background-repeat:no-repeat;background-position:0 0}
+.hs-me-user-sprite{width:64px;height:64px;background-image:url("https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/bb2c4a2ed98c41f6a371e8ab2739860c.png");background-size:550px 550px;filter:drop-shadow(0 3px 4px #0009)}
+.hs-me-user-sprite-agency{background-position:-91px -352px}
+.hs-me-user-sprite-invite{background-position:-155px -352px}
+.hs-me-user-sprite-shop{background-position:-220px -352px}
+.hs-me-user-sprite-bag{background-position:-285px -352px}
+.hs-me-user-sprite-tasks{background-position:-350px -352px}
+.hs-me-user-sprite-level{background-position:-414px -352px}
+.hs-me-user-sprite-vip{background-position:-214px -424px}
+.hs-me-user-sprite-crown{background-position:-5px -22px}
+.hs-me-user-sprite-vip-banner{width:174px;height:58px;background-position:-102px -244px}
+.hs-me-user-sprite-vip-green{width:174px;height:58px;background-position:-280px -244px}
+.hs-me-user-sprite-coin{width:48px;height:48px;background-position:-214px -310px}
+.hs-me-user-sprite-diamond{width:48px;height:48px;background-position:-104px -310px}
+.hs-me-user-sprite-row-coins{width:38px;height:38px;background-position:-214px -310px}
+.hs-me-user-sprite-row-medal{width:38px;height:38px;background-position:-5px -22px}
+.hs-me-user-sprite-row-settings{width:38px;height:38px;background-position:-214px -424px}
+.hs-bottom-sprite{width:42px;height:38px;background-image:url("https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/bb2c4a2ed98c41f6a371e8ab2739860c.png");background-size:550px 550px;filter:drop-shadow(0 2px 3px #0009)}
+.hs-bottom-sprite-home{background-position:-129px -468px}
+.hs-bottom-sprite-moments{background-position:-215px -468px}
+.hs-bottom-sprite-messages{background-position:-301px -468px}
+.hs-bottom-sprite-me{background-position:-393px -468px}
+.hs-gift-sprite{width:68px;height:68px;background-image:url("https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/d80ae790d9bc4cf5879bb3f14f67e4e6.png");background-size:550px 550px;filter:drop-shadow(0 4px 5px #0009)}
+.hs-gift-sprite-rose{background-position:-258.5px -69.1px}
+.hs-gift-sprite-heart{background-position:-367.3px -8.9px}
+.hs-gift-sprite-coffee{background-position:-202.8px -5.3px}
+.hs-gift-sprite-star{background-position:-144.9px -8.9px}
+.hs-gift-sprite-moon{background-position:-365.5px -160.5px}
+.hs-gift-sprite-golden_rose{background-position:-258.5px -69.1px}
+.hs-gift-sprite-gem{background-position:-267.4px -225.1px}
+.hs-gift-sprite-moonlight{background-position:-365.5px -160.5px}
+.hs-gift-sprite-crown{background-position:-191.7px -289.7px}
+.hs-gift-sprite-royal_crown{background-position:-191.7px -289.7px}
+.hs-gift-sprite-rocket{background-position:-91.4px -31.2px}
+.hs-gift-sprite-diamond_heart{background-position:-142.6px -291.9px}
+.hs-gift-sprite-car{background-position:-200.6px -91.4px}
+.hs-gift-sprite-royal_fireworks{background-position:-307.5px -8.9px}
+.hs-gift-sprite-castle{background-position:-307.5px -8.9px}
+.hs-gift-sprite-golden_carriage{background-position:-53.5px -167.1px}
+.hs-gift-sprite-fireworks{background-position:-91.4px -31.2px}
+.hs-gift-sprite-diamond_ring{background-position:-267.4px -225.1px}
+.hs-gift-choice-art .hs-gift-sprite{width:70px;height:70px}.gift-art-luxe .hs-gift-sprite{width:76px;height:76px}
+.hs-room-emoji-sprite{width:44px;height:44px;background-image:url("https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/d80ae790d9bc4cf5879bb3f14f67e4e6.png");background-size:450px 450px;filter:drop-shadow(0 2px 3px #0008)}
+.hs-room-emoji-sprite-0{background-position:-80.2px -376.7px}
+.hs-room-emoji-sprite-1{background-position:-111.2px -376.7px}
+.hs-room-emoji-sprite-2{background-position:-141.5px -376.7px}
+.hs-room-emoji-sprite-3{background-position:-170.7px -376.7px}
+.hs-room-emoji-sprite-4{background-position:-198.7px -376.7px}
+.hs-room-emoji-sprite-5{background-position:-227.6px -376.7px}
+.hs-room-emoji-sprite-6{background-position:-256px -376.7px}
+.hs-room-emoji-sprite-7{background-position:-284.8px -376.7px}
+.hs-room-emoji-sprite-8{background-position:-313.6px -376.7px}
+.hs-room-emoji-sprite-9{background-position:-343.2px -376.7px}
+.hs-room-emoji-sprite-10{background-position:-79.1px -410.3px}
+.hs-room-emoji-sprite-11{background-position:-109.4px -410.3px}
+.hs-room-emoji-sprite-12{background-position:-140px -410.3px}
+.hs-room-emoji-sprite-13{background-position:-169.6px -410.3px}
+.hs-room-emoji-sprite-14{background-position:-198.7px -410.3px}
+.hs-room-emoji-sprite-15{background-position:-227.6px -410.3px}
+.hs-room-emoji-sprite-16{background-position:-256px -410.3px}
+.hs-room-emoji-sprite-17{background-position:-284.4px -410.3px}
+.hs-room-emoji-sprite-18{background-position:-313.6px -410.3px}
+@media(max-width:360px){.hs-me-user-sprite{transform:scale(.86);transform-origin:center}.hs-bottom-sprite{transform:scale(.9)}.hs-gift-sprite{width:62px;height:62px}}
