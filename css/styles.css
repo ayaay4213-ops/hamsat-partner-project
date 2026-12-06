@@ -8085,3 +8085,14 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 #tabbar .tab{color:#aaa99d}#tabbar .tab.active{color:#f0d58e;background:linear-gradient(180deg,rgba(230,199,122,.09),transparent 85%)}
 .auth-page{background:radial-gradient(ellipse at 50% 8%,rgba(15,118,110,.14),transparent 38%),linear-gradient(180deg,#0c0d0c,#191a15 48%,#0b0d0c)!important}
 .auth-panel{background:linear-gradient(145deg,rgba(43,42,34,.96),rgba(17,19,17,.98))!important;border-color:rgba(230,199,122,.30)!important}
+
+
+/* HAMSAT user-supplied 3D icon sheet — Me service shortcuts */
+.hs-me-user-sprite{display:block;width:48px;height:48px;background-image:url("https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/e98a2fb963184f38ac0ace8167627b59.png");background-repeat:no-repeat;background-size:450px 450px;filter:drop-shadow(0 3px 5px #0009)}
+.hs-me-user-sprite-0{background-position:-74px -283px}
+.hs-me-user-sprite-1{background-position:-129px -286px}
+.hs-me-user-sprite-2{background-position:-180px -286px}
+.hs-me-user-sprite-3{background-position:-234px -286px}
+.hs-me-user-sprite-4{background-position:-286px -286px}
+.hs-me-user-sprite-5{background-position:-337px -286px}
+@media(max-width:360px){.hs-me-user-sprite{width:40px;height:40px;background-size:375px 375px}.hs-me-user-sprite-0{background-position:-62px -236px}.hs-me-user-sprite-1{background-position:-107px -238px}.hs-me-user-sprite-2{background-position:-150px -238px}.hs-me-user-sprite-3{background-position:-195px -238px}.hs-me-user-sprite-4{background-position:-238px -238px}.hs-me-user-sprite-5{background-position:-281px -238px}}
