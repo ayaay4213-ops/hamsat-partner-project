@@ -1258,7 +1258,7 @@ async function openRoom(r) {
     const emojiGrid=sheet.querySelector('#room-emoji-grid'),emojiPagination=sheet.querySelector('#room-emoji-pagination');
     const drawEmojiPage=()=>{
       const pages=Math.ceil(emojiSet.length/20),start=emojiPage*20;
-      emojiGrid.innerHTML=emojiSet.slice(start,start+20).map(e=>'<button type="button" data-room-emoji="'+e+'" aria-label="إرسال '+e+'">'+e+'</button>').join('');
+      emojiGrid.innerHTML=emojiSet.slice(start,start+20).map((e,i)=>'<button type="button" data-room-emoji="'+e+'" aria-label="إرسال '+e+'">'+(start+i<17?'<span class="hs-room-emoji-sprite hs-room-emoji-sprite-'+(start+i)+'" aria-hidden="true"></span>':e)+'</button>').join('');
       emojiPagination.innerHTML=Array.from({length:pages},(_,i)=>'<button type="button" data-emoji-page="'+i+'" class="'+(i===emojiPage?'active':'')+'" aria-label="صفحة '+(i+1)+'"></button>').join('');
       emojiPagination.querySelectorAll('[data-emoji-page]').forEach(b=>b.onclick=()=>{emojiPage=Number(b.dataset.emojiPage);drawEmojiPage();});
       emojiGrid.querySelectorAll('[data-room-emoji]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api.sendRoomEmoji(r.id,b.dataset.roomEmoji);toast('تم إرسال التفاعل');}catch(e){if(/مقاعد المايك/.test(e.message||'')){try{await api.sendRoomMessage(r.id,b.dataset.roomEmoji);toast('تم إرسال الإيموجي في الدردشة');}catch(fallbackError){toast(fallbackError.message,'error');return;}}else{toast(e.message,'error');return;}}finally{b.disabled=false;}emojiPanel.classList.add('hidden');sheet.querySelector('#room-emoji-backdrop').classList.add('hidden');await drawMessages();});
