@@ -110,18 +110,13 @@ tailwind.config = { theme: { extend: {
           <div style="text-align:right;border:1px solid rgba(212,175,55,.25);border-radius:24px;padding:20px;background:rgba(255,255,255,.035);box-shadow:0 12px 35px #0006;backdrop-filter:blur(12px)">
             <h2 style="font-size:21px;margin:0 0 5px">أهلًا بكِ من جديد</h2>
             <p style="font-size:13px;color:#b7b2a5;margin:0 0 18px">سجّلي الدخول للانتقال إلى الصفحة الرئيسية</p>
-            <div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" id="local-email" style="flex:1;padding:11px;border-radius:12px;border:1px solid #d4af37;background:#d4af37;color:#17140b;font-weight:bold">البريد الإلكتروني</button><button type="button" id="local-phone" style="flex:1;padding:11px;border-radius:12px;border:1px solid #51472b;background:transparent;color:#f5e2a0">رقم الهاتف</button></div>
+            <div style="font-size:13px;color:#d7c99b;margin:0 0 12px">تسجيل الدخول بالبريد الإلكتروني وكلمة المرور</div>
             <form id="local-form"><label id="local-label" style="display:block;font-size:13px;color:#d7c99b;margin:0 0 6px">البريد الإلكتروني</label><input id="local-identity" type="email" required placeholder="name@example.com" autocomplete="email" style="box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #51472b;background:#0b0c0f;color:white;margin-bottom:13px;font-size:15px"><label style="display:block;font-size:13px;color:#d7c99b;margin:0 0 6px">كلمة المرور</label><input type="password" required placeholder="أدخلي كلمة المرور" style="box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #51472b;background:#0b0c0f;color:white;margin-bottom:16px;font-size:15px"><button type="submit" style="width:100%;padding:14px;border-radius:14px;border:1px solid #f5e2a0;background:linear-gradient(135deg,#f5e2a0,#d4af37,#a9821f);font-size:15px;font-weight:800;color:#17140b">تسجيل الدخول للمعاينة</button></form>
             <button id="local-create" type="button" style="width:100%;padding:12px;margin-top:10px;border-radius:14px;border:1px solid rgba(212,175,55,.28);background:transparent;color:#eee8d6">إنشاء حساب جديد</button>
             <p id="local-note" style="font-size:11px;line-height:1.8;text-align:center;color:#9c9686;margin:14px 0 0">هذه معاينة محلية للتصميم فقط؛ الحسابات الحقيقية تحتاج إلى خدمة تسجيل دخول.</p>
           </div>
         </div>
       </div>`;
-      var method='email';
-      var id=document.getElementById('local-identity');
-      function setMethod(next){method=next;document.getElementById('local-label').textContent=next==='email'?'البريد الإلكتروني':'رقم الهاتف';id.type=next==='email'?'email':'tel';id.placeholder=next==='email'?'name@example.com':'+213 5XX XX XX XX';id.autocomplete=next==='email'?'email':'tel';document.getElementById('local-email').style.background=next==='email'?'#d4af37':'transparent';document.getElementById('local-email').style.color=next==='email'?'#17140b':'#f5e2a0';document.getElementById('local-phone').style.background=next==='phone'?'#d4af37':'transparent';document.getElementById('local-phone').style.color=next==='phone'?'#17140b':'#f5e2a0';}
-      document.getElementById('local-email').onclick=function(){setMethod('email')};
-      document.getElementById('local-phone').onclick=function(){setMethod('phone')};
       document.getElementById('local-form').onsubmit=function(e){e.preventDefault();showHomePreview()};
       document.getElementById('local-create').onclick=function(){document.getElementById('local-note').textContent='إنشاء الحساب الحقيقي يحتاج ربط خدمة حسابات. يمكنك تجربة شكل الصفحة الرئيسية عبر تسجيل الدخول للمعاينة.'};
       function showHomePreview(){
