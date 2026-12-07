@@ -38,6 +38,16 @@ export const api = {
     const { data, error } = await client().auth.getSession(); fail(error); return data.session;
   },
   onAuthStateChange: (callback) => client().auth.onAuthStateChange(callback),
+  signInWithGoogle: async () => {
+    const { data, error } = await client().auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: AUTH_REDIRECT_URL,
+        queryParams: { prompt: 'select_account' }
+      }
+    });
+    fail(error); return data;
+  },
   signInWithEmail: async (email, password) => {
     const { data, error } = await client().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     fail(error); return data;
