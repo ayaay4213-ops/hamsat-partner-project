@@ -185,119 +185,26 @@ function welcomeScreen() {
     </section>
     <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
     <div class="auth-panel hs-welcome-panel">
-      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بعودتكِ</h2><p>سجّلي الدخول وعودي إلى مجتمع همسات</p></div><span>✧</span></div>
-      <form id="auth-preview-form" class="space-y-3">
-        <label class="label" id="auth-id-label">البريد الإلكتروني</label>
-        <input id="auth-identity" class="field" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
-        <label class="label">كلمة المرور</label>
-        <div class="password-tools" data-password-tools><input id="auth-password" class="field" type="password" autocomplete="current-password" placeholder="أدخلي كلمة المرور" required><button type="button" data-password-toggle aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"><i data-lucide="eye"></i></button><button type="button" data-password-copy aria-label="نسخ كلمة المرور" title="نسخ كلمة المرور"><i data-lucide="copy"></i></button></div>
-        <div id="auth-password-rules" class="hidden rounded-xl border border-gold-600/30 bg-ink-800/70 p-3 text-xs leading-6 text-[#cbb9a6]">لإنشاء حساب، يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وحرف إنجليزي صغير وحرف كبير ورقم ورمز خاص مثل @ أو # أو !</div>
-        <button type="submit" class="btn-gold w-full mt-2"><i data-lucide="log-in" class="w-5 h-5"></i>دخول إلى HAMSAT</button>
-      </form>
-      <button id="auth-forgot" type="button" class="text-sm text-gold-300 underline underline-offset-4 mt-3 w-full text-center">نسيت كلمة المرور؟</button>
+      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p>اختَر حساب Google للدخول مباشرة</p></div><span>✧</span></div>
+      <button id="auth-google" type="button" class="btn-gold w-full mt-3"><i data-lucide="mail" class="w-5 h-5"></i>الدخول بالبريد الإلكتروني</button>
       <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
-      <button id="auth-create" class="btn-ghost w-full mt-3">إنشاء حساب جديد</button>
-      <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">بيانات حسابك محمية، ويمكنك العودة إلى همسات في أي وقت.</p>
+      <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">اختَر حساب Google المحفوظ على هاتفك. لا حاجة إلى كلمة مرور أو رسالة تأكيد من همسات.</p>
     </div>
     <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
   </div>`;
-  let authMode = 'signin';
-  const form = $('#auth-preview-form');
-  const submit = form.querySelector('[type="submit"]');
-  const create = $('#auth-create');
-  const identity = $('#auth-identity');
-  const passwordInput = $('#auth-password');
-  const rules = $('#auth-password-rules');
+  const button = $('#auth-google');
   const feedback = $('#auth-feedback');
-  wirePasswordTools(screen);
-  const forgot = $('#auth-forgot');
-  const showFeedback = (message, isError = false) => {
-    feedback.textContent = message;
-    feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 ' + (isError
-      ? 'border border-red-500/30 bg-red-950/30 text-red-200'
-      : 'border border-gold-600/30 bg-ink-800/70 text-[#e7d8a8]');
-    feedback.classList.remove('hidden');
-  };
-  const clearFeedback = () => { feedback.textContent = ''; feedback.classList.add('hidden'); };
-  const syncAuthMode = () => {
-    const signingUp = authMode === 'signup';
-    submit.innerHTML = signingUp ? '<i data-lucide="user-plus" class="w-5 h-5"></i>إنشاء الحساب' : '<i data-lucide="log-in" class="w-5 h-5"></i>تسجيل الدخول';
-    create.textContent = signingUp ? 'لديك حساب؟ تسجيل الدخول' : 'إنشاء حساب جديد';
-    passwordInput.autocomplete = signingUp ? 'new-password' : 'current-password';
-    passwordInput.setAttribute('aria-describedby', signingUp ? 'auth-password-rules' : '');
-    rules.classList.toggle('hidden', !signingUp);
-    forgot.classList.toggle('hidden', signingUp);
-    clearFeedback();
-    icons_();
-  };
-  create.onclick = () => {
-    authMode = authMode === 'signin' ? 'signup' : 'signin';
-    syncAuthMode();
-  };
-  forgot.onclick = async () => {
-    const email = identity.value.trim();
-    if (!email) {
-      showFeedback('اكتبي بريدك الإلكتروني أولًا، ثم اضغطي «نسيت كلمة المرور؟».', true);
-      identity.focus();
-      return;
-    }
-    forgot.disabled = true;
+  button.onclick = async () => {
+    button.disabled = true;
+    feedback.classList.add('hidden');
     try {
-      await api.sendPasswordReset(email);
-      showFeedback('إذا كان البريد مسجلًا، فسيصلك رابط استعادة كلمة المرور. افحصي الوارد والرسائل غير المرغوب فيها.');
+      await api.signInWithGoogle();
     } catch (err) {
-      showFeedback(err.message || 'تعذّر إرسال رابط الاستعادة. حاولي لاحقًا.', true);
-    } finally { forgot.disabled = false; }
-  };
-  passwordInput.addEventListener('input', clearFeedback);
-  identity.addEventListener('input', clearFeedback);
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const email = identity.value.trim();
-    const password = passwordInput.value;
-    if (authMode === 'signup') {
-      const checks = [
-        password.length >= 8,
-        /[a-z]/.test(password),
-        /[A-Z]/.test(password),
-        /[0-9]/.test(password),
-        Array.from("!@#$%^&*()_+-=[]{};':\"\\\\|<>?,./`~").some((ch) => password.includes(ch))
-      ];
-      if (!checks.every(Boolean)) {
-        showFeedback('كلمة المرور غير مطابقة للشروط: 8 أحرف على الأقل، حرف صغير، حرف كبير، رقم، ورمز خاص مثل @ أو # أو !.', true);
-        passwordInput.focus();
-        return;
-      }
+      feedback.textContent = err.message || 'تعذّر فتح اختيار حساب Google. تحققي من إعداد تسجيل الدخول بحساب Google.';
+      feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
+      feedback.classList.remove('hidden');
+      button.disabled = false;
     }
-    submit.disabled = true;
-    clearFeedback();
-    try {
-      if (authMode === 'signin') {
-        await api.signInWithEmail(email, password);
-        await boot();
-      } else {
-        const result = await api.signUpWithEmail(email, password);
-        if (result.session) {
-          toast('تم إنشاء الحساب بنجاح');
-          await boot();
-        } else {
-          authMode = 'signin';
-          syncAuthMode();
-          showFeedback('لم يسمح خادم التسجيل بالدخول المباشر. يجب إيقاف Confirm email في Supabase ثم حفظ التغيير. لا تحتاجين إلى فتح Gmail أو إدخال أي كود.', true);
-        }
-      }
-    } catch (err) {
-      const message = String(err?.message || '');
-      if (/password.*(weak|contain|character)|weak password/i.test(message)) {
-        showFeedback('كلمة المرور لا تحقق شروط الأمان. استخدمي 8 أحرف على الأقل مع حرف صغير وكبير ورقم ورمز خاص.', true);
-      } else if (/email not confirmed/i.test(message)) {
-        showFeedback('إعداد تأكيد البريد ما زال مفعّلًا على الخادم. أوقفي Confirm email في Supabase واحفظي التغيير، ثم أعيدي المحاولة ببريد جديد.', true);
-      } else if (/invalid login credentials/i.test(message)) {
-        showFeedback('البريد أو كلمة المرور غير صحيحة. تأكدي من كتابتهما كما عند إنشاء الحساب.', true);
-      } else {
-        showFeedback(message || 'تعذّر إكمال العملية. حاولي مرة أخرى.', true);
-      }
-    } finally { submit.disabled = false; }
   };
   icons_();
 }
