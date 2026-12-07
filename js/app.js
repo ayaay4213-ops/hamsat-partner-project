@@ -185,68 +185,29 @@ function welcomeScreen() {
     </section>
     <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
     <div class="auth-panel hs-welcome-panel">
-      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p id="auth-subtitle">أدخِل بريدك الإلكتروني للدخول أو إنشاء حساب</p></div><span>✧</span></div>
-      <form id="email-otp-form" class="mt-3 space-y-3">
-        <label class="block text-sm text-[#d8cba8]" for="auth-email">البريد الإلكتروني</label>
-        <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-left">
-        <div id="otp-wrap" class="hidden">
-          <label class="block text-sm text-[#d8cba8] mb-2" for="auth-otp">رمز التحقق المكوّن من 6 أرقام</label>
-          <input id="auth-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-center tracking-[.5em]">
-        </div>
-        <button id="auth-submit" type="submit" class="btn-gold w-full">إرسال رمز الدخول</button>
-        <button id="auth-back" type="button" class="hidden w-full text-sm text-[#d7c28a] py-2">تغيير البريد الإلكتروني</button>
-      </form>
+      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p>اختَر حساب Google المحفوظ على هاتفك للدخول مباشرة</p></div><span>✧</span></div>
+      <button id="google-signin-button" type="button" class="btn-gold w-full mt-4 flex items-center justify-center gap-3">
+        <svg aria-hidden="true" viewBox="0 0 48 48" width="21" height="21"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#1976D2" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>
+        المتابعة باستخدام Google
+      </button>
       <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
-      <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">لا تحتاج إلى كلمة مرور. سنرسل رمزًا لمرة واحدة إلى بريدك للتحقق من ملكيته.</p>
+      <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">سيظهر لك اختيار حسابات Google الموجودة على هاتفك. لن نطلب كتابة البريد أو كلمة مرور همسات.</p>
     </div>
     <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
   </div>`;
-  const form = $('#email-otp-form');
-  const emailInput = $('#auth-email');
-  const otpInput = $('#auth-otp');
-  const otpWrap = $('#otp-wrap');
-  const submit = $('#auth-submit');
-  const back = $('#auth-back');
+  const button = $('#google-signin-button');
   const feedback = $('#auth-feedback');
-  const subtitle = $('#auth-subtitle');
-  let stage = 'email';
-  const showError = (message) => {
-    feedback.textContent = message;
-    feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
-    feedback.classList.remove('hidden');
-  };
-  back.onclick = () => {
-    stage = 'email'; otpWrap.classList.add('hidden'); otpInput.required = false;
-    otpInput.value = ''; back.classList.add('hidden'); emailInput.disabled = false;
-    submit.textContent = 'إرسال رمز الدخول'; subtitle.textContent = 'أدخِل بريدك الإلكتروني للدخول أو إنشاء حساب';
+  button.onclick = async () => {
+    button.disabled = true;
     feedback.classList.add('hidden');
-  };
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    submit.disabled = true; feedback.classList.add('hidden');
     try {
-      if (stage === 'email') {
-        const email = emailInput.value.trim();
-        if (!email) throw new Error('أدخِل بريدك الإلكتروني أولًا.');
-        await api.signInWithEmailOtp(email);
-        stage = 'otp'; emailInput.disabled = true; otpWrap.classList.remove('hidden');
-        otpInput.required = true; back.classList.remove('hidden');
-        submit.textContent = 'تأكيد الرمز والدخول';
-        subtitle.textContent = 'أدخل الرمز الذي وصل إلى بريدك الإلكتروني';
-        feedback.textContent = 'أرسلنا رمز الدخول. افحص صندوق الوارد والرسائل غير المرغوب فيها.';
-        feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-[#76613a] bg-[#282316] text-[#f0d98d]';
-        feedback.classList.remove('hidden'); otpInput.focus();
-      } else {
-        const result = await api.verifyEmailOtp(emailInput.value.trim(), otpInput.value);
-        if (!result.session) throw new Error('لم يكتمل تسجيل الدخول. تأكد من الرمز وحاول مجددًا.');
-        feedback.textContent = 'تم التحقق بنجاح. جارٍ فتح حسابك في همسات…';
-        feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-emerald-500/30 bg-emerald-950/30 text-emerald-200';
-        feedback.classList.remove('hidden');
-        await boot();
-      }
+      await api.signInWithGoogle();
     } catch (err) {
-      showError(err.message || 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
-    } finally { submit.disabled = false; }
+      feedback.textContent = err.message || 'تعذّر فتح اختيار حساب Google. حاول مرة أخرى.';
+      feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
+      feedback.classList.remove('hidden');
+      button.disabled = false;
+    }
   };
   icons_();
 }
