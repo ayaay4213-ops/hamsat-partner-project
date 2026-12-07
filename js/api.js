@@ -51,6 +51,14 @@ export const api = {
     });
     fail(error); return data;
   },
+  sendPhoneOtp: async (phone) => {
+    const { data, error } = await client().auth.signInWithOtp({ phone: String(phone).replace(/[\\s()-]/g, '') });
+    fail(error); return data;
+  },
+  verifyPhoneOtp: async (phone, token) => {
+    const { data, error } = await client().auth.verifyOtp({ phone: String(phone).replace(/[\\s()-]/g, ''), token: String(token).trim(), type: 'sms' });
+    fail(error); return data;
+  },
   signInWithGoogle: async () => {
     const { data, error } = await client().auth.signInWithOAuth({
       provider: 'google',
