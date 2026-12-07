@@ -38,6 +38,19 @@ export const api = {
     const { data, error } = await client().auth.getSession(); fail(error); return data.session;
   },
   onAuthStateChange: (callback) => client().auth.onAuthStateChange(callback),
+  signInWithEmailOtp: async (email) => {
+    const { data, error } = await client().auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: true }
+    });
+    fail(error); return data;
+  },
+  verifyEmailOtp: async (email, token) => {
+    const { data, error } = await client().auth.verifyOtp({
+      email: email.trim().toLowerCase(), token: String(token).trim(), type: 'email'
+    });
+    fail(error); return data;
+  },
   signInWithGoogle: async () => {
     const { data, error } = await client().auth.signInWithOAuth({
       provider: 'google',
