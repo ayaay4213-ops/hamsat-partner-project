@@ -1255,7 +1255,35 @@ function dismissHamsatSplash() {
   window.setTimeout(() => splash.remove(), 750);
 }
 
+
+function partnerPreviewScreen() {
+  const root = document.getElementById('screen');
+  const tab = (id,label) => '<button type="button" data-preview-tab="'+id+'" class="pp-tab">'+label+'</button>';
+  root.className = 'flex-1';
+  const css = '<style>'+
+    '.pp{min-height:100dvh;background:radial-gradient(ellipse at 80% 0%,#4b3a182e,transparent 42%),#090a0d;color:#f6f1e5;padding:18px 16px 96px;font-family:Tajawal,system-ui,sans-serif;max-width:520px;margin:auto}'+
+    '.pp-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #393326;padding:8px 0 18px}.pp-brand{color:#e5c76b;letter-spacing:4px;font-weight:800}.pp-tag{font-size:10px;color:#c5a84f;border:1px solid #75602e;border-radius:20px;padding:5px 9px}'+
+    '.pp-hero{margin:18px 0;border:1px solid #62502b;border-radius:24px;padding:22px;background:linear-gradient(135deg,#282218,#121316 70%);position:relative;overflow:hidden}.pp-hero h1{font-size:29px;line-height:1.35;margin:8px 0;color:#f2d98d}.pp-hero p,.pp-muted{color:#bcb5a5;font-size:13px;line-height:1.8}.pp-kicker{font-size:10px;letter-spacing:2px;color:#d6b95d}.pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.pp-tile{background:#17181b;border:1px solid #37332a;border-radius:15px;padding:14px 7px;text-align:center}.pp-tile b{display:block;font-size:12px;margin-top:7px}.pp-icon{font-size:23px}.pp-section{margin:22px 0}.pp-section h2{font-size:18px;color:#f1dda4;margin:0 0 12px}.pp-room{display:flex;gap:12px;align-items:center;background:#17181b;border:1px solid #393326;border-radius:17px;padding:13px;margin:9px 0;text-align:right;width:100%;color:inherit}.pp-room-art{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4c4026,#17191c);font-size:25px;flex:none}.pp-room small{display:block;color:#bcb5a5;margin-top:5px}.pp-card{background:#17181b;border:1px solid #393326;border-radius:18px;padding:15px;margin:10px 0}.pp-tabs{position:fixed;bottom:0;left:0;right:0;background:#101114f2;border-top:1px solid #403824;display:flex;justify-content:center;gap:4px;padding:9px 6px calc(9px + env(safe-area-inset-bottom));z-index:20}.pp-tab{background:transparent;color:#aaa18e;border:0;border-radius:12px;padding:9px 12px;font:inherit;font-size:12px}.pp-tab.active{background:#3a301b;color:#f0d77e}.pp-note{font-size:11px;color:#c6b98e;background:#282316;border:1px solid #5a4928;padding:10px 12px;border-radius:12px;line-height:1.7}.pp-pill{font-size:10px;color:#e9d58d;background:#3b321e;padding:5px 9px;border-radius:20px}.pp-action{border:1px solid #8a7133;background:linear-gradient(120deg,#f0d98d,#b28c31);color:#17140c;padding:11px 16px;border-radius:12px;font-weight:800;margin-top:12px}'+
+    '</style>';
+  root.innerHTML = css + '<main class="pp"><header class="pp-head"><div><div class="pp-brand">H A M S A T ✦</div><small class="pp-muted">شريكنا · معاينة التقدم</small></div><span class="pp-tag">PARTNER PREVIEW</span></header><div id="pp-content"></div></main><nav class="pp-tabs">'+tab('home','الرئيسية')+tab('rooms','الغرف')+tab('store','المتجر')+tab('games','الألعاب')+tab('progress','التقدم')+'</nav>';
+  const content = document.getElementById('pp-content');
+  const views = {
+    home: '<section class="pp-hero"><span class="pp-kicker">VOICE COMMUNITY · HAMSAT</span><h1>حيث تلتقي الأرواح قبل الأصوات</h1><p>مساحة اجتماعية للغرف الصوتية والتواصل والهدايا والألعاب.</p><span class="pp-pill">نسخة معاينة للشريك</span></section><div class="pp-grid"><div class="pp-tile"><span class="pp-icon">🎙️</span><b>الغرف الصوتية</b></div><div class="pp-tile"><span class="pp-icon">🎁</span><b>الهدايا</b></div><div class="pp-tile"><span class="pp-icon">🛍️</span><b>المتجر</b></div><div class="pp-tile"><span class="pp-icon">💬</span><b>الدردشة</b></div><div class="pp-tile"><span class="pp-icon">🎮</span><b>الألعاب</b></div><div class="pp-tile"><span class="pp-icon">👤</span><b>الملفات</b></div></div><section class="pp-section"><h2>نظرة على همسات</h2><div class="pp-card"><b>تجربة اجتماعية متكاملة</b><p class="pp-muted">تصفح الغرف، الملفات الشخصية، الأصدقاء والرسائل، مع واجهات المتجر والمحفظة ولوحة الإدارة.</p></div></section>',
+    rooms: '<section class="pp-section"><h2>الغرف الصوتية</h2><p class="pp-muted">تصميم واجهة الغرف ومقاعد المايك والدردشة والهدايا.</p><div class="pp-room"><div class="pp-room-art">🎙️</div><div><b>سهرة الأصدقاء</b><small>غرفة اجتماعية · مقاعد صوتية</small></div><span class="pp-pill">معاينة</span></div><div class="pp-room"><div class="pp-room-art">🌙</div><div><b>مساحة هادئة</b><small>حديث وتعارف ومشاركة</small></div><span class="pp-pill">معاينة</span></div><div class="pp-note">الصوت والغرف الحية لا تعمل في وضع المعاينة هذا؛ يتطلبان حسابًا مسجّلًا ودخولًا فعليًا.</div></section>',
+    store: '<section class="pp-section"><h2>المتجر والهدايا</h2><p class="pp-muted">عرض تصوري للفئات والعناصر داخل همسات.</p><div class="pp-grid"><div class="pp-tile"><span class="pp-icon">👑</span><b>إطارات</b></div><div class="pp-tile"><span class="pp-icon">✨</span><b>مؤثرات</b></div><div class="pp-tile"><span class="pp-icon">🎁</span><b>هدايا</b></div></div><div class="pp-card"><b>المحفظة والعملات</b><p class="pp-muted">نظام العملات والقرارات المالية ما زال خارج النشر النهائي لحين المراجعة.</p></div></section>',
+    games: '<section class="pp-section"><h2>الألعاب</h2><div class="pp-card"><b>مساحة الألعاب والتحديات</b><p class="pp-muted">قسم الألعاب موجود ضمن خريطة التطبيق. الألعاب المدفوعة بالكوينزات لم تُعتمد أو تُطلق بعد.</p><span class="pp-pill">قيد التطوير</span></div></section>',
+    progress: '<section class="pp-section"><h2>أين وصلنا؟</h2><div class="pp-card"><b>تم تجهيز أجزاء أساسية</b><p class="pp-muted">• هيكل التطبيق والواجهات الأساسية<br>• تسجيل الدخول عبر Google في الكود، بانتظار إكمال إعداد المزود<br>• ملفات المستخدمين والأصدقاء والرسائل<br>• الغرف الصوتية وربط LiveKit سبق اختباره<br>• المتجر والهدايا ولوحات الإدارة قيد الاستكمال والاختبار</p></div><div class="pp-card"><b>قبل الإطلاق</b><p class="pp-muted">إكمال إعداد Google OAuth، اختبار حسابين حقيقيين، مراجعة الصلاحيات، ثم مراجعة مستقلة للجانب المالي قبل نشره.</p></div><div class="pp-note">هذه صفحة تعريفية للعرض فقط، وليست تسجيل دخول أو نسخة تشغيل حيّة. لا تعرض بيانات أعضاء أو أرصدة حقيقية.</div></section>'
+  };
+  function show(key){
+    content.innerHTML = views[key] || views.home;
+    root.querySelectorAll('[data-preview-tab]').forEach(b=>b.classList.toggle('active',b.dataset.previewTab===key));
+  }
+  root.querySelectorAll('[data-preview-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.previewTab)));
+  show('home');
+}
+
 async function boot() {
+  if (new URLSearchParams(location.search).get('partner-preview') === '1') { partnerPreviewScreen(); return; }
   icons_();
   window.setTimeout(dismissHamsatSplash, 2300);
   if (passwordRecoveryActive) {
