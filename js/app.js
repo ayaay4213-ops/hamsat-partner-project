@@ -186,10 +186,6 @@ function welcomeScreen() {
     <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
     <div class="auth-panel hs-welcome-panel">
       <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بعودتكِ</h2><p>سجّلي الدخول وعودي إلى مجتمع همسات</p></div><span>✧</span></div>
-      <div class="grid grid-cols-2 gap-2 mb-4" id="auth-methods">
-        <button type="button" data-method="email" class="auth-method active">البريد الإلكتروني</button>
-        <button type="button" data-method="phone" class="auth-method" disabled title="تفعيل SMS مطلوب">الهاتف قريبًا</button>
-      </div>
       <form id="auth-preview-form" class="space-y-3">
         <label class="label" id="auth-id-label">البريد الإلكتروني</label>
         <input id="auth-identity" class="field" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
@@ -215,7 +211,6 @@ function welcomeScreen() {
   const feedback = $('#auth-feedback');
   wirePasswordTools(screen);
   const forgot = $('#auth-forgot');
-  screen.querySelector('[data-method="phone"]').disabled = true;
   const showFeedback = (message, isError = false) => {
     feedback.textContent = message;
     feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 ' + (isError
