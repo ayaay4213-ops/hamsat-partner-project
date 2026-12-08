@@ -175,92 +175,80 @@ function resetPasswordScreen() {
 function welcomeScreen() {
   tabbar.classList.add('hidden');
   screen.className = 'flex-1 flex flex-col';
-  let authView = 'welcome';
-  let selectedDial = '+213';
-  let phoneValue = '';
-  const renderAuth = () => {
-    if (authView === 'welcome') {
-      screen.innerHTML = `
-      <div class="hs-welcome hs-auth-v2 fade-in">
-        <div class="hs-welcome-glow"></div>
-        <header class="hs-welcome-head"><span class="hs-welcome-mark">✦</span><span>H A M S A T</span><span class="hs-welcome-mark">✦</span></header>
-        <section class="hs-welcome-visual">
-          <img src="https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/27e2ac02b32f42f4ba7ff67c344d31ff.webp" alt="HAMSAT">
-          <div class="hs-welcome-title"><span>مساحة من الألفة والجمال</span><h1>HAMSAT</h1><small>حيث تلتقي الأرواح بالصوت</small></div>
-        </section>
-        <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
-        <div class="auth-panel hs-welcome-panel">
-          <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p>اختاري طريقة الدخول المناسبة لك</p></div><span>✧</span></div>
-          <button id="phone-auth-button" type="button" class="hs-auth-option"><span class="hs-auth-icon">☎</span><span>تسجيل الدخول باستخدام الهاتف</span><span>←</span></button>
-          <button id="google-signin-button" type="button" class="hs-auth-option"><span class="hs-google-g">G</span><span>المتابعة باستخدام Google</span><span>←</span></button>
-          <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
-          <p class="hs-auth-legal">بالتسجيل، فإنك توافقين على <a href="#/terms">شروط الخدمة</a> و<a href="#/privacy">سياسة الخصوصية</a>.</p>
+  screen.innerHTML = `
+  <div class="hs-welcome hs-auth-v2 fade-in">
+    <div class="hs-welcome-glow"></div>
+    <header class="hs-welcome-head"><span class="hs-welcome-mark">✦</span><span>H A M S A T</span><span class="hs-welcome-mark">✦</span></header>
+    <section class="hs-welcome-visual">
+      <img src="https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/27e2ac02b32f42f4ba7ff67c344d31ff.webp" alt="HAMSAT">
+      <div class="hs-welcome-title"><span>مساحة من الألفة والجمال</span><h1>HAMSAT</h1><small>حيث تلتقي الأرواح بالصوت</small></div>
+    </section>
+    <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
+    <div class="auth-panel hs-welcome-panel">
+      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p id="auth-subtitle">أدخِل بريدك الإلكتروني للدخول أو إنشاء حساب</p></div><span>✧</span></div>
+      <form id="email-otp-form" class="mt-3 space-y-3">
+        <label class="block text-sm text-[#d8cba8]" for="auth-email">البريد الإلكتروني</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-left">
+        <div id="otp-wrap" class="hidden">
+          <label class="block text-sm text-[#d8cba8] mb-2" for="auth-otp">رمز التحقق المكوّن من 6 أرقام</label>
+          <input id="auth-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-center tracking-[.5em]">
         </div>
-        <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
-      </div>`;
-      $('#phone-auth-button').onclick = () => { authView='phone'; renderAuth(); };
-      const button=$('#google-signin-button'), feedback=$('#auth-feedback');
-      button.onclick=async()=>{
-        button.disabled=true; feedback.classList.add('hidden');
-        try { await api.signInWithGoogle(); }
-        catch(err){ feedback.textContent=err.message||'تعذّر فتح اختيار حساب Google.'; feedback.className='hs-auth-error'; button.disabled=false; }
-      };
-    } else {
-      const isOtp = authView === 'otp';
-      screen.innerHTML = `
-      <div class="hs-phone-auth fade-in" dir="rtl">
-        <button type="button" id="auth-back" class="hs-auth-back" aria-label="رجوع">›</button>
-        <div class="hs-phone-logo">H</div>
-        <h1>مرحبًا بك في HAMSAT</h1>
-        <p class="hs-phone-sub">${isOtp?'أدخلي رمز التحقق المرسل إلى هاتفك':'تسجيل الدخول عن طريق الهاتف'}</p>
-        <form id="phone-auth-form" class="hs-phone-form">
-          ${isOtp ? `
-            <label>رمز التحقق</label><input id="phone-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
-            <button class="hs-phone-submit" type="submit">تأكيد والدخول</button>
-            <button class="hs-phone-resend" type="button" id="phone-resend">إعادة إرسال الرمز</button>
-          ` : `
-            <label for="phone-country">رمز الدولة</label>
-            <select id="phone-country"><option value="+213" selected>الجزائر (+213)</option><option value="+966">السعودية (+966)</option><option value="+20">مصر (+20)</option><option value="+971">الإمارات (+971)</option><option value="+212">المغرب (+212)</option><option value="+216">تونس (+216)</option><option value="+1">الولايات المتحدة (+1)</option><option value="+44">المملكة المتحدة (+44)</option><option value="+33">فرنسا (+33)</option></select>
-            <label for="phone-number">رقم الهاتف</label><input id="phone-number" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="أدخلي رقم هاتفك" required>
-            <button class="hs-phone-submit" type="submit" disabled>التالي</button>
-          `}
-          <p id="phone-auth-feedback" role="status" aria-live="polite"></p>
-        </form>
-        <p class="hs-phone-legal">لن يظهر رقم هاتفك للآخرين.</p>
-      </div>`;
-      $('#auth-back').onclick=()=>{authView=authView==='otp'?'phone':'welcome';renderAuth();};
-      const form=$('#phone-auth-form'), feedback=$('#phone-auth-feedback');
-      if(!isOtp){
-        const country=$('#phone-country'), number=$('#phone-number'), submit=form.querySelector('button[type=submit]');
-        country.value=selectedDial;
-        const validate=()=>{selectedDial=country.value;phoneValue=number.value.trim();submit.disabled=phoneValue.replace(/\\D/g,'').length<7;};
-        country.onchange=validate;number.oninput=validate;
-        form.onsubmit=async e=>{
-          e.preventDefault();validate();if(submit.disabled)return;
-          submit.disabled=true;submit.textContent='جارٍ إرسال الرمز…';
-          try{await api.sendPhoneOtp(selectedDial+phoneValue.replace(/^0+/,''));authView='otp';renderAuth();}
-          catch(err){feedback.textContent=err.message||'تعذّر إرسال الرمز. قد لا يكون مزود الرسائل مفعّلًا في Supabase.';submit.disabled=false;submit.textContent='التالي';}
-        };
-      }else{
-        const verify=async()=>{
-          const token=$('#phone-otp').value.trim(), submit=form.querySelector('button[type=submit]');
-          if(token.length<4){feedback.textContent='أدخلي رمز التحقق كاملًا.';return;}
-          submit.disabled=true;submit.textContent='جارٍ التحقق…';
-          try{await api.verifyPhoneOtp(selectedDial+phoneValue.replace(/^0+/,''),token);await boot();}
-          catch(err){feedback.textContent=err.message||'الرمز غير صحيح أو منتهي الصلاحية.';submit.disabled=false;submit.textContent='تأكيد والدخول';}
-        };
-        form.onsubmit=e=>{e.preventDefault();verify();};
-        $('#phone-resend').onclick=async()=>{
-          const resend=$('#phone-resend');resend.disabled=true;
-          try{await api.sendPhoneOtp(selectedDial+phoneValue.replace(/^0+/,''));feedback.textContent='أُعيد إرسال الرمز.';}
-          catch(err){feedback.textContent=err.message||'تعذّر إعادة الإرسال.';}
-          finally{resend.disabled=false;}
-        };
-      }
-    }
-    icons_();
+        <button id="auth-submit" type="submit" class="btn-gold w-full">إرسال رمز الدخول</button>
+        <button id="auth-back" type="button" class="hidden w-full text-sm text-[#d7c28a] py-2">تغيير البريد الإلكتروني</button>
+      </form>
+      <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
+      <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">لا تحتاج إلى كلمة مرور. سنرسل رمزًا لمرة واحدة إلى بريدك للتحقق من ملكيته.</p>
+    </div>
+    <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
+  </div>`;
+  const form = $('#email-otp-form');
+  const emailInput = $('#auth-email');
+  const otpInput = $('#auth-otp');
+  const otpWrap = $('#otp-wrap');
+  const submit = $('#auth-submit');
+  const back = $('#auth-back');
+  const feedback = $('#auth-feedback');
+  const subtitle = $('#auth-subtitle');
+  let stage = 'email';
+  const showError = (message) => {
+    feedback.textContent = message;
+    feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
+    feedback.classList.remove('hidden');
   };
-  renderAuth();
+  back.onclick = () => {
+    stage = 'email'; otpWrap.classList.add('hidden'); otpInput.required = false;
+    otpInput.value = ''; back.classList.add('hidden'); emailInput.disabled = false;
+    submit.textContent = 'إرسال رمز الدخول'; subtitle.textContent = 'أدخِل بريدك الإلكتروني للدخول أو إنشاء حساب';
+    feedback.classList.add('hidden');
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    submit.disabled = true; feedback.classList.add('hidden');
+    try {
+      if (stage === 'email') {
+        const email = emailInput.value.trim();
+        if (!email) throw new Error('أدخِل بريدك الإلكتروني أولًا.');
+        await api.signInWithEmailOtp(email);
+        stage = 'otp'; emailInput.disabled = true; otpWrap.classList.remove('hidden');
+        otpInput.required = true; back.classList.remove('hidden');
+        submit.textContent = 'تأكيد الرمز والدخول';
+        subtitle.textContent = 'أدخل الرمز الذي وصل إلى بريدك الإلكتروني';
+        feedback.textContent = 'أرسلنا رمز الدخول. افحص صندوق الوارد والرسائل غير المرغوب فيها.';
+        feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-[#76613a] bg-[#282316] text-[#f0d98d]';
+        feedback.classList.remove('hidden'); otpInput.focus();
+      } else {
+        const result = await api.verifyEmailOtp(emailInput.value.trim(), otpInput.value);
+        if (!result.session) throw new Error('لم يكتمل تسجيل الدخول. تأكد من الرمز وحاول مجددًا.');
+        feedback.textContent = 'تم التحقق بنجاح. جارٍ فتح حسابك في همسات…';
+        feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-emerald-500/30 bg-emerald-950/30 text-emerald-200';
+        feedback.classList.remove('hidden');
+        await boot();
+      }
+    } catch (err) {
+      showError(err.message || 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
+    } finally { submit.disabled = false; }
+  };
+  icons_();
 }
 
 function profileForm(p = {}, isNew = true) {
@@ -1378,13 +1366,14 @@ api.onAuthStateChange((event, session) => {
     resetPasswordScreen();
     return;
   }
-  // Complete the app login after Supabase exchanges Google's OAuth callback.
   if (event === 'SIGNED_IN' && session && !passwordRecoveryActive) {
-    // Let Supabase finish its auth callback before querying the session again.
-    // boot() is the single path that loads the account and routes to onboarding/home.
-    window.setTimeout(() => {
-      if (!state.account) boot();
-    }, 0);
+    screen.innerHTML = loading();
+    loadMe().then(() => render()).catch((e) => {
+      state.account = state.profile = state.wallet = null;
+      screen.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center">${emptyBox('wifi-off', 'تم تسجيل الدخول لكن تعذّر تحميل حساب همسات', e.message || 'أعيدي المحاولة أو تحققي من إعدادات الحساب.') }<button id="retry" class="btn-gold mt-4">إعادة المحاولة</button></div>`;
+      icons_();
+      $('#retry').onclick = boot;
+    });
   }
 });
 boot();
