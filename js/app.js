@@ -1376,6 +1376,17 @@ api.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY' && session) {
     passwordRecoveryActive = true;
     resetPasswordScreen();
+    return;
+  }
+  // Complete the app login after Supabase exchanges Google's OAuth callback.
+  if (event === 'SIGNED_IN' && session && !passwordRecoveryActive) {
+    screen.innerHTML = loading();
+    loadMe().then(() => render()).catch((e) => {
+      state.account = state.profile = state.wallet = null;
+      screen.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center">${emptyBox('wifi-off', 'تم تسجيل الدخول لكن تعذّر تحميل حساب همسات', e.message || 'أعيدي المحاولة أو تحققي من إعدادات الحساب.') }<button id="retry" class="btn-gold mt-4">إعادة المحاولة</button></div>`;
+      icons_();
+      $('#retry').onclick = boot;
+    });
   }
 });
 boot();
