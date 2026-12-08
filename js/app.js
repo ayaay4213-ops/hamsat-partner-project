@@ -175,82 +175,42 @@ function resetPasswordScreen() {
 function welcomeScreen() {
   tabbar.classList.add('hidden');
   screen.className = 'flex-1 flex flex-col';
-  screen.innerHTML = `
+  screen.innerHTML = \`
   <div class="hs-welcome hs-auth-v2 fade-in">
     <div class="hs-welcome-glow"></div>
-    <header class="hs-welcome-head"><span class="hs-welcome-mark">✦</span><span>H A M S A T</span><span class="hs-welcome-mark">✦</span></header>
-    <section class="hs-welcome-visual">
-      <img src="https://cdn.pika.art/v2/creation/uploads/977d3915-12e7-4356-bf67-68b351020f52/27e2ac02b32f42f4ba7ff67c344d31ff.webp" alt="HAMSAT">
-      <div class="hs-welcome-title"><span>مساحة من الألفة والجمال</span><h1>HAMSAT</h1><small>حيث تلتقي الأرواح بالصوت</small></div>
-    </section>
+    <header class="hs-welcome-head"><img src="/assets/hamsat-logo.webp" alt="HAMSAT"><div class="hs-welcome-title"><span>مساحة من الألفة والجمال</span><h1>HAMSAT</h1><small>حيث تلتقي الأرواح بالصوت</small></div></header>
     <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
     <div class="auth-panel hs-welcome-panel">
-      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p id="auth-subtitle">أدخِل بريدك الإلكتروني للدخول أو إنشاء حساب</p></div><span>✧</span></div>
-      <form id="email-otp-form" class="mt-3 space-y-3">
-        <label class="block text-sm text-[#d8cba8]" for="auth-email">البريد الإلكتروني</label>
-        <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-left">
-        <div id="otp-wrap" class="hidden">
-          <label class="block text-sm text-[#d8cba8] mb-2" for="auth-otp">رمز التحقق المكوّن من 6 أرقام</label>
-          <input id="auth-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-center tracking-[.5em]">
-        </div>
-        <button id="auth-submit" type="submit" class="btn-gold w-full">إرسال رمز الدخول</button>
-        <button id="auth-back" type="button" class="hidden w-full text-sm text-[#d7c28a] py-2">تغيير البريد الإلكتروني</button>
+      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بك في همسات</h2><p id="auth-subtitle">اختاري طريقة الدخول</p></div><span>✧</span></div>
+      <div class="grid grid-cols-2 gap-2 mt-4"><button id="auth-email-tab" type="button" class="btn-gold w-full">البريد الإلكتروني</button><button id="auth-phone-tab" type="button" class="w-full rounded-xl border border-[#76613a] text-[#d8cba8] py-3">رقم الهاتف</button></div>
+      <form id="auth-email-form" class="mt-4 space-y-3">
+        <label class="block text-sm text-[#d8cba8]" for="auth-email">البريد الإلكتروني</label><input id="auth-email" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-left">
+        <label class="block text-sm text-[#d8cba8]" for="auth-password">كلمة المرور</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="كلمة المرور" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-left">
+        <button id="auth-email-submit" type="submit" class="btn-gold w-full">تسجيل الدخول</button>
+        <div class="flex justify-between gap-3 text-xs"><button id="auth-signup-toggle" type="button" class="text-[#d7c28a]">إنشاء حساب جديد</button><button id="auth-forgot" type="button" class="text-[#d7c28a]">نسيت كلمة المرور؟</button></div>
       </form>
-      <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
-      <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">لا تحتاج إلى كلمة مرور. سنرسل رمزًا لمرة واحدة إلى بريدك للتحقق من ملكيته.</p>
-    </div>
-    <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
-  </div>`;
-  const form = $('#email-otp-form');
-  const emailInput = $('#auth-email');
-  const otpInput = $('#auth-otp');
-  const otpWrap = $('#otp-wrap');
-  const submit = $('#auth-submit');
-  const back = $('#auth-back');
-  const feedback = $('#auth-feedback');
-  const subtitle = $('#auth-subtitle');
-  let stage = 'email';
-  const showError = (message) => {
-    feedback.textContent = message;
-    feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
-    feedback.classList.remove('hidden');
-  };
-  back.onclick = () => {
-    stage = 'email'; otpWrap.classList.add('hidden'); otpInput.required = false;
-    otpInput.value = ''; back.classList.add('hidden'); emailInput.disabled = false;
-    submit.textContent = 'إرسال رمز الدخول'; subtitle.textContent = 'أدخِل بريدك الإلكتروني للدخول أو إنشاء حساب';
-    feedback.classList.add('hidden');
-  };
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    submit.disabled = true; feedback.classList.add('hidden');
-    try {
-      if (stage === 'email') {
-        const email = emailInput.value.trim();
-        if (!email) throw new Error('أدخِل بريدك الإلكتروني أولًا.');
-        await api.signInWithEmailOtp(email);
-        stage = 'otp'; emailInput.disabled = true; otpWrap.classList.remove('hidden');
-        otpInput.required = true; back.classList.remove('hidden');
-        submit.textContent = 'تأكيد الرمز والدخول';
-        subtitle.textContent = 'أدخل الرمز الذي وصل إلى بريدك الإلكتروني';
-        feedback.textContent = 'أرسلنا رمز الدخول. افحص صندوق الوارد والرسائل غير المرغوب فيها.';
-        feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-[#76613a] bg-[#282316] text-[#f0d98d]';
-        feedback.classList.remove('hidden'); otpInput.focus();
-      } else {
-        const result = await api.verifyEmailOtp(emailInput.value.trim(), otpInput.value);
-        if (!result.session) throw new Error('لم يكتمل تسجيل الدخول. تأكد من الرمز وحاول مجددًا.');
-        feedback.textContent = 'تم التحقق بنجاح. جارٍ فتح حسابك في همسات…';
-        feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 border border-emerald-500/30 bg-emerald-950/30 text-emerald-200';
-        feedback.classList.remove('hidden');
-        await boot();
-      }
-    } catch (err) {
-      showError(err.message || 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
-    } finally { submit.disabled = false; }
-  };
+      <form id="auth-phone-form" class="hidden mt-4 space-y-3">
+        <label class="block text-sm text-[#d8cba8]" for="auth-phone">رقم الهاتف مع مفتاح الدولة</label><input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+213XXXXXXXXX" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-left">
+        <div id="auth-phone-otp-wrap" class="hidden"><label class="block text-sm text-[#d8cba8] mb-2" for="auth-phone-otp">رمز التحقق SMS</label><input id="auth-phone-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" dir="ltr" class="w-full rounded-xl border border-[#76613a] bg-[#111214] text-white px-4 py-3 text-center tracking-[.5em]"></div>
+        <button id="auth-phone-submit" type="submit" class="btn-gold w-full">إرسال رمز الهاتف</button><button id="auth-phone-back" type="button" class="hidden w-full text-sm text-[#d7c28a] py-2">تغيير رقم الهاتف</button>
+      </form>
+      <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p><p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">بيانات الدخول خاصة بك ولا تظهر للآخرين.</p>
+    </div><footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
+  </div>\`;
+  const $ = (selector) => screen.querySelector(selector);
+  const emailTab=$('#auth-email-tab'), phoneTab=$('#auth-phone-tab'), emailForm=$('#auth-email-form'), phoneForm=$('#auth-phone-form');
+  const feedback=$('#auth-feedback'), subtitle=$('#auth-subtitle'), emailSubmit=$('#auth-email-submit'), phoneSubmit=$('#auth-phone-submit');
+  let authMode='login', phoneStage='send';
+  const showMessage=(message,isError=false)=>{feedback.textContent=message;feedback.className='text-xs leading-6 mt-3 rounded-xl p-3 '+(isError?'border border-red-500/30 bg-red-950/30 text-red-200':'border border-[#76613a] bg-[#282316] text-[#f0d98d]');feedback.classList.remove('hidden');};
+  const switchTab=(tab)=>{const isPhone=tab==='phone';emailForm.classList.toggle('hidden',isPhone);phoneForm.classList.toggle('hidden',!isPhone);emailTab.className=isPhone?'w-full rounded-xl border border-[#76613a] text-[#d8cba8] py-3':'btn-gold w-full';phoneTab.className=isPhone?'btn-gold w-full':'w-full rounded-xl border border-[#76613a] text-[#d8cba8] py-3';subtitle.textContent=isPhone?'الدخول برقم الهاتف ورمز SMS':'الدخول بالبريد الإلكتروني وكلمة المرور';feedback.classList.add('hidden');};
+  emailTab.onclick=()=>switchTab('email'); phoneTab.onclick=()=>switchTab('phone');
+  $('#auth-signup-toggle').onclick=()=>{authMode=authMode==='login'?'signup':'login';emailSubmit.textContent=authMode==='signup'?'إنشاء الحساب':'تسجيل الدخول';$('#auth-signup-toggle').textContent=authMode==='signup'?'لدي حساب بالفعل':'إنشاء حساب جديد';$('#auth-password').autocomplete=authMode==='signup'?'new-password':'current-password';subtitle.textContent=authMode==='signup'?'إنشاء حساب جديد بالبريد وكلمة المرور':'الدخول بالبريد الإلكتروني وكلمة المرور';feedback.classList.add('hidden');};
+  $('#auth-forgot').onclick=async()=>{const email=$('#auth-email').value.trim();if(!email)return showMessage('أدخلي بريدك الإلكتروني أولًا.',true);try{await api.sendPasswordReset(email);showMessage('إذا كان البريد مسجلًا، ستصلك رسالة لإعادة تعيين كلمة المرور. افحصي البريد والرسائل غير المرغوب فيها.');}catch(err){showMessage(err.message||'تعذّر إرسال رابط الاستعادة.',true);}};
+  emailForm.onsubmit=async(event)=>{event.preventDefault();emailSubmit.disabled=true;feedback.classList.add('hidden');try{const email=$('#auth-email').value.trim(),password=$('#auth-password').value;if(authMode==='signup'){const result=await api.signUpWithEmail(email,password);if(result.session){showMessage('تم إنشاء الحساب. جارٍ فتح همسات…');await boot();}else showMessage('تم إرسال رسالة تأكيد إلى بريدك. افتحيها لتفعيل الحساب ثم سجّلي الدخول.');}else{await api.signInWithEmail(email,password);showMessage('تم تسجيل الدخول. جارٍ فتح همسات…');await boot();}}catch(err){showMessage(err.message||'تعذّر تسجيل الدخول. تحققي من البريد وكلمة المرور.',true);}finally{emailSubmit.disabled=false;}};
+  $('#auth-phone-back').onclick=()=>{phoneStage='send';$('#auth-phone-otp-wrap').classList.add('hidden');$('#auth-phone-otp').required=false;$('#auth-phone-otp').value='';$('#auth-phone').disabled=false;$('#auth-phone-back').classList.add('hidden');phoneSubmit.textContent='إرسال رمز الهاتف';feedback.classList.add('hidden');};
+  phoneForm.onsubmit=async(event)=>{event.preventDefault();phoneSubmit.disabled=true;feedback.classList.add('hidden');try{const phone=$('#auth-phone').value.trim();if(phoneStage==='send'){await api.sendPhoneOtp(phone);phoneStage='verify';$('#auth-phone').disabled=true;$('#auth-phone-otp-wrap').classList.remove('hidden');$('#auth-phone-otp').required=true;$('#auth-phone-back').classList.remove('hidden');phoneSubmit.textContent='تأكيد الرمز والدخول';showMessage('تم طلب رمز SMS. أدخلي الرمز الذي يصلك على الهاتف.');$('#auth-phone-otp').focus();}else{const result=await api.verifyPhoneOtp(phone,$('#auth-phone-otp').value);if(!result.session)throw new Error('لم يكتمل الدخول. تأكدي من الرمز وحاولي مجددًا.');showMessage('تم التحقق. جارٍ فتح همسات…');await boot();}}catch(err){showMessage(err.message||'تعذّر إرسال أو تأكيد رمز الهاتف.',true);}finally{phoneSubmit.disabled=false;}};
   icons_();
 }
-
 function profileForm(p = {}, isNew = true) {
   const color = p.color || COLORS[0];
   return `
