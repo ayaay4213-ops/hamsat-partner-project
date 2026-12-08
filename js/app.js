@@ -1380,13 +1380,11 @@ api.onAuthStateChange((event, session) => {
   }
   // Complete the app login after Supabase exchanges Google's OAuth callback.
   if (event === 'SIGNED_IN' && session && !passwordRecoveryActive) {
-    screen.innerHTML = loading();
-    loadMe().then(() => render()).catch((e) => {
-      state.account = state.profile = state.wallet = null;
-      screen.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center">${emptyBox('wifi-off', 'تم تسجيل الدخول لكن تعذّر تحميل حساب همسات', e.message || 'أعيدي المحاولة أو تحققي من إعدادات الحساب.') }<button id="retry" class="btn-gold mt-4">إعادة المحاولة</button></div>`;
-      icons_();
-      $('#retry').onclick = boot;
-    });
+    // Let Supabase finish its auth callback before querying the session again.
+    // boot() is the single path that loads the account and routes to onboarding/home.
+    window.setTimeout(() => {
+      if (!state.account) boot();
+    }, 0);
   }
 });
 boot();
