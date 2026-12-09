@@ -1469,6 +1469,12 @@ async function openRoom(r) {
       root.classList.remove('is-spinning');void root.offsetWidth;root.classList.add('is-spinning');roomGiftComboTimer=window.setTimeout(()=>{if(roomGiftComboRoot===root){root.classList.remove('is-spinning');root.remove();roomGiftComboRoot=null;}roomGiftComboTimer=null;},1750);
     };
 
+    let giftCannonButtonTimer=null;
+    giftSubmit.addEventListener('click',()=>{
+      giftSubmit.classList.remove('is-launching');void giftSubmit.offsetWidth;giftSubmit.classList.add('is-launching');
+      if(giftCannonButtonTimer)clearTimeout(giftCannonButtonTimer);
+      giftCannonButtonTimer=window.setTimeout(()=>giftSubmit.classList.remove('is-launching'),1800);
+    });
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
     giftGrid.addEventListener('click',event=>{if(event.target.closest('[data-gift]'))roomGiftRequestId=null;});
     const getRoomGiftPickerItems=()=>giftCatalogForDisplay(state.gifts);
