@@ -763,3 +763,37 @@ body{font-family:'Cairo','Tajawal',sans-serif!important}
   #room-gift-panel .hs-gift-choice-art{border-radius:12px!important}
   #room-gift-panel .hs-gift-choice-name{font-size:10px!important}
 }
+
+
+/* Clean luxury gift gallery: no tiles, borders or numbered captions; artwork fills its area. */
+#room-gift-panel #room-gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px 4px!important}
+#room-gift-panel .hs-gift-choice{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ padding:0!important;margin:0!important;min-width:0!important;background:transparent!important;
+ border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important
+}
+#room-gift-panel .hs-gift-choice-art{
+ display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+ min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;
+ background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important
+}
+#room-gift-panel .hs-gift-choice-art img{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;filter:none!important
+}
+#room-gift-panel .hs-gift-choice-name{display:none!important}
+#room-gift-panel .hs-gift-choice-price{
+ display:block!important;min-height:17px!important;margin:1px 0 0!important;padding:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;
+ font-size:11px!important;line-height:1.2!important;color:#f5e5bb!important
+}
+#room-gift-panel .hs-gift-choice.selected,#room-gift-panel .hs-gift-choice:focus,#room-gift-panel .hs-gift-choice:focus-visible{
+ outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important
+}
+#room-gift-panel .hs-gift-choice.selected .hs-gift-choice-art img{filter:drop-shadow(0 0 8px rgba(255,211,112,.8))!important}
+#room-gift-panel .hs-gift-choice-art,#room-gift-panel .hs-gift-choice-art img{border-radius:0!important}
+#room-gift-panel .hs-gift-send-row,#room-gift-panel .hs-gift-wallet-footer{border-left:0!important;border-right:0!important;border-bottom:0!important}
+@media(max-width:390px){#room-gift-panel #room-gift-grid{gap:4px 3px!important}#room-gift-panel .hs-gift-choice-price{font-size:10px!important}}
+/* Cannon spins during the send window; each new send restarts the timer, then it fades after 3.6s idle. */
+.hs-room-gift-combo .hs-cannon-display{animation:hs-cannon-persistent-spin 1.15s ease-in-out infinite!important}
+.hs-room-gift-combo.is-fading .hs-cannon-display{animation:hs-cannon-fade-away .42s ease-in forwards!important}
