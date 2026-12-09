@@ -1259,7 +1259,6 @@ async function openRoom(r) {
     const emojiSet=ROOM_EMOJI_ASSETS.map(item=>item.id);
     let emojiPage=0;
     const emojiGrid=sheet.querySelector('#room-emoji-grid'),emojiPagination=sheet.querySelector('#room-emoji-pagination');
-    const emojiSpriteMap={'😂':0,'😍':1,'😘':2,'😭':3,'😡':4,'😎':5,'🙏':6,'😮':7,'😴':8,'🥳':9,'😈':10,'😇':11,'😢':12,'🤑':13,'🤫':14,'🤗':15};
     const drawEmojiPage=()=>{
       const pages=Math.ceil(emojiSet.length/20),start=emojiPage*20;
       emojiGrid.innerHTML=emojiSet.slice(start,start+20).map(id=>'<button type="button" data-room-emoji="'+id+'" aria-label="إرسال التفاعل">'+roomEmojiMarkup(id)+'</button>').join('');
