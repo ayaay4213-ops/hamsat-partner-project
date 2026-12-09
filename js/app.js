@@ -1023,7 +1023,7 @@ async function openRoom(r) {
       const root=document.createElement('div');
       root.className='hs-lucky-win-overlay '+(multiplier>=100?'is-jackpot':'is-medium');
       root.setAttribute('role','status');
-      root.innerHTML='<div class="hs-lucky-win-card"><span class="hs-lucky-win-kicker">HAMSAT · LUCKY GIFT</span><strong class="hs-lucky-win-title"></strong><b class="hs-lucky-win-amount"></b><small class="hs-lucky-win-total"></small><div class="hs-lucky-coin-rain" aria-hidden="true">'+Array.from({length:14},()=>'<i>●</i>').join('')+'</div></div>';
+      root.innerHTML='<div class="hs-lucky-win-card"><span class="hs-lucky-win-kicker">HAMSAT · LUCKY GIFT</span><strong class="hs-lucky-win-title"></strong><b class="hs-lucky-win-amount"></b><small class="hs-lucky-win-total"></small><div class="hs-lucky-coin-rain" aria-hidden="true">'+Array.from({length:14},(_,index)=>'<i style="--coin-index:'+index+'">●</i>').join('')+'</div></div>';
       root.querySelector('.hs-lucky-win-title').textContent='حظ سعيد! ×'+multiplier;
       root.querySelector('.hs-lucky-win-amount').textContent='+'+num(winAmount)+' COINS';
       root.querySelector('.hs-lucky-win-total').textContent='مجموع أرباح سلسلة '+(event.actor?.displayName||'العضو')+': '+num(total.amount)+' Coins · '+total.count+' فوز';
