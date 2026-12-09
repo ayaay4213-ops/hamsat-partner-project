@@ -196,3 +196,15 @@
  #screen .hs-me-reference .hs-me-level-image-grid{gap:5px!important;margin-inline:10px!important}
  #screen .hs-me-reference .hs-me-level-image{border-radius:11px!important}
 }
+
+
+/* Uploaded custom artwork for Me page service icons. */
+#screen .hs-me-reference .hs-me-3d-icon .hs-me-custom-icon{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#screen .hs-me-reference .hs-me-settings-card .hs-me-custom-icon-row{
+ display:block!important;width:38px!important;height:38px!important;object-fit:contain!important;
+}
+#screen .hs-me-reference .hs-me-service b{display:block!important;margin-top:5px!important}
