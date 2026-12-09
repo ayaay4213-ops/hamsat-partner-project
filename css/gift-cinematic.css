@@ -331,3 +331,33 @@
   .hs-room-gift-combo{width:158px!important;height:128px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 82px)!important}
   .hs-room-gift-combo .hs-cannon-art{width:150px!important;height:124px!important}
 }
+
+
+/* Final mobile cannon control: make the launcher itself visible and animate on every send. */
+#room-gift-submit.hs-gift-cannon-send{
+  flex:0 0 88px!important;width:88px!important;min-width:88px!important;
+  min-height:78px!important;height:78px!important;padding:4px!important;
+  border-radius:20px!important;gap:0!important;
+  display:none;align-items:center!important;justify-content:center!important;
+  flex-direction:column!important;
+}
+#room-gift-submit.hs-gift-cannon-send.is-ready{display:flex!important}
+#room-gift-submit.hs-gift-cannon-send img{
+  width:76px!important;height:54px!important;object-fit:contain!important;
+  transform-origin:50% 58%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))!important;
+}
+#room-gift-submit.hs-gift-cannon-send span{font-size:10px!important;line-height:1!important}
+#room-gift-submit.hs-gift-cannon-send.is-launching img{
+  animation:hs-cannon-button-fire 1.65s cubic-bezier(.18,.72,.25,1) both!important;
+}
+@keyframes hs-cannon-button-fire{
+  0%{transform:translateY(3px) rotate(0deg) scale(.92)}
+  13%{transform:translateY(0) rotate(-18deg) scale(1.12)}
+  48%{transform:translateY(-2px) rotate(185deg) scale(1.06)}
+  82%{transform:translateY(0) rotate(330deg) scale(1)}
+  100%{transform:translateY(2px) rotate(360deg) scale(.94)}
+}
+@media(max-width:390px){
+  #room-gift-submit.hs-gift-cannon-send{flex-basis:80px!important;width:80px!important;min-width:80px!important;height:72px!important;min-height:72px!important}
+  #room-gift-submit.hs-gift-cannon-send img{width:69px!important;height:49px!important}
+}
