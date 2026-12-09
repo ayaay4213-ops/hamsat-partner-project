@@ -1010,6 +1010,33 @@ async function openRoom(r) {
     const roomEmojiAsset=(id)=>ROOM_EMOJI_ASSETS.find(item=>item.id===String(id||''))||null;
     const roomEmojiMarkup=(id,extraClass='')=>{const item=roomEmojiAsset(id);return item?'<img class="hs-room-emoji-image '+extraClass+'" src="'+item.url+'" alt="تفاعل" loading="lazy">':esc(id||'');};
     const recentRoomGiftEffects=new Map();
+    const roomLuckyWinTotals=new Map();
+    const showLuckyWinEffect=(event)=>{
+      const multiplier=Number(event.payload?.win_multiplier||0);
+      const winAmount=Number(event.payload?.win_amount||0);
+      if(!event.payload?.is_lucky||multiplier<=0||winAmount<=0)return;
+      const senderId=String(event.actor_id||'guest');
+      const previous=roomLuckyWinTotals.get(senderId)||{amount:0,count:0};
+      const total={amount:previous.amount+winAmount,count:previous.count+1};
+      roomLuckyWinTotals.set(senderId,total);
+      if(roomLuckyWinTotals.size>30)roomLuckyWinTotals.clear();
+      const root=document.createElement('div');
+      root.className='hs-lucky-win-overlay '+(multiplier>=100?'is-jackpot':'is-medium');
+      root.setAttribute('role','status');
+      root.innerHTML='<div class="hs-lucky-win-card"><span class="hs-lucky-win-kicker">HAMSAT · LUCKY GIFT</span><strong class="hs-lucky-win-title"></strong><b class="hs-lucky-win-amount"></b><small class="hs-lucky-win-total"></small><div class="hs-lucky-coin-rain" aria-hidden="true">'+Array.from({length:14},()=>'<i>●</i>').join('')+'</div></div>';
+      root.querySelector('.hs-lucky-win-title').textContent='حظ سعيد! ×'+multiplier;
+      root.querySelector('.hs-lucky-win-amount').textContent='+'+num(winAmount)+' COINS';
+      root.querySelector('.hs-lucky-win-total').textContent='مجموع أرباح سلسلة '+(event.actor?.displayName||'العضو')+': '+num(total.amount)+' Coins · '+total.count+' فوز';
+      document.body.appendChild(root);
+      if(multiplier>=100){
+        document.body.classList.remove('hs-lucky-screen-shake');
+        void document.body.offsetWidth;
+        document.body.classList.add('hs-lucky-screen-shake');
+        window.setTimeout(()=>document.body.classList.remove('hs-lucky-screen-shake'),650);
+      }
+      window.setTimeout(()=>root.remove(),5000);
+      window.setTimeout(()=>roomLuckyWinTotals.delete(senderId),10000);
+    };
     const animateRoomEvent=async(event)=>{
       if(event.event_type==='emoji'){
         const seat=[...sheet.querySelectorAll('#room-seats .hs-room-seat[data-user-id]')].find(el=>el.dataset.userId===event.actor_id);
@@ -1030,6 +1057,7 @@ async function openRoom(r) {
           allRecipients:Boolean(event.payload?.all_recipients),
           createdAt:event.created_at
         });
+        showLuckyWinEffect(event);
       }else if(event.event_type==='bomb'){
         const completed=Number(event.payload?.level_completed||1);
         animateBombExplosion(completed);
@@ -1046,7 +1074,7 @@ async function openRoom(r) {
         const latest=[...events].reverse().find(event=>['system','gift','game','bomb'].includes(event.event_type));
         let tickerText='مرحباً بك في غرفة همسات';
         if(latest?.event_type==='system')tickerText=String(latest.payload?.message||'إعلان من إدارة الغرفة');
-        else if(latest?.event_type==='gift')tickerText=(latest.actor?.displayName||'عضو')+' أرسل '+(latest.payload?.gift_name||'هدية')+' إلى '+(latest.target?.displayName||'عضو');
+        else if(latest?.event_type==='gift')tickerText=(latest.actor?.displayName||'عضو')+' أرسل '+(latest.payload?.gift_name||'هدية')+' إلى '+(latest.target?.displayName||'عضو')+(Number(latest.payload?.win_multiplier)>0?' · فوز ×'+Number(latest.payload.win_multiplier)+' +'+num(latest.payload.win_amount)+' Coins':'');
         else if(latest?.event_type==='game')tickerText=String(latest.payload?.message||'بدأ نشاط جديد في الغرفة');
         else if(latest?.event_type==='bomb')tickerText='💣 انفجرت قنبلة الغرفة وتم توزيع الجوائز';
         ticker.querySelector('span').textContent=tickerText;
