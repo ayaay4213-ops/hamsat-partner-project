@@ -8382,3 +8382,17 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 #screen .hs-gift-catalog-image{display:block;width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:1;filter:drop-shadow(0 5px 10px rgba(0,0,0,.28))}
 #sheet-root .room-sheet .hs-gift-choice-art img{object-fit:contain!important;padding:2px!important;background:transparent!important}
 #sheet-root .room-sheet .hs-gift-choice-art{background:rgba(255,255,255,.025)!important}
+
+/* HAMSAT: clearer gift flow and always-visible cannon launcher. */
+#sheet-root .room-sheet .hs-gift-step{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:10px;border:1px solid rgba(221,190,112,.14);border-radius:15px;background:rgba(255,255,255,.025)}
+#sheet-root .room-sheet .hs-gift-step-title{display:flex;align-items:center;gap:8px;color:#f0d78f;font-size:12px;font-weight:900}
+#sheet-root .room-sheet .hs-gift-step-title b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f5dc91,#a77a2d);color:#21190c;font-size:11px}
+#sheet-root .room-sheet .hs-gift-step .hs-room-gift-categories{margin:0}
+#sheet-root .room-sheet #room-send-gift.hs-room-gift-launch{min-width:94px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(242,203,112,.65);border-radius:17px;background:linear-gradient(145deg,#f3d47a,#a97921);color:#251b0b;box-shadow:0 5px 18px rgba(194,143,43,.24)}
+#sheet-root .room-sheet .hs-room-gift-launch-cannon{position:relative;display:block;width:35px;height:21px}
+#sheet-root .room-sheet .hs-room-gift-launch-cannon:before{content:'';position:absolute;left:7px;top:3px;width:26px;height:9px;border-radius:3px 8px 8px 3px;transform:rotate(-24deg);transform-origin:left center;background:linear-gradient(180deg,#fff0b6,#815719);border:1px solid rgba(69,45,10,.65);box-shadow:0 2px 3px #5b3b14}
+#sheet-root .room-sheet .hs-room-gift-launch-cannon:after{content:'';position:absolute;left:5px;bottom:0;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#fff0bd 0 20%,#9b6a20 25% 65%,#3b2810 70%);border:2px solid #f8dfa0;box-shadow:12px 0 0 -2px #9b6a20,12px 0 0 0 #f8dfa0}
+#sheet-root .room-sheet .hs-room-gift-launch-label{font-size:10px;font-weight:900;white-space:nowrap}
+#sheet-root .room-sheet .hs-room-gift-combo{bottom:calc(94px + env(safe-area-inset-bottom))!important;right:14px!important}
+#sheet-root .room-sheet .hs-room-gift-combo-button{width:72px;height:78px}
+@media(max-width:380px){#sheet-root .room-sheet .hs-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
