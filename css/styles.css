@@ -8416,3 +8416,12 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 @keyframes hsRoyalCannonRecoil{0%{transform:translate(0,0) rotate(0)}28%{transform:translate(-9px,5px) rotate(5deg)}62%{transform:translate(3px,-2px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
 @keyframes hsRoyalBarrelKick{0%,100%{transform:rotate(-24deg) translateX(0)}35%{transform:rotate(-24deg) translateX(-7px)}70%{transform:rotate(-24deg) translateX(2px)}}
 @media(prefers-reduced-motion:reduce){.hs-room-gift-combo.hs-cannon-shot,.hs-cannon-display,.hs-cannon-shot.is-firing .hs-cannon-flash,.hs-cannon-shot.is-firing .hs-cannon-body{animation:none!important}}
+
+/* Use the actual transparent HAMSAT royal cannon artwork. */
+.hs-room-gift-combo.hs-cannon-shot{width:160px;height:128px;right:8px;bottom:calc(108px + env(safe-area-inset-bottom));}
+.hs-cannon-display{inset:0;transform-origin:83% 13%;}
+.hs-cannon-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.62));}
+.hs-cannon-muzzle-point{right:8%;top:4%;width:10px;height:10px;opacity:0;}
+.hs-cannon-flash{right:1%;top:0;width:38px;height:38px;}
+.hs-cannon-shot.is-firing .hs-cannon-art{animation:hsRoyalBarrelKick .28s ease-out both;}
+@media(max-width:380px){.hs-room-gift-combo.hs-cannon-shot{width:136px;height:108px;right:4px;}}
