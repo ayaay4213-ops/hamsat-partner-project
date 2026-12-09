@@ -1432,17 +1432,17 @@ async function openRoom(r) {
     };
     const startRoomGiftCombo=(gift,recipientId,recipientName)=>{
       stopRoomGiftCombo();
-      let comboCount=1,pending=false,deadline=Date.now()+4000;
       const root=document.createElement('div');
-      root.className='hs-room-gift-combo';
-      root.innerHTML='<button type="button" class="hs-room-gift-combo-button" aria-label="إطلاق الهدية مرة أخرى" title="مدفع الهدايا"><span class="hs-room-gift-combo-ring"><i class="hs-cannon-wheel"></i><i class="hs-cannon-barrel"></i><i class="hs-cannon-flash"></i></span><b class="hs-room-gift-combo-count">1×</b><small>FIRE</small></button>';
+      root.className='hs-room-gift-combo hs-cannon-shot';
+      root.setAttribute('aria-hidden','true');
+      root.innerHTML='<div class="hs-cannon-display"><span class="hs-cannon-crown">♛</span><span class="hs-cannon-body"></span><span class="hs-cannon-wheel hs-cannon-wheel-back"></span><span class="hs-cannon-wheel hs-cannon-wheel-front"></span><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point"></span></div>';
       sheet.appendChild(root);
-      const button=root.querySelector('button'),countLabel=root.querySelector('.hs-room-gift-combo-count');
-      const paint=()=>{
-        const remaining=Math.max(0,deadline-Date.now());
-        button.style.setProperty('--combo-angle',String(remaining/4000*360)+'deg');
-        countLabel.textContent='×'+num(comboCount);
-      };
+      const muzzle=root.querySelector('.hs-cannon-muzzle-point');
+      root.classList.add('is-firing');
+      launchRoomGiftProjectile(gift,recipientId,muzzle);
+      try{navigator.vibrate?.(22);}catch{}
+      window.setTimeout(()=>root.remove(),1150);
+    };
       paint();
       roomGiftComboTimer=window.setInterval(()=>{
         if(!root.isConnected){stopRoomGiftCombo();return;}
