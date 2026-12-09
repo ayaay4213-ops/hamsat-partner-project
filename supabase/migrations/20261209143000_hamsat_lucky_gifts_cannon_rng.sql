@@ -57,7 +57,7 @@ begin
     v_roll := ((get_byte(v_entropy,0)::bigint << 24)
       + (get_byte(v_entropy,1)::bigint << 16)
       + (get_byte(v_entropy,2)::bigint << 8)
-      + get_byte(v_entropy,3)::bigint) % 10000;
+      + get_byte(v_entropy,3)::bigint) % 10000)::integer;
     v_multiplier := case
       when v_roll < 7000 then 0
       when v_roll < 9000 then 10
