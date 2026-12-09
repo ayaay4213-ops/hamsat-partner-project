@@ -188,3 +188,24 @@
 .hs-gift-custom-placeholder-room .hs-gift-custom-mark{width:42px;height:42px;font-size:22px}
 .hs-gift-custom-placeholder-room b{font-size:14px}
 .hs-gift-custom-placeholder-room p{font-size:11px}
+
+/* Gift picker redesign */
+#room-gift-categories{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:3px 0 9px;scrollbar-width:none}
+#room-gift-categories [data-gift-category]{white-space:nowrap;flex:0 0 auto;font-size:12px;padding:8px 12px;border-radius:999px}
+.hs-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:min(48vh,470px);overflow-y:auto;padding:3px 2px 14px}
+.hs-gift-choice{min-width:0;min-height:150px;padding:9px 6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.hs-gift-choice-art{width:min(100%,112px);height:112px;border-radius:22px;overflow:hidden;display:grid;place-items:center;background:#090d0b}
+.hs-gift-choice-art img{width:100%;height:100%;object-fit:contain}
+.hs-gift-choice>small{font-size:13px;font-weight:900;color:#f5df9a;line-height:1.2}
+.hs-gift-send-row{display:flex;align-items:center;gap:9px;padding:8px 0 4px}
+.hs-gift-send-row .hs-gift-quantity{width:64px;flex:0 0 64px;padding:8px 5px}
+.hs-gift-selection{flex:1;min-width:0;margin:0;text-align:center;font-weight:800;color:#f5df9a}
+.hs-gift-cannon-send{display:none;flex:0 0 82px;min-height:58px;align-items:center;justify-content:center;flex-direction:column;gap:1px;border:1px solid #d9b84c;border-radius:15px;background:linear-gradient(145deg,#f5d56f,#b77a19);color:#1b1305;font-weight:900}
+.hs-gift-cannon-send.is-ready{display:flex}
+.hs-gift-cannon-send img{width:49px;height:34px;object-fit:contain}
+.hs-gift-cannon-send span{font-size:11px}
+.hs-gift-picker .hs-gift-step-title{display:none}
+.hs-gift-picker #room-gift-recipient-grid{margin-top:7px}
+.hs-gift-picker #room-gift-form{gap:9px}
+.hs-gift-picker .hs-gift-step{margin:0}
+@media(max-width:390px){.hs-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.hs-gift-choice{min-height:130px}.hs-gift-choice-art{height:92px}.hs-gift-cannon-send{flex-basis:70px}}
