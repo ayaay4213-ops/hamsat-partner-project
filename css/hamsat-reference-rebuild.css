@@ -293,3 +293,110 @@ body{font-family:'Cairo','Tajawal',sans-serif!important}
 #sheet-root .sheet.room-sheet #room-gift-backdrop:not(.hidden){background:rgba(0,0,0,.06)!important;backdrop-filter:none!important;pointer-events:none!important;}
 #sheet-root .sheet.room-sheet:has(#room-gift-panel:not(.hidden)) #room-chat-form{display:flex!important;}
 @media(max-width:380px){#sheet-root .sheet.room-sheet #room-gift-panel:not(.hidden){width:calc(100vw - 12px)!important;max-height:60dvh!important;bottom:calc(68px + env(safe-area-inset-bottom))!important;}}
+
+
+/* HAMSAT mobile gift footer + room cannon: final overrides after the reference sheet rules. */
+#sheet-root .sheet.room-sheet #room-gift-panel:not(.hidden){
+  bottom:calc(70px + env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  height:auto!important;
+  max-height:62dvh!important;
+  overflow:hidden!important;
+  padding:8px 10px calc(7px + env(safe-area-inset-bottom))!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form{
+  display:flex!important;flex-direction:column!important;
+  gap:5px!important;max-height:calc(62dvh - 42px)!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  padding:4px 1px 3px!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-send-row{
+  position:sticky!important;bottom:0!important;z-index:20!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;width:100%!important;min-height:48px!important;
+  margin:2px 0 0!important;padding:5px 3px!important;
+  background:rgba(9,13,11,.96)!important;
+  border-top:1px solid rgba(235,205,115,.16)!important;
+  box-sizing:border-box!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-send-row .hs-gift-wallet-footer{
+  position:static!important;display:flex!important;flex:1 1 auto!important;
+  min-width:0!important;min-height:0!important;width:auto!important;
+  margin:0!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+  flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:flex-start!important;gap:5px!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-wallet-coins{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+  gap:3px!important;white-space:nowrap!important;font-size:11px!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-wallet-charge{
+  display:inline-flex!important;flex:0 0 auto!important;min-width:0!important;
+  margin:0!important;padding:4px 5px!important;white-space:nowrap!important;
+  font-size:10px!important;border:0!important;background:rgba(238,195,91,.13)!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form select[name="quantity"]{
+  display:block!important;position:static!important;flex:0 0 46px!important;
+  width:46px!important;min-width:46px!important;height:39px!important;min-height:39px!important;
+  margin:0!important;padding:0 3px!important;visibility:visible!important;opacity:1!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-submit{
+  position:static!important;display:flex!important;flex:0 0 68px!important;
+  width:68px!important;min-width:68px!important;height:39px!important;min-height:39px!important;
+  margin:0!important;padding:3px 5px!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#2ac69b,#087b65)!important;color:#fff!important;
+  box-shadow:none!important;visibility:visible!important;opacity:1!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-submit span{color:#fff!important;font-size:12px!important}
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-grid{
+  max-height:31dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice{min-height:78px!important;padding:3px 2px!important}
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice-art{height:48px!important;width:100%!important}
+@media(max-width:390px){
+ #sheet-root .sheet.room-sheet #room-gift-panel:not(.hidden){max-height:60dvh!important;bottom:calc(68px + env(safe-area-inset-bottom))!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form{max-height:calc(60dvh - 38px)!important;gap:4px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-grid{max-height:28dvh!important;gap:3px 4px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice-art{height:43px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-send-row{gap:4px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-wallet-coins{font-size:10px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form .hs-gift-wallet-charge{font-size:9px!important;padding:4px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form select[name="quantity"]{flex-basis:42px!important;width:42px!important;min-width:42px!important}
+ #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-submit{flex-basis:62px!important;width:62px!important;min-width:62px!important}
+}
+
+/* Cannon is a room overlay, not a gift-sheet button; keep it above chat controls. */
+body>.hs-room-gift-combo{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 205px)!important;
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  width:228px!important;height:184px!important;overflow:visible!important;
+  transform:translateX(-50%)!important;pointer-events:none!important;
+  z-index:2147483000!important;
+}
+body>.hs-room-gift-combo .hs-cannon-display{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;height:100%!important;place-items:center!important;
+  transform-origin:50% 58%!important;
+  animation:hs-cannon-idle-visible 1.05s ease-in-out infinite!important;
+}
+body>.hs-room-gift-combo .hs-cannon-art{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:218px!important;height:178px!important;max-width:none!important;
+  object-fit:contain!important;
+}
+body>.hs-room-gift-combo.is-fading .hs-cannon-display{
+  animation:hs-cannon-fade-visible .45s ease-in forwards!important;
+}
+@keyframes hs-cannon-idle-visible{
+  0%,100%{opacity:1;transform:rotate(-5deg) translateY(0) scale(1)}
+  30%{opacity:1;transform:rotate(6deg) translateY(-5px) scale(1.04)}
+  60%{opacity:1;transform:rotate(-2deg) translateY(0) scale(1)}
+}
+@keyframes hs-cannon-fade-visible{to{opacity:0;transform:translateY(20px) scale(.82)}}
+@media(max-width:390px){
+ body>.hs-room-gift-combo{bottom:calc(env(safe-area-inset-bottom,0px) + 190px)!important;width:204px!important;height:166px!important}
+ body>.hs-room-gift-combo .hs-cannon-art{width:198px!important;height:160px!important}
+}
