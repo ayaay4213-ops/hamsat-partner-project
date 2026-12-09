@@ -1641,7 +1641,13 @@ const GIFT_EFFECTS={
   rose:'rose',heart:'heart',coffee:'ember',star:'starburst',moon:'moon',golden_rose:'rose',
   gem:'gem',moonlight:'galaxy',crown:'crown',royal_crown:'crown',rocket:'rocket',
   diamond_heart:'heart',car:'car',royal_fireworks:'fireworks',castle:'castle',
-  golden_carriage:'carriage',fireworks:'fireworks',diamond_ring:'ring'
+  golden_carriage:'carriage',fireworks:'fireworks',diamond_ring:'ring',
+  fixed_01:'castle',fixed_02:'car',fixed_03:'carriage',fixed_04:'crown',
+  fixed_05:'gem',fixed_06:'ring',fixed_07:'galaxy',fixed_08:'legendary',
+  fixed_09:'heart',fixed_10:'rose',fixed_11:'heart',fixed_12:'starburst',
+  lucky_01:'starburst',lucky_02:'rose',lucky_03:'gem',lucky_04:'moon',
+  lucky_05:'heart',lucky_06:'galaxy',lucky_07:'crown',lucky_08:'ring',
+  lucky_09:'fireworks',lucky_10:'rocket',lucky_11:'carriage',lucky_12:'legendary'
 };
 const GIFT_EFFECT_EMOJI={
   rose:'🌹',heart:'💖',ember:'☕',starburst:'🌟',moon:'🌙',gem:'💎',galaxy:'🌌',
@@ -1718,14 +1724,16 @@ function showGiftCelebration(gift, quantity = 1, meta = {}) {
         : imageUrl
           ? '<img class="hs-gift-object-media" src="'+esc(imageUrl)+'" alt="" aria-hidden="true">'
           : '<span class="hs-gift-object-emoji">'+emoji+'</span>';
-    const particles=Array.from({length:14},(_,index)=>'<i class="hs-gift-particle" style="--particle:'+index+'"></i>').join('');
+    const isFixedGift=String(item.id||'').startsWith('fixed_')||item.category==='app';
+    const isLuckyGift=String(item.id||'').startsWith('lucky_')||item.category==='lucky';
+    const particles=Array.from({length:isFixedGift?28:20},(_,index)=>'<i class="hs-gift-particle" style="--particle:'+index+'"></i>').join('');
     const sender=next.meta?.sender||'عضو';
     const recipient=next.meta?.recipient||'عضو';
     const caption=next.meta?.allRecipients?'إلى جميع الجالسين على المايك':sender+' أرسل هدية إلى '+recipient;
     const root=document.createElement('div');
-    root.className='gift-celebration hs-gift-cinematic-root';
+    root.className='gift-celebration hs-gift-cinematic-root '+(isFixedGift?'is-fixed-gift':isLuckyGift?'is-lucky-gift':'is-standard-gift');
     root.setAttribute('role','status');
-    root.innerHTML='<div class="hs-gift-cinematic-card" data-effect="'+effect+'"><span class="hs-gift-cinematic-kicker">HAMSAT · GIFT DROP</span><div class="hs-gift-cinematic-scene"><span class="hs-gift-cinematic-halo"></span><span class="hs-gift-cinematic-orbit"></span><div class="hs-gift-cinematic-particles">'+particles+'</div><div class="hs-gift-cinematic-object">'+visual+'</div></div><strong>'+esc(item.name||'هدية')+'</strong><small class="hs-gift-cinematic-caption">'+esc(caption)+'</small><span class="hs-gift-cinematic-quantity">'+(next.quantity>1?'× '+num(next.quantity):'هدية من القلب')+'</span></div>';
+    root.innerHTML='<div class="hs-gift-cinematic-card" data-effect="'+effect+'" data-tier="'+(isFixedGift?'luxury':isLuckyGift?'lucky':'standard')+'"><span class="hs-gift-cinematic-kicker">'+(isFixedGift?'HAMSAT · LUXURY GIFT':isLuckyGift?'HAMSAT · LUCKY GIFT':'HAMSAT · GIFT DROP')+'</span><div class="hs-gift-cinematic-scene"><span class="hs-gift-cinematic-halo"></span><span class="hs-gift-cinematic-orbit"></span><span class="hs-gift-cinematic-aura"></span><div class="hs-gift-cinematic-particles">'+particles+'</div><div class="hs-gift-cinematic-object">'+visual+'</div></div><strong>'+esc(item.name||'هدية')+'</strong><small class="hs-gift-cinematic-caption">'+esc(caption)+'</small><span class="hs-gift-cinematic-quantity">'+(next.quantity>1?'× '+num(next.quantity):'هدية من القلب')+'</span></div>';
     document.body.appendChild(root);
     const elapsed=Math.max(0,Date.now()-(Date.parse(next.meta?.createdAt)||Date.now()));
     const video=root.querySelector('video');
@@ -1734,7 +1742,8 @@ function showGiftCelebration(gift, quantity = 1, meta = {}) {
     }
     playGiftEffectSound();
     requestAnimationFrame(()=>root.classList.add('show'));
-    window.setTimeout(()=>{root.classList.remove('show');window.setTimeout(()=>{video?.pause();root.remove();giftCelebrationActive=false;playNext();},420);},2550);
+    const displayDuration=isFixedGift?4300:isLuckyGift?3200:3000;
+    window.setTimeout(()=>{root.classList.remove('show');window.setTimeout(()=>{video?.pause();root.remove();giftCelebrationActive=false;playNext();},520);},displayDuration);
   };
   playNext();
 }
