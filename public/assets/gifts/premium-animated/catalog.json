@@ -1,0 +1,25 @@
+{
+  "collection": "premium-animated",
+  "items": [
+    {
+      "id": "royal-princess",
+      "name": "Royal Princess",
+      "name_ar": "الأميرة الملكية",
+      "type": "fixed",
+      "price_coins": 100000,
+      "currency": "Coins",
+      "original_file": "originals/hanatanyen_pindown.io_1796830205.mp4",
+      "media_type": "video/mp4",
+      "codec": "H.264",
+      "width": 720,
+      "height": 1280,
+      "fps": 30,
+      "duration_seconds": 25.042,
+      "source_size_bytes": 6062009,
+      "asset_status": "awaiting_original_binary",
+      "playback_status": "not_tested",
+      "publish_status": "not_published",
+      "notes": "Keep the complete original fantasy-garden scene; do not remove its background."
+    }
+  ]
+}
