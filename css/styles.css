@@ -8350,3 +8350,29 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 @keyframes hs-lucky-title-pulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.08);filter:brightness(1.35)}}
 @keyframes hs-lucky-screen-shake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
 @media(prefers-reduced-motion:reduce){.hs-lucky-win-overlay,.hs-lucky-coin-rain i,.hs-lucky-win-title,.hs-lucky-screen-shake{animation:none!important}}
+
+/* HAMSAT premium gift presentation — luxury fixed gifts + lucky gifts. */
+.hs-gift-cinematic-root.is-fixed-gift{background:radial-gradient(ellipse at 50% 48%,rgba(10,12,14,.9),rgba(10,12,14,.48) 54%,rgba(5,7,9,.12) 82%,transparent 100%)}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-card{width:min(94vw,440px);padding:22px 24px 25px;border-radius:32px;border-color:rgba(255,224,145,.86);background:linear-gradient(145deg,rgba(58,44,20,.98),rgba(17,19,22,.985) 48%,rgba(28,22,14,.98));box-shadow:0 28px 100px rgba(0,0,0,.72),0 0 32px rgba(245,196,82,.38),0 0 92px rgba(245,196,82,.2),inset 0 0 34px rgba(255,224,145,.12)}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-scene{width:min(74vw,285px);height:min(74vw,285px)}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-object{width:82%;height:82%;animation:hsGiftLuxuryFloat 2.3s ease-in-out infinite}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-object-media{max-width:100%;max-height:100%;filter:drop-shadow(0 16px 25px rgba(0,0,0,.6)) drop-shadow(0 0 22px var(--gift-glow))}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-kicker{font-size:10px;letter-spacing:.32em;color:#ffe7a5;text-shadow:0 0 14px rgba(255,211,110,.5)}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-card>strong{font-size:clamp(20px,5vw,26px);text-shadow:0 0 22px rgba(255,213,125,.52)}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-quantity{padding:7px 18px;border-color:rgba(255,224,145,.62);background:linear-gradient(90deg,rgba(143,99,24,.22),rgba(255,223,145,.13),rgba(143,99,24,.22));box-shadow:0 0 20px rgba(245,196,82,.18)}
+.hs-gift-cinematic-aura{position:absolute;inset:2%;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,229,160,.52) 10%,transparent 14% 30%,rgba(255,229,160,.3) 33%,transparent 38% 60%,rgba(255,229,160,.4) 64%,transparent 70%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 61%,transparent 63%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 61%,transparent 63%);animation:hsGiftOrbit 12s linear infinite}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-orbit{inset:4%;border-width:2px;border-color:rgba(255,226,157,.56);box-shadow:0 0 24px rgba(255,205,91,.28),inset 0 0 20px rgba(255,205,91,.12);animation-duration:5.5s}
+.hs-gift-cinematic-root.is-fixed-gift .hs-gift-particle{width:6px;height:6px;box-shadow:0 0 14px #ffe6a1,0 0 24px rgba(255,202,75,.8);animation-duration:2.5s}
+.hs-gift-cinematic-root.is-lucky-gift .hs-gift-cinematic-card{border-color:rgba(125,211,170,.65);box-shadow:0 20px 75px rgba(0,0,0,.62),0 0 42px rgba(74,205,150,.2),inset 0 0 26px rgba(111,225,171,.08)}
+.hs-gift-cinematic-root.is-lucky-gift .hs-gift-cinematic-halo{background:radial-gradient(circle,rgba(92,226,164,.32),rgba(92,226,164,.04) 58%,transparent 74%)}
+.hs-gift-cinematic-root.is-lucky-gift .hs-gift-cinematic-orbit{border-color:rgba(130,235,183,.42);box-shadow:0 0 22px rgba(75,218,153,.2)}
+.hs-gift-cinematic-root.is-lucky-gift .hs-gift-particle{background:#a8ffd2;box-shadow:0 0 12px #67e6a7}
+.hs-gift-cinematic-card[data-effect="rose"]{--gift-glow:rgba(245,92,126,.62)}
+.hs-gift-cinematic-card[data-effect="heart"]{--gift-glow:rgba(255,75,112,.62)}
+.hs-gift-cinematic-card[data-effect="gem"],.hs-gift-cinematic-card[data-effect="ring"]{--gift-glow:rgba(100,205,242,.68)}
+.hs-gift-cinematic-card[data-effect="galaxy"]{--gift-glow:rgba(154,170,255,.62)}
+.hs-gift-cinematic-card[data-effect="castle"],.hs-gift-cinematic-card[data-effect="crown"],.hs-gift-cinematic-card[data-effect="fireworks"],.hs-gift-cinematic-card[data-effect="starburst"]{--gift-glow:rgba(255,211,93,.72)}
+.hs-gift-cinematic-card[data-effect="car"],.hs-gift-cinematic-card[data-effect="carriage"],.hs-gift-cinematic-card[data-effect="rocket"]{--gift-glow:rgba(255,166,86,.62)}
+.hs-gift-particle:nth-child(15){--dx:-118px;--dy:-72px}.hs-gift-particle:nth-child(16){--dx:-126px;--dy:30px}.hs-gift-particle:nth-child(17){--dx:-92px;--dy:112px}.hs-gift-particle:nth-child(18){--dx:-24px;--dy:128px}.hs-gift-particle:nth-child(19){--dx:48px;--dy:122px}.hs-gift-particle:nth-child(20){--dx:116px;--dy:82px}.hs-gift-particle:nth-child(21){--dx:128px;--dy:12px}.hs-gift-particle:nth-child(22){--dx:110px;--dy:-72px}.hs-gift-particle:nth-child(23){--dx:72px;--dy:-126px}.hs-gift-particle:nth-child(24){--dx:4px;--dy:-138px}.hs-gift-particle:nth-child(25){--dx:-62px;--dy:-128px}.hs-gift-particle:nth-child(26){--dx:-142px;--dy:-8px}.hs-gift-particle:nth-child(27){--dx:142px;--dy:48px}.hs-gift-particle:nth-child(28){--dx:28px;--dy:142px}
+@keyframes hsGiftLuxuryFloat{0%{transform:translateY(9px) scale(.94) rotate(-1deg);filter:brightness(.96)}50%{transform:translateY(-10px) scale(1.045) rotate(1deg);filter:brightness(1.14)}100%{transform:translateY(5px) scale(1) rotate(0);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.hs-gift-cinematic-aura,.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-object{animation:none!important}}
