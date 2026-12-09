@@ -1400,10 +1400,10 @@ async function openRoom(r) {
     const syncGiftSoundToggle=()=>{if(!giftSoundToggle)return;giftSoundToggle.innerHTML='<i data-lucide="'+(giftEffectsMuted?'volume-x':'volume-2')+'"></i>';giftSoundToggle.setAttribute('aria-label',giftEffectsMuted?'تشغيل مؤثرات الهدايا':'كتم مؤثرات الهدايا');giftSoundToggle.title=giftEffectsMuted?'تشغيل مؤثرات الهدايا':'كتم مؤثرات الهدايا';giftSoundToggle.setAttribute('aria-pressed',String(giftEffectsMuted));icons_();};
     if(giftSoundToggle){syncGiftSoundToggle();giftSoundToggle.onclick=()=>{setGiftEffectsMuted(!giftEffectsMuted);syncGiftSoundToggle();toast(giftEffectsMuted?'تم كتم مؤثرات الهدايا فقط':'تم تشغيل مؤثرات الهدايا');};}
     let selectedGiftCategory='app',roomGiftRequestId=null;
-    let roomGiftComboTimer=null;
+    let roomGiftComboTimer=null,roomGiftComboRoot=null;
     const stopRoomGiftCombo=()=>{
-      if(roomGiftComboTimer){clearInterval(roomGiftComboTimer);roomGiftComboTimer=null;}
-      sheet.querySelector('.hs-room-gift-combo')?.remove();
+      if(roomGiftComboTimer){clearTimeout(roomGiftComboTimer);roomGiftComboTimer=null;}
+      roomGiftComboRoot?.remove();roomGiftComboRoot=null;
     };
     const launchRoomGiftProjectile=(gift,recipientId,button)=>{
       const source=button.getBoundingClientRect();
@@ -1453,17 +1453,20 @@ async function openRoom(r) {
       window.setTimeout(()=>{impact.classList.add('is-leaving');window.setTimeout(()=>impact.remove(),850);},3900);
     };
     const startRoomGiftCombo=(gift,recipientId,recipientName)=>{
-      stopRoomGiftCombo();
-      const root=document.createElement('div');
-      root.className='hs-room-gift-combo hs-cannon-shot';
-      root.setAttribute('aria-hidden','true');
-      root.innerHTML='<div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point"></span></div>';
-      sheet.appendChild(root);
+      if(roomGiftComboTimer){clearTimeout(roomGiftComboTimer);roomGiftComboTimer=null;}
+      let root=roomGiftComboRoot;
+      if(!root||!root.isConnected){
+        root=document.createElement('div');
+        root.className='hs-room-gift-combo hs-cannon-shot';
+        root.setAttribute('aria-hidden','true');
+        root.innerHTML='<div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point"></span></div>';
+        sheet.appendChild(root);roomGiftComboRoot=root;
+      }
+      root.classList.remove('is-firing');void root.offsetWidth;root.classList.add('is-firing');
       const muzzle=root.querySelector('.hs-cannon-muzzle-point');
-      root.classList.add('is-firing');
       launchRoomGiftProjectile(gift,recipientId,muzzle);
       try{navigator.vibrate?.(22);}catch{}
-      window.setTimeout(()=>root.remove(),2050);
+      roomGiftComboTimer=window.setTimeout(()=>{if(roomGiftComboRoot===root){root.remove();roomGiftComboRoot=null;}roomGiftComboTimer=null;},2600);
     };
 
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
