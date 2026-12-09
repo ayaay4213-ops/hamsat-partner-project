@@ -8376,3 +8376,9 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 .hs-gift-particle:nth-child(15){--dx:-118px;--dy:-72px}.hs-gift-particle:nth-child(16){--dx:-126px;--dy:30px}.hs-gift-particle:nth-child(17){--dx:-92px;--dy:112px}.hs-gift-particle:nth-child(18){--dx:-24px;--dy:128px}.hs-gift-particle:nth-child(19){--dx:48px;--dy:122px}.hs-gift-particle:nth-child(20){--dx:116px;--dy:82px}.hs-gift-particle:nth-child(21){--dx:128px;--dy:12px}.hs-gift-particle:nth-child(22){--dx:110px;--dy:-72px}.hs-gift-particle:nth-child(23){--dx:72px;--dy:-126px}.hs-gift-particle:nth-child(24){--dx:4px;--dy:-138px}.hs-gift-particle:nth-child(25){--dx:-62px;--dy:-128px}.hs-gift-particle:nth-child(26){--dx:-142px;--dy:-8px}.hs-gift-particle:nth-child(27){--dx:142px;--dy:48px}.hs-gift-particle:nth-child(28){--dx:28px;--dy:142px}
 @keyframes hsGiftLuxuryFloat{0%{transform:translateY(9px) scale(.94) rotate(-1deg);filter:brightness(.96)}50%{transform:translateY(-10px) scale(1.045) rotate(1deg);filter:brightness(1.14)}100%{transform:translateY(5px) scale(1) rotate(0);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.hs-gift-cinematic-aura,.hs-gift-cinematic-root.is-fixed-gift .hs-gift-cinematic-object{animation:none!important}}
+
+/* HAMSAT uploaded gift catalog: preserve each original transparent PNG as an individual gift. */
+#screen .gift-art-luxe{overflow:hidden;isolation:isolate}
+#screen .hs-gift-catalog-image{display:block;width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:1;filter:drop-shadow(0 5px 10px rgba(0,0,0,.28))}
+#sheet-root .room-sheet .hs-gift-choice-art img{object-fit:contain!important;padding:2px!important;background:transparent!important}
+#sheet-root .room-sheet .hs-gift-choice-art{background:rgba(255,255,255,.025)!important}
