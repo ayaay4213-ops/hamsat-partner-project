@@ -1,0 +1,48 @@
+/* HAMSAT Me page — custom level artwork */
+#screen .hs-me-reference .hs-me-level-image-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:center!important;
+  gap:9px!important;
+  margin:14px 13px 16px!important;
+  direction:rtl!important;
+}
+#screen .hs-me-reference .hs-me-level-image{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:112px!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  text-decoration:none!important;
+}
+#screen .hs-me-reference .hs-me-level-image img{
+  display:block!important;
+  width:100%!important;
+  height:112px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#screen .hs-me-reference .hs-me-vip-strip-inline{
+  margin:0 13px 14px!important;
+}
+#screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile{
+  min-height:78px!important;
+}
+#screen .hs-me-reference .hs-me-user-copy .hs-me-name{
+  display:none!important;
+}
+@media(max-width:360px){
+  #screen .hs-me-reference .hs-me-level-image-grid{gap:5px!important;margin-inline:9px!important}
+  #screen .hs-me-reference .hs-me-level-image{min-height:94px!important}
+  #screen .hs-me-reference .hs-me-level-image img{height:94px!important}
+}
