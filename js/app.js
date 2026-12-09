@@ -1460,7 +1460,7 @@ async function openRoom(r) {
         root.className='hs-room-gift-combo hs-cannon-shot';
         root.setAttribute('aria-hidden','true');
         root.innerHTML='<div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point"></span></div>';
-        sheet.appendChild(root);roomGiftComboRoot=root;
+        document.body.appendChild(root);roomGiftComboRoot=root;
       }
       root.classList.remove('is-firing');void root.offsetWidth;root.classList.add('is-firing');
       const muzzle=root.querySelector('.hs-cannon-muzzle-point');
