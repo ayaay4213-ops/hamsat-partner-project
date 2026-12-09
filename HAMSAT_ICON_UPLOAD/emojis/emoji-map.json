@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "description": "Stable IDs used by HAMSAT room emoji picker and room_activity_events.payload.emoji. IDs are <= 12 chars for the existing send_room_emoji RPC.",
+  "emojis": [
+    {
+      "id": "hs01",
+      "file": "Picsart_26-12-08_16-37-10-808.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-37-10-808.png"
+    },
+    {
+      "id": "hs02",
+      "file": "Picsart_26-12-08_16-37-58-716.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-37-58-716.png"
+    },
+    {
+      "id": "hs03",
+      "file": "Picsart_26-12-08_16-38-38-611.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-38-38-611.png"
+    },
+    {
+      "id": "hs04",
+      "file": "Picsart_26-12-08_16-39-15-707.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-39-15-707.png"
+    },
+    {
+      "id": "hs05",
+      "file": "Picsart_26-12-08_16-40-20-219.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-40-20-219.png"
+    },
+    {
+      "id": "hs06",
+      "file": "Picsart_26-12-08_16-41-18-163.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-41-18-163.png"
+    },
+    {
+      "id": "hs07",
+      "file": "Picsart_26-12-08_16-42-05-295.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-42-05-295.png"
+    },
+    {
+      "id": "hs08",
+      "file": "Picsart_26-12-08_16-42-23-721.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-42-23-721.png"
+    },
+    {
+      "id": "hs09",
+      "file": "Picsart_26-12-08_16-42-43-448.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-42-43-448.png"
+    },
+    {
+      "id": "hs10",
+      "file": "Picsart_26-12-08_16-43-04-484.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-43-04-484.png"
+    },
+    {
+      "id": "hs11",
+      "file": "Picsart_26-12-08_16-43-20-435.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-43-20-435.png"
+    },
+    {
+      "id": "hs12",
+      "file": "Picsart_26-12-08_16-44-04-111.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-44-04-111.png"
+    },
+    {
+      "id": "hs13",
+      "file": "Picsart_26-12-08_16-44-50-343.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-44-50-343.png"
+    },
+    {
+      "id": "hs14",
+      "file": "Picsart_26-12-08_16-45-24-486.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-45-24-486.png"
+    },
+    {
+      "id": "hs15",
+      "file": "Picsart_26-12-08_16-48-10-336.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-48-10-336.png"
+    },
+    {
+      "id": "hs16",
+      "file": "Picsart_26-12-08_16-49-08-835.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-49-08-835.png"
+    },
+    {
+      "id": "hs17",
+      "file": "Picsart_26-12-08_16-49-48-655.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-49-48-655.png"
+    },
+    {
+      "id": "hs18",
+      "file": "Picsart_26-12-08_16-50-33-877.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-50-33-877.png"
+    },
+    {
+      "id": "hs19",
+      "file": "Picsart_26-12-08_16-51-26-853.png",
+      "src": "/HAMSAT_ICON_UPLOAD/emojis/Picsart_26-12-08_16-51-26-853.png"
+    }
+  ]
+}
