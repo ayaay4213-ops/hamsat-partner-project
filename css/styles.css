@@ -8251,3 +8251,81 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
  .hs-gift-cinematic-root.show .hs-gift-cinematic-card{transform:none}
  .hs-gift-cinematic-halo,.hs-gift-cinematic-orbit,.hs-gift-cinematic-object,.hs-gift-particle{animation:none}
 }
+
+
+/* HAMSAT Gift Cannon Combo — room-only visual interaction. */
+.hs-room-gift-combo{
+  position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));
+  z-index:10030;pointer-events:none;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5));
+}
+.hs-room-gift-combo-button{
+  --combo-angle:360deg;
+  position:relative;width:76px;height:82px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;padding:5px;
+  border:0;border-radius:22px;background:linear-gradient(155deg,#332817,#121418 76%);
+  color:#ffe6a1;pointer-events:auto;touch-action:manipulation;
+  box-shadow:0 0 0 1px rgba(237,199,107,.38),inset 0 1px 0 rgba(255,255,255,.12),0 0 24px rgba(221,177,77,.24);
+  transition:transform .12s ease,filter .12s ease;
+}
+.hs-room-gift-combo-button:disabled{opacity:.72}
+.hs-room-gift-combo-ring{
+  position:relative;width:53px;height:53px;display:block;border-radius:50%;
+  background:conic-gradient(#f4d477 var(--combo-angle),rgba(255,255,255,.12) 0);
+  box-shadow:0 0 13px rgba(234,194,99,.2);
+}
+.hs-room-gift-combo-ring:before{
+  content:"";position:absolute;inset:4px;border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#514027,#191a1d 72%);
+  border:1px solid rgba(245,218,150,.3);
+}
+.hs-cannon-barrel{
+  position:absolute;z-index:2;width:29px;height:13px;left:18px;top:12px;
+  border-radius:5px 10px 7px 5px;transform:rotate(-37deg);
+  background:linear-gradient(180deg,#f7df9c 0%,#9f7936 38%,#4b351c 100%);
+  border:1px solid #f5d68b;box-shadow:0 2px 5px #0008;
+}
+.hs-cannon-barrel:after{
+  content:"";position:absolute;right:-3px;top:1px;width:6px;height:9px;
+  border-radius:50%;background:#151313;border:1px solid #f2d48e;
+}
+.hs-cannon-wheel{
+  position:absolute;z-index:3;left:17px;top:22px;width:22px;height:22px;
+  border-radius:50%;border:4px solid #c99e4c;background:radial-gradient(circle,#f5dc9b 0 18%,#765324 22% 100%);
+  box-shadow:0 0 0 2px #332311,0 2px 5px #0009;
+}
+.hs-cannon-flash{
+  position:absolute;z-index:4;left:5px;top:1px;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle,#fff8c9 0 10%,#ffd66c 30%,rgba(255,153,45,.55) 58%,transparent 75%);
+  opacity:0;transform:scale(.25);
+}
+.hs-room-gift-combo-button.is-firing{animation:hsCannonRecoil .18s ease-out}
+.hs-room-gift-combo-button.is-firing .hs-cannon-flash{animation:hsCannonMuzzle .24s ease-out}
+.hs-room-gift-combo-button.is-firing .hs-cannon-barrel{animation:hsCannonBarrel .18s ease-out}
+.hs-room-gift-combo-count{font-size:12px;line-height:1;font-weight:900;color:#fff0bd;text-shadow:0 1px 8px #000}
+.hs-room-gift-combo-button>small{font-size:8px;line-height:1;letter-spacing:.2em;font-weight:900;color:#d5b96e}
+.hs-gift-cannon-projectile{
+  position:fixed;z-index:10040;width:43px;height:43px;display:grid;place-items:center;
+  pointer-events:none;will-change:top,left,transform,opacity;filter:drop-shadow(0 4px 9px rgba(0,0,0,.55));
+}
+.hs-gift-cannon-projectile img{display:block;width:100%;height:100%;object-fit:contain}
+.hs-gift-cannon-projectile span{font-size:34px;line-height:1}
+.hs-gift-cannon-projectile.impact:after{
+  content:"";position:absolute;inset:-12px;border-radius:50%;
+  border:2px solid rgba(255,224,142,.9);animation:hsCannonImpact .24s ease-out forwards;
+}
+.hs-room-seat.hs-gift-cannon-target .hs-seat-ring{
+  animation:hsCannonTarget .62s ease-out;
+}
+@keyframes hsCannonRecoil{
+  0%{transform:translate(0,0) rotate(0) scale(1)}
+  35%{transform:translate(-4px,4px) rotate(4deg) scale(.91)}
+  68%{transform:translate(2px,-2px) rotate(-2deg) scale(1.04)}
+  100%{transform:translate(0,0) rotate(0) scale(1)}
+}
+@keyframes hsCannonBarrel{0%,100%{transform:rotate(-37deg) translateX(0)}40%{transform:rotate(-37deg) translateX(-5px)}}
+@keyframes hsCannonMuzzle{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes hsCannonImpact{to{transform:scale(1.8);opacity:0}}
+@keyframes hsCannonTarget{0%,100%{filter:none}35%{filter:drop-shadow(0 0 12px rgba(255,218,119,.95));transform:scale(1.045)}}
+@media(prefers-reduced-motion:reduce){
+ .hs-room-gift-combo-button.is-firing,.hs-room-gift-combo-button.is-firing .hs-cannon-flash,.hs-room-gift-combo-button.is-firing .hs-cannon-barrel,.hs-room-seat.hs-gift-cannon-target .hs-seat-ring{animation:none}
+}
