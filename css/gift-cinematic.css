@@ -171,3 +171,20 @@
 .hs-gift-recipient-self{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:68px;padding:5px;border:1px solid rgba(224,190,91,.65);border-radius:14px;background:linear-gradient(145deg,rgba(93,67,24,.34),rgba(18,18,22,.96));color:#f6df9b}
 .hs-gift-recipient-self.selected{border-color:#f3d477;box-shadow:0 0 0 2px rgba(243,212,119,.2),0 0 18px rgba(225,184,74,.2)}
 .hs-gift-recipient-self>span:not(.sr-only){font-size:11px;font-weight:800;line-height:1.1}
+
+
+/* HAMSAT gift catalogue: premium and custom sections */
+.hs-gift-custom-placeholder{
+  grid-column:1/-1;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:26px 22px;text-align:center;border:1px dashed rgba(231,198,90,.42);
+  border-radius:22px;background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.13),transparent 66%),linear-gradient(145deg,rgba(26,23,17,.9),rgba(12,13,16,.96));
+  color:#f5e2a0;box-shadow:inset 0 0 30px rgba(212,175,55,.035);
+}
+.hs-gift-custom-mark{width:54px;height:54px;display:grid;place-items:center;border:1px solid rgba(245,226,160,.38);border-radius:18px;background:rgba(212,175,55,.1);font-size:28px;color:#f5e2a0;box-shadow:0 0 24px rgba(212,175,55,.12)}
+.hs-gift-custom-placeholder h3,.hs-gift-custom-placeholder b{font-size:18px;font-weight:900;color:#f5e2a0}
+.hs-gift-custom-placeholder p{max-width:310px;margin:0;color:#c8c0ad;font-size:13px;line-height:1.9}
+.hs-gift-custom-placeholder span{font-size:10px;font-weight:800;letter-spacing:.06em;color:#d7b95e}
+.hs-gift-custom-placeholder-room{min-height:165px;padding:18px 14px}
+.hs-gift-custom-placeholder-room .hs-gift-custom-mark{width:42px;height:42px;font-size:22px}
+.hs-gift-custom-placeholder-room b{font-size:14px}
+.hs-gift-custom-placeholder-room p{font-size:11px}
