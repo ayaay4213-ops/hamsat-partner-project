@@ -175,3 +175,24 @@
  #screen .hs-me-reference .hs-me-3d-icon .hs-me-asset-icon{width:40px!important;height:40px!important}
  #screen .hs-me-reference .hs-me-service b{font-size:8px!important}
 }
+
+
+/* Me page: uploaded charisma, wealth and VIP level artwork. */
+#screen .hs-me-reference .hs-me-level-image-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ align-items:center!important;gap:8px!important;margin:16px 18px 18px!important;
+ direction:rtl!important;
+}
+#screen .hs-me-reference .hs-me-level-image{
+ display:block!important;min-width:0!important;overflow:hidden!important;
+ border-radius:14px!important;text-decoration:none!important;background:transparent!important;
+}
+#screen .hs-me-reference .hs-me-level-image img{
+ display:block!important;width:100%!important;height:auto!important;
+ aspect-ratio:1/1!important;object-fit:contain!important;
+}
+#screen .hs-me-reference .hs-me-vip-strip-inline{margin:14px 13px 16px!important}
+@media(max-width:360px){
+ #screen .hs-me-reference .hs-me-level-image-grid{gap:5px!important;margin-inline:10px!important}
+ #screen .hs-me-reference .hs-me-level-image{border-radius:11px!important}
+}
