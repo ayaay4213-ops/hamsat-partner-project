@@ -104,7 +104,7 @@ begin
 
   if v_category='lucky' then
     -- Use fresh server-generated UUID entropy; the client never supplies the roll.
-    v_entropy := gen_random_bytes(4);
+    v_entropy := extensions.gen_random_bytes(4);
     v_roll := ((get_byte(v_entropy,0)::bigint << 24)
       + (get_byte(v_entropy,1)::bigint << 16)
       + (get_byte(v_entropy,2)::bigint << 8)
