@@ -270,3 +270,26 @@ body{font-family:'Cairo','Tajawal',sans-serif!important}
   #sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice{min-height:88px!important}
   #sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice-art{width:54px!important;height:54px!important}
 }
+
+
+/* HAMSAT gift picker v4: transparent bottom panel; preserve room visibility. */
+#sheet-root .sheet.room-sheet #room-gift-panel:not(.hidden){
+  top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  width:min(96vw,520px)!important;height:auto!important;
+  max-height:58dvh!important;min-height:0!important;
+  background:linear-gradient(180deg,rgba(8,13,10,.30),rgba(8,13,10,.48))!important;
+  border:1px solid rgba(245,226,160,.22)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.18)!important;
+  backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
+  border-radius:20px!important;z-index:500!important;
+}
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-picker-head,
+#sheet-root .sheet.room-sheet #room-gift-panel #room-gift-form,
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-step,
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-wallet-footer{background:transparent!important;}
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice{background:rgba(8,12,10,.46)!important;}
+#sheet-root .sheet.room-sheet #room-gift-panel .hs-gift-choice.selected{background:rgba(92,68,25,.62)!important;}
+#sheet-root .sheet.room-sheet #room-gift-backdrop:not(.hidden){background:rgba(0,0,0,.06)!important;backdrop-filter:none!important;pointer-events:none!important;}
+#sheet-root .sheet.room-sheet:has(#room-gift-panel:not(.hidden)) #room-chat-form{display:flex!important;}
+@media(max-width:380px){#sheet-root .sheet.room-sheet #room-gift-panel:not(.hidden){width:calc(100vw - 12px)!important;max-height:60dvh!important;bottom:calc(68px + env(safe-area-inset-bottom))!important;}}
