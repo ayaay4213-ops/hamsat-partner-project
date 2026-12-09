@@ -1682,7 +1682,9 @@ function playGiftEffectSound(){
 }
 function safeGiftAssetUrl(value){
   const url=String(value||'').trim();
-  return /^https?:\/\//i.test(url)?url:'';
+  if(/^https?:\/\//i.test(url))return url;
+  if(url.startsWith('/')&&!url.startsWith('//')&&!url.includes('..')&&!url.includes('\\'))return url;
+  return '';
 }
 let roomGiftCatalogPromise=null;
 async function getRoomGift(giftId){
