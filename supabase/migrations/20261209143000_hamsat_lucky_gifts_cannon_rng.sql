@@ -28,6 +28,7 @@ declare
   v_price bigint;
   v_category text;
   v_roll integer;
+  v_entropy bytea;
   v_multiplier integer := 0;
   v_win_amount bigint := 0;
   v_final_balance bigint;
@@ -52,7 +53,11 @@ begin
 
   if v_category='lucky' then
     -- Use fresh server-generated UUID entropy; the client never supplies the roll.
-    v_roll := (('x'||substr(replace(gen_random_uuid()::text,'-',''),1,8))::bit(32)::bigint % 10000)::integer;
+    v_entropy := decode(substr(replace(gen_random_uuid()::text,'-',''),1,8),'hex');
+    v_roll := ((get_byte(v_entropy,0)::bigint << 24)
+      + (get_byte(v_entropy,1)::bigint << 16)
+      + (get_byte(v_entropy,2)::bigint << 8)
+      + get_byte(v_entropy,3)::bigint) % 10000;
     v_multiplier := case
       when v_roll < 7000 then 0
       when v_roll < 9000 then 10
