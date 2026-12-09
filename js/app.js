@@ -1368,25 +1368,59 @@ async function openRoom(r) {
       if(roomGiftComboTimer){clearInterval(roomGiftComboTimer);roomGiftComboTimer=null;}
       sheet.querySelector('.hs-room-gift-combo')?.remove();
     };
+    const launchRoomGiftProjectile=(gift,recipientId,button)=>{
+      const source=button.getBoundingClientRect();
+      const start={x:source.left+source.width*.5,y:source.top+source.height*.28};
+      const seat=recipientId&&recipientId!=='__all__'
+        ? [...sheet.querySelectorAll('#room-seats .hs-room-seat[data-user-id]')].find(el=>el.dataset.userId===String(recipientId))
+        : null;
+      const targetRect=seat?.getBoundingClientRect();
+      const target=targetRect
+        ? {x:targetRect.left+targetRect.width*.5,y:targetRect.top+targetRect.height*.45}
+        : {x:start.x+(Math.random()-.5)*100,y:Math.max(36,start.y- Math.min(window.innerHeight*.55,300))};
+      const imageUrl=safeGiftAssetUrl(gift?.image_url||gift?.imageUrl||gift?.image);
+      const projectile=document.createElement('div');
+      projectile.className='hs-gift-cannon-projectile';
+      projectile.innerHTML=imageUrl
+        ? '<img src="'+esc(imageUrl)+'" alt="" aria-hidden="true">'
+        : '<span>'+esc(gift?.icon||'🎁')+'</span>';
+      projectile.style.left=start.x+'px';projectile.style.top=start.y+'px';
+      document.body.appendChild(projectile);
+      const dx=target.x-start.x,dy=target.y-start.y;
+      const control={x:start.x+dx*.5+(Math.random()-.5)*65,y:Math.min(start.y,target.y)-Math.min(145,Math.max(70,Math.abs(dy)*.32))};
+      const began=performance.now(),duration=720;
+      const frame=now=>{
+        const t=Math.min(1,(now-began)/duration),ease=1-Math.pow(1-t,3),inv=1-ease;
+        const x=inv*inv*start.x+2*inv*ease*control.x+ease*ease*target.x;
+        const y=inv*inv*start.y+2*inv*ease*control.y+ease*ease*target.y;
+        projectile.style.transform='translate(-50%,-50%) scale('+(0.45+ease*.72)+') rotate('+(ease*18-9)+'deg)';
+        projectile.style.left=x+'px';projectile.style.top=y+'px';
+        projectile.style.opacity=String(t>.72?Math.max(0,(1-t)/.28):1);
+        if(t<1)requestAnimationFrame(frame);
+        else{projectile.classList.add('impact');window.setTimeout(()=>projectile.remove(),260);}
+      };
+      requestAnimationFrame(frame);
+      if(seat){seat.classList.remove('hs-gift-cannon-target');void seat.offsetWidth;seat.classList.add('hs-gift-cannon-target');window.setTimeout(()=>seat.classList.remove('hs-gift-cannon-target'),650);}
+    };
     const startRoomGiftCombo=(gift,recipientId,recipientName)=>{
       stopRoomGiftCombo();
-      let comboCount=1,pending=false,deadline=Date.now()+3000;
+      let comboCount=1,pending=false,deadline=Date.now()+4000;
       const root=document.createElement('div');
       root.className='hs-room-gift-combo';
-      root.innerHTML='<button type="button" class="hs-room-gift-combo-button" aria-label="إرسال الهدية مرة أخرى"><span class="hs-room-gift-combo-ring"><i data-lucide="gift"></i></span><b class="hs-room-gift-combo-count">1×</b><small>COMBO</small></button>';
+      root.innerHTML='<button type="button" class="hs-room-gift-combo-button" aria-label="إطلاق الهدية مرة أخرى" title="مدفع الهدايا"><span class="hs-room-gift-combo-ring"><i class="hs-cannon-wheel"></i><i class="hs-cannon-barrel"></i><i class="hs-cannon-flash"></i></span><b class="hs-room-gift-combo-count">1×</b><small>FIRE</small></button>';
       sheet.appendChild(root);
       const button=root.querySelector('button'),countLabel=root.querySelector('.hs-room-gift-combo-count');
       const paint=()=>{
         const remaining=Math.max(0,deadline-Date.now());
-        button.style.setProperty('--combo-angle',String(remaining/3000*360)+'deg');
-        countLabel.textContent=num(comboCount)+'×';
+        button.style.setProperty('--combo-angle',String(remaining/4000*360)+'deg');
+        countLabel.textContent='×'+num(comboCount);
       };
-      paint();icons_();
+      paint();
       roomGiftComboTimer=window.setInterval(()=>{
         if(!root.isConnected){stopRoomGiftCombo();return;}
         if(Date.now()>=deadline){stopRoomGiftCombo();return;}
         paint();
-      },50);
+      },40);
       button.onclick=async()=>{
         if(pending||Date.now()>=deadline)return;
         pending=true;button.disabled=true;
@@ -1394,9 +1428,14 @@ async function openRoom(r) {
           const requestId=crypto.randomUUID();
           if(recipientId==='__all__')await api.sendRoomGiftToAll(r.id,String(gift.id),1,requestId);
           else await api.sendRoomGift(r.id,recipientId,String(gift.id),1,requestId);
-          state.wallet=(await api.wallet()).wallet;
-          if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';
-          comboCount+=1;deadline=Date.now()+3000;paint();
+          comboCount+=1;deadline=Date.now()+4000;paint();
+          button.classList.remove('is-firing');void button.offsetWidth;button.classList.add('is-firing');
+          launchRoomGiftProjectile(gift,recipientId,button);
+          try{navigator.vibrate?.(18);}catch{}
+          try{
+            state.wallet=(await api.wallet()).wallet;
+            if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';
+          }catch(walletError){console.warn('Gift sent; wallet display refresh will retry on next update:',walletError);}
         }catch(error){toast(error.message,'error');}
         finally{pending=false;if(root.isConnected)button.disabled=false;}
       };
