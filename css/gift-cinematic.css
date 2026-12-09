@@ -636,3 +636,54 @@
  #room-gift-panel .hs-gift-send-row .hs-gift-quantity{width:48px!important;min-width:48px!important;height:39px!important}
  #room-gift-submit.hs-gift-send-button{width:66px!important;min-width:66px!important;height:39px!important;min-height:39px!important}
 }
+
+
+/* Final mobile gift footer correction: one single horizontal action row. */
+#room-gift-panel .hs-gift-send-row{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  width:100%!important;gap:7px!important;margin:5px 0 0!important;
+  padding:8px 0 0!important;border:0!important;background:transparent!important;
+}
+#room-gift-panel .hs-gift-wallet-footer{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;
+  flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:flex-start!important;gap:5px!important;
+}
+#room-gift-panel .hs-gift-wallet-coins{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+  gap:4px!important;white-space:nowrap!important;
+}
+#room-gift-panel .hs-gift-wallet-charge{
+  display:inline-flex!important;flex:0 0 auto!important;white-space:nowrap!important;margin:0!important;
+}
+#room-gift-panel .hs-gift-send-row .hs-gift-quantity{
+  display:block!important;flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+  height:42px!important;margin:0!important;padding:0 3px!important;
+}
+#room-gift-submit.hs-gift-send-button{
+  display:flex!important;flex:0 0 70px!important;width:70px!important;min-width:70px!important;
+  height:42px!important;min-height:42px!important;margin:0!important;
+}
+#room-gift-panel .hs-gift-selection{display:none!important}
+#room-gift-panel .hs-gift-send-row>*{align-self:center!important}
+.hs-room-gift-combo.is-spinning .hs-cannon-display{
+  animation:hs-cannon-persistent-spin 1.15s ease-in-out infinite!important;
+}
+@keyframes hs-cannon-persistent-spin{
+  0%{opacity:1;transform:rotate(-7deg) translateY(0) scale(1)}
+  25%{opacity:1;transform:rotate(8deg) translateY(-5px) scale(1.04)}
+  50%{opacity:1;transform:rotate(0deg) translateY(0) scale(1)}
+  75%{opacity:1;transform:rotate(-5deg) translateY(-3px) scale(1.02)}
+  100%{opacity:1;transform:rotate(-7deg) translateY(0) scale(1)}
+}
+.hs-room-gift-combo.is-fading .hs-cannon-display{animation:hs-cannon-fade-away .42s ease-in forwards!important}
+@keyframes hs-cannon-fade-away{to{opacity:0;transform:translateY(18px) scale(.82)}}
+@media(max-width:390px){
+ #room-gift-panel .hs-gift-send-row{gap:5px!important;padding-top:6px!important}
+ #room-gift-panel .hs-gift-wallet-coins{font-size:11px!important;gap:3px!important}
+ #room-gift-panel .hs-gift-wallet-coins svg{width:23px!important;height:23px!important}
+ #room-gift-panel .hs-gift-wallet-charge{font-size:10px!important;padding:4px 5px!important}
+ #room-gift-panel .hs-gift-send-row .hs-gift-quantity{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:40px!important}
+ #room-gift-submit.hs-gift-send-button{flex-basis:66px!important;width:66px!important;min-width:66px!important;height:40px!important;min-height:40px!important}
+}
