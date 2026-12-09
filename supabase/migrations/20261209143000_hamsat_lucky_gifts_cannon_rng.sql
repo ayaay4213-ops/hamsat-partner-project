@@ -1,6 +1,27 @@
 -- HAMSAT Lucky Gifts: server-authoritative weighted RNG and atomic wallet rewards.
 -- Branch-only migration. It is not applied to Supabase until explicitly deployed.
--- Probabilities: 70% x0, 20% x10, 7% x50, 2.5% x100, 0.5% x500.
+-- Conservative Lucky Gifts economy: 94% x0, 4% x1, 1.5% x2, 0.45% x5, 0.05% x20.
+-- Expected sender bonus payout = 10.25% of gift cost; 6% chance of any reward.
+
+-- Stage the 12 supplied Fixed Gift PNGs. Keep original transparent assets unchanged.
+insert into public.gifts(id,name,price,icon,description,image_url,category,active)
+values
+  ('fixed_01','هدية ثابتة 01',10,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D8%A7%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_10-20-55-870.png','app',true),
+  ('fixed_02','هدية ثابتة 02',25,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-08_16-55-41-462.png','app',true),
+  ('fixed_03','هدية ثابتة 03',50,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_10-37-53-392.png','app',true),
+  ('fixed_04','هدية ثابتة 04',100,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_10-58-22-173.png','app',true),
+  ('fixed_05','هدية ثابتة 05',200,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-08_16-52-41-821.png','app',true),
+  ('fixed_06','هدية ثابتة 06',350,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-08_16-54-56-730.png','app',true),
+  ('fixed_07','هدية ثابتة 07',500,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_10-39-22-579.png','app',true),
+  ('fixed_08','هدية ثابتة 08',750,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_11-01-31-407.png','app',true),
+  ('fixed_09','هدية ثابتة 09',1000,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_11-03-03-027.png','app',true),
+  ('fixed_10','هدية ثابتة 10',1500,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-08_16-52-02-369.png','app',true),
+  ('fixed_11','هدية ثابتة 11',2200,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_10-18-01-315.png','app',true),
+  ('fixed_12','هدية ثابتة 12',3000,'🎁','هدية ثابتة من كتالوج همسات','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A9%20%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_10-11-31-721.png','app',true)
+on conflict (id) do update set
+  name=excluded.name,price=excluded.price,icon=excluded.icon,
+  description=excluded.description,image_url=excluded.image_url,
+  category=excluded.category,active=true;
 
 -- Stage the 12 supplied Lucky Gift PNGs in catalog order. Images remain untouched.
 -- Existing catalog gifts without an image are hidden (soft-deactivated, not deleted).
@@ -28,9 +49,9 @@ on conflict (id) do update set
   description=excluded.description,image_url=excluded.image_url,
   category=excluded.category,active=true;
 
--- IMPORTANT ECONOMY REVIEW: the requested multipliers/probabilities have
--- 10.5x expected gross payout per Lucky Gift cost; do not apply this migration
--- to production until the coin-economy impact is explicitly approved.
+-- Economy guardrail: Lucky Gift expected bonus payout is 10.25% of cost.
+-- Fixed gift prices are tiered from 10 to 3,000 Coins.
+-- Apply to production only after owner review and end-to-end ledger testing.
 
 alter table public.wallet_transactions
   drop constraint if exists wallet_transactions_transaction_type_check;
@@ -83,17 +104,17 @@ begin
 
   if v_category='lucky' then
     -- Use fresh server-generated UUID entropy; the client never supplies the roll.
-    v_entropy := decode(substr(replace(gen_random_uuid()::text,'-',''),1,8),'hex');
+    v_entropy := gen_random_bytes(4);
     v_roll := ((get_byte(v_entropy,0)::bigint << 24)
       + (get_byte(v_entropy,1)::bigint << 16)
       + (get_byte(v_entropy,2)::bigint << 8)
       + get_byte(v_entropy,3)::bigint) % 10000)::integer;
     v_multiplier := case
-      when v_roll < 7000 then 0
-      when v_roll < 9000 then 10
-      when v_roll < 9700 then 50
-      when v_roll < 9950 then 100
-      else 500
+      when v_roll < 9400 then 0
+      when v_roll < 9800 then 1
+      when v_roll < 9950 then 2
+      when v_roll < 9995 then 5
+      else 20
     end;
     v_win_amount := v_price * p_quantity * v_multiplier;
     if v_win_amount > 0 then
