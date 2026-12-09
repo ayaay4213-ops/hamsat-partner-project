@@ -1021,14 +1021,14 @@ async function openRoom(r) {
       roomLuckyWinTotals.set(senderId,total);
       if(roomLuckyWinTotals.size>30)roomLuckyWinTotals.clear();
       const root=document.createElement('div');
-      root.className='hs-lucky-win-overlay '+(multiplier>=100?'is-jackpot':'is-medium');
+      root.className='hs-lucky-win-overlay '+(multiplier>=20?'is-jackpot':'is-medium');
       root.setAttribute('role','status');
       root.innerHTML='<div class="hs-lucky-win-card"><span class="hs-lucky-win-kicker">HAMSAT · LUCKY GIFT</span><strong class="hs-lucky-win-title"></strong><b class="hs-lucky-win-amount"></b><small class="hs-lucky-win-total"></small><div class="hs-lucky-coin-rain" aria-hidden="true">'+Array.from({length:14},(_,index)=>'<i style="left:'+(3+index*7.1)+'%">●</i>').join('')+'</div></div>';
       root.querySelector('.hs-lucky-win-title').textContent='حظ سعيد! ×'+multiplier;
       root.querySelector('.hs-lucky-win-amount').textContent='+'+num(winAmount)+' COINS';
       root.querySelector('.hs-lucky-win-total').textContent='مجموع أرباح سلسلة '+(event.actor?.displayName||'العضو')+': '+num(total.amount)+' Coins · '+total.count+' فوز';
       document.body.appendChild(root);
-      if(multiplier>=100){
+      if(multiplier>=20){
         document.body.classList.remove('hs-lucky-screen-shake');
         void document.body.offsetWidth;
         document.body.classList.add('hs-lucky-screen-shake');
