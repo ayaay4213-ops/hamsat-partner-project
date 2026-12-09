@@ -27,7 +27,7 @@ on conflict (id) do update set
 -- Hide every legacy catalog item from the active gift picker (soft-deactivate only; preserve rows and financial history).
 update public.gifts
    set active=false
- where id !~ '^(fixed|lucky)_[0-9]{2}
+ where id !~ '^(fixed|lucky)_[0-9]{2}$';
 
 insert into public.gifts(id,name,price,icon,description,image_url,category,active)
 values
