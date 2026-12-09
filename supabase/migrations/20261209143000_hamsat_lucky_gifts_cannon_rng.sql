@@ -2,6 +2,36 @@
 -- Branch-only migration. It is not applied to Supabase until explicitly deployed.
 -- Probabilities: 70% x0, 20% x10, 7% x50, 2.5% x100, 0.5% x500.
 
+-- Stage the 12 supplied Lucky Gift PNGs in catalog order. Images remain untouched.
+-- Existing catalog gifts without an image are hidden (soft-deactivated, not deleted).
+update public.gifts
+   set active=false
+ where category <> 'lucky'
+   and (image_url is null or btrim(image_url)='');
+
+insert into public.gifts(id,name,price,icon,description,image_url,category,active)
+values
+  ('lucky_01','هدية الحظ 01',10,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_16-53-24-649.png','lucky',true),
+  ('lucky_02','هدية الحظ 02',20,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-13-19-658.png','lucky',true),
+  ('lucky_03','هدية الحظ 03',40,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-24-07-849.png','lucky',true),
+  ('lucky_04','هدية الحظ 04',60,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-30-00-203.png','lucky',true),
+  ('lucky_05','هدية الحظ 05',80,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-41-51-518.png','lucky',true),
+  ('lucky_06','هدية الحظ 06',100,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_02-39-42-619.png','lucky',true),
+  ('lucky_07','هدية الحظ 07',150,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-08-01-375.png','lucky',true),
+  ('lucky_08','هدية الحظ 08',200,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-09-41-999.png','lucky',true),
+  ('lucky_09','هدية الحظ 09',300,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-13-12-862.png','lucky',true),
+  ('lucky_10','هدية الحظ 10',400,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-20-24-634.png','lucky',true),
+  ('lucky_11','هدية الحظ 11',600,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-35-49-680.png','lucky',true),
+  ('lucky_12','هدية الحظ 12',800,'🎁','هدايا الحظ · جائزة عشوائية حسب نتيجة السيرفر','https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-27-26-489.png','lucky',true)
+on conflict (id) do update set
+  name=excluded.name,price=excluded.price,icon=excluded.icon,
+  description=excluded.description,image_url=excluded.image_url,
+  category=excluded.category,active=true;
+
+-- IMPORTANT ECONOMY REVIEW: the requested multipliers/probabilities have
+-- 10.5x expected gross payout per Lucky Gift cost; do not apply this migration
+-- to production until the coin-economy impact is explicitly approved.
+
 alter table public.wallet_transactions
   drop constraint if exists wallet_transactions_transaction_type_check;
 alter table public.wallet_transactions
