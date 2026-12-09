@@ -1424,20 +1424,33 @@ async function openRoom(r) {
       projectile.style.left=start.x+'px';projectile.style.top=start.y+'px';
       document.body.appendChild(projectile);
       const dx=target.x-start.x,dy=target.y-start.y;
-      const control={x:start.x+dx*.5+(Math.random()-.5)*65,y:Math.min(start.y,target.y)-Math.min(145,Math.max(70,Math.abs(dy)*.32))};
-      const began=performance.now(),duration=720;
+      const control={x:start.x+dx*.5+(Math.random()-.5)*85,y:Math.min(start.y,target.y)-Math.min(190,Math.max(95,Math.abs(dy)*.38))};
+      const began=performance.now(),duration=1180;
       const frame=now=>{
-        const t=Math.min(1,(now-began)/duration),ease=1-Math.pow(1-t,3),inv=1-ease;
+        const t=Math.min(1,(now-began)/duration),ease=1-Math.pow(1-t,2.35),inv=1-ease;
         const x=inv*inv*start.x+2*inv*ease*control.x+ease*ease*target.x;
         const y=inv*inv*start.y+2*inv*ease*control.y+ease*ease*target.y;
-        projectile.style.transform='translate(-50%,-50%) scale('+(0.45+ease*.72)+') rotate('+(ease*18-9)+'deg)';
+        projectile.style.transform='translate(-50%,-50%) scale('+(0.72+ease*.72)+') rotate('+(ease*28-14)+'deg)';
         projectile.style.left=x+'px';projectile.style.top=y+'px';
-        projectile.style.opacity=String(t>.72?Math.max(0,(1-t)/.28):1);
+        projectile.style.opacity=String(t>.9?Math.max(.25,(1-t)/.1):1);
         if(t<1)requestAnimationFrame(frame);
-        else{projectile.classList.add('impact');window.setTimeout(()=>projectile.remove(),260);}
+        else{
+          projectile.remove();
+          showGiftImpact(gift,target.x,target.y);
+        }
       };
       requestAnimationFrame(frame);
-      if(seat){seat.classList.remove('hs-gift-cannon-target');void seat.offsetWidth;seat.classList.add('hs-gift-cannon-target');window.setTimeout(()=>seat.classList.remove('hs-gift-cannon-target'),650);}
+      if(seat){seat.classList.remove('hs-gift-cannon-target');void seat.offsetWidth;seat.classList.add('hs-gift-cannon-target');window.setTimeout(()=>seat.classList.remove('hs-gift-cannon-target'),2200);}
+    };
+    const showGiftImpact=(gift,x,y)=>{
+      const imageUrl=safeGiftAssetUrl(gift?.image_url||gift?.imageUrl||gift?.image);
+      const impact=document.createElement('div');
+      impact.className='hs-gift-impact-showcase';
+      impact.innerHTML='<div class="hs-gift-impact-rays"></div><div class="hs-gift-impact-art">'+(imageUrl?'<img src="'+esc(imageUrl)+'" alt="">':'<span>'+esc(gift?.icon||'🎁')+'</span>')+'</div><div class="hs-gift-impact-sparkles">✦　✧　✦</div>';
+      impact.style.left=Math.max(12,Math.min(window.innerWidth-12,x))+'px';
+      impact.style.top=Math.max(80,Math.min(window.innerHeight-120,y))+'px';
+      document.body.appendChild(impact);
+      window.setTimeout(()=>{impact.classList.add('is-leaving');window.setTimeout(()=>impact.remove(),850);},3900);
     };
     const startRoomGiftCombo=(gift,recipientId,recipientName)=>{
       stopRoomGiftCombo();
@@ -1450,13 +1463,13 @@ async function openRoom(r) {
       root.classList.add('is-firing');
       launchRoomGiftProjectile(gift,recipientId,muzzle);
       try{navigator.vibrate?.(22);}catch{}
-      window.setTimeout(()=>root.remove(),1150);
+      window.setTimeout(()=>root.remove(),2050);
     };
 
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
     giftGrid.addEventListener('click',event=>{if(event.target.closest('[data-gift]'))roomGiftRequestId=null;});
     const getRoomGiftPickerItems=()=>giftCatalogForDisplay(state.gifts);
-    const refreshGiftEstimate=()=>{const gift=getRoomGiftPickerItems().find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;giftSubmit.classList.toggle('is-ready',Boolean(gift&&recipient));if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){sheet.querySelector('#room-gift-selection').textContent='اختاري الهدية والمستلم';giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(giftForm.elements.recipient.selectedOptions[0]?.dataset.count||1):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);sheet.querySelector('#room-gift-selection').textContent=num(gift.price)+' عملة';giftSubmit.disabled=!recipient||(!gift.previewOnly&&total>balance);giftSubmit.querySelector('span').textContent=gift.previewOnly?'تجربة':'إرسال';icons_();};
+    const refreshGiftEstimate=()=>{const gift=getRoomGiftPickerItems().find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;giftSubmit.classList.toggle('is-ready',Boolean(gift&&recipient));if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){sheet.querySelector('#room-gift-selection').textContent='اختاري الهدية والمستلم';giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(giftForm.elements.recipient.selectedOptions[0]?.dataset.count||1):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);sheet.querySelector('#room-gift-selection').textContent='';giftSubmit.disabled=!recipient||(!gift.previewOnly&&total>balance);giftSubmit.querySelector('span').textContent=gift.previewOnly?'تجربة':'إرسال';icons_();};
     const drawRoomGiftGrid=()=>{
       if(selectedGiftCategory==='premium'){giftGrid.innerHTML='<div class="hs-gift-custom-placeholder hs-gift-custom-placeholder-room"><div class="hs-gift-custom-mark">✦</div><b>هدايا فخمة</b><p>سيُضاف هذا القسم لاحقًا.</p></div>';icons_();return;}
       if(selectedGiftCategory==='custom'){
@@ -1511,7 +1524,7 @@ async function openRoom(r) {
       }catch(e){toast(e.message,'error');}
     };
     sheet.querySelector('#room-gift-close').onclick=()=>{giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');};sheet.querySelector('#room-gift-backdrop').onclick=()=>{giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');};
-    giftForm.onsubmit=async e=>{e.preventDefault();const b=giftSubmit;if(!giftForm.elements.gift.value){toast('اختاري هدية أولاً');return;}const chosenId=String(giftForm.elements.gift.value),recipientId=giftForm.elements.recipient.value,gift=getRoomGiftPickerItems().find(g=>String(g.id)===chosenId);if(!gift){toast('اختاري هدية من الصور أولاً','error');return;}if(!recipientId){toast('اختاري مستلماً أولاً','error');return;}if(gift.previewOnly){b.disabled=true;try{const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('وضع تجربة: أُطلقت الهدية بالمؤثرات دون خصم أي كوينز.');}finally{b.disabled=false;}return;}b.disabled=true;try{const v=Object.fromEntries(new FormData(giftForm)),quantity=Number(v.quantity||1);state.wallet=(await api.wallet()).wallet;const seatsNow=recipientId==='__all__'?(await api.roomSeats(r.id)).seats.filter(x=>x.user_id!==state.profile?.uuid).length:1,total=Number(gift.price||0)*quantity*seatsNow;if(total>Number(state.wallet?.balance||0))throw new Error('رصيدك الحالي غير كافٍ لهذه الهدية. رصيدك '+num(state.wallet?.balance||0)+' عملة.');if(recipientId==='__all__'&&!confirm('سيتم إرسال '+(gift.name||'الهدية')+' ×'+quantity+' إلى '+num(seatsNow)+' أعضاء. الإجمالي المتوقع: '+num(total)+' عملة. هل تريدين المتابعة؟'))return;if(!roomGiftRequestId)roomGiftRequestId=crypto.randomUUID();const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';const result=recipientId==='__all__'?await api.sendRoomGiftToAll(r.id,chosenId,quantity,roomGiftRequestId):await api.sendRoomGift(r.id,recipientId,chosenId,quantity,roomGiftRequestId);state.wallet=(await api.wallet()).wallet;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';roomGiftRequestId=null;if(quantity===1)startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('أرسلتِ '+num(quantity)+' × '+gift.name+' إلى '+recipientName+(result?.recipients_count?' · '+num(result.recipients_count)+' مستلم':''));api.sendRoomMessage(r.id,'🎁 '+(state.profile?.displayName||'عضو')+' أرسل '+num(quantity)+' × '+gift.name+' إلى '+recipientName).catch(error=>console.warn('Gift room notice could not be posted:',error));refreshGiftEstimate();}catch(err){toast(err.message,'error');}finally{b.disabled=false;}};
+    giftForm.onsubmit=async e=>{e.preventDefault();const b=giftSubmit;if(!giftForm.elements.gift.value){toast('اختاري هدية أولاً');return;}const chosenId=String(giftForm.elements.gift.value),recipientId=giftForm.elements.recipient.value,gift=getRoomGiftPickerItems().find(g=>String(g.id)===chosenId);if(!gift){toast('اختاري هدية من الصور أولاً','error');return;}if(!recipientId){toast('اختاري مستلماً أولاً','error');return;}if(gift.previewOnly){b.disabled=true;try{const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');/* visual preview only: no balance change and no chat text */}finally{b.disabled=false;}return;}b.disabled=true;try{const v=Object.fromEntries(new FormData(giftForm)),quantity=Number(v.quantity||1);state.wallet=(await api.wallet()).wallet;const seatsNow=recipientId==='__all__'?(await api.roomSeats(r.id)).seats.filter(x=>x.user_id!==state.profile?.uuid).length:1,total=Number(gift.price||0)*quantity*seatsNow;if(total>Number(state.wallet?.balance||0))throw new Error('رصيدك الحالي غير كافٍ لهذه الهدية. رصيدك '+num(state.wallet?.balance||0)+' عملة.');if(recipientId==='__all__'&&!confirm('سيتم إرسال '+(gift.name||'الهدية')+' ×'+quantity+' إلى '+num(seatsNow)+' أعضاء. الإجمالي المتوقع: '+num(total)+' عملة. هل تريدين المتابعة؟'))return;if(!roomGiftRequestId)roomGiftRequestId=crypto.randomUUID();const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';const result=recipientId==='__all__'?await api.sendRoomGiftToAll(r.id,chosenId,quantity,roomGiftRequestId):await api.sendRoomGift(r.id,recipientId,chosenId,quantity,roomGiftRequestId);state.wallet=(await api.wallet()).wallet;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';roomGiftRequestId=null;if(quantity===1)startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('أرسلتِ '+num(quantity)+' × '+gift.name+' إلى '+recipientName+(result?.recipients_count?' · '+num(result.recipients_count)+' مستلم':''));api.sendRoomMessage(r.id,'🎁 '+(state.profile?.displayName||'عضو')+' أرسل '+num(quantity)+' × '+gift.name+' إلى '+recipientName).catch(error=>console.warn('Gift room notice could not be posted:',error));refreshGiftEstimate();}catch(err){toast(err.message,'error');}finally{b.disabled=false;}};
     drawRoomBomb();
     const del=sheet.querySelector('#del-room');if(del)del.onclick=async()=>{if(!confirm('هل تريد حذف هذه الغرفة؟'))return;del.disabled=true;try{await api.deleteRoom(r.id);closeSheet();toast('تم حذف الغرفة');render();}catch(e){toast(e.message,'error');del.disabled=false;}};
   });
