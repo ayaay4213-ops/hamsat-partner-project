@@ -1435,7 +1435,7 @@ async function openRoom(r) {
       const root=document.createElement('div');
       root.className='hs-room-gift-combo hs-cannon-shot';
       root.setAttribute('aria-hidden','true');
-      root.innerHTML='<div class="hs-cannon-display"><span class="hs-cannon-crown">♛</span><span class="hs-cannon-body"></span><span class="hs-cannon-wheel hs-cannon-wheel-back"></span><span class="hs-cannon-wheel hs-cannon-wheel-front"></span><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point"></span></div>';
+      root.innerHTML='<div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point"></span></div>';
       sheet.appendChild(root);
       const muzzle=root.querySelector('.hs-cannon-muzzle-point');
       root.classList.add('is-firing');
