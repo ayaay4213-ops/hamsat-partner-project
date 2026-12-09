@@ -376,3 +376,98 @@ body{font-family:'Cairo','Tajawal',sans-serif!important}
  #sheet-root .sheet.room-sheet #room-gift-panel select[name="quantity"]{flex-basis:42px!important;width:42px!important;min-width:42px!important}
  #sheet-root .sheet.room-sheet #room-gift-panel #room-gift-submit{flex-basis:62px!important;width:62px!important;min-width:62px!important}
 }
+
+
+/* HAMSAT FINAL GIFT FOOTER FIX — anchor to the real room-sheet selector. */
+#sheet-root .room-sheet #room-gift-panel:not(.hidden){
+  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+  bottom:calc(70px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:calc(100vw - 14px)!important;max-width:520px!important;
+  height:54dvh!important;max-height:54dvh!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  box-sizing:border-box!important;padding:7px 9px!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-picker-head{
+  flex:0 0 24px!important;min-height:24px!important;height:24px!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-form{
+  display:flex!important;flex:1 1 0!important;height:100%!important;
+  min-height:0!important;max-height:none!important;
+  flex-direction:column!important;gap:4px!important;
+  overflow:hidden!important;padding:3px 1px 2px!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient-step{
+  flex:0 0 auto!important;min-height:0!important;margin:0!important;padding:0!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-receivers-row{
+  min-height:36px!important;height:36px!important;overflow:hidden!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-categories{
+  display:flex!important;flex:0 0 30px!important;min-height:30px!important;
+  height:30px!important;overflow-x:auto!important;overflow-y:hidden!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-grid{
+  display:grid!important;flex:1 1 0!important;min-height:0!important;
+  max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-content:start!important;gap:3px 5px!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice{
+  min-height:0!important;height:auto!important;padding:2px 1px 3px!important;
+  border:0!important;box-shadow:none!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-art{
+  width:100%!important;height:clamp(40px,11vw,56px)!important;
+  object-fit:contain!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-form .hs-gift-send-row{
+  display:grid!important;flex:0 0 48px!important;min-height:48px!important;height:48px!important;
+  grid-template-columns:minmax(0,1fr) 48px 70px!important;
+  align-items:center!important;gap:5px!important;margin:0!important;padding:4px 0 0!important;
+  position:relative!important;inset:auto!important;overflow:visible!important;
+  border-top:1px solid rgba(235,205,115,.28)!important;
+  background:rgba(7,12,10,.96)!important;z-index:30!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-send-row .hs-gift-wallet-footer{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;
+  height:42px!important;min-height:42px!important;position:static!important;
+  align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;
+  gap:5px!important;margin:0!important;padding:0!important;overflow:visible!important;
+  background:transparent!important;border:0!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-coins,
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-charge{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  position:static!important;flex:0 0 auto!important;white-space:nowrap!important;
+  align-items:center!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-coins{
+  gap:3px!important;font-size:11px!important;color:#ffe4a0!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-charge{
+  padding:5px 6px!important;font-size:10px!important;color:#ffdf91!important;
+  background:rgba(238,195,91,.18)!important;border-radius:8px!important;
+}
+#sheet-root .room-sheet #room-gift-panel select[name="quantity"]{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:static!important;flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+  height:40px!important;min-height:40px!important;margin:0!important;padding:0 2px!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:static!important;flex:0 0 70px!important;width:70px!important;min-width:70px!important;
+  height:40px!important;min-height:40px!important;margin:0!important;padding:3px!important;
+  align-items:center!important;justify-content:center!important;
+  color:#fff!important;background:linear-gradient(135deg,#27c99b,#087a64)!important;
+  border:0!important;border-radius:10px!important;z-index:31!important;
+}
+#sheet-root .room-sheet #room-gift-panel #room-gift-submit span{display:inline!important;color:#fff!important}
+@media(max-width:390px){
+ #sheet-root .room-sheet #room-gift-panel:not(.hidden){height:56dvh!important;max-height:56dvh!important;bottom:calc(66px + env(safe-area-inset-bottom))!important}
+ #sheet-root .room-sheet #room-gift-panel #room-gift-form .hs-gift-send-row{grid-template-columns:minmax(0,1fr) 43px 62px!important;gap:4px!important}
+ #sheet-root .room-sheet #room-gift-panel select[name="quantity"]{flex-basis:43px!important;width:43px!important;min-width:43px!important}
+ #sheet-root .room-sheet #room-gift-panel #room-gift-submit{flex-basis:62px!important;width:62px!important;min-width:62px!important}
+ #sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-coins{font-size:10px!important}
+ #sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-charge{font-size:9px!important;padding:4px!important}
+}
