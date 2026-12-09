@@ -1473,7 +1473,7 @@ async function openRoom(r) {
           window.setTimeout(()=>{if(roomGiftComboRoot===root){root.remove();roomGiftComboRoot=null;}},420);
         }
         roomGiftComboTimer=null;
-      },2800);
+      },3600);
     };
 
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
