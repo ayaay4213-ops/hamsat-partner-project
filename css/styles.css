@@ -1263,7 +1263,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .hs-room-emoji-pagination button{width:7px;height:7px;border-radius:50%;background:#706b60}
 .hs-room-emoji-pagination button.active{width:20px;border-radius:99px;background:#d9bd62}
 .room-sheet #room-gift-panel{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:84;width:min(100%,520px);height:52dvh;max-height:560px;overflow-y:auto;margin:0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border:1px solid rgba(226,196,111,.25);border-bottom:0;border-radius:22px 22px 0 0;background:linear-gradient(155deg,rgba(31,29,25,.98),rgba(10,12,17,.99));box-shadow:0 -18px 55px #0009;backdrop-filter:blur(20px)}
-.hs-seat-emoji-effect{position:absolute;z-index:12;left:50%;top:2px;transform:translateX(-50%);font-size:29px;pointer-events:none;filter:drop-shadow(0 5px 8px #000);animation:hsSeatEmojiFloat 3.4s ease-out forwards}
+.hs-seat-emoji-effect{position:absolute;z-index:12;left:50%;top:2px;width:64px;height:64px;object-fit:contain;transform:translateX(-50%);font-size:29px;pointer-events:none;filter:drop-shadow(0 5px 8px #000);animation:hsSeatEmojiFloat 3.4s ease-out forwards}
+.hs-room-emoji-image{display:block;width:100%;height:100%;max-width:54px;max-height:54px;object-fit:contain;pointer-events:none}
+.room-sheet #room-emoji-grid button{display:grid;place-items:center}
+.room-sheet #room-emoji-grid button .hs-room-emoji-image{width:48px;height:48px}
+.hs-room-emoji-chat-image{width:34px;height:34px;max-width:34px;max-height:34px;display:inline-block;vertical-align:middle;object-fit:contain}
+.hs-room-message p .hs-room-emoji-chat-image{width:52px;height:52px;max-width:52px;max-height:52px}
 @keyframes hsSeatEmojiFloat{0%{opacity:0;transform:translate(-50%,12px) scale(.55)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.18)}75%{opacity:1;transform:translate(-50%,-42px) scale(1)}100%{opacity:0;transform:translate(-50%,-65px) scale(.86)}}
 
 .hs-room-panel-backdrop{position:fixed;inset:0;z-index:83;background:rgba(0,0,0,.48);border:0;padding:0}
