@@ -361,3 +361,32 @@
   #room-gift-submit.hs-gift-cannon-send{flex-basis:80px!important;width:80px!important;min-width:80px!important;height:72px!important;min-height:72px!important}
   #room-gift-submit.hs-gift-cannon-send img{width:69px!important;height:49px!important}
 }
+
+
+/* Gift sheet layout: horizontal mic receivers, four gift columns, balanced footer. */
+.hs-gift-receivers-row{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;width:100%!important}
+.hs-gift-select-all{flex:0 0 48px!important;height:38px!important;border-radius:19px!important;border:1px solid rgba(90,196,163,.7)!important;background:rgba(15,132,108,.22)!important;color:#eafff8!important;font-weight:900!important}
+.hs-gift-select-all.active{background:#108a72!important;color:#fff!important;box-shadow:0 0 0 2px rgba(16,138,114,.22)!important}
+.hs-gift-recipient-step{min-width:0!important}
+#room-gift-recipient-grid.hs-gift-recipient-grid{display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;gap:9px!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;min-width:0!important;padding:3px 2px 7px!important;margin:0!important;scrollbar-width:none!important}
+#room-gift-recipient-grid::-webkit-scrollbar{display:none!important}
+#room-gift-recipient-grid .hs-gift-recipient{position:relative!important;flex:0 0 42px!important;width:42px!important;height:42px!important;padding:2px!important;border:2px solid rgba(255,255,255,.2)!important;border-radius:50%!important;background:rgba(255,255,255,.05)!important}
+#room-gift-recipient-grid .hs-gift-recipient.selected{border-color:#28c69a!important;box-shadow:0 0 0 2px rgba(40,198,154,.2)!important}
+.hs-gift-mic-badge{position:absolute!important;bottom:-4px!important;left:-4px!important;min-width:16px!important;height:16px!important;padding:0 4px!important;border-radius:10px!important;background:#108a72!important;color:white!important;font-size:9px!important;line-height:16px!important;font-weight:900!important;text-align:center!important;border:1px solid rgba(255,255,255,.7)!important}
+.hs-gift-picker #room-gift-grid.hs-gift-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;max-height:min(37vh,330px)!important;overflow-y:auto!important}
+.hs-gift-choice-name{display:block!important;width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;color:#fff!important;font-weight:700!important}
+.hs-gift-picker .hs-gift-choice{min-width:0!important;padding:6px 4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important}
+.hs-gift-picker .hs-gift-choice-art{width:100%!important;height:clamp(54px,15vw,78px)!important}
+.hs-gift-picker .hs-gift-choice-art img{width:100%!important;height:100%!important;object-fit:contain!important}
+.hs-gift-picker .hs-gift-choice>small{font-size:10px!important;color:#f5c65a!important}
+.hs-gift-send-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+.hs-gift-wallet-footer{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;gap:10px!important}
+.hs-gift-wallet-coins{order:0!important}
+.hs-gift-wallet-charge{order:1!important}
+#room-gift-submit.hs-gift-cannon-send{flex:0 0 80px!important;width:80px!important;min-width:80px!important;height:68px!important;min-height:68px!important}
+@media(max-width:380px){
+ #room-gift-recipient-grid .hs-gift-recipient{flex-basis:38px!important;width:38px!important;height:38px!important}
+ .hs-gift-picker #room-gift-grid.hs-gift-grid{gap:6px!important;max-height:34vh!important}
+ .hs-gift-picker .hs-gift-choice-art{height:56px!important}
+ .hs-gift-choice-name{font-size:9px!important}
+}
