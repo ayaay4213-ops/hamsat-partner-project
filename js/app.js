@@ -1496,7 +1496,8 @@ async function openRoom(r) {
         const recipientGrid=sheet.querySelector('#room-gift-recipient-grid');
         const renderRoomGiftRecipients=()=>{
           const selfId=String(state.profile?.uuid||'');
-          const seatedRecipients=members.filter(m=>seatedIds.has(m.userId)&&String(m.userId)!==selfId);
+          const ownerId=String(r.ownerUuid||'');
+          const seatedRecipients=members.filter(m=>(seatedIds.has(m.userId)||String(m.userId)===ownerId)&&String(m.userId)!==selfId);
           giftForm.elements.recipient.value='';
           recipientGrid.innerHTML=seatedRecipients.map(m=>'<button type="button" class="hs-gift-recipient" data-gift-recipient="'+esc(m.userId)+'" title="'+esc(m.displayName)+'" aria-label="اختيار '+esc(m.displayName)+'">'+avatar(m,48)+'<span class="sr-only">'+esc(m.displayName)+'</span></button>').join('')||'<p class="text-xs opacity-70">لا يوجد أعضاء على المقاعد حالياً</p>';
           recipientGrid.querySelectorAll('[data-gift-recipient]').forEach(button=>button.onclick=()=>{
