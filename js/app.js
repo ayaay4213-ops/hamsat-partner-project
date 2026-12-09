@@ -1724,7 +1724,7 @@ function showGiftCelebration(gift, quantity = 1, meta = {}) {
         : imageUrl
           ? '<img class="hs-gift-object-media" src="'+esc(imageUrl)+'" alt="" aria-hidden="true">'
           : '<span class="hs-gift-object-emoji">'+emoji+'</span>';
-    const isFixedGift=String(item.id||'').startsWith('fixed_')||item.category==='app';
+    const isFixedGift=String(item.id||'').startsWith('fixed_')||item.category==='fixed';
     const isLuckyGift=String(item.id||'').startsWith('lucky_')||item.category==='lucky';
     const particles=Array.from({length:isFixedGift?28:20},(_,index)=>'<i class="hs-gift-particle" style="--particle:'+index+'"></i>').join('');
     const sender=next.meta?.sender||'عضو';
