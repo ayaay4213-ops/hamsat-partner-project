@@ -1532,7 +1532,7 @@ async function openRoom(r) {
         };
         renderRoomGiftRecipients();
         roomGiftRequestId=null;giftForm.elements.gift.value='';giftSubmit.disabled=true;
-        sheet.querySelector('#room-gift-selection').textContent='اختاري هدية للمتابعة';
+        const selectionHint=sheet.querySelector('#room-gift-selection');if(selectionHint)selectionHint.textContent='';
         selectedGiftCategory='app';sheet.querySelectorAll('#room-gift-categories [data-gift-category]').forEach(x=>x.classList.toggle('active',x.dataset.giftCategory==='app'));drawRoomGiftGrid();
         refreshGiftEstimate();emojiPanel.classList.add('hidden');sheet.querySelector('#room-emoji-backdrop').classList.add('hidden');sheet.querySelector('#room-game-center').classList.add('hidden');sheet.querySelector('#room-game-backdrop').classList.add('hidden');giftPanel.classList.remove('hidden');sheet.querySelector('#room-gift-backdrop').classList.remove('hidden');icons_();
       }catch(e){toast(e.message,'error');}
