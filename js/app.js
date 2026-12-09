@@ -1443,31 +1443,7 @@ async function openRoom(r) {
       try{navigator.vibrate?.(22);}catch{}
       window.setTimeout(()=>root.remove(),1150);
     };
-      paint();
-      roomGiftComboTimer=window.setInterval(()=>{
-        if(!root.isConnected){stopRoomGiftCombo();return;}
-        if(Date.now()>=deadline){stopRoomGiftCombo();return;}
-        paint();
-      },40);
-      button.onclick=async()=>{
-        if(pending||Date.now()>=deadline)return;
-        pending=true;button.disabled=true;
-        try{
-          const requestId=crypto.randomUUID();
-          if(recipientId==='__all__')await api.sendRoomGiftToAll(r.id,String(gift.id),1,requestId);
-          else await api.sendRoomGift(r.id,recipientId,String(gift.id),1,requestId);
-          comboCount+=1;deadline=Date.now()+4000;paint();
-          button.classList.remove('is-firing');void button.offsetWidth;button.classList.add('is-firing');
-          launchRoomGiftProjectile(gift,recipientId,button);
-          try{navigator.vibrate?.(18);}catch{}
-          try{
-            state.wallet=(await api.wallet()).wallet;
-            if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';
-          }catch(walletError){console.warn('Gift sent; wallet display refresh will retry on next update:',walletError);}
-        }catch(error){toast(error.message,'error');}
-        finally{pending=false;if(root.isConnected)button.disabled=false;}
-      };
-    };
+
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
     giftGrid.addEventListener('click',event=>{if(event.target.closest('[data-gift]'))roomGiftRequestId=null;});
     const refreshGiftEstimate=()=>{const gift=state.gifts?.find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){sheet.querySelector('#room-gift-selection').textContent='اختاري الهدية والمستلم للمتابعة';giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(giftForm.elements.recipient.selectedOptions[0]?.dataset.count||1):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);sheet.querySelector('#room-gift-selection').textContent=gift.name+' · '+num(qty)+' هدية · الإجمالي '+num(total)+' عملة';giftSubmit.disabled=!recipient||total>balance;icons_();};
