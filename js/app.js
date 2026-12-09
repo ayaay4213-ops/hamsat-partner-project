@@ -1398,7 +1398,7 @@ async function openRoom(r) {
     };
     const launchRoomGiftProjectile=(gift,recipientId,button)=>{
       const source=button.getBoundingClientRect();
-      const start={x:source.left+source.width*.5,y:source.top+source.height*.28};
+      const start={x:source.left+source.width*.88,y:source.top+source.height*.13};
       const seat=recipientId&&recipientId!=='__all__'
         ? [...sheet.querySelectorAll('#room-seats .hs-room-seat[data-user-id]')].find(el=>el.dataset.userId===String(recipientId))
         : null;
