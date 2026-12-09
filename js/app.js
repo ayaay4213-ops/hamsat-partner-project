@@ -1472,7 +1472,7 @@ async function openRoom(r) {
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
     giftGrid.addEventListener('click',event=>{if(event.target.closest('[data-gift]'))roomGiftRequestId=null;});
     const getRoomGiftPickerItems=()=>giftCatalogForDisplay(state.gifts);
-    const refreshGiftEstimate=()=>{const gift=getRoomGiftPickerItems().find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;giftSubmit.classList.toggle('is-ready',Boolean(gift&&recipient));if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){sheet.querySelector('#room-gift-selection').textContent='اختاري الهدية والمستلم';giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(sheet.querySelectorAll('#room-gift-recipient-grid [data-gift-recipient]').length):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);sheet.querySelector('#room-gift-selection').textContent='';giftSubmit.disabled=!recipient||(!gift.previewOnly&&total>balance);giftSubmit.querySelector('span').textContent=gift.previewOnly?'تجربة':'إرسال';icons_();};
+    const refreshGiftEstimate=()=>{const gift=getRoomGiftPickerItems().find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;giftSubmit.classList.toggle('is-ready',Boolean(gift&&recipient));if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){sheet.querySelector('#room-gift-selection').textContent='اختاري الهدية والمستلم';giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(sheet.querySelectorAll('#room-gift-recipient-grid [data-gift-recipient]:not([data-gift-self="true"])').length):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);sheet.querySelector('#room-gift-selection').textContent='';giftSubmit.disabled=!recipient||(!gift.previewOnly&&total>balance);giftSubmit.querySelector('span').textContent=gift.previewOnly?'تجربة':'إرسال';icons_();};
     const drawRoomGiftGrid=()=>{
       if(selectedGiftCategory==='premium'){giftGrid.innerHTML='<div class="hs-gift-custom-placeholder hs-gift-custom-placeholder-room"><div class="hs-gift-custom-mark">✦</div><b>هدايا فخمة</b><p>سيُضاف هذا القسم لاحقًا.</p></div>';icons_();return;}
       if(selectedGiftCategory==='custom'){
@@ -1497,9 +1497,14 @@ async function openRoom(r) {
         const renderRoomGiftRecipients=()=>{
           const selfId=String(state.profile?.uuid||'');
           const ownerId=String(r.ownerUuid||'');
-          const seatedRecipients=members.filter(m=>(seatedIds.has(m.userId)||String(m.userId)===ownerId)&&String(m.userId)!==selfId);
+          // Show every seated member, including the sender, plus the room owner even when not seated.
+          const seatedRecipients=members.filter(m=>seatedIds.has(String(m.userId))||String(m.userId)===ownerId);
           giftForm.elements.recipient.value='';
-          recipientGrid.innerHTML=seatedRecipients.map(m=>'<button type="button" class="hs-gift-recipient" data-gift-recipient="'+esc(m.userId)+'" title="'+esc(m.displayName)+'" aria-label="اختيار '+esc(m.displayName)+'">'+avatar(m,48)+'<span class="hs-gift-mic-badge">'+esc(seatNumbers[m.userId]??'')+'</span></button>').join('')||'<p class="text-xs opacity-70">لا يوجد أعضاء على المقاعد حالياً</p>';
+          recipientGrid.innerHTML=seatedRecipients.map(m=>{
+            const isSelf=String(m.userId)===selfId;
+            const seatNo=seatNumbers[m.userId];
+            return '<button type="button" class="hs-gift-recipient" data-gift-recipient="'+esc(m.userId)+'" data-gift-self="'+(isSelf?'true':'false')+'" title="'+esc(m.displayName)+'" aria-label="اختيار صورة '+(isSelf?'حسابي':esc(m.displayName))+'">'+avatar(m,48)+(seatNo!=null?'<span class="hs-gift-mic-badge">'+esc(seatNo)+'</span>':'')+'</button>';
+          }).join('');
           const allButton=sheet.querySelector('#room-gift-select-all');
           allButton.classList.remove('active');allButton.setAttribute('aria-pressed','false');
           recipientGrid.querySelectorAll('[data-gift-recipient]').forEach(button=>button.onclick=()=>{
@@ -1509,13 +1514,14 @@ async function openRoom(r) {
             roomGiftRequestId=null;refreshGiftEstimate();
           });
           allButton.onclick=()=>{
-            if(!seatedRecipients.length){toast('لا يوجد أعضاء آخرون على المايك');return;}
+            const otherRecipients=seatedRecipients.filter(m=>String(m.userId)!==selfId&&seatedIds.has(String(m.userId)));
+            if(!otherRecipients.length){toast('لا يوجد أعضاء آخرون على المايك');return;}
             giftForm.elements.recipient.value='__all__';
-            recipientGrid.querySelectorAll('.hs-gift-recipient').forEach(item=>item.classList.add('selected'));
+            recipientGrid.querySelectorAll('.hs-gift-recipient').forEach(item=>item.classList.toggle('selected',item.dataset.giftSelf!=='true'));
             allButton.classList.add('active');allButton.setAttribute('aria-pressed','true');
             roomGiftRequestId=null;refreshGiftEstimate();
           };
-          if(!seatedRecipients.length)toast('لا يوجد أعضاء على المقاعد حالياً');
+          /* Empty receiver strip stays visually clean when no one is seated. */
         };
         renderRoomGiftRecipients();
         roomGiftRequestId=null;giftForm.elements.gift.value='';giftSubmit.disabled=true;
