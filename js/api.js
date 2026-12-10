@@ -1005,6 +1005,10 @@ export const api = {
     const { data, error } = await client().rpc('send_room_emoji', { p_room_id: roomId, p_emoji: emoji });
     fail(error); return data;
   },
+  previewRoomVideoGift: async (roomId, recipientId, giftId, allRecipients = false) => {
+    const {data,error}=await client().rpc('preview_room_video_gift',{p_room_id:roomId,p_recipient:recipientId,p_gift_id:giftId,p_all_recipients:Boolean(allRecipients)});
+    fail(error); return data;
+  },
   sendRoomGift: async (roomId, recipientId, giftId, quantity = 1, requestId = crypto.randomUUID()) => {
     const { data, error } = await client().rpc('send_room_gift', {
       p_room_id: roomId, p_recipient: recipientId, p_gift_id: giftId, p_quantity: quantity, p_request_id: requestId
