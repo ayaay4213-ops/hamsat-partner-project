@@ -23,7 +23,7 @@ async function boot(){
   message('الخطوة 3/3: التحقق من صلاحيات الإدارة…');
   const [{data:isOwner,error:ownerError},{data:staffRole,error:staffError}]=await withTimeout(Promise.all([
    supabase.rpc('is_admin'),
-   supabase.from('staff_roles').select('permissions,allowed_catalog_items,active').eq('user_id',session.user.id).maybeSingle()
+   supabase.from('staff_roles').select('permissions,active').eq('user_id',session.user.id).maybeSingle()
   ]),'فحص صلاحيات الإدارة');
   if(ownerError)throw ownerError;
   if(staffError)throw staffError;
