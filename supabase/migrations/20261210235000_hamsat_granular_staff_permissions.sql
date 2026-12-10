@@ -231,7 +231,7 @@ begin
   if v_user is null or not public.has_staff_permission('moment_moderation') then
     raise exception 'ليست لديك صلاحية إدارة بلاغات التعليقات';
   end if;
-  if p_status is null or p_status not in ('reviewing','resolved','dismissed','open') then
+  if p_status is null or p_status not in ('pending','reviewing','resolved','dismissed') then
     raise exception 'حالة البلاغ غير صالحة';
   end if;
   update public.moment_comment_reports
