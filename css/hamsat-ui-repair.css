@@ -1,0 +1,119 @@
+/* HAMSAT visual repair: membership banners, room grid, gift recipients and cannon */
+#screen .hs-me-reference .hs-me-vip-strip-inline{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;margin:12px 13px 16px!important;direction:rtl!important;
+}
+#screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile{
+  position:relative!important;display:block!important;min-width:0!important;min-height:0!important;
+  height:clamp(82px,25vw,112px)!important;padding:0!important;overflow:hidden!important;
+  border:0!important;border-radius:17px!important;background:#08090c!important;
+  box-shadow:0 5px 18px #0008!important;
+}
+#screen .hs-me-reference .hs-me-vip-art{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;border-radius:inherit!important;
+}
+#screen .hs-me-reference .hs-me-vip-art img.hs-me-vip-banner-noble,
+#screen .hs-me-reference .hs-me-vip-art img.hs-me-vip-banner-vip{
+  position:absolute!important;top:0!important;left:0!important;display:block!important;
+  width:200%!important;max-width:none!important;height:100%!important;object-fit:fill!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#screen .hs-me-reference .hs-me-vip-art img.hs-me-vip-banner-vip{left:-100%!important}
+#screen .hs-me-reference .hs-me-vip-tile>span:not(.hs-me-vip-art),
+#screen .hs-me-reference .hs-me-vip-tile>i{display:none!important}
+#screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile:active{transform:scale(.985)}
+@media(max-width:360px){
+  #screen .hs-me-reference .hs-me-vip-strip-inline{gap:6px!important;margin-inline:9px!important}
+  #screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile{height:78px!important}
+}
+
+/* Home: balanced room tiles, centered odd final card, and consistent cover framing */
+#screen .hs-party-home .hs-party-content{
+  width:100%!important;max-width:760px!important;margin-inline:auto!important;
+  padding-inline:12px!important;box-sizing:border-box!important;
+}
+#screen .hs-party-home .hs-party-rooms-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;justify-items:stretch!important;gap:12px!important;
+}
+#screen .hs-party-home .hs-party-room-card{
+  width:100%!important;min-width:0!important;aspect-ratio:1/1.06!important;
+  border-radius:19px!important;overflow:hidden!important;isolation:isolate!important;
+}
+#screen .hs-party-home .hs-party-room-card:last-child:nth-child(odd){
+  grid-column:1/-1!important;width:calc(50% - 6px)!important;justify-self:center!important;
+}
+#screen .hs-party-home .hs-party-room-cover{
+  background-size:cover!important;background-position:center 30%!important;
+  min-height:0!important;
+}
+#screen .hs-party-home .hs-party-room-cover:not([style*="background-image"]){
+  background-image:radial-gradient(ellipse at 50% 18%,rgba(75,135,105,.38),transparent 62%),linear-gradient(145deg,#19382e,#101713 75%)!important;
+}
+#screen .hs-party-home .hs-party-room-overlay{padding:30px 11px 12px!important}
+#screen .hs-party-home .hs-party-room-info>b{font-size:clamp(11px,3vw,14px)!important;line-height:1.35!important}
+#screen .hs-party-home .hs-party-room-info>small{font-size:10px!important}
+@media(max-width:360px){
+  #screen .hs-party-home .hs-party-content{padding-inline:9px!important}
+  #screen .hs-party-home .hs-party-rooms-grid{gap:8px!important}
+  #screen .hs-party-home .hs-party-room-card:last-child:nth-child(odd){width:calc(50% - 4px)!important}
+}
+
+/* Restore member portraits in the gift receiver strip */
+#sheet-root .room-sheet #room-gift-panel .hs-gift-receivers-row{
+  display:flex!important;align-items:center!important;gap:10px!important;min-height:78px!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient-grid{
+  display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
+  min-height:70px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:5px 2px!important;scrollbar-width:thin!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient{
+  position:relative!important;display:grid!important;place-items:center!important;flex:0 0 56px!important;
+  width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+  padding:3px!important;border:2px solid rgba(214,183,104,.45)!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#17251f,#0b1110)!important;overflow:visible!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient img,
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient .hs-party-avatar-fallback{
+  width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient.selected{
+  border-color:#f2c94c!important;box-shadow:0 0 0 3px #f2c94c33,0 0 18px #e9b94155!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-mic-badge,
+#sheet-root .room-sheet #room-gift-panel .hs-gift-online-dot{
+  position:absolute!important;right:-2px!important;bottom:-2px!important;z-index:2!important;
+  display:grid!important;place-items:center!important;width:19px!important;height:19px!important;
+  border:1px solid #0b100e!important;border-radius:50%!important;background:#d5ae45!important;
+  color:#17130a!important;font-size:10px!important;font-weight:900!important;
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-online-dot{width:12px!important;height:12px!important;background:#35c78a!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient-empty{
+  display:block!important;padding:10px 12px!important;border:1px dashed #8d7445!important;
+  border-radius:12px!important;color:#e5d2a5!important;font-size:12px!important;line-height:1.7!important;
+}
+
+/* Cannon stays visible and rotates until the user taps Stop */
+.hs-room-gift-combo{
+  z-index:99997!important;position:fixed!important;left:50%!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 94px)!important;
+  width:178px!important;height:146px!important;transform:translateX(-50%)!important;
+  pointer-events:auto!important;filter:drop-shadow(0 0 18px rgba(255,205,90,.5))!important;
+}
+.hs-room-gift-combo .hs-cannon-display{width:100%!important;height:100%!important;pointer-events:none!important}
+.hs-room-gift-combo .hs-cannon-art{width:164px!important;height:138px!important;object-fit:contain!important}
+.hs-room-gift-combo.is-spinning .hs-cannon-art{animation:hs-cannon-spin-loop 2.4s linear infinite!important}
+.hs-room-gift-combo.is-firing .hs-cannon-flash{animation:hs-cannon-flash .5s ease-out 2!important}
+.hs-cannon-stop{
+  position:absolute!important;z-index:5!important;top:0!important;right:0!important;
+  padding:5px 9px!important;border:1px solid rgba(245,226,160,.65)!important;border-radius:999px!important;
+  background:rgba(16,18,16,.94)!important;color:#f5df9a!important;font-size:10px!important;font-weight:900!important;
+  pointer-events:auto!important;
+}
+@keyframes hs-cannon-spin-loop{to{transform:rotate(360deg)}}
+@media(max-width:390px){
+  .hs-room-gift-combo{width:154px!important;height:128px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 88px)!important}
+  .hs-room-gift-combo .hs-cannon-art{width:146px!important;height:120px!important}
+}
