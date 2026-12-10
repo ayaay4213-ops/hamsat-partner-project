@@ -205,7 +205,7 @@ begin
   if v_user is null or not public.has_staff_permission('moment_moderation') then
     raise exception 'ليست لديك صلاحية إدارة بلاغات اللحظات';
   end if;
-  if p_status is null or p_status not in ('reviewing','resolved','dismissed','open') then
+  if p_status is null or p_status not in ('pending','reviewing','resolved','dismissed') then
     raise exception 'حالة البلاغ غير صالحة';
   end if;
   update public.moment_reports
@@ -258,7 +258,7 @@ begin
     raise exception 'ليست لديك صلاحية إدارة اللحظات';
   end if;
   if p_moment_id is null or p_hidden is null then raise exception 'بيانات اللحظة غير مكتملة'; end if;
-  update public.moments set is_hidden=p_hidden where id=p_moment_id;
+  update public.moments set is_hidden=p_hidden,hidden_at=case when p_hidden then coalesce(hidden_at,now()) else null end where id=p_moment_id;
   if not found then return false; end if;
   insert into public.staff_audit_log(staff_user_id,action,target_type,target_id,metadata)
   values(v_user,case when p_hidden then 'hide_moment' else 'restore_moment' end,
