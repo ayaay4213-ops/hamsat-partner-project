@@ -141,8 +141,13 @@ async function loadSignupTrend(days=30){
 document.querySelectorAll('[data-signup-range]').forEach(button=>button.addEventListener('click',()=>loadSignupTrend(Number(button.dataset.signupRange)).catch(error=>message('تعذر تحميل اتجاه التسجيلات: '+error.message,true))));
 async function loadAdminItemGifts(){
  const root=$('#admin-gift-list');if(!root)return;
- const {data:items,error}=await supabase.from('shop_items').select('id,name,item_type,active,duration_days,image_url,animation_url').or('active.eq.true,item_type.eq.entrance').order('item_type').order('name');
- if(error)throw error;
+ const [{data:activeItems,error:activeError},{data:videoEntrances,error:entranceError}]=await Promise.all([
+  supabase.from('shop_items').select('id,name,item_type,active,duration_days,image_url,animation_url').eq('active',true).neq('item_type','entrance'),
+  supabase.from('shop_items').select('id,name,item_type,active,duration_days,image_url,animation_url').eq('item_type','entrance').not('animation_url','is',null)
+ ]);
+ if(activeError)throw activeError;
+ if(entranceError)throw entranceError;
+ const items=[...(activeItems||[]),...(videoEntrances||[])].sort((a,b)=>String(a.item_type).localeCompare(String(b.item_type))||String(a.name).localeCompare(String(b.name),'ar'));
  const select=$('#admin-gift-item');
  if(select)select.innerHTML='<option value="">اختاري العنصر من الكتالوج</option>'+(items||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.item_type)+' · '+(Number(x.duration_days)>0?Number(x.duration_days)+' يوم':'دائم')+(x.item_type==='entrance'?' · دخولية فيديو للإهداء الإداري':'')+'</option>').join('');
  const {data:audit,error:auditError}=await supabase.from('staff_audit_log').select('id,target_id,reason,metadata,created_at').eq('action','grant_shop_item').order('created_at',{ascending:false}).limit(30);
