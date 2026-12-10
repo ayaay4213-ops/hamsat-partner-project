@@ -38,8 +38,13 @@ Deno.serve(async (req: Request) => {
   const { data: authData, error: authError } = await caller.auth.getUser(token);
   if (authError || !authData.user) return json(401, { error: "انتهت جلسة الدخول." });
 
-  const { data: isAdmin, error: adminError } = await caller.rpc("is_admin");
-  if (adminError || isAdmin !== true) return json(403, { error: "هذه البيانات متاحة للمديرة الرئيسية فقط." });
+  const [{ data: isAdmin, error: adminError }, { data: staffRole, error: staffError }] = await Promise.all([
+    caller.rpc("is_admin"),
+    caller.from("staff_roles").select("permissions,active").eq("user_id", authData.user.id).maybeSingle(),
+  ]);
+  if (adminError || staffError) return json(500, { error: "تعذّر التحقق من صلاحية دليل الأعضاء." });
+  const canManageBans = isAdmin === true || (staffRole?.active === true && Array.isArray(staffRole.permissions) && staffRole.permissions.includes("user_ban"));
+  if (!canManageBans) return json(403, { error: "تحتاج هذه البيانات إلى صلاحية حظر المستخدمين وفك الحظر." });
 
   const service = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
