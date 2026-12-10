@@ -808,7 +808,7 @@ async function openRoom(r) {
       <div id="hs-room-video-gift-overlay" class="hs-room-video-gift-overlay" aria-hidden="true">
         <video id="hs-room-video-gift-player" playsinline webkit-playsinline preload="auto"></video>
         <div class="hs-room-video-gift-banner" id="hs-room-video-gift-banner"></div>
-        <button type="button" id="hs-room-video-gift-audio" class="hs-room-video-gift-audio" hidden>تشغيل صوت الهدية</button>
+        <button type="button" id="hs-room-video-gift-audio" class="hs-room-video-gift-audio" hidden>تشغيل الصوت الأصلي</button>
       </div>
     </main>
     <button type="button" id="room-emoji-backdrop" class="hs-room-panel-backdrop hidden" aria-label="إغلاق التفاعلات"></button><div id="room-emoji-panel" class="hs-room-emoji-panel hidden" role="dialog" aria-label="اختيار تفاعل"><div class="hs-room-panel-handle"></div><div class="hs-room-emoji-head"><b>التفاعلات</b><button type="button" id="room-emoji-close" aria-label="إغلاق">×</button></div><div class="hs-room-emoji-categories"><button type="button" class="active" data-emoji-category="default">Default</button></div><div id="room-emoji-grid" class="hs-room-emoji-grid"></div><div id="room-emoji-pagination" class="hs-room-emoji-pagination"></div></div>
@@ -1103,7 +1103,7 @@ async function openRoom(r) {
     };
     const enqueueUserVideoEntrance=(data={})=>{
       const url=safeGiftAssetUrl(data.video_url||data.animation_url);
-      if(!url||!/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(url))return false;
+      if(!url||!/\.(mp4|webm|mov)(?:[?#]|$)/i.test(url))return false;
       premiumVideoQueue.push({
         url,kind:'entrance',
         userName:String(data.user_name||'عضو').slice(0,60),
@@ -1199,12 +1199,13 @@ async function openRoom(r) {
       const messages=messageData.messages||[],events=eventData.events||[];
       const ticker=sheet.querySelector('#room-announcement-ticker');
       if(ticker){
-        const latest=[...events].reverse().find(event=>['system','gift','game','bomb'].includes(event.event_type));
+        const latest=[...events].reverse().find(event=>['system','gift','game','bomb','user_video_entrance'].includes(event.event_type));
         let tickerText='مرحباً بك في غرفة همسات';
         if(latest?.event_type==='system')tickerText=String(latest.payload?.message||'إعلان من إدارة الغرفة');
         else if(latest?.event_type==='gift')tickerText=(latest.actor?.displayName||'عضو')+' أرسل '+(latest.payload?.gift_name||'هدية')+' إلى '+(latest.target?.displayName||'عضو')+(Number(latest.payload?.win_multiplier)>0?' · فوز ×'+Number(latest.payload.win_multiplier)+' +'+num(latest.payload.win_amount)+' Coins':'');
         else if(latest?.event_type==='game')tickerText=String(latest.payload?.message||'بدأ نشاط جديد في الغرفة');
         else if(latest?.event_type==='bomb')tickerText='💣 انفجرت قنبلة الغرفة وتم توزيع الجوائز';
+        else if(latest?.event_type==='user_video_entrance')tickerText='✨ انضم '+String(latest.payload?.user_name||latest.actor?.displayName||'عضو')+' إلى الغرفة';
         ticker.querySelector('span').textContent=tickerText;
         ticker.classList.toggle('is-live',Boolean(latest));
       }
@@ -1217,6 +1218,7 @@ async function openRoom(r) {
         if(e.event_type==='gift'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity gift"><span class="hs-room-activity-icon">🎁</span><span><b>'+esc(e.actor?.displayName||'عضو')+'</b> أرسل هدية إلى <b>'+esc(e.target?.displayName||'عضو')+'</b> · '+esc(e.payload?.gift_name||'هدية')+' <small>×'+num(e.payload?.quantity||1)+'</small></span></div>'});}
         else if(e.event_type==='emoji'&&roomChatFilter==='all'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity"><span class="hs-room-activity-icon">'+roomEmojiMarkup(e.payload?.emoji,'hs-room-emoji-chat-image')+'</span><span><b>'+esc(e.actor?.displayName||'عضو')+'</b> أرسل تفاعلاً</span></div>'});}
         else if(e.event_type==='game'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity"><span class="hs-room-activity-icon">🎮</span><span>'+esc(e.payload?.message||'نشاط لعبة في الغرفة')+'</span></div>'});}else if(e.event_type==='bomb'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity gift"><span class="hs-room-activity-icon">💣</span><span>انفجرت قنبلة الغرفة · تم توزيع العملات على الأعضاء</span></div>'});}
+        else if(e.event_type==='user_video_entrance'){items.push({at:new Date(e.created_at).getTime(),html:'<div class="hs-room-activity"><span class="hs-room-activity-icon">♛</span><span>✨ انضم <b>'+esc(e.payload?.user_name||e.actor?.displayName||'عضو')+'</b> إلى الغرفة بدخولية فيديو</span></div>'});}
       });}
       items.sort((a,b)=>a.at-b.at);
       chat.innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="text-xs text-[#8a76a8] text-center py-10">لا توجد عناصر في هذا التصنيف بعد 🌙</p>';
@@ -2557,13 +2559,14 @@ async function inventoryScreen(){
   const entrances=items.filter(item=>item.item_type==='entrance');
   const others=items.filter(item=>item.item_type!=='entrance');
   const equippedId=state.profile?.equippedEntranceId||null;
-  const duration=item=>item.expiresAt?'تنتهي في '+new Date(item.expiresAt).toLocaleDateString('ar-DZ'):(Number(item.duration_days)>0?num(item.duration_days)+' يوم':'دائمة');
+  const duration=item=>item.expiresAt?(new Date(item.expiresAt).getTime()<=Date.now()?'انتهت الصلاحية':'تنتهي في '+new Date(item.expiresAt).toLocaleDateString('ar-DZ')):(Number(item.duration_days)>0?num(item.duration_days)+' يوم':'دائمة');
   root.innerHTML='<section class="hs-entrance-inventory"><header><span>HAMSAT · ROYAL ENTRANCES</span><h2>دخولياتي الملكية</h2><p>اختاري دخولية واحدة ليراها أعضاء الغرفة عند انضمامك، أو اخلعيها للدخول بشكل عادي.</p></header>'+(entrances.length?'<div class="hs-entrance-inventory-grid">'+entrances.map(item=>{
    const active=String(equippedId||'')===String(item.id);
+   const expired=Boolean(item.expiresAt&&new Date(item.expiresAt).getTime()<=Date.now());
    const url=safeGiftAssetUrl(item.animation_url||'');
-   const isVideo=url&&/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(url);
+   const isVideo=url&&/\.(mp4|webm|mov)(?:[?#]|$)/i.test(url);
    const visual=isVideo?'<video src="'+esc(url)+'" muted loop autoplay playsinline preload="metadata"></video>':item.image_url?'<img src="'+esc(item.image_url)+'" alt="">':'<span class="hs-entrance-inventory-fallback">✦</span>';
-   return '<article class="hs-entrance-inventory-card '+(active?'is-equipped':'')+'"><div class="hs-entrance-inventory-art">'+visual+'</div><div class="hs-entrance-inventory-copy"><b>'+esc(item.name)+'</b><small>'+esc(duration(item))+'</small><em>'+(active?'مرتداة الآن':'في الحقيبة')+'</em></div><button type="button" data-entrance-toggle="'+esc(item.id)+'" data-equipped="'+active+'">'+(active?'خلع الدخولية':'ارتداء')+'</button></article>';
+   return '<article class="hs-entrance-inventory-card '+(active?'is-equipped':'')+'"><div class="hs-entrance-inventory-art">'+visual+'</div><div class="hs-entrance-inventory-copy"><b>'+esc(item.name)+'</b><small>'+esc(duration(item))+'</small><em>'+(active?'مرتداة الآن':'في الحقيبة')+'</em></div><button type="button" data-entrance-toggle="'+esc(item.id)+'" data-equipped="'+active+'" '+(expired&&!active?'disabled':'')+'>'+(active?'خلع الدخولية':expired?'منتهية الصلاحية':'ارتداء')+'</button></article>';
   }).join('')+'</div>':'<div class="hs-entrance-inventory-empty"><span>♛</span><b>لا توجد دخوليات في حقيبتك بعد</b><small>عندما تمنحك الإدارة دخولية فيديو ستظهر هنا مباشرة.</small><a href="#/shop">استكشاف المتجر والمقتنيات</a></div>')+'</section>'+
   (others.length?'<section class="hs-inventory-other"><h3>مقتنيات أخرى</h3>'+others.map(item=>'<article><b>'+esc(item.name)+'</b><small>'+esc(item.item_type||'عنصر')+'</small></article>').join('')+'</section>':'');
   root.querySelectorAll('[data-entrance-toggle]').forEach(button=>button.onclick=async()=>{
