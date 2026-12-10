@@ -23,7 +23,7 @@ async function boot(){
   message('الخطوة 3/3: التحقق من صلاحيات الإدارة…');
   const [{data:isOwner,error:ownerError},{data:staffRole,error:staffError}]=await withTimeout(Promise.all([
    supabase.rpc('is_admin'),
-   supabase.from('staff_roles').select('permissions,active').eq('user_id',session.user.id).maybeSingle()
+   supabase.from('staff_roles').select('permissions,allowed_catalog_items,active').eq('user_id',session.user.id).maybeSingle()
   ]),'فحص صلاحيات الإدارة');
   if(ownerError)throw ownerError;
   if(staffError)throw staffError;
@@ -163,7 +163,8 @@ async function loadAdminItemGifts(){
  ]);
  if(activeError)throw activeError;
  if(entranceError)throw entranceError;
- const items=[...(activeItems||[]),...(videoEntrances||[])].sort((a,b)=>String(a.item_type).localeCompare(String(b.item_type))||String(a.name).localeCompare(String(b.name),'ar'));
+ let items=[...(activeItems||[]),...(videoEntrances||[])].sort((a,b)=>String(a.item_type).localeCompare(String(b.item_type))||String(a.name).localeCompare(b.name,'ar'));
+ if(!currentIsOwner)items=items.filter(x=>currentAllowedCatalogItems.includes(x.id));
  const select=$('#admin-gift-item');
  if(select){select.innerHTML='<option value="">اختاري العنصر من الكتالوج</option>'+(items||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.item_type)+' · '+(Number(x.duration_days)>0?Number(x.duration_days)+' يوم':'دائم')+(x.item_type==='entrance'?' · دخولية فيديو للإهداء الإداري':'')+'</option>').join('');const preview=$('#admin-gift-item-preview');const drawSelected=()=>{const chosen=items.find(x=>x.id===select.value);if(!preview)return;if(!chosen){preview.innerHTML='<span class="muted text-xs">اختاري دخولية أو عنصراً لمشاهدة المعاينة قبل الإهداء.</span>';return;}const media=chosen.item_type==='entrance'&&chosen.animation_url?'<video src="'+esc(chosen.animation_url)+'" controls muted playsinline loop preload="metadata"></video>':chosen.image_url?'<img src="'+esc(chosen.image_url)+'" alt="'+esc(chosen.name)+'">':'<span class="muted text-xs">لا توجد معاينة لهذا العنصر.</span>';preview.innerHTML='<div class="hs-admin-gift-preview-media">'+media+'</div><div><b>'+esc(chosen.name)+'</b><small>'+esc(chosen.item_type==='entrance'?'دخولية فيديو · ستصل إلى الحقيبة دون Coins':'عنصر من الحقيبة')+'</small></div>';};if(!select.dataset.previewBound){select.dataset.previewBound='true';select.addEventListener('change',drawSelected);}drawSelected();}
  const {data:audit,error:auditError}=await supabase.from('staff_audit_log').select('id,target_id,reason,metadata,created_at').eq('action','grant_shop_item').order('created_at',{ascending:false}).limit(30);
