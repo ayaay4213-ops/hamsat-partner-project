@@ -1031,12 +1031,12 @@ async function openRoom(r) {
     };
     const finishPremiumVideoGift=()=>{
       if(!premiumVideoActive||premiumVideoDisposed)return;
-      premiumVideoActive=false;
+      clearPremiumVideoHandlers();
       premiumVideoOverlay?.classList.remove('is-playing');
       premiumVideoOverlay?.classList.add('is-shrinking');
       window.setTimeout(()=>{
         if(premiumVideoDisposed)return;
-        clearPremiumVideoHandlers();
+        premiumVideoActive=false;
         premiumVideoPlayer?.pause();
         if(premiumVideoPlayer){premiumVideoPlayer.removeAttribute('src');premiumVideoPlayer.load();}
         premiumVideoOverlay?.classList.remove('is-shrinking');
@@ -1065,6 +1065,7 @@ async function openRoom(r) {
         finishPremiumVideoGift();
       };
       premiumVideoPlayer.oncanplay=()=>{
+        premiumVideoPlayer.oncanplay=null;
         const attempt=premiumVideoPlayer.play();
         if(attempt&&typeof attempt.catch==='function'){
           attempt.catch(()=>{
