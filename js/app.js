@@ -1820,13 +1820,14 @@ function safeGiftAssetUrl(value){
 }
 let roomGiftCatalogPromise=null;
 async function getRoomGift(giftId){
-  if(!Array.isArray(state.gifts)||!state.gifts.length){
+  const findGift=()=> (state.gifts||[]).find(item=>String(item.id)===String(giftId))||null;
+  if(!Array.isArray(state.gifts)||!state.gifts.length||!findGift()){
     if(!roomGiftCatalogPromise){
       roomGiftCatalogPromise=api.gifts().then(({gifts})=>{state.gifts=Array.isArray(gifts)?gifts:[];return state.gifts;}).finally(()=>{roomGiftCatalogPromise=null;});
     }
     await roomGiftCatalogPromise;
   }
-  return (state.gifts||[]).find(item=>String(item.id)===String(giftId))||null;
+  return findGift();
 }
 const giftCelebrationQueue=[];
 let giftCelebrationActive=false;
