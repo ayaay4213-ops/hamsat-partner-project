@@ -2611,12 +2611,7 @@ async function userScreen(handle) {
   try {
     ({ profile } = await api.user(handle));
     if (profile?.uuid === state.profile?.uuid) { location.hash = '#/me'; return; }
-    $('#user-body').innerHTML = `<div class="fade-in">${profileView(profile, false)}
-      <div class="px-5 py-5 space-y-3">
-        <div id="friend-actions" class="grid grid-cols-2 gap-2"><button id="friend-action" class="btn-ghost w-full">إضافة صديق</button><button id="follow-action" class="btn-gold w-full">متابعة</button></div>
-        <button id="send-message" class="btn-ghost w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>إرسال رسالة</button>
-        <button id="send-gift" class="btn-gold w-full"><i data-lucide="gift" class="w-5 h-5"></i>إرسال هدية</button><div class="grid grid-cols-2 gap-2"><button id="block-user" class="btn-ghost w-full">حظر المستخدم</button><button id="report-user" class="btn-ghost w-full">إبلاغ</button></div>
-      </div></div>`;
+    $('#user-body').innerHTML = `<div class="fade-in">${profileView(profile, false)}</div>`;
   } catch (e) { $('#user-body').innerHTML = `<div class="p-5">${emptyBox('user-x', 'المستخدم غير موجود', e.message)}</div>`; }
   icons_();
   if (profile) { loadProfileStats(profile.uuid, true); loadProfileRewards(profile.uuid,profile); bindProfileSocial(profile,false); }
