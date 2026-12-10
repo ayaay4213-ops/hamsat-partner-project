@@ -1,5 +1,6 @@
 import { supabase } from './supabase-auth.js';
 const $=s=>document.querySelector(s), notice=$('#notice'), admin=$('#admin');
+let currentStaffPermissions=[],currentAllowedCatalogItems=[],currentIsOwner=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(s,bad=false){notice.textContent=s;notice.style.borderColor=bad?'#a33':'#39734a';}
 const withTimeout=(promise,label,ms=15000)=>Promise.race([
@@ -26,26 +27,36 @@ async function boot(){
   ]),'فحص صلاحيات الإدارة');
   if(ownerError)throw ownerError;
   if(staffError)throw staffError;
-  const canModerateRooms=isOwner===true||(staffRole?.active===true&&Array.isArray(staffRole.permissions)&&staffRole.permissions.includes('room_moderation'));
-  if(!canModerateRooms){message('تم تسجيل الدخول، لكن هذا الحساب لا يملك صلاحية إدارة الغرف.',true);return;}
+  currentIsOwner=isOwner===true;
+  currentStaffPermissions=staffRole?.active===true&&Array.isArray(staffRole.permissions)?staffRole.permissions:[];
+  currentAllowedCatalogItems=Array.isArray(staffRole?.allowed_catalog_items)?staffRole.allowed_catalog_items:[];
+  const allowedPermissions=['room_moderation','report_review','catalog_grant','user_ban','moment_moderation'];
+  const hasAnyStaffAccess=currentStaffPermissions.some(p=>allowedPermissions.includes(p));
+  if(!currentIsOwner&&!hasAnyStaffAccess){message('تم تسجيل الدخول، لكن هذا الحساب لا يملك صلاحيات لوحة الإدارة.',true);return;}
   admin.classList.remove('hidden');
-  if(isOwner===true){
+  if(currentIsOwner){
    message('مرحباً '+(profile?.display_name||'بالمديرة')+' — تم التحقق من صلاحية Super Admin.');
    $('#admin-menu')?.classList.remove('hidden');
    watchLoginEvents();
   }else{
-   message('مرحباً '+(profile?.display_name||'بالمسؤول')+' — تم التحقق من صلاحية إدارة الغرف فقط.');
+   message('مرحباً '+(profile?.display_name||'بالمسؤول')+' — تم تفعيل الصلاحيات المحددة لهذا الحساب فقط.');
    const brand=document.querySelector('header .text-amber-300'),access=document.querySelector('header .pill'),subtitle=document.querySelector('header p');
-   if(brand)brand.textContent='H A M S A T · ROOM MODERATION';
-   if(access)access.textContent='ROOM MODERATOR';
-   if(subtitle)subtitle.textContent='صلاحية محدودة · متابعة الغرف والإشراف على الأعضاء';
-   document.querySelectorAll('#admin-menu [data-tab]').forEach(button=>{button.hidden=button.dataset.tab!=='rooms';});
+   if(brand)brand.textContent='H A M S A T · LIMITED STAFF';
+   if(access)access.textContent='LIMITED ACCESS';
+   if(subtitle)subtitle.textContent='لوحة إشراف بصلاحيات مستقلة ومحددة';
+   const tabs=new Set();
+   if(currentStaffPermissions.includes('room_moderation'))tabs.add('rooms');
+   if(currentStaffPermissions.includes('report_review')||currentStaffPermissions.includes('moment_moderation'))tabs.add('reports');
+   if(currentStaffPermissions.includes('catalog_grant'))tabs.add('admin-gifts');
+   if(currentStaffPermissions.includes('user_ban'))tabs.add('users');
+   document.querySelectorAll('#admin-menu [data-tab]').forEach(button=>{button.hidden=!tabs.has(button.dataset.tab);});
    $('#admin-menu')?.classList.remove('hidden');
-   document.querySelectorAll('#admin-menu [data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab==='rooms'));
+   const firstTab=tabs.has('rooms')?'rooms':tabs.has('reports')?'reports':tabs.has('admin-gifts')?'admin-gifts':'users';
+   document.querySelectorAll('#admin-menu [data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===firstTab));
    if($('#admin-menu-toggle'))$('#admin-menu-toggle').hidden=true;
    $('#overview')?.classList.add('hidden');
-   document.querySelectorAll('section.panel').forEach(section=>section.classList.toggle('hidden',section.id!=='rooms'));
-   document.querySelector('.room-design-studio')?.classList.add('hidden');
+   document.querySelectorAll('section.panel').forEach(section=>section.classList.toggle('hidden',section.id!==firstTab));
+   if(!currentStaffPermissions.includes('moment_moderation'))$('#moment-moderation-settings')?.classList.add('hidden');
   }
   setInterval(()=>refreshRoomPresence().catch(error=>{console.warn('Automatic room presence refresh failed:',error);}),30000);
   const ownerSections=[
@@ -53,7 +64,12 @@ async function boot(){
    ['الألعاب',loadGames],['الغرف',loadRooms],['الأعضاء',loadUsers],['قنبلة الغرفة',loadBombLevels],
    ['الوكالات',loadAgencies],['المضيفون',loadHosts],['باقات الشحن',loadTopupPackages],['طلبات الشحن الخارجية',loadExternalTopupOrders],['المسؤولون المساعدون',loadStaffRoles],['البلاغات',loadReports],['بلاغات اللحظات',loadMomentReports],['بلاغات تعليقات اللحظات',loadMomentCommentReports],['إعدادات إشراف اللحظات',loadMomentModerationSettings],['ملاحظات الأعضاء',loadFeedback]
   ];
-  const sections=isOwner===true?ownerSections:[['الغرف',loadRooms]];
+  const staffSections=[];
+  if(currentStaffPermissions.includes('room_moderation'))staffSections.push(['الغرف',loadRooms]);
+  if(currentStaffPermissions.includes('catalog_grant'))staffSections.push(['إهداء العناصر للمستخدمين',loadAdminItemGifts]);
+  if(currentStaffPermissions.includes('report_review'))staffSections.push(['البلاغات',loadReports]);
+  if(currentStaffPermissions.includes('moment_moderation'))staffSections.push(['بلاغات اللحظات',loadMomentReports],['بلاغات تعليقات اللحظات',loadMomentCommentReports]);
+  const sections=isOwner===true?ownerSections:staffSections;
   await Promise.all(sections.map(async([label,load])=>{
    try{await load();}
    catch(error){
@@ -339,10 +355,10 @@ async function loadMomentReports(){
  const byMoment=Object.fromEntries((moments.data||[]).map(x=>[x.id,x]));
  const byId=Object.fromEntries((profiles.data||[]).map(x=>[x.id,x]));
  root.innerHTML=(data||[]).map(x=>'<article class="item block"><div class="flex justify-between gap-3"><div><b>بلاغ لحظة #'+esc(x.id)+'</b><p class="muted text-xs">المنشور: '+esc(x.moment_id)+' · صاحب المنشور: '+esc(byId[x.reported_user_id]?.display_name||'عضو')+' · المبلّغ: '+esc(byId[x.reporter_id]?.public_id||'—')+'</p></div><span class="pill">'+esc(x.status)+'</span></div><p class="text-sm mt-2">'+esc(x.reason)+'</p><p class="muted text-xs mt-1">'+esc(x.details||'لا توجد تفاصيل إضافية')+'</p><div class="flex flex-wrap gap-2 mt-3"><button class="ghost text-xs" data-moment-report-status="reviewing" data-id="'+esc(x.id)+'">قيد المراجعة</button><button class="ghost text-xs" data-moment-report-status="resolved" data-id="'+esc(x.id)+'">تم الحل</button><button class="ghost text-xs" data-moment-report-status="dismissed" data-id="'+esc(x.id)+'">إغلاق</button>'+(byMoment[x.moment_id]?.is_hidden?'<button class="ghost text-xs" data-moment-restore="'+esc(x.moment_id)+'">إظهار المنشور</button>':'')+'</div></article>').join('')||'<p class="muted">لا توجد بلاغات لحظات حالياً.</p>';
- root.querySelectorAll('[data-moment-restore]').forEach(button=>button.onclick=async()=>{button.disabled=true;try{const {error}=await supabase.rpc('admin_set_moment_visibility',{p_moment_id:button.dataset.momentRestore,p_hidden:false});if(error)throw error;await loadMomentReports();message('تم إظهار المنشور من جديد.');}catch(e){message(e.message,true);}finally{button.disabled=false;}});
+ root.querySelectorAll('[data-moment-restore]').forEach(button=>button.onclick=async()=>{button.disabled=true;try{const {error}=await supabase.rpc('staff_set_moment_visibility',{p_moment_id:button.dataset.momentRestore,p_hidden:false});if(error)throw error;await loadMomentReports();message('تم إظهار المنشور من جديد.');}catch(e){message(e.message,true);}finally{button.disabled=false;}});
  root.querySelectorAll('[data-moment-report-status]').forEach(button=>button.onclick=async()=>{
   button.disabled=true;
-  try{const {data:{user}}=await supabase.auth.getUser();const {error}=await supabase.from('moment_reports').update({status:button.dataset.momentReportStatus,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',Number(button.dataset.id));if(error)throw error;await loadMomentReports();message('تم تحديث بلاغ اللحظة.');}
+  try{const {error}=await supabase.rpc('staff_update_moment_report',{p_report_id:Number(button.dataset.id),p_status:button.dataset.momentReportStatus});if(error)throw error;await loadMomentReports();message('تم تحديث بلاغ اللحظة.');}
   catch(e){message(e.message,true);}finally{button.disabled=false;}
  });
 }
@@ -360,7 +376,7 @@ async function loadMomentCommentReports(){
  root.innerHTML=(data||[]).map(x=>{const c=byComment[x.comment_id];return '<article class="item block"><div class="flex justify-between gap-3"><div><b>بلاغ تعليق #'+esc(x.id)+'</b><p class="muted text-xs">صاحب التعليق: '+esc(byProfile[x.reported_user_id]?.display_name||'عضو')+' · المبلّغ: '+esc(byProfile[x.reporter_id]?.public_id||'—')+'</p></div><span class="pill">'+esc(x.status)+'</span></div><p class="text-sm mt-2">'+esc(x.reason)+'</p><p class="muted text-xs mt-1">التعليق: '+esc(c?.body||'تم حذف التعليق')+'</p><p class="muted text-xs mt-1">'+esc(x.details||'لا توجد تفاصيل إضافية')+'</p><div class="flex flex-wrap gap-2 mt-3"><button class="ghost text-xs" data-moment-comment-status="reviewing" data-id="'+esc(x.id)+'">قيد المراجعة</button><button class="ghost text-xs" data-moment-comment-status="resolved" data-id="'+esc(x.id)+'">تم الحل</button><button class="ghost text-xs" data-moment-comment-status="dismissed" data-id="'+esc(x.id)+'">إغلاق</button></div></article>';}).join('')||'<p class="muted">لا توجد بلاغات تعليقات حالياً.</p>';
  root.querySelectorAll('[data-moment-comment-status]').forEach(button=>button.onclick=async()=>{
   button.disabled=true;
-  try{const {data:{user}}=await supabase.auth.getUser();const {error}=await supabase.from('moment_comment_reports').update({status:button.dataset.momentCommentStatus,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',Number(button.dataset.id));if(error)throw error;await loadMomentCommentReports();message('تم تحديث بلاغ التعليق.');}
+  try{const {error}=await supabase.rpc('staff_update_moment_comment_report',{p_report_id:Number(button.dataset.id),p_status:button.dataset.momentCommentStatus});if(error)throw error;await loadMomentCommentReports();message('تم تحديث بلاغ التعليق.');}
   catch(e){message(e.message,true);}finally{button.disabled=false;}
  });
 }
@@ -386,22 +402,23 @@ async function loadFeedback(){
  root.querySelectorAll('[data-feedback-status]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {error}=await supabase.rpc('admin_update_user_feedback',{p_feedback_id:Number(b.dataset.id),p_status:b.dataset.feedbackStatus});if(error)throw error;await loadFeedback();message('تم تحديث حالة الملاحظة.');}catch(e){message(e.message,true);}finally{b.disabled=false;}});
 }
 const STAFF_PERMISSION_LABELS={
- room_moderation:'إدارة الغرف والإشراف',
+ room_moderation:'إدارة الغرف وكتم الأعضاء وطردهم',
  report_review:'مراجعة البلاغات',
- member_support:'دعم الأعضاء',
- event_management:'إدارة الفعاليات'
+ catalog_grant:'إرسال عناصر محددة من الكتالوج',
+ user_ban:'حظر المستخدمين وفك الحظر',
+ moment_moderation:'إدارة اللحظات والتعليقات'
 };
 async function loadStaffRoles(){
  const root=$('#staff-list'),auditRoot=$('#staff-audit-list');
- const {data,error}=await supabase.from('staff_roles').select('user_id,permissions,active,assigned_by,created_at,updated_at').order('updated_at',{ascending:false});
+ const {data,error}=await supabase.from('staff_roles').select('user_id,permissions,allowed_catalog_items,active,assigned_by,created_at,updated_at').order('updated_at',{ascending:false});
  if(error)throw error;
  const rows=data||[],ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
  let profiles=[];
  if(ids.length){const r=await supabase.from('profiles').select('id,public_id,display_name,handle,role').in('id',ids);if(r.error)throw r.error;profiles=r.data||[];}
  const byId=Object.fromEntries(profiles.map(x=>[x.id,x]));
  root.innerHTML=rows.length?rows.map(x=>{
-  const p=byId[x.user_id]||{},perms=(x.permissions||[]).map(k=>STAFF_PERMISSION_LABELS[k]||k);
-  return '<article class="item"><div class="min-w-0"><b>'+esc(p.display_name||p.handle||'عضو فريق')+'</b><p class="muted text-xs">ID '+esc(p.public_id||'—')+' · '+(x.active?'<span class="text-emerald-300">نشط</span>':'<span class="text-amber-200">متوقف</span>')+'</p><p class="text-xs mt-2">'+esc(perms.join(' · ')||'بلا صلاحيات')+'</p></div><div class="flex flex-wrap gap-2"><button type="button" class="ghost text-xs" data-staff-toggle="'+esc(x.user_id)+'" data-active="'+(!x.active)+'">'+(x.active?'تعطيل':'تفعيل')+'</button><button type="button" class="ghost text-xs" data-staff-revoke="'+esc(x.user_id)+'">سحب كل الصلاحيات</button></div></article>';
+  const p=byId[x.user_id]||{},perms=(x.permissions||[]).map(k=>STAFF_PERMISSION_LABELS[k]||k),catalogNames=(x.allowed_catalog_items||[]).map(id=>id.replace(/^profile_ref_01_royal_gold_crown$/,'التاج الذهبي').replace(/^profile_orig_08_black_gold_royal$/,'الأسود والذهبي').replace(/^profile_ref_08_black_gold_rose$/,'الوردة الذهبية').replace(/^profile_ref_06_emerald_celestial_moon$/,'القمر الزمردي').replace(/^profile_orig_07_ice_snowflake$/,'الثلج الكريستالي').replace(/^entrance_elegance$/,'الأناقة').replace(/^entrance_pride$/,'الكبرياء').replace(/^entrance_sparkling$/,'المتألقة').replace(/^entrance_warrior$/,'المحاربة'));
+  return '<article class="item"><div class="min-w-0"><b>'+esc(p.display_name||p.handle||'عضو فريق')+'</b><p class="muted text-xs">ID '+esc(p.public_id||'—')+' · '+(x.active?'<span class="text-emerald-300">نشط</span>':'<span class="text-amber-200">متوقف</span>')+'</p><p class="text-xs mt-2">'+esc(perms.join(' · ')||'بلا صلاحيات')+(catalogNames.length?'<br>العناصر المسموحة: '+esc(catalogNames.join('، ')):'')+'</p></div><div class="flex flex-wrap gap-2"><button type="button" class="ghost text-xs" data-staff-toggle="'+esc(x.user_id)+'" data-active="'+(!x.active)+'">'+(x.active?'تعطيل':'تفعيل')+'</button><button type="button" class="ghost text-xs" data-staff-revoke="'+esc(x.user_id)+'">سحب كل الصلاحيات</button></div></article>';
  }).join(''):'<p class="muted">لا يوجد مسؤولون مساعدين حتى الآن.</p>';
  root.querySelectorAll('[data-staff-toggle]').forEach(b=>b.onclick=async()=>{
   const row=rows.find(x=>x.user_id===b.dataset.staffToggle);if(!row)return;b.disabled=true;
@@ -718,7 +735,10 @@ $('#staff-assign-form').onsubmit=async e=>{
   if(target.role==='admin')throw Error('لا يمكن تعيين صلاحيات مساعدة لحساب Super Admin.');
   const permissions=[...f.querySelectorAll('input[name="permissions"]:checked')].map(x=>x.value);
   if(!permissions.length)throw Error('اختاري صلاحية واحدة على الأقل.');
-  const {error}=await supabase.rpc('assign_staff_permissions',{p_user_id:target.id,p_permissions:permissions,p_active:f.elements.active.checked});
+  const allowedCatalogItems=[...f.querySelectorAll('input[name="allowed_catalog_items"]:checked')].map(x=>x.value);
+  if(permissions.includes('catalog_grant')&&!allowedCatalogItems.length)throw Error('اختاري إطاراً أو دخولية واحدة على الأقل لهذه الصلاحية.');
+  if(!permissions.includes('catalog_grant')&&allowedCatalogItems.length)throw Error('فعّلي صلاحية إرسال عناصر الكتالوج أولاً.');
+  const {error}=await supabase.rpc('assign_staff_permissions_v2',{p_user_id:target.id,p_permissions:permissions,p_allowed_catalog_items:allowedCatalogItems,p_active:f.elements.active.checked});
   if(error)throw error;
   f.reset();f.elements.active.checked=true;await loadStaffRoles();message('تم حفظ صلاحيات المسؤول المساعد.');
  }catch(err){message(err.message,true);}finally{b.disabled=false;}
@@ -757,6 +777,8 @@ $('#seed-default-games').onclick=async()=>{
  finally{button.disabled=false;}
 };
 $('#game-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');b.disabled=true;try{let config;try{config=JSON.parse(f.elements.config.value||'{}');}catch{throw Error('إعدادات JSON غير صحيحة');}const payload={id:f.elements.id.value.trim(),name:f.elements.name.value.trim(),game_type:f.elements.game_type.value,icon:f.elements.icon.value||'🎮',description:f.elements.description.value.trim(),config,active:f.elements.active.checked};const {error}=await supabase.from('games').upsert(payload,{onConflict:'id'});if(error)throw error;f.reset();f.elements.config.value='{}';await loadGames();message('تم حفظ اللعبة.');}catch(e){message(e.message,true);}finally{b.disabled=false;}};
+const catalogGrantToggle=$('#staff-catalog-grant'),catalogGrantOptions=$('#staff-catalog-grant-options');
+if(catalogGrantToggle&&catalogGrantOptions){catalogGrantToggle.addEventListener('change',()=>catalogGrantOptions.classList.toggle('hidden',!catalogGrantToggle.checked));}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['catalog','admin-gifts','gifts','users','logins','rooms','games','bomb','hosts','agencies','staff','reports','feedback'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));const showOverview=b.dataset.tab==='catalog';$('#overview')?.classList.toggle('hidden',!showOverview);document.querySelectorAll('#admin > section.panel:not([id])').forEach(section=>section.classList.toggle('hidden',!showOverview));$('#admin-menu')?.classList.remove('hidden');if(b.dataset.tab==='admin-gifts')loadAdminItemGifts().catch(error=>{console.error('Admin entrance gift list refresh failed:',error);message('تعذّر تحديث قائمة الدخوليات والهدايا: '+(error.message||'خطأ غير معروف'),true);});});
 $('#admin-menu-toggle').onclick=()=>$('#admin-menu').classList.toggle('hidden');
 let loginChannel=null;
