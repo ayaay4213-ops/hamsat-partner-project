@@ -1628,11 +1628,15 @@ async function openRoom(r) {
         state.gifts=giftData.gifts;state.wallet=walletData.wallet;if(giftBalanceLabel)giftBalanceLabel.textContent='رصيدك الحالي: '+num(state.wallet.balance)+' عملة';
         const seatedIds=new Set(seats.map(x=>x.user_id));
         const seatNumbers=Object.fromEntries(seats.map(x=>[x.user_id,x.seat_no]));
+        // Merge room presence with occupied seats: the room owner/seat profile can be
+        // missing from room_members briefly, but must still be selectable as a recipient.
+        const recipientProfiles=new Map((members||[]).map(m=>[String(m.userId),m]));
+        (seats||[]).forEach(seat=>{if(seat.member?.uuid)recipientProfiles.set(String(seat.user_id),{...seat.member,userId:seat.user_id});});
+        const recipientMembers=[...recipientProfiles.values()];
         const recipientGrid=sheet.querySelector('#room-gift-recipient-grid');
         const renderRoomGiftRecipients=()=>{
           const selfId=String(state.profile?.uuid||'');
-          // Only other members who are actually seated can receive a room gift.
-          const roomRecipients=members.filter(m=>String(m.userId)!==selfId);
+          const roomRecipients=recipientMembers.filter(m=>String(m.userId)!==selfId);
           giftForm.elements.recipient.value='';
           recipientGrid.innerHTML=roomRecipients.length?roomRecipients.map(m=>{
             const seatNo=seatNumbers[m.userId];
@@ -2334,59 +2338,59 @@ async function loadProfileMoments(id,own){
 async function loadCoupleSpace(profile,own){const host=document.querySelector('[data-couple-space]');if(!host)return;try{const {space,partner}=await api.coupleSpace(profile.uuid),title='<div class="hs-cp-title"><b>مساحة CP</b><small>مساحتكما المشتركة</small></div>';if(!space){host.innerHTML=title+(own?'<p class="hs-cp-empty">لا توجد مساحة CP مرتبطة بحسابك بعد.</p>':'<p class="hs-cp-empty">لا توجد مساحة CP لهذا العضو حالياً.</p><button type="button" class="btn-gold" data-cp-invite>إرسال دعوة CP</button>');host.querySelector('[data-cp-invite]')?.addEventListener('click',async()=>{try{await api.inviteCouple(profile.uuid);toast('تم إرسال دعوة CP');await loadCoupleSpace(profile,false);}catch(e){toast(e.message,'error');}});return;}host.innerHTML=title+'<div class="hs-cp-pair">'+avatar(profile,54)+'<span>♡</span>'+avatar(partner||{},54)+'</div><b class="hs-cp-names">'+esc(profile.displayName)+' & '+esc(partner?.displayName||'عضو')+'</b><small class="hs-cp-state">'+(space.status==='active'?'مرتبطان في همسات':'دعوة CP بانتظار الرد')+'</small>'+(space.status==='pending'&&space.partner_id===state.profile?.uuid?'<div class="hs-cp-actions"><button data-cp-accept>قبول</button><button data-cp-reject>رفض</button></div>':'')+(space.status==='active'&&own?'<button data-cp-end>إنهاء الارتباط</button>':'');host.querySelector('[data-cp-accept]')?.addEventListener('click',async()=>{await api.respondCoupleSpace(space.id,true);loadCoupleSpace(profile,own);});host.querySelector('[data-cp-reject]')?.addEventListener('click',async()=>{await api.respondCoupleSpace(space.id,false);loadCoupleSpace(profile,own);});host.querySelector('[data-cp-end]')?.addEventListener('click',async()=>{if(confirm('إنهاء مساحة CP؟')){await api.endCoupleSpace(space.id);loadCoupleSpace(profile,own);}});}catch(e){host.innerHTML='<div class="hs-cp-empty">تعذر تحميل مساحة CP: '+esc(e.message)+'</div>';}}
 
 function profileView(p, own) {
+  if (!own) {
+    const safeHandle=p.handle&&!String(p.handle).includes('@')?p.handle:'';
+    const flag=p.country&&/الجزائر|algeria/i.test(p.country)?'🇩🇿':p.country&&/tunisia/i.test(p.country)?'🇹🇳':p.country&&/morocco/i.test(p.country)?'🇲🇦':p.country&&/egypt/i.test(p.country)?'🇪🇬':'🌍';
+    return `
+      <main class="hs-me-v2 hs-me-reference hs-public-me" dir="rtl">
+        <section class="hs-me-hero">
+          <div class="hs-me-hero-glow"></div>
+          <div class="hs-me-hero-top"><span class="hs-me-brand-mark">HAMSAT <i>✦</i></span><span class="hs-me-public-label">ملف عضو همسات</span></div>
+          <div class="hs-me-user">
+            <div class="hs-me-avatar">${avatar(p,80)}</div>
+            <div class="hs-me-user-copy">
+              <div class="hs-me-name">${esc(p.displayName||'عضو همسات')} <span>${flag}</span></div>
+              <div class="hs-me-handle" dir="ltr">${safeHandle?'@'+esc(safeHandle):''}</div>
+              ${p.publicId?'<button class="hs-me-uid" data-copy-public-id="'+esc(p.publicId)+'" dir="ltr"><i data-lucide="copy"></i> ID: '+esc(p.publicId)+'</button>':''}
+              <span class="hs-me-level"><i data-lucide="star"></i> LEVEL ${num(p.charismaLevel||1)}</span>
+            </div>
+          </div>
+          <div class="hs-me-level-image-grid">
+            <a href="#/charisma" class="hs-me-level-image hs-me-level-image-charisma" aria-label="مستوى الكاريزما"><img src="assets/me-page/مستوى كريزما Picsart_26-12-06_19-28-34-456.png" alt="مستوى الكاريزما"></a>
+            <a href="#/wallet" class="hs-me-level-image hs-me-level-image-wealth" aria-label="مستوى الثروة"><img src="assets/me-page/مستوى الثروة Picsart_26-12-06_19-26-24-364.png" alt="مستوى الثروة"></a>
+            <a href="#/aristocracy" class="hs-me-level-image hs-me-level-image-vip" aria-label="مستوى VIP"><img src="assets/me-page/مستوى VIPPicsart_26-12-06_19-27-04-328.png" alt="مستوى VIP"></a>
+          </div>
+          <section class="hs-me-vip-strip hs-me-vip-strip-inline" aria-label="عضويات همسات">
+            <a href="#/aristocracy" class="hs-me-vip-tile hs-me-vip-green"><span class="hs-me-vip-art"><img class="hs-me-custom-icon hs-me-vip-custom-icon hs-me-vip-banner-vip" src="assets/me-page/membership-banners.webp" alt="VIP"></span></a>
+            <a href="#/aristocracy" class="hs-me-vip-tile hs-me-vip-gold"><span class="hs-me-vip-art"><img class="hs-me-custom-icon hs-me-vip-custom-icon hs-me-vip-banner-noble" src="assets/me-page/membership-banners.webp" alt="النبيل"></span></a>
+          </section>
+          <div class="hs-me-stats">
+            <button type="button" data-profile-stat-go="following"><b data-profile-stat="following">—</b><span>المتابعة</span></button><i></i>
+            <button type="button" data-profile-stat-go="followers"><b data-profile-stat="followers">—</b><span>المعجبون</span></button><i></i>
+            <button type="button" class="hs-me-charisma-stat"><b>${num(p.charismaLevel||0)}</b><span>الكاريزما</span></button>
+          </div>
+        </section>
+        <section class="hs-me-currency-grid" aria-label="مستويات العضو">
+          <div class="hs-me-currency-card hs-me-coins-card"><span class="hs-me-currency-art"><img class="hs-me-custom-icon hs-me-currency-icon" src="assets/me-page/الكوينزات Picsart_26-12-10_10-07-15-879.png" alt=""></span><span class="hs-me-currency-copy"><small>COINS · العملات</small><strong>— <em>Coins</em></strong><span>الرصيد خاص بصاحبه</span></span></div>
+          <div class="hs-me-currency-card hs-me-diamonds-card"><span class="hs-me-currency-art"><img class="hs-me-custom-icon hs-me-currency-icon" src="assets/me-page/الماس Picsart_26-12-10_10-07-00-638.png" alt=""></span><span class="hs-me-currency-copy"><small>DIAMONDS · الماسات</small><strong>${p.vipLevel>0?'VIP '+num(p.vipLevel):'غير مفعّل'}</strong><span>مستوى العضوية</span></span></div>
+        </section>
+        <div class="hs-profile-public-content">
+          <div class="hs-me-public-actions">
+            <div id="friend-actions" class="grid grid-cols-2 gap-2"><button id="friend-action" class="btn-ghost w-full">إضافة صديق</button><button id="follow-action" class="btn-gold w-full">متابعة</button></div>
+            <button id="send-message" class="btn-ghost w-full"><i data-lucide="message-circle"></i> إرسال رسالة</button>
+            <button id="send-gift" class="btn-gold w-full"><i data-lucide="gift"></i> إرسال هدية</button>
+            <div class="grid grid-cols-2 gap-2"><button id="block-user" class="btn-ghost w-full">حظر المستخدم</button><button id="report-user" class="btn-ghost w-full">إبلاغ</button></div>
+          </div>
+          <div class="hs-profile-tabs"><button class="active" type="button" data-profile-tab="profile">الملف الشخصي</button><button type="button" data-profile-tab="moments">لحظة</button></div>
+          <div data-profile-panel="profile">${profileStatsMarkup()}${profileRewardsMarkup()}<section class="hs-cp-card" data-couple-space><div class="hs-cp-title"><b>مساحة CP</b><small>مساحتكما المشتركة</small></div><div class="hs-cp-loading">جارٍ تحميل مساحة CP…</div></section></div>
+          <section data-profile-panel="moments" class="hs-moments-panel" hidden><div data-moments-list class="hs-moments-list">جارٍ تحميل اللحظات…</div></section>
+        </div>
+      </main>`;
+  }
   const safeHandle=p.handle&&!String(p.handle).includes('@')?p.handle:'';
   const avatarFrame = `
-    <div class="hs-profile-frame">
-      <div class="hs-profile-frame-glow"></div>
-      <div class="hs-profile-avatar">${avatar(p, 104)}</div>
-      <span class="hs-frame-spark hs-frame-spark-a">✦</span><span class="hs-frame-spark hs-frame-spark-b">✧</span>
-    </div>`;
-  return `
-    <section class="hs-profile-page ${own?'hs-profile-own':''}" style="${p.backgroundUrl ? `background-image:linear-gradient(180deg,rgba(7,8,12,.38),rgba(7,8,12,.72)),url(${JSON.stringify(p.backgroundUrl)})` : ''}">
-      <div class="hs-profile-cover" style="${p.coverUrl ? `background-image:linear-gradient(180deg,rgba(7,8,12,.02),rgba(7,8,12,.82)),url(${JSON.stringify(p.coverUrl)})` : ''}">
-        ${p.coverUrl ? `<img class="hs-profile-cover-image" src="${esc(p.coverUrl)}" alt="غلاف الحساب" loading="eager">` : ''}
-        <div class="hs-cover-shine"></div><span class="hs-cover-star">✧</span><div class="hs-cover-actions">${own?'<button type="button" id="edit-profile-cover"><i data-lucide="camera"></i></button>':''}<button type="button" id="share-profile-cover"><i data-lucide="share-2"></i></button></div>
-      </div>
-      <div class="hs-profile-main">
-        ${avatarFrame}
-        <div class="hs-profile-identity">
-          <h2>${esc(p.displayName)} ${p.role==='admin'?'<span class="hs-admin-badge">ADMIN</span>':''}</h2>
-          <p class="hs-profile-demographics">${p.age?num(p.age)+' سنة':''}${p.gender==='female'?' · ♀':p.gender==='male'?' · ♂':''}</p>
-          ${safeHandle ? `<p dir="ltr">@${esc(safeHandle)}</p>` : ''}
-          ${p.publicId ? `<div class="hs-profile-id-row" dir="ltr">${p.country ? `<span class="hs-profile-country-flag" title="${esc(p.country)}">${/الجزائر|algeria/i.test(p.country)?'🇩🇿':/tunisia/i.test(p.country)?'🇹🇳':/morocco/i.test(p.country)?'🇲🇦':/egypt/i.test(p.country)?'🇪🇬':'🌍'}</span>`:''}<button type="button" data-copy-public-id="${esc(p.publicId)}" class="hs-profile-id"><i data-lucide="copy"></i> ID: ${esc(p.publicId)}</button></div>` : ''}
-          ${own ? profileStatsMarkup() : ''}
-          ${own ? `<div class="hs-profile-quick-info">
-            <a href="#/wallet" class="hs-profile-wallet-mini"><span><small>المحفظة</small><b>${coin(20)} ${num(state.wallet?.balance)}</b></span><i data-lucide="wallet"></i></a>
-            <div class="hs-profile-level-mini">
-              <a href="#/wallet" class="hs-profile-level-wealth"><i data-lucide="shield"></i><span>الثروة</span><b>LV.${num(p.wealthLevel || 0)}</b></a>
-              <a href="#/aristocracy" class="hs-profile-level-vip"><i data-lucide="gem"></i><span>VIP</span><b>${p.vipLevel > 0 ? `VIP ${num(p.vipLevel)}` : '—'}</b></a>
-              <a href="#/me" class="hs-profile-level-charisma"><i data-lucide="sparkles"></i><span>الكاريزما</span><b>LV.${num(p.charismaLevel || 0)}</b></a>
-            </div>
-          </div>` : ''}
-          ${!own && p.bio ? `<p class="hs-profile-bio">${esc(p.bio)}</p>` : ''}
-          ${!own ? `<div class="hs-profile-tags hs-profile-info-chips">
-            ${p.role==='admin'?'<span class="hs-profile-info-chip"><i data-lucide="shield-check"></i> إدارة همسات</span>':''}
-            ${p.vipLevel>0?'<span class="hs-profile-info-chip"><i data-lucide="crown"></i> VIP '+num(p.vipLevel)+'</span>':''}
-            <span class="hs-profile-info-chip"><i data-lucide="gem"></i> ثروة ${num(p.wealthLevel)}</span>
-            <span class="hs-profile-info-chip"><i data-lucide="sparkles"></i> كاريزما ${num(p.charismaLevel)}</span>
-            <span class="hs-profile-info-chip"><i data-lucide="badge-check"></i> عضو في همسات</span>
-            ${p.createdAt ? `<span class="hs-profile-info-chip"><i data-lucide="calendar-days"></i> منذ ${dateAr(p.createdAt)}</span>` : ''}
-          </div>` : ''}
-        </div>
-      </div>
-      ${own ? `
-        <div class="hs-profile-dashboard">
-          ${profileRewardsMarkup()}
-          <section class="hs-moments-card hs-moments-shortcut">
-            <button type="button" id="open-my-moments"><i data-lucide="images"></i><b>لحظاتي</b><small>عرض المنشورات</small></button>
-          </section>
-        </div>` : `
-        <div class="hs-profile-ribbon"><span>✧</span><b>H A M S A T</b><span>♡</span></div>
-        <div class="hs-profile-tabs"><button class="active" type="button" data-profile-tab="profile">الملف الشخصي</button><button type="button" data-profile-tab="moments">لحظة</button></div>
-        <div data-profile-panel="profile">${profileStatsMarkup()}${profileRewardsMarkup()}<section class="hs-cp-card" data-couple-space><div class="hs-cp-title"><b>مساحة CP</b><small>مساحتكما المشتركة</small></div><div class="hs-cp-loading">جارٍ تحميل مساحة CP…</div></section></div>
-        <section data-profile-panel="moments" class="hs-moments-panel" hidden><div data-moments-list class="hs-moments-list">جارٍ تحميل اللحظات…</div></section>
-      `}
-    </section>`;
+    <div class="hs-profile-frame"><div class="hs-profile-frame-glow"></div><div class="hs-profile-avatar">${avatar(p, 104)}</div><span class="hs-frame-spark hs-frame-spark-a">✦</span><span class="hs-frame-spark hs-frame-spark-b">✧</span></div>`;
+  return `<section class="hs-profile-page hs-profile-own">${avatarFrame}<div class="hs-profile-identity"><h2>${esc(p.displayName)}</h2>${safeHandle?'<p dir="ltr">@'+esc(safeHandle)+'</p>':''}</div>${profileStatsMarkup()}${profileRewardsMarkup()}</section>`;
 }
 function meScreen() {
  const p=state.profile||{}, wallet=Number(state.wallet?.balance||0), safeHandle=p.handle&&!String(p.handle).includes('@')?p.handle:'';
