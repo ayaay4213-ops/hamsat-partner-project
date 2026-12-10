@@ -2288,7 +2288,7 @@ async function loadProfileStats(profileId, recordVisit = false) {
 
 
 async function bindProfileSocial(profile,own){
- const root=document.querySelector('.hs-profile-page');if(!root)return;
+ const root=document.querySelector('.hs-profile-page, .hs-public-me');if(!root)return;
  const buttons=[...root.querySelectorAll('[data-profile-tab]')],panels=[...root.querySelectorAll('[data-profile-panel]')];
  const show=name=>{buttons.forEach(b=>b.classList.toggle('active',b.dataset.profileTab===name));panels.forEach(p=>p.hidden=p.dataset.profilePanel!==name);if(name==='moments')loadProfileMoments(profile.uuid,own);};
  buttons.forEach(b=>b.onclick=()=>show(b.dataset.profileTab));
