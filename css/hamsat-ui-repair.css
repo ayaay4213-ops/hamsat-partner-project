@@ -239,3 +239,44 @@
 #sheet-root .room-sheet #room-emoji-panel .hs-room-emoji-grid button{
   border:0!important;box-shadow:none!important
 }
+
+
+/* Shared member profile: match the HAMSAT dark-gold Me page for every account. */
+#screen .hs-public-me{min-height:100dvh;padding-bottom:120px;background:radial-gradient(ellipse at 50% 0%,rgba(128,86,31,.18),transparent 42%),linear-gradient(180deg,#1c100d 0%,#090909 100%)!important;color:#f5e8c7!important}
+#screen .hs-public-me .hs-me-hero{background:linear-gradient(145deg,#24150d,#100c09 78%)!important;border-bottom:1px solid rgba(210,174,91,.35)!important}
+#screen .hs-public-me .hs-me-hero-top{display:flex!important;align-items:center!important;justify-content:space-between!important}
+#screen .hs-public-me .hs-me-public-label{font-size:11px!important;color:#d9bd7b!important;border:1px solid rgba(218,185,113,.35)!important;border-radius:999px!important;padding:7px 11px!important}
+#screen .hs-public-me .hs-me-user{display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;margin:26px 14px 12px!important}
+#screen .hs-public-me .hs-me-user-copy{min-width:0!important;text-align:right!important}
+#screen .hs-public-me .hs-me-user-copy .hs-me-name{display:block!important;visibility:visible!important;color:#fff0c6!important;font-size:21px!important;font-weight:900!important}
+#screen .hs-public-me .hs-me-handle{color:#d2bd8d!important;font-size:12px!important;margin-top:4px!important}
+#screen .hs-public-me .hs-me-uid{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-top:8px!important;padding:8px 10px!important;border:1px solid rgba(218,185,113,.48)!important;border-radius:12px!important;background:#21170f!important;color:#f6e4b5!important;font-size:12px!important}
+#screen .hs-public-me .hs-me-level{display:block!important;color:#d9b65f!important;margin-top:7px!important;font-size:11px!important}
+#screen .hs-public-me .hs-me-level-image-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:center!important;margin:12px 14px 8px!important;overflow:visible!important}
+#screen .hs-public-me .hs-me-level-image{display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;height:78px!important;overflow:visible!important;background:transparent!important}
+#screen .hs-public-me .hs-me-level-image img{width:100%!important;height:78px!important;object-fit:contain!important;object-position:center!important}
+#screen .hs-public-me .hs-me-vip-strip-inline{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:8px 13px 14px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#screen .hs-public-me .hs-me-vip-strip-inline .hs-me-vip-tile{height:clamp(58px,17vw,76px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important}
+#screen .hs-public-me .hs-me-vip-art{position:absolute!important;inset:0!important;display:block!important;overflow:hidden!important}
+#screen .hs-public-me .hs-me-vip-art img.hs-me-vip-banner-noble,
+#screen .hs-public-me .hs-me-vip-art img.hs-me-vip-banner-vip{position:absolute!important;top:0!important;left:0!important;width:200%!important;height:100%!important;max-width:none!important;object-fit:fill!important}
+#screen .hs-public-me .hs-me-vip-art img.hs-me-vip-banner-vip{left:-100%!important}
+#screen .hs-public-me .hs-me-stats{margin:10px 13px 18px!important;background:#2a1b11!important;border:1px solid rgba(210,174,91,.42)!important;border-radius:18px!important;color:#f4d36d!important}
+#screen .hs-public-me .hs-me-stats span{color:#d2c3a5!important}
+#screen .hs-public-me .hs-me-currency-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:16px 12px!important}
+#screen .hs-public-me .hs-me-currency-card{min-width:0!important;background:linear-gradient(145deg,#302013,#17100c)!important;border:1px solid rgba(205,166,86,.42)!important;border-radius:15px!important;color:#f4e2b9!important}
+#screen .hs-public-me .hs-profile-public-content{padding:0 13px 18px!important}
+#screen .hs-public-me .hs-me-public-actions{display:grid!important;gap:9px!important;margin:10px 0 18px!important}
+#screen .hs-public-me .hs-me-public-actions button{min-height:42px!important;border-radius:12px!important}
+#screen .hs-public-me .hs-profile-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0!important;padding:5px!important;border:1px solid rgba(205,166,86,.32)!important;border-radius:16px!important;background:#1d140f!important}
+#screen .hs-public-me .hs-profile-tabs button{min-height:42px!important;border-radius:11px!important;color:#e7d6ad!important}
+#screen .hs-public-me .hs-profile-tabs button.active{background:linear-gradient(135deg,#f5d66e,#c48b21)!important;color:#1c1308!important;font-weight:900!important}
+#screen .hs-public-me [data-profile-panel="profile"]{color:#f2e4c5!important}
+#screen .hs-public-me .hs-rewards,#screen .hs-public-me .hs-cp-card{background:linear-gradient(145deg,#24190f,#100e0c)!important;border:1px solid rgba(205,166,86,.3)!important;border-radius:16px!important;color:#f2e4c5!important}
+#screen .hs-public-me .hs-profile-stats,#screen .hs-public-me .hs-profile-ribbon{background:transparent!important;color:#f2e4c5!important}
+@media(max-width:390px){
+ #screen .hs-public-me .hs-me-user{gap:10px!important;margin-top:20px!important}
+ #screen .hs-public-me .hs-me-level-image-grid{gap:4px!important;margin-inline:9px!important}
+ #screen .hs-public-me .hs-me-level-image,#screen .hs-public-me .hs-me-level-image img{height:68px!important}
+ #screen .hs-public-me .hs-me-vip-strip-inline .hs-me-vip-tile{height:62px!important}
+}
