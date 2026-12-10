@@ -311,3 +311,21 @@
  #screen .hs-me-reference:not(.hs-public-me) .hs-me-level-image,
  #screen .hs-me-reference:not(.hs-public-me) .hs-me-level-image img{height:72px!important}
 }
+
+
+/* Public member profile: one compact, unframed ID directly under the name. */
+#screen .hs-public-me .hs-me-public-id-inline{display:inline-flex!important;align-items:center!important;gap:5px!important;margin:4px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#d8bd82!important;font-size:11px!important;font-weight:700!important;line-height:1.5!important;box-shadow:none!important}
+#screen .hs-public-me .hs-me-public-id-inline svg{width:12px!important;height:12px!important}
+#screen .hs-public-me .hs-me-level{display:none!important}
+#screen .hs-public-me .hs-me-vip-strip-inline{gap:7px!important;margin:8px 13px 12px!important}
+#screen .hs-public-me .hs-me-vip-strip-inline .hs-me-vip-tile{height:clamp(58px,17vw,76px)!important;min-height:0!important;max-height:76px!important;border-radius:11px!important}
+@media(max-width:390px){#screen .hs-public-me .hs-me-vip-strip-inline .hs-me-vip-tile{height:58px!important}}
+
+/* Login screen: dark HAMSAT gold styling, ready for a future animated background asset. */
+#screen .auth-page{min-height:100dvh!important;background:radial-gradient(ellipse at 50% 4%,rgba(211,169,72,.2),transparent 38%),radial-gradient(ellipse at 0% 50%,rgba(120,78,31,.16),transparent 40%),linear-gradient(160deg,#21150e 0%,#100d0b 52%,#08090b 100%)!important;color:#f6e8c5!important}
+#screen .auth-page:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,220,140,.035) 50%,transparent 70%)}
+#screen .auth-panel{background:linear-gradient(145deg,rgba(44,30,18,.96),rgba(18,14,11,.97))!important;border:1px solid rgba(218,184,105,.48)!important;box-shadow:0 22px 60px rgba(0,0,0,.48),inset 0 1px rgba(255,240,200,.08)!important;color:#f5e8c9!important}
+#screen .auth-panel .label{color:#d8c18d!important}
+#screen .auth-panel .field{background:#090a0b!important;border:1px solid rgba(207,175,104,.42)!important;color:#fff6e3!important}
+#screen .auth-panel .auth-method{border-color:rgba(218,184,105,.35)!important;color:#e6d5ac!important;background:rgba(10,10,10,.42)!important}
+#screen .auth-panel .auth-method.active{background:linear-gradient(135deg,#f1d78d,#bd8a2f)!important;color:#201609!important;border-color:#f2d995!important}
