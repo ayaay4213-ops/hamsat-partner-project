@@ -329,3 +329,15 @@
 #screen .auth-panel .field{background:#090a0b!important;border:1px solid rgba(207,175,104,.42)!important;color:#fff6e3!important}
 #screen .auth-panel .auth-method{border-color:rgba(218,184,105,.35)!important;color:#e6d5ac!important;background:rgba(10,10,10,.42)!important}
 #screen .auth-panel .auth-method.active{background:linear-gradient(135deg,#f1d78d,#bd8a2f)!important;color:#201609!important;border-color:#f2d995!important}
+
+/* Shared login page theme for every account: retain the gold artwork, never a white form surface. */
+#screen .hs-welcome{background:radial-gradient(ellipse at 50% 10%,rgba(190,143,57,.24),transparent 40%),radial-gradient(ellipse at 0% 55%,rgba(95,57,25,.2),transparent 42%),linear-gradient(165deg,#24170f 0%,#120e0b 54%,#08090b 100%)!important;color:#f7ecd2!important}
+#screen .hs-welcome-head{background:rgba(12,9,7,.22)!important;border-bottom-color:rgba(222,185,105,.22)!important}
+#screen .hs-welcome-panel{background:linear-gradient(145deg,rgba(48,31,17,.96),rgba(18,14,11,.98))!important;border-color:rgba(221,185,105,.55)!important;box-shadow:0 18px 48px rgba(0,0,0,.5),inset 0 1px rgba(255,240,200,.08)!important}
+#screen .hs-welcome-panel-head h2{color:#f7e6bd!important}
+#screen .hs-welcome-panel-head p,#screen .hs-welcome-intro p{color:#c8b58d!important}
+#screen .hs-welcome-panel .label{color:#dfc994!important}
+#screen .hs-welcome-panel .field{background:#08090b!important;border:1px solid rgba(210,176,103,.48)!important;color:#fff4dd!important}
+#screen .hs-welcome-panel .auth-method{background:rgba(9,9,9,.62)!important;color:#e9d8b1!important;border-color:rgba(210,176,103,.38)!important}
+#screen .hs-welcome-panel .auth-method.active{background:linear-gradient(135deg,#f3dc9b,#c18c32)!important;color:#211607!important;border-color:#f3dc9b!important}
+#screen .hs-welcome-panel .btn-ghost{border-color:rgba(218,184,105,.38)!important;color:#e9d8b1!important;background:rgba(12,10,8,.35)!important}
