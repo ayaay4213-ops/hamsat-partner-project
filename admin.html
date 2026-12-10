@@ -439,12 +439,26 @@ body{background:linear-gradient(135deg,#f7f9fc 0%,#f1f4f8 100%)!important}
 <div><h2 class="text-xl font-bold">إدارة المسؤولين المساعدين</h2><p class="muted text-sm">امنحي العضو صلاحيات محددة دون منحه صلاحية Super Admin. يمكن تعطيل المسؤول أو سحب صلاحياته في أي وقت.</p></div>
 <form id="staff-assign-form" class="grid sm:grid-cols-2 gap-3">
 <label class="text-sm">المعرّف العام للعضو<input class="field mt-1" name="public_id" type="number" min="1" required placeholder="مثال: 100025"></label>
-<div class="text-sm"><span class="block mb-2">الصلاحيات المتاحة</span><p class="muted text-xs mb-2">صلاحية إدارة الغرف تتيح عرض الحضور وكتم المايك وطرد العضو من لوحة الغرف فقط. يتم التحقق منها على الخادم في كل طلب.</p>
-<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="room_moderation"> إدارة الغرف والإشراف</label>
+<div class="text-sm"><span class="block mb-2">الصلاحيات المتاحة — كل صلاحية مستقلة</span>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="room_moderation"> إدارة الغرف وكتم الأعضاء وطردهم</label>
 <label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="report_review"> مراجعة البلاغات</label>
-<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="member_support" disabled> دعم الأعضاء · قريبًا</label>
-<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="event_management" disabled> إدارة الفعاليات · قريبًا</label>
-</div>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="catalog_grant" id="staff-catalog-grant"> إرسال إطارات ودخوليات محددة من الكتالوج</label>
+<div id="staff-catalog-grant-options" class="hidden mt-2 rounded-xl border border-white/10 p-3 space-y-3">
+<p class="muted text-xs">اختاري العناصر التي يستطيع هذا المشرف إرسالها فقط. العناصر الأخرى ستبقى ممنوعة عنه.</p>
+<div><b class="text-xs block mb-2">5 إطارات</b>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="profile_ref_01_royal_gold_crown"> التاج الذهبي الملكي</label>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="profile_orig_08_black_gold_royal"> الأسود والذهبي</label>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="profile_ref_08_black_gold_rose"> الوردة السوداء والذهبية</label>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="profile_ref_06_emerald_celestial_moon"> القمر الزمردي</label>
+<label class="flex items-center gap-2"><input type="checkbox" name="allowed_catalog_items" value="profile_orig_07_ice_snowflake"> الثلج الكريستالي</label></div>
+<div><b class="text-xs block mb-2">4 دخوليات فيديو</b>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="entrance_elegance"> الأناقة</label>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="entrance_pride"> الكبرياء</label>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="allowed_catalog_items" value="entrance_sparkling"> المتألقة</label>
+<label class="flex items-center gap-2"><input type="checkbox" name="allowed_catalog_items" value="entrance_warrior"> المحاربة</label></div></div>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="user_ban"> حظر المستخدمين وفك الحظر</label>
+<label class="flex items-center gap-2 mb-2"><input type="checkbox" name="permissions" value="moment_moderation"> إدارة اللحظات والتعليقات</label>
+<p class="muted text-xs mt-2">تُطبّق الصلاحيات على الخادم، ولا يستطيع المشرف تعديل صلاحياته أو صلاحيات غيره.</p></div>
 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="active" checked> تفعيل المسؤول مباشرة</label>
 <button class="btn" type="submit">حفظ الصلاحيات</button>
 </form>
@@ -471,4 +485,4 @@ window.addEventListener('unhandledrejection',function(e){
  if(n)n.textContent='تعذر إكمال تحميل لوحة الإدارة: '+(e.reason?.message||String(e.reason||'خطأ غير معروف'));
 });
 </script>
-<script type="module" src="js/admin.js?v=20261203-moments-moderation-v5&polish=1" onerror="document.getElementById('notice').textContent='تعذر تحميل ملفات لوحة الإدارة. تحققي من اتصال الإنترنت ثم أعيدي فتح الرابط.'"></script></body></html>
+<script type="module" src="js/admin.js?v=20261210-staff-permissions-v1" onerror="document.getElementById('notice').textContent='تعذر تحميل ملفات لوحة الإدارة. تحققي من اتصال الإنترنت ثم أعيدي فتح الرابط.'"></script></body></html>
