@@ -341,3 +341,47 @@
 #screen .hs-welcome-panel .auth-method{background:rgba(9,9,9,.62)!important;color:#e9d8b1!important;border-color:rgba(210,176,103,.38)!important}
 #screen .hs-welcome-panel .auth-method.active{background:linear-gradient(135deg,#f3dc9b,#c18c32)!important;color:#211607!important;border-color:#f3dc9b!important}
 #screen .hs-welcome-panel .btn-ghost{border-color:rgba(218,184,105,.38)!important;color:#e9d8b1!important;background:rgba(12,10,8,.35)!important}
+
+
+/* HAMSAT login cinematic video background — visual layer only; auth controls stay unchanged. */
+#screen .hs-welcome{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:#08090b!important;
+}
+#screen .hs-welcome-bg-video{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  opacity:.48!important;
+  pointer-events:none!important;
+  filter:saturate(.82) contrast(1.06)!important;
+}
+#screen .hs-welcome:before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  background:
+    linear-gradient(180deg,rgba(7,8,10,.34) 0%,rgba(8,8,10,.48) 42%,rgba(7,8,10,.84) 100%),
+    radial-gradient(ellipse at 50% 38%,rgba(192,145,56,.12),transparent 58%)!important;
+}
+#screen .hs-welcome>*:not(.hs-welcome-bg-video){
+  position:relative!important;
+  z-index:2!important;
+}
+#screen .hs-welcome-panel{
+  background:linear-gradient(145deg,rgba(35,25,16,.84),rgba(10,10,11,.90))!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #screen .hs-welcome-bg-video{display:none!important}
+}
