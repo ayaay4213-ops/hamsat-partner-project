@@ -522,3 +522,26 @@ body{padding-top:0!important}
   position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
   z-index:3!important;pointer-events:auto!important;
 }
+
+
+/* User-provided original bottom-navigation artwork: one independent image per tab. */
+#tabbar.hs-floating-nav .hs-bottom-custom-image{
+  display:block!important;flex:0 0 31px!important;width:31px!important;height:31px!important;
+  min-width:31px!important;min-height:31px!important;max-width:31px!important;max-height:31px!important;
+  object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;
+  padding:0!important;margin:0 auto!important;background:transparent!important;box-shadow:none!important;
+  filter:none!important;transform:none!important;
+}
+#tabbar.hs-floating-nav .tab.active .hs-bottom-custom-image{filter:drop-shadow(0 0 5px rgba(243,183,63,.35))!important}
+#tabbar.hs-floating-nav .tab>span:not(.hs-bottom-3d-icon){display:block!important;margin-top:1px!important}
+@media(max-width:380px){
+ #tabbar.hs-floating-nav .hs-bottom-custom-image{width:29px!important;height:29px!important;flex-basis:29px!important;min-width:29px!important;min-height:29px!important}
+}
+/* Remove the extra decorative image/hero block above the shared sign-in fields. */
+#screen .hs-welcome-visual{display:none!important}
+#screen .hs-welcome{padding-top:8px!important}
+#screen .hs-welcome-intro{margin-top:8px!important}
+/* Eliminate the unwanted white top strip while retaining safe-area spacing. */
+html,body,#app,.app-shell{background-color:#08090c!important;border-top:0!important;box-shadow:none!important}
+body{padding-top:0!important}
+#screen{border-top:0!important}
