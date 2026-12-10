@@ -1915,9 +1915,9 @@ async function giftsScreen() {
     <div class="px-5 pt-4 pb-6 fade-in">
       <div class="rounded-2xl border border-dashed border-ink-500 p-4 flex gap-3 mb-5">
         <i data-lucide="info" class="w-5 h-5 text-gold-400 shrink-0 mt-0.5"></i>
-        <p class="text-[13px] text-[#cbb9e6] leading-6">هدايا همسات الأصلية، مقسمة إلى هدايا ثابتة وهدايا حظ. اختاري عضوًا لإرسال الهدية.</p>
+        <p class="text-[13px] text-[#cbb9e6] leading-6">هدايا همسات الأصلية: ثابتة، وهدايا حظ، وهدايا مخصصة، وهدايا فخمة متحركة. اختاري ما يعجبك.</p>
       </div>
-      <div id="gift-catalog-tabs" class="hs-room-gift-categories mb-3"><button type="button" data-catalog-category="fixed" class="active">هدايا فخمة</button><button type="button" data-catalog-category="lucky">هدايا الحظ</button><button type="button" data-catalog-category="custom">هدايا مخصصة</button></div>
+      <div id="gift-catalog-tabs" class="hs-room-gift-categories mb-3"><button type="button" data-catalog-category="fixed" class="active">هدايا ثابتة</button><button type="button" data-catalog-category="lucky">هدايا الحظ</button><button type="button" data-catalog-category="custom">هدايا مخصصة</button><button type="button" data-catalog-category="premium">هدايا فخمة</button></div>
       <label for="gift-search" class="block text-xs font-semibold text-[#cbb9e6] mb-2">ابحثي عن هدية</label>
       <input id="gift-search" type="search" dir="rtl" autocomplete="off" placeholder="اكتبي اسم الهدية…" aria-label="البحث في الهدايا" class="w-full rounded-xl border border-[#6c5730] bg-[#17131f] px-4 py-3 text-sm text-white outline-none focus:border-amber-300 mb-3">
       <div id="gifts-grid" class="grid grid-cols-2 gap-3">${loading()}</div>
@@ -1935,9 +1935,22 @@ async function giftsScreen() {
         el.innerHTML='<section class="hs-gift-custom-placeholder"><div class="hs-gift-custom-mark">✦</div><h3>هدايا مخصصة</h3><p>هذا القسم جاهز لإضافة هداياك الخاصة لاحقًا، وستظهر هنا كل هدية جديدة بصورة وسعر وتأثير مستقل.</p><span>قريبًا · مساحة مخصصة لإبداعات همسات</span></section>';
         icons_();return;
       }
-      const wantedPrefix=selectedCatalogCategory==='fixed'?'fixed_':'lucky_';
-      const filtered=displayCatalog.filter(g=>String(g.id||'').startsWith(wantedPrefix)&&String(g.name||'').toLocaleLowerCase('ar').includes(normalized));
-      el.innerHTML=filtered.length?filtered.map(g=>`<article class="gift-card card p-4 flex flex-col items-center text-center"><div class="gift-art gift-art-luxe">${(g.image_url||g.imageUrl||g.image)?'<img class="hs-gift-catalog-image" src="'+esc(g.image_url||g.imageUrl||g.image)+'" alt="'+esc(g.name)+'" loading="lazy" decoding="async">':'<span class="hs-gift-sprite hs-gift-sprite-'+esc(g.id)+'" aria-hidden="true"></span>'}</div><p class="font-bold">${esc(g.name)}</p><p class="flex items-center gap-1 text-sm text-gold-300 mt-1">${coin(16)}${num(g.price)}</p><small class="gift-card-note">${selectedCatalogCategory==='fixed'?'هدية فخمة':'هدية حظ'}${g.previewOnly?' · معاينة':''}</small></article>`).join(''):emptyBox('gift','لا توجد هدايا في هذا القسم حاليًا','يمكن إضافة المزيد من الهدايا إلى هذا القسم لاحقًا.');
+      const categoryMatch=g=>{
+        const id=String(g.id||'');
+        if(selectedCatalogCategory==='fixed')return id.startsWith('fixed_');
+        if(selectedCatalogCategory==='lucky')return id.startsWith('lucky_');
+        if(selectedCatalogCategory==='premium')return /^luxury_/.test(id);
+        return false;
+      };
+      const filtered=displayCatalog.filter(g=>categoryMatch(g)&&String(g.name||'').toLocaleLowerCase('ar').includes(normalized));
+      el.innerHTML=filtered.length?filtered.map(g=>{
+        const videoUrl=safeGiftAssetUrl(g.animation_url||g.animationUrl||'');
+        const isVideo=videoUrl&&/\.(mp4|webm|mov)(?:[?#]|$)/i.test(videoUrl);
+        const image=g.image_url||g.imageUrl||g.image;
+        const visual=isVideo?'<video class="hs-gift-catalog-video" src="'+esc(videoUrl)+'" muted loop autoplay playsinline preload="metadata"></video>':image?'<img class="hs-gift-catalog-image" src="'+esc(image)+'" alt="'+esc(g.name)+'" loading="lazy" decoding="async">':'<span class="hs-gift-sprite hs-gift-sprite-'+esc(g.id)+'" aria-hidden="true"></span>';
+        const categoryLabel=selectedCatalogCategory==='fixed'?'هدية ثابتة':selectedCatalogCategory==='premium'?'هدية فخمة متحركة':'هدية حظ';
+        return `<article class="gift-card card p-4 flex flex-col items-center text-center"><div class="gift-art gift-art-luxe">${visual}</div><p class="font-bold">${esc(g.name)}</p><p class="flex items-center gap-1 text-sm text-gold-300 mt-1">${coin(16)}${num(g.price)}</p><small class="gift-card-note">${categoryLabel}${g.previewOnly?' · معاينة':''}</small></article>`;
+      }).join(''):emptyBox('gift','لا توجد هدايا في هذا القسم حاليًا','يمكن إضافة المزيد من الهدايا إلى هذا القسم لاحقًا.');
       icons_();
     };
     renderGiftCatalog();
