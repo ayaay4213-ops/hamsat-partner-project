@@ -1,0 +1,49 @@
+/* HAMSAT Super Admin — organized, color-coded dark luxury workspace */
+:root{color-scheme:dark!important;--adm-gold:#e2c477;--adm-line:rgba(219,190,119,.2)}
+html,body{background:#090d0d!important;color:#eee9dc!important}
+body{background:radial-gradient(ellipse at 50% -15%,rgba(48,105,82,.25),transparent 42%),linear-gradient(180deg,#0b1110,#080b0b 72%)!important}
+.wrap{max-width:1220px!important}
+header{border-color:rgba(219,190,119,.18)!important}
+header h1{color:#f4e5bf!important}
+header p,header small,.muted{color:#a9b3aa!important}
+.panel{background:linear-gradient(145deg,#17201d,#101614)!important;border:1px solid rgba(219,190,119,.18)!important;border-radius:19px!important;color:#f2eee4!important;box-shadow:0 14px 34px #0005,inset 0 1px #ffffff08!important}
+.panel h2,.panel h3,.panel h4{color:#f0dfb4!important}
+.stat{background:linear-gradient(145deg,#1d2924,#111916)!important;border-color:rgba(99,190,146,.25)!important}
+.stat b{color:#8ce0b3!important}
+.field{background:#0b1210!important;color:#f6f2e8!important;border-color:#344a40!important}
+.field:focus{border-color:#d9bd72!important;box-shadow:0 0 0 3px #d9bd7220!important}
+.tab{background:#111a17!important;color:#bdc9bf!important;border-color:#35463d!important}
+.tab.active{background:linear-gradient(130deg,#d9bd72,#a77e32)!important;color:#1b170d!important;border-color:#f0d68c!important}
+.btn{background:linear-gradient(130deg,#f0d98f,#c49a45)!important;color:#1c170c!important;border:1px solid #f2d993!important}
+.ghost{background:#14231d!important;color:#a9e0c2!important;border-color:#3c7258!important}
+.item{background:linear-gradient(120deg,#15211c,#101614)!important;border-color:#31493d!important;color:#eee9dc!important}
+.pill{background:#1b3429!important;border-color:#3c7658!important;color:#9de3bb!important}
+#admin-menu{background:rgba(12,20,17,.96)!important;border-color:#3c5547!important;backdrop-filter:blur(16px)!important}
+#admin-menu .tab{flex:1 1 140px!important}
+#admin>nav{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;background:transparent!important}
+.admin-nav-group{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;padding:10px!important;border:1px solid #34463c!important;border-radius:15px!important;background:#101815!important}
+.admin-nav-group>span{grid-column:1/-1!important;color:#d8c28a!important;font-size:11px!important;font-weight:900!important;letter-spacing:.04em!important;padding:0 3px 3px!important}
+.admin-nav-group[data-group="content"]{border-inline-start:3px solid #d4ad52!important}
+.admin-nav-group[data-group="operations"]{border-inline-start:3px solid #45b88a!important}
+.admin-nav-group[data-group="security"]{border-inline-start:3px solid #55a8c9!important}
+.admin-nav-group .tab{min-width:0!important;white-space:normal!important;line-height:1.4!important;font-size:12px!important}
+.admin-nav-group[data-group="content"] .tab.active{background:linear-gradient(130deg,#e4c16b,#b98d36)!important}
+.admin-nav-group[data-group="operations"] .tab.active{background:linear-gradient(130deg,#86d8ac,#368d69)!important;color:#07150f!important;border-color:#9be4ba!important}
+.admin-nav-group[data-group="security"] .tab.active{background:linear-gradient(130deg,#9bd9ed,#4e9eb8)!important;color:#07141a!important;border-color:#b1e9f7!important}
+#admin-gifts{border-color:rgba(217,190,119,.42)!important}
+#admin-gifts form{padding:15px!important;border:1px solid #385244!important;border-radius:16px!important;background:linear-gradient(145deg,#13231c,#0d1512)!important}
+#admin-gifts form label{display:flex!important;flex-direction:column!important;gap:5px!important;color:#dce9df!important;font-weight:700!important}
+#admin-gifts h2{color:#f2d88f!important}
+#admin-gifts #admin-gift-item-preview{min-height:100px!important;padding:14px!important;border:1px dashed #52765f!important;border-radius:14px!important;background:#0b1410!important}
+#admin-gifts #admin-gift-list{display:grid!important;gap:9px!important}
+#admin-gifts #admin-gift-list .item{border-inline-start:3px solid #4fc18a!important}
+#admin-gifts .room-design-notice{display:flex!important;gap:10px!important;padding:13px!important;border:1px solid #48634f!important;border-radius:14px!important;background:#13231b!important;color:#d9e7dc!important}
+#admin-gifts .room-design-notice b{color:#f1d58d!important}
+#item-list,#gift-list,#game-list,#user-results,#login-events,#room-list,#bomb-level-list,#agency-list,#report-list,#topup-package-list,#topup-order-list,#staff-list,#staff-audit-list{gap:10px!important}
+#item-list .item,#gift-list .item,#game-list .item,#admin-gift-list .item{border-radius:15px!important}
+button:focus-visible,a:focus-visible{outline:2px solid #f1d58b!important;outline-offset:3px!important}
+@media(max-width:640px){
+ .admin-nav-group{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:8px!important}
+ .admin-nav-group .tab{padding:9px 7px!important;font-size:11px!important}
+ #admin-gifts form{padding:11px!important}
+}
