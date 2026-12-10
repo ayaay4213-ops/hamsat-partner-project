@@ -742,3 +742,35 @@
 @media(prefers-reduced-motion:reduce){
  #sheet-root .hs-room-video-gift-overlay{transition:none!important}
 }
+
+/* HAMSAT — owned royal video entrances */
+.hs-entrance-inventory{margin:14px 0;padding:16px;border:1px solid rgba(216,189,120,.2);border-radius:22px;background:linear-gradient(145deg,#171710,#0c0d0d);color:#f7efd9}
+.hs-entrance-inventory>header>span{font-size:9px;letter-spacing:.22em;color:#d8bd78;font-weight:900}
+.hs-entrance-inventory>header h2{margin:5px 0;font-size:21px;font-weight:900;color:#f4dfaa}
+.hs-entrance-inventory>header p{margin:0 0 14px;color:#c8c0af;font-size:12px;line-height:1.8}
+.hs-entrance-inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hs-entrance-inventory-card{min-width:0;overflow:hidden;border:1px solid rgba(216,189,120,.18);border-radius:16px;background:rgba(255,255,255,.035)}
+.hs-entrance-inventory-card.is-equipped{border-color:#d8bd78;box-shadow:0 0 0 1px rgba(216,189,120,.2),0 8px 24px #0004}
+.hs-entrance-inventory-art{height:112px;background:#050606;display:grid;place-items:center;overflow:hidden}
+.hs-entrance-inventory-art video,.hs-entrance-inventory-art img{width:100%;height:100%;object-fit:cover}
+.hs-entrance-inventory-fallback{font-size:40px;color:#d8bd78}
+.hs-entrance-inventory-copy{display:grid;gap:4px;padding:9px 10px 5px}
+.hs-entrance-inventory-copy b{font-size:13px;color:#f6e8c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-entrance-inventory-copy small{font-size:10px;color:#aaa18f}
+.hs-entrance-inventory-copy em{font-size:10px;color:#d8bd78;font-style:normal}
+.hs-entrance-inventory-card>button{width:calc(100% - 18px);margin:5px 9px 10px;padding:8px;border-radius:10px;background:linear-gradient(120deg,#ead59a,#b88c2d);color:#17140b;font-size:12px;font-weight:900}
+.hs-entrance-inventory-card.is-equipped>button{background:#25231c;color:#f0d991;border:1px solid rgba(216,189,120,.4)}
+.hs-entrance-inventory-card>button:disabled{opacity:.55}
+.hs-entrance-inventory-empty{display:grid;justify-items:center;gap:8px;padding:28px 14px;text-align:center;border:1px dashed rgba(216,189,120,.25);border-radius:16px}
+.hs-entrance-inventory-empty>span{font-size:36px;color:#d8bd78}
+.hs-entrance-inventory-empty>b{color:#f3e3bb}
+.hs-entrance-inventory-empty>small{color:#aaa18f;font-size:11px;line-height:1.7}
+.hs-entrance-inventory-empty>a{margin-top:5px;color:#e8cf8d;font-size:12px;text-decoration:underline}
+.hs-inventory-other{margin:14px 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.025)}
+.hs-inventory-other h3{font-weight:800;margin-bottom:8px;color:#e9d59f}
+.hs-inventory-other article{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(216,189,120,.1)}
+.hs-inventory-other small{color:#aaa18f}
+#sheet-root .hs-room-video-gift-welcome{display:flex;align-items:center;gap:9px;max-width:calc(100vw - 56px)}
+#sheet-root .hs-room-video-gift-welcome img{width:30px;height:30px;flex:none;border-radius:50%;object-fit:cover;border:1px solid #e7ce8d}
+#sheet-root .hs-room-video-gift-welcome b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:390px){.hs-entrance-inventory-grid{grid-template-columns:1fr}.hs-entrance-inventory-art{height:145px}}
