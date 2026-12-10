@@ -1608,7 +1608,7 @@ async function openRoom(r) {
     const drawRoomGiftGrid=()=>{
       if(selectedGiftCategory==='premium'){
         const premium=getRoomGiftPickerItems().filter(g=>premiumVideoGiftIds.has(String(g.id||'')));
-        giftGrid.innerHTML=premium.map(g=>'<button type="button" class="hs-gift-choice hs-gift-choice-video '+(String(g.id)===String(giftForm.elements.gift.value)?'selected':'')+'" data-gift="'+esc(g.id)+'" aria-pressed="'+(String(g.id)===String(giftForm.elements.gift.value))+'"><span class="hs-gift-choice-art"><video src="'+esc(safeGiftAssetUrl(g.animation_url||g.animationUrl)||'')+'" muted playsinline preload="metadata"></video><i class="hs-gift-video-mark">▶</i></span><b class="hs-gift-choice-name">'+esc(g.name)+'</b><small class="hs-gift-choice-price">'+num(g.price)+' Coins</small></button>').join('')||'<p class="text-xs opacity-70">لا توجد هدايا فخمة متاحة حالياً</p>';
+        giftGrid.innerHTML=premium.map(g=>'<button type="button" class="hs-gift-choice hs-gift-choice-video '+(String(g.id)===String(giftForm.elements.gift.value)?'selected':'')+'" data-gift="'+esc(g.id)+'" aria-pressed="'+(String(g.id)===String(giftForm.elements.gift.value))+'"><span class="hs-gift-choice-art"><video src="'+esc(safeGiftAssetUrl(g.animation_url||g.animationUrl)||'')+'" muted playsinline preload="metadata"></video><i class="hs-gift-video-mark">▶</i></span><b class="hs-gift-choice-name">'+esc(g.name)+'</b><small class="hs-gift-choice-price">'+(g.previewOnly?'تجربة مرئية · بلا خصم':num(g.price)+' Coins')+'</small></button>').join('')||'<p class="text-xs opacity-70">لا توجد هدايا فخمة متاحة حالياً</p>';
         icons_();return;
       }
       if(selectedGiftCategory==='custom'){
