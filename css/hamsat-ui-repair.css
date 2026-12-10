@@ -473,3 +473,52 @@
 }
 .hs-room-gift-combo .hs-cannon-flash{position:absolute!important;inset:24%!important;pointer-events:none!important}
 .hs-room-gift-combo .hs-cannon-stop{pointer-events:auto!important}
+
+
+/* HAMSAT: remove the login hero picture; keep the brand title compact. */
+#screen .hs-welcome-visual{
+  flex:0 0 64px!important;min-height:64px!important;height:64px!important;
+  margin:0 auto 4px!important;padding:0!important;
+}
+#screen .hs-welcome-visual:before,
+#screen .hs-welcome-visual:after{display:none!important;content:none!important}
+#screen .hs-welcome-visual>img{display:none!important}
+#screen .hs-welcome-title{
+  position:static!important;inset:auto!important;width:100%!important;
+  text-align:center!important;text-shadow:none!important;
+}
+#screen .hs-welcome-title>span{display:none!important}
+#screen .hs-welcome-title h1{font-size:29px!important;letter-spacing:.16em!important}
+#screen .hs-welcome-title small{font-size:10px!important;letter-spacing:.08em!important}
+
+/* Remove the bright browser/status strip and keep all safe-area surfaces dark. */
+:root{color-scheme:dark!important}
+html,body,#app,.app-shell,#screen{
+  background-color:#08090c!important;
+}
+body{padding-top:0!important}
+#app,.app-shell{border-top:0!important;box-shadow:none!important}
+@supports(padding:env(safe-area-inset-top)){
+  #app{padding-top:0!important}
+}
+
+/* Keep the rotating cannon clearly visible when a premium video gift is sent. */
+.hs-room-gift-combo.hs-cannon-shot{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  left:50%!important;right:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 94px)!important;
+  width:178px!important;height:146px!important;transform:translateX(-50%)!important;
+  z-index:99990!important;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))!important;
+}
+.hs-room-gift-combo.hs-cannon-shot .hs-cannon-display{
+  display:flex!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:100%!important;align-items:center!important;justify-content:center!important;
+  animation:none!important;
+}
+.hs-room-gift-combo.hs-cannon-shot .hs-cannon-outline{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  animation:hs-cannon-spin-loop 2.4s linear infinite!important;
+}
+.hs-room-gift-combo.hs-cannon-shot .hs-cannon-stop{
+  position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
+  z-index:3!important;pointer-events:auto!important;
+}
