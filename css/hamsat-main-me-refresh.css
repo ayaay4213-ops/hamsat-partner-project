@@ -208,3 +208,10 @@
  display:block!important;width:38px!important;height:38px!important;object-fit:contain!important;
 }
 #screen .hs-me-reference .hs-me-service b{display:block!important;margin-top:5px!important}
+
+
+/* Uploaded Me-page icon sizing: preserve labels, card layout and tap targets. */
+#screen .hs-me-reference .hs-me-currency-icon{width:100%!important;height:100%!important;object-fit:contain!important}
+#screen .hs-me-reference .hs-me-vip-custom-icon{width:100%!important;height:100%!important;object-fit:contain!important}
+#screen .hs-me-reference .hs-me-custom-icon-row{width:30px!important;height:30px!important;object-fit:contain!important}
+#screen .hs-me-reference .hs-me-saved-custom-icon{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;object-fit:contain!important}
