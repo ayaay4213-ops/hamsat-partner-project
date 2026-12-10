@@ -349,3 +349,31 @@ end;
 $$;
 revoke all on function public.assign_staff_permissions(uuid,text[],boolean) from public,anon;
 grant execute on function public.assign_staff_permissions(uuid,text[],boolean) to authenticated;
+
+create or replace function public.staff_delete_moment_comment(p_comment_id bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_moment_id uuid;
+  v_owner_id uuid;
+  v_body text;
+begin
+  if v_user is null or not public.has_staff_permission('moment_moderation') then
+    raise exception 'ليست لديك صلاحية إدارة التعليقات';
+  end if;
+  select moment_id,user_id,body into v_moment_id,v_owner_id,v_body
+    from public.moment_comments where id=p_comment_id for update;
+  if not found then return false; end if;
+  insert into public.staff_audit_log(staff_user_id,action,target_type,target_id,metadata)
+  values(v_user,'delete_moment_comment','moment_comment',p_comment_id::text,
+    jsonb_build_object('moment_id',v_moment_id,'comment_owner_id',v_owner_id,'body_excerpt',left(coalesce(v_body,''),160)));
+  delete from public.moment_comments where id=p_comment_id;
+  return true;
+end;
+$$;
+revoke all on function public.staff_delete_moment_comment(bigint) from public,anon;
+grant execute on function public.staff_delete_moment_comment(bigint) to authenticated;
