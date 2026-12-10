@@ -584,7 +584,7 @@ async function homeScreen(params = new URLSearchParams()) {
           <button type="button" id="party-search" class="hs-party-action" aria-label="البحث عن غرفة أو عضو" title="بحث"><i data-lucide="search"></i></button>
         </div>
         <nav class="hs-party-top-tabs" aria-label="التنقل الرئيسي">
-          <a href="#/home" class="active" aria-current="page">الرئيسية</a><a href="#/activities">الأنشطة</a><a href="#/me">أنا</a><button type="button" id="party-country-tab">🌐 دولة</button>
+          <a href="#/home" class="active" aria-current="page">الرئيسية</a><a href="#/activities">الأنشطة</a><button type="button" id="party-country-tab">🌐 دولة</button>
         </nav>
         <span class="hs-party-header-mark">✦</span>
       </header>
@@ -602,8 +602,8 @@ async function homeScreen(params = new URLSearchParams()) {
           <a href="#/cp" class="hs-party-rank-card hs-rank-cp" id="party-cp-card"><span class="hs-party-rank-title">قائمة CP</span><span class="hs-party-rank-symbol">♡</span><span class="hs-party-rank-avatars"><i>♡</i></span><small>مساحات CP النشطة</small></a>
           <a href="#/family" class="hs-party-rank-card hs-rank-family" id="party-family-card"><span class="hs-party-rank-title">عائلة</span><span class="hs-party-rank-symbol">♛</span><span class="hs-party-rank-avatars"><i>—</i></span><small>نظام العائلات غير مفعّل</small></a>
         </section>
-        <div class="hs-party-room-heading"><div><small>HAMSAT VOICE ROOMS</small><h2>اكتشفي الغرف</h2></div><span id="rooms-real-count">—</span></div>
-        <div id="country-filters" class="hs-party-filters hs-party-country-filters" role="group" aria-label="تصفية الغرف حسب الدولة"><button type="button" class="active" data-country-filter="all">الكل</button></div><div id="filters" class="hs-party-sort-filters" role="group" aria-label="ترتيب الغرف"><button type="button" class="active" data-room-filter="popular">الأكثر نشاطاً</button><button type="button" data-room-filter="new">الأحدث</button></div>
+        <div class="hs-party-room-heading"><span id="rooms-real-count">—</span></div>
+        <div id="filters" class="hs-party-sort-filters" role="group" aria-label="تصفية وترتيب الغرف"><button type="button" class="active" data-country-filter="all">الكل</button><button type="button" data-room-filter="popular">الأكثر نشاطاً</button><button type="button" data-room-filter="new">الأحدث</button></div><div id="country-filters" class="hs-party-filters hs-party-country-filters" role="group" aria-label="البلدان"></div>
         <div id="rooms-list" class="hs-party-rooms-grid"><div class="skeleton h-40"></div><div class="skeleton h-40"></div></div>
       </section>
       <button type="button" class="hs-party-spin" id="party-spin" aria-label="عجلة الحظ"><span>✦</span><b>SPIN</b><small>قريباً</small></button>
@@ -650,8 +650,9 @@ async function homeScreen(params = new URLSearchParams()) {
   const draw=()=>{
     const countries=[...new Map(rooms.filter(room=>room.ownerCountry).map(room=>{const meta=partyCountryMeta(room.ownerCountry);return [meta.name,meta];})).values()].sort((a,b)=>a.name.localeCompare(b.name,'ar'));
     const countryBar=$('#country-filters');
+    $('#filters [data-country-filter="all"]')?.classList.toggle('active',countryFilter==='all');
     if(countryBar){
-      countryBar.innerHTML='<button type="button" class="'+(countryFilter==='all'?'active':'')+'" data-country-filter="all">الكل</button>'+countries.map(meta=>'<button type="button" class="'+(countryFilter===meta.name?'active':'')+'" data-country-filter="'+esc(meta.name)+'">'+esc(meta.name)+'</button>').join('');
+      countryBar.innerHTML=countries.map(meta=>'<button type="button" class="'+(countryFilter===meta.name?'active':'')+'" data-country-filter="'+esc(meta.name)+'">'+esc(meta.name)+'</button>').join('');
       countryBar.querySelectorAll('[data-country-filter]').forEach(button=>button.onclick=()=>{countryFilter=button.dataset.countryFilter;draw();});
     }
     let list=rooms.filter(room=>countryFilter==='all'||partyCountryMeta(room.ownerCountry).name===countryFilter);
@@ -662,6 +663,7 @@ async function homeScreen(params = new URLSearchParams()) {
     const badge=$('#rooms-real-count');if(badge)badge.textContent=num(list.length)+' غرفة'+(countryFilter!=='all'?' · '+countryFilter:'');
     icons_();
   };
+  $('#filters').querySelectorAll('[data-country-filter="all"]').forEach(button=>button.onclick=()=>{countryFilter='all';draw();});
   $('#filters').querySelectorAll('[data-room-filter]').forEach(button=>button.onclick=()=>{activeFilter=button.dataset.roomFilter;$('#filters').querySelectorAll('[data-room-filter]').forEach(chip=>chip.classList.toggle('active',chip===button));draw();});
   if(params.get('new')){history.replaceState(null,'','#/home');newRoomSheet();}
   try{
@@ -1636,7 +1638,7 @@ async function openRoom(r) {
             const seatNo=seatNumbers[m.userId];
             const seated=seatedIds.has(String(m.userId));
             return '<button type="button" class="hs-gift-recipient '+(seated?'is-seated':'is-online')+'" data-gift-recipient="'+esc(m.userId)+'" data-gift-self="false" data-gift-seated="'+(seated?'true':'false')+'" title="'+esc(m.displayName)+'" aria-label="اختيار '+esc(m.displayName)+'">'+avatar(m,48)+(seatNo!=null?'<span class="hs-gift-mic-badge">'+esc(seatNo)+'</span>':'<span class="hs-gift-online-dot" aria-label="متصل"></span>')+'</button>';
-          }).join(''):'<span class="hs-gift-recipient-empty">ادخلي حساباً آخر إلى الغرفة لتجربة إرسال الهدية إليه</span>';
+          }).join(''):'';
           const allButton=sheet.querySelector('#room-gift-select-all');
           allButton.classList.remove('active');allButton.setAttribute('aria-pressed','false');
           recipientGrid.querySelectorAll('[data-gift-recipient]').forEach(button=>button.onclick=()=>{
@@ -2332,6 +2334,7 @@ async function loadProfileMoments(id,own){
 async function loadCoupleSpace(profile,own){const host=document.querySelector('[data-couple-space]');if(!host)return;try{const {space,partner}=await api.coupleSpace(profile.uuid),title='<div class="hs-cp-title"><b>مساحة CP</b><small>مساحتكما المشتركة</small></div>';if(!space){host.innerHTML=title+(own?'<p class="hs-cp-empty">لا توجد مساحة CP مرتبطة بحسابك بعد.</p>':'<p class="hs-cp-empty">لا توجد مساحة CP لهذا العضو حالياً.</p><button type="button" class="btn-gold" data-cp-invite>إرسال دعوة CP</button>');host.querySelector('[data-cp-invite]')?.addEventListener('click',async()=>{try{await api.inviteCouple(profile.uuid);toast('تم إرسال دعوة CP');await loadCoupleSpace(profile,false);}catch(e){toast(e.message,'error');}});return;}host.innerHTML=title+'<div class="hs-cp-pair">'+avatar(profile,54)+'<span>♡</span>'+avatar(partner||{},54)+'</div><b class="hs-cp-names">'+esc(profile.displayName)+' & '+esc(partner?.displayName||'عضو')+'</b><small class="hs-cp-state">'+(space.status==='active'?'مرتبطان في همسات':'دعوة CP بانتظار الرد')+'</small>'+(space.status==='pending'&&space.partner_id===state.profile?.uuid?'<div class="hs-cp-actions"><button data-cp-accept>قبول</button><button data-cp-reject>رفض</button></div>':'')+(space.status==='active'&&own?'<button data-cp-end>إنهاء الارتباط</button>':'');host.querySelector('[data-cp-accept]')?.addEventListener('click',async()=>{await api.respondCoupleSpace(space.id,true);loadCoupleSpace(profile,own);});host.querySelector('[data-cp-reject]')?.addEventListener('click',async()=>{await api.respondCoupleSpace(space.id,false);loadCoupleSpace(profile,own);});host.querySelector('[data-cp-end]')?.addEventListener('click',async()=>{if(confirm('إنهاء مساحة CP؟')){await api.endCoupleSpace(space.id);loadCoupleSpace(profile,own);}});}catch(e){host.innerHTML='<div class="hs-cp-empty">تعذر تحميل مساحة CP: '+esc(e.message)+'</div>';}}
 
 function profileView(p, own) {
+  const safeHandle=p.handle&&!String(p.handle).includes('@')?p.handle:'';
   const avatarFrame = `
     <div class="hs-profile-frame">
       <div class="hs-profile-frame-glow"></div>
@@ -2349,7 +2352,7 @@ function profileView(p, own) {
         <div class="hs-profile-identity">
           <h2>${esc(p.displayName)} ${p.role==='admin'?'<span class="hs-admin-badge">ADMIN</span>':''}</h2>
           <p class="hs-profile-demographics">${p.age?num(p.age)+' سنة':''}${p.gender==='female'?' · ♀':p.gender==='male'?' · ♂':''}</p>
-          <p dir="ltr">@${esc(p.handle)}</p>
+          ${safeHandle ? `<p dir="ltr">@${esc(safeHandle)}</p>` : ''}
           ${p.publicId ? `<div class="hs-profile-id-row" dir="ltr">${p.country ? `<span class="hs-profile-country-flag" title="${esc(p.country)}">${/الجزائر|algeria/i.test(p.country)?'🇩🇿':/tunisia/i.test(p.country)?'🇹🇳':/morocco/i.test(p.country)?'🇲🇦':/egypt/i.test(p.country)?'🇪🇬':'🌍'}</span>`:''}<button type="button" data-copy-public-id="${esc(p.publicId)}" class="hs-profile-id"><i data-lucide="copy"></i> ID: ${esc(p.publicId)}</button></div>` : ''}
           ${own ? profileStatsMarkup() : ''}
           ${own ? `<div class="hs-profile-quick-info">
@@ -2386,7 +2389,7 @@ function profileView(p, own) {
     </section>`;
 }
 function meScreen() {
- const p=state.profile||{}, wallet=Number(state.wallet?.balance||0);
+ const p=state.profile||{}, wallet=Number(state.wallet?.balance||0), safeHandle=p.handle&&!String(p.handle).includes('@')?p.handle:'';
  const flag=p.country&&/الجزائر|algeria/i.test(p.country)?'🇩🇿':p.country&&/tunisia/i.test(p.country)?'🇹🇳':p.country&&/morocco/i.test(p.country)?'🇲🇦':p.country&&/egypt/i.test(p.country)?'🇪🇬':'🌍';
  const tiles=[
   ['agency','الوكالة','#/agency','agency'],
@@ -2401,7 +2404,7 @@ function meScreen() {
  const rows=[['coins','سجل المكافآت','#/wallet'],['medal','التعليقات والاقتراحات','#/feedback'],['settings','الإعدادات','#/settings']];
  screen.innerHTML='<main class="hs-me-v2 hs-me-reference" dir="rtl">'+
  '<section class="hs-me-hero"><div class="hs-me-hero-glow"></div><div class="hs-me-hero-top"><span class="hs-me-brand-mark">HAMSAT <i>✦</i></span>'+(state.isAdmin?'<a class="hs-me-admin-link" href="admin.html"><i data-lucide="shield-check"></i><span>لوحة المدير</span></a>':'')+'<button id="me-checkin" class="hs-me-checkin"><i data-lucide="calendar-check"></i><span>تسجيل الحضور</span></button></div>'+
- '<div class="hs-me-user"><button type="button" id="me-edit-profile" class="hs-me-avatar" aria-label="تعديل الملف الشخصي">'+avatar(p,80)+'<span class="hs-me-avatar-edit">✎</span></button><div class="hs-me-user-copy"><div class="hs-me-name">'+esc(p.displayName||'عضو همسات')+' <span>'+flag+'</span></div><div class="hs-me-handle" dir="ltr">@'+esc(p.handle||'hamsat_user')+'</div><button type="button" id="me-edit-profile-action" class="hs-me-edit-profile-action"><i data-lucide="user-round-pen"></i> تعديل الملف الشخصي</button><button class="hs-me-uid" data-copy-public-id="'+esc(p.publicId||'')+'" dir="ltr"><i data-lucide="copy"></i> UID: '+esc(p.publicId||'—')+'</button><span class="hs-me-level"><i data-lucide="star"></i> LEVEL '+num(p.charismaLevel||1)+'</span></div></div>'+
+ '<div class="hs-me-user"><button type="button" id="me-edit-profile" class="hs-me-avatar" aria-label="تعديل الملف الشخصي">'+avatar(p,80)+'<span class="hs-me-avatar-edit">✎</span></button><div class="hs-me-user-copy"><div class="hs-me-name">'+esc(p.displayName||'عضو همسات')+' <span>'+flag+'</span></div><div class="hs-me-handle" dir="ltr">'+(safeHandle?'@'+esc(safeHandle):'')+'</div><button type="button" id="me-edit-profile-action" class="hs-me-edit-profile-action"><i data-lucide="user-round-pen"></i> تعديل الملف الشخصي</button><button class="hs-me-uid" data-copy-public-id="'+esc(p.publicId||'')+'" dir="ltr"><i data-lucide="copy"></i> UID: '+esc(p.publicId||'—')+'</button><span class="hs-me-level"><i data-lucide="star"></i> LEVEL '+num(p.charismaLevel||1)+'</span></div></div>'+
  '<div class="hs-me-level-image-grid">'+
  '<a href="#/me" class="hs-me-level-image hs-me-level-image-charisma" aria-label="مستوى الكاريزما"><img src="assets/me-page/مستوى كريزما Picsart_26-12-06_19-28-34-456.png" alt="مستوى الكاريزما"></a>'+
  '<a href="#/wallet" class="hs-me-level-image hs-me-level-image-wealth" aria-label="مستوى الثروة"><img src="assets/me-page/مستوى الثروة Picsart_26-12-06_19-26-24-364.png" alt="مستوى الثروة"></a>'+
