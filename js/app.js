@@ -1050,7 +1050,9 @@ async function openRoom(r) {
       const next=premiumVideoQueue.shift();
       if(!next||!premiumVideoPlayer||!premiumVideoOverlay)return;
       premiumVideoActive=true;
-      premiumVideoBanner.textContent='🎁 '+next.sender+' أرسل هدية إلى '+next.recipient;
+      premiumVideoBanner.innerHTML=next.kind==='entrance'
+        ? '<span class="hs-room-video-gift-welcome"><img src="'+esc(next.avatarUrl||'')+'" alt="" onerror="this.style.display=\'none\'"><b>✨ انضم '+esc(next.userName||'عضو')+' إلى الغرفة</b></span>'
+        : '<span class="hs-room-video-gift-welcome"><b>🎁 '+esc(next.sender)+' أرسل هدية إلى '+esc(next.recipient)+'</b></span>';
       premiumVideoOverlay.setAttribute('aria-hidden','false');
       premiumVideoOverlay.classList.remove('is-shrinking');
       premiumVideoOverlay.classList.add('is-playing');
@@ -1092,9 +1094,20 @@ async function openRoom(r) {
       const url=safeGiftAssetUrl(gift?.animation_url||gift?.animationUrl);
       if(!url||!/\.(mp4|webm|mov)(?:[?#]|$)/i.test(url))return false;
       premiumVideoQueue.push({
-        url,
+        url,kind:'gift',
         sender:String(meta.sender||'عضو'),
         recipient:String(meta.recipient||'عضو')
+      });
+      playNextPremiumVideoGift();
+      return true;
+    };
+    const enqueueUserVideoEntrance=(data={})=>{
+      const url=safeGiftAssetUrl(data.video_url||data.animation_url);
+      if(!url||!/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(url))return false;
+      premiumVideoQueue.push({
+        url,kind:'entrance',
+        userName:String(data.user_name||'عضو').slice(0,60),
+        avatarUrl:safeGiftAssetUrl(data.user_avatar||data.avatar_url)||''
       });
       playNextPremiumVideoGift();
       return true;
@@ -1171,6 +1184,8 @@ async function openRoom(r) {
           showGiftCelebration(gift||{id:event.payload?.gift_id,name:event.payload?.gift_name||'هدية',icon:'gift'},Number(event.payload?.quantity||1),giftMeta);
         }
         showLuckyWinEffect(event);
+      }else if(event.event_type==='user_video_entrance'){
+        enqueueUserVideoEntrance(event.payload||{});
       }else if(event.event_type==='bomb'){
         const completed=Number(event.payload?.level_completed||1);
         animateBombExplosion(completed);
@@ -1356,7 +1371,7 @@ async function openRoom(r) {
       }
     };
     state.roomSeatInviteChannel=api.subscribeRoomSeatInvitations(r.id,payload=>receiveSeatInvite(payload?.new));
-    try{const joinedRoom=await api.joinRoom(r.id);const pendingSeatInvites=await api.pendingRoomSeatInvitations(r.id);pendingSeatInvites.invitations.forEach(receiveSeatInvite);rememberRecentRoom(r);const myMembership=joinedRoom.members?.find(member=>member.userId===state.profile?.uuid);roomJoinedAt=Date.now();state.activeRoomId=r.id;if(state.roomPresenceTimer)clearInterval(state.roomPresenceTimer);state.roomPresenceTimer=window.setInterval(async()=>{try{await api.heartbeatRoomPresence(r.id);}catch(e){console.warn('Room presence heartbeat failed:',e);if(/عضويتك في الغرفة غير موجودة/.test(String(e?.message||''))){closeSheet(true);toast('تم إنهاء اتصال الغرفة على هذا الجهاز لأن الحساب دخل غرفة أخرى أو انتهت عضويته.');}}},20000);const savedRoomBackground=await api.roomBackground(r.id);r.backgroundUrl=savedRoomBackground.imageUrl;applyRoomBackground(savedRoomBackground.imageUrl);await Promise.all([drawMessages(),drawMembers()]);if(state.roomSeatTimer)clearInterval(state.roomSeatTimer);state.roomSeatTimer=window.setInterval(updateRoomSeatTimers,1000);state.roomChannel=api.subscribeRoomMessages(r.id,async payload=>{try{if(payload?.table==='rooms'&&payload.new){r.seatLimit=Math.min(12,Math.max(1,Number(payload.new.seat_limit)||12));r.seatLayout=['grid','one-top','two-top','row'].includes(payload.new.seat_layout)?payload.new.seat_layout:'grid';roomSeatLayout=r.seatLayout;const seatCountLabel=sheet.querySelector('.hs-room-seat-count');if(seatCountLabel)seatCountLabel.textContent=r.seatLimit+' مقاعد';}await Promise.all([drawMessages(),drawMembers()]);if(payload?.table==='room_backgrounds'||payload?.new?.image_url!==undefined){const bg=await api.roomBackground(r.id);r.backgroundUrl=bg.imageUrl;applyRoomBackground(bg.imageUrl);}}catch(e){toast(e.message,'error');}});state.roomEventChannel=api.subscribeRoomEvents(r.id,()=>Promise.all([drawMessages(),drawRoomBomb()]).catch(e=>toast(e.message,'error')));}
+    try{const joinedRoom=await api.joinRoom(r.id);const pendingSeatInvites=await api.pendingRoomSeatInvitations(r.id);pendingSeatInvites.invitations.forEach(receiveSeatInvite);rememberRecentRoom(r);const myMembership=joinedRoom.members?.find(member=>member.userId===state.profile?.uuid);roomJoinedAt=Date.now();state.activeRoomId=r.id;if(state.roomPresenceTimer)clearInterval(state.roomPresenceTimer);state.roomPresenceTimer=window.setInterval(async()=>{try{await api.heartbeatRoomPresence(r.id);}catch(e){console.warn('Room presence heartbeat failed:',e);if(/عضويتك في الغرفة غير موجودة/.test(String(e?.message||''))){closeSheet(true);toast('تم إنهاء اتصال الغرفة على هذا الجهاز لأن الحساب دخل غرفة أخرى أو انتهت عضويته.');}}},20000);const savedRoomBackground=await api.roomBackground(r.id);r.backgroundUrl=savedRoomBackground.imageUrl;applyRoomBackground(savedRoomBackground.imageUrl);await Promise.all([drawMessages(),drawMembers()]);if(state.roomSeatTimer)clearInterval(state.roomSeatTimer);state.roomSeatTimer=window.setInterval(updateRoomSeatTimers,1000);state.roomChannel=api.subscribeRoomMessages(r.id,async payload=>{try{if(payload?.table==='rooms'&&payload.new){r.seatLimit=Math.min(12,Math.max(1,Number(payload.new.seat_limit)||12));r.seatLayout=['grid','one-top','two-top','row'].includes(payload.new.seat_layout)?payload.new.seat_layout:'grid';roomSeatLayout=r.seatLayout;const seatCountLabel=sheet.querySelector('.hs-room-seat-count');if(seatCountLabel)seatCountLabel.textContent=r.seatLimit+' مقاعد';}await Promise.all([drawMessages(),drawMembers()]);if(payload?.table==='room_backgrounds'||payload?.new?.image_url!==undefined){const bg=await api.roomBackground(r.id);r.backgroundUrl=bg.imageUrl;applyRoomBackground(bg.imageUrl);}}catch(e){toast(e.message,'error');}});state.roomEventChannel=api.subscribeRoomEvents(r.id,()=>Promise.all([drawMessages(),drawRoomBomb()]).catch(e=>toast(e.message,'error')));api.publishUserVideoEntrance(r.id).catch(e=>console.warn('Room video entrance was not published:',e));}
     catch(e){chat.innerHTML=emptyBox('wifi-off','تعذّر فتح الغرفة',e.message);}
     const minimizeRoom=()=>{cleanupPremiumVideoGifts();closeRoomGames();if(state.roomSeatInviteChannel){api.unsubscribeRoomChannel(state.roomSeatInviteChannel);state.roomSeatInviteChannel=null;}state.roomMinimized=true;state.minimizedRoom=r;if(state.roomSeatTimer){clearInterval(state.roomSeatTimer);state.roomSeatTimer=null;}$('#sheet-root').innerHTML='';renderRoomMiniBubble();toast('تم الاحتفاظ بالغرفة؛ الصوت مستمر ويمكنك العودة من الفقاعة.');};
     const exitRoom=async(button)=>{
@@ -2534,7 +2549,37 @@ function feedbackScreen(){
   finally{button.disabled=false;}
  };
 }
-function inventoryScreen(){mePage('أدوات','<div id="me-inventory" class="hs-inventory-list">جارٍ تحميل المقتنيات…</div>');api.inventory().then(r=>{const el=$('#me-inventory');if(!el)return;el.innerHTML=(r.items||[]).length?r.items.map(x=>'<article><b>'+esc(x.name)+'</b><small>'+esc(x.item_type||'عنصر')+'</small></article>').join(''):'لا توجد مقتنيات بعد.';}).catch(e=>{$('#me-inventory').textContent=e.message;});}
+async function inventoryScreen(){
+ mePage('الحقيبة','<div id="me-inventory" class="hs-inventory-list">جارٍ تحميل المقتنيات…</div>');
+ const root=$('#me-inventory');if(!root)return;
+ const renderItems=async()=>{
+  const result=await api.inventory(),items=result.items||[];
+  const entrances=items.filter(item=>item.item_type==='entrance');
+  const others=items.filter(item=>item.item_type!=='entrance');
+  const equippedId=state.profile?.equippedEntranceId||null;
+  const duration=item=>item.expiresAt?'تنتهي في '+new Date(item.expiresAt).toLocaleDateString('ar-DZ'):(Number(item.duration_days)>0?num(item.duration_days)+' يوم':'دائمة');
+  root.innerHTML='<section class="hs-entrance-inventory"><header><span>HAMSAT · ROYAL ENTRANCES</span><h2>دخولياتي الملكية</h2><p>اختاري دخولية واحدة ليراها أعضاء الغرفة عند انضمامك، أو اخلعيها للدخول بشكل عادي.</p></header>'+(entrances.length?'<div class="hs-entrance-inventory-grid">'+entrances.map(item=>{
+   const active=String(equippedId||'')===String(item.id);
+   const url=safeGiftAssetUrl(item.animation_url||'');
+   const isVideo=url&&/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(url);
+   const visual=isVideo?'<video src="'+esc(url)+'" muted loop autoplay playsinline preload="metadata"></video>':item.image_url?'<img src="'+esc(item.image_url)+'" alt="">':'<span class="hs-entrance-inventory-fallback">✦</span>';
+   return '<article class="hs-entrance-inventory-card '+(active?'is-equipped':'')+'"><div class="hs-entrance-inventory-art">'+visual+'</div><div class="hs-entrance-inventory-copy"><b>'+esc(item.name)+'</b><small>'+esc(duration(item))+'</small><em>'+(active?'مرتداة الآن':'في الحقيبة')+'</em></div><button type="button" data-entrance-toggle="'+esc(item.id)+'" data-equipped="'+active+'">'+(active?'خلع الدخولية':'ارتداء')+'</button></article>';
+  }).join('')+'</div>':'<div class="hs-entrance-inventory-empty"><span>♛</span><b>لا توجد دخوليات في حقيبتك بعد</b><small>عندما تمنحك الإدارة دخولية فيديو ستظهر هنا مباشرة.</small><a href="#/shop">استكشاف المتجر والمقتنيات</a></div>')+'</section>'+
+  (others.length?'<section class="hs-inventory-other"><h3>مقتنيات أخرى</h3>'+others.map(item=>'<article><b>'+esc(item.name)+'</b><small>'+esc(item.item_type||'عنصر')+'</small></article>').join('')+'</section>':'');
+  root.querySelectorAll('[data-entrance-toggle]').forEach(button=>button.onclick=async()=>{
+   const id=button.dataset.entranceToggle,wasEquipped=button.dataset.equipped==='true';
+   button.disabled=true;
+   try{
+    if(wasEquipped)await api.unequipShopItem('entrance');else await api.equipShopItem(id);
+    const me=await api.me();state.profile=me.profile;state.wallet=me.wallet||state.wallet;
+    toast(wasEquipped?'تم خلع الدخولية. ستدخلين الغرف بشكل عادي.':'تم ارتداء الدخولية. ستظهر عند دخولك الغرف.');
+    await renderItems();
+   }catch(error){toast(error.message||'تعذر تحديث الدخولية.','error');button.disabled=false;}
+  });
+  icons_();
+ };
+ try{await renderItems();}catch(error){root.textContent=error.message||'تعذر تحميل الحقيبة.';}
+}
 
 async function userScreen(handle) {
   if (handle === state.profile?.handle) { location.hash = '#/me'; return; }
