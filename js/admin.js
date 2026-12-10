@@ -779,7 +779,13 @@ $('#seed-default-games').onclick=async()=>{
 };
 $('#game-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');b.disabled=true;try{let config;try{config=JSON.parse(f.elements.config.value||'{}');}catch{throw Error('إعدادات JSON غير صحيحة');}const payload={id:f.elements.id.value.trim(),name:f.elements.name.value.trim(),game_type:f.elements.game_type.value,icon:f.elements.icon.value||'🎮',description:f.elements.description.value.trim(),config,active:f.elements.active.checked};const {error}=await supabase.from('games').upsert(payload,{onConflict:'id'});if(error)throw error;f.reset();f.elements.config.value='{}';await loadGames();message('تم حفظ اللعبة.');}catch(e){message(e.message,true);}finally{b.disabled=false;}};
 const catalogGrantToggle=$('#staff-catalog-grant'),catalogGrantOptions=$('#staff-catalog-grant-options');
-if(catalogGrantToggle&&catalogGrantOptions){catalogGrantToggle.addEventListener('change',()=>catalogGrantOptions.classList.toggle('hidden',!catalogGrantToggle.checked));}
+if(catalogGrantToggle&&catalogGrantOptions){
+ catalogGrantToggle.addEventListener('change',()=>{
+  catalogGrantOptions.classList.toggle('hidden',!catalogGrantToggle.checked);
+  if(!catalogGrantToggle.checked)catalogGrantOptions.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);
+ });
+ $('#staff-assign-form')?.addEventListener('reset',()=>catalogGrantOptions.classList.add('hidden'));
+}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['catalog','admin-gifts','gifts','users','logins','rooms','games','bomb','hosts','agencies','staff','reports','feedback'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));const showOverview=b.dataset.tab==='catalog';$('#overview')?.classList.toggle('hidden',!showOverview);document.querySelectorAll('#admin > section.panel:not([id])').forEach(section=>section.classList.toggle('hidden',!showOverview));$('#admin-menu')?.classList.remove('hidden');if(b.dataset.tab==='admin-gifts')loadAdminItemGifts().catch(error=>{console.error('Admin entrance gift list refresh failed:',error);message('تعذّر تحديث قائمة الدخوليات والهدايا: '+(error.message||'خطأ غير معروف'),true);});});
 $('#admin-menu-toggle').onclick=()=>$('#admin-menu').classList.toggle('hidden');
 let loginChannel=null;
