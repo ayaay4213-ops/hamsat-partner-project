@@ -246,7 +246,7 @@ function welcomeScreen() {
   screen.className = 'flex-1 flex flex-col';
   screen.innerHTML = `
   <div class="hs-welcome fade-in">
-    <video class="hs-welcome-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/assets/%D8%AE%D9%84%D9%81%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A7%D9%8A%D9%85%D9%8A%D9%84/aazulduran8_pindown.io_1796927771.mp4" type="video/mp4"></video>
+    <video class="hs-welcome-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/assets/%D8%AE%D9%84%D9%81%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A7%D9%8A%D9%85%D9%8A%D9%84/bayramovaraya56_pindown.io_1796927930.mp4" type="video/mp4"></video>
     <div class="hs-welcome-glow"></div>
     <header class="hs-welcome-head"><span class="hs-welcome-mark">✦</span><span>H A M S A T</span><span class="hs-welcome-mark">✦</span></header>
     <section class="hs-welcome-visual">
@@ -1585,7 +1585,7 @@ async function openRoom(r) {
         root=document.createElement('div');
         root.className='hs-room-gift-combo hs-cannon-shot';
         root.setAttribute('aria-hidden','true');
-        root.innerHTML='<button type="button" class="hs-cannon-stop" aria-label="إيقاف المدفع">إيقاف ✕</button><div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point" style="position:absolute;left:79%;top:29%;width:9px;height:9px"></span></div>';
+        root.innerHTML='<button type="button" class="hs-cannon-stop" aria-label="إيقاف المدفع">إيقاف ✕</button><div class="hs-cannon-display"><span class="hs-cannon-outline" aria-hidden="true"></span><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point" style="position:absolute;left:79%;top:29%;width:9px;height:9px"></span></div>';
         document.body.appendChild(root);roomGiftComboRoot=root;
       }
       root.classList.remove('is-fading','is-firing');void root.offsetWidth;
