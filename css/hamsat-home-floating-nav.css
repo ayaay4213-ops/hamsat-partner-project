@@ -123,3 +123,27 @@ body:has(.room-sheet) #tabbar.hs-floating-nav{display:none!important}
  #tabbar.hs-floating-nav{left:9px!important;right:9px!important;height:64px!important}
  #tabbar.hs-floating-nav .tab{font-size:9px!important}
 }
+
+
+/* Mobile nav clipping fix: preserve the full icon and caption on narrow Android screens. */
+#tabbar.hs-floating-nav,
+#tabbar.hs-floating-nav>.hs-bottom-nav,
+#tabbar.hs-floating-nav .tab,
+#tabbar.hs-floating-nav .hs-bottom-3d-icon{
+  box-sizing:border-box!important;overflow:visible!important;
+}
+#tabbar.hs-floating-nav{min-height:70px!important;height:70px!important}
+#tabbar.hs-floating-nav .tab{min-height:60px!important;line-height:1.2!important;white-space:normal!important}
+#tabbar.hs-floating-nav .hs-bottom-3d-icon{flex:0 0 31px!important;min-height:31px!important}
+#tabbar.hs-floating-nav .tab>span,
+#tabbar.hs-floating-nav .tab>small,
+#tabbar.hs-floating-nav .tab>.hs-bottom-nav-label{
+  display:block!important;max-width:100%!important;overflow:visible!important;
+  line-height:1.25!important;text-overflow:clip!important;white-space:nowrap!important;
+}
+#tabbar.hs-floating-nav .hs-bottom-3d-icon svg{display:block!important;flex:none!important}
+@media(max-width:380px){
+ #tabbar.hs-floating-nav{height:68px!important;min-height:68px!important}
+ #tabbar.hs-floating-nav .hs-bottom-3d-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+ #tabbar.hs-floating-nav .hs-bottom-3d-icon svg{width:23px!important;height:23px!important}
+}
