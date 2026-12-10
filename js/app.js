@@ -1584,21 +1584,16 @@ async function openRoom(r) {
         root=document.createElement('div');
         root.className='hs-room-gift-combo hs-cannon-shot';
         root.setAttribute('aria-hidden','true');
-        root.innerHTML='<div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point" style="position:absolute;left:79%;top:29%;width:9px;height:9px"></span></div>';
+        root.innerHTML='<button type="button" class="hs-cannon-stop" aria-label="إيقاف المدفع">إيقاف ✕</button><div class="hs-cannon-display"><img class="hs-cannon-art" src="/assets/gifts/hamsat-royal-cannon.png" alt=""><span class="hs-cannon-flash"></span><span class="hs-cannon-muzzle-point" style="position:absolute;left:79%;top:29%;width:9px;height:9px"></span></div>';
         document.body.appendChild(root);roomGiftComboRoot=root;
       }
       root.classList.remove('is-fading','is-firing');void root.offsetWidth;
       root.classList.add('is-firing','is-spinning');
+      root.querySelector('.hs-cannon-stop').onclick=stopRoomGiftCombo;
       const muzzle=root.querySelector('.hs-cannon-muzzle-point');
       launchRoomGiftProjectile(gift,recipientId,muzzle);
       try{navigator.vibrate?.(22);}catch{}
-      roomGiftComboTimer=window.setTimeout(()=>{
-        if(roomGiftComboRoot===root){
-          root.classList.add('is-fading');
-          window.setTimeout(()=>{if(roomGiftComboRoot===root){root.remove();roomGiftComboRoot=null;}},420);
-        }
-        roomGiftComboTimer=null;
-      },3600);
+      roomGiftComboTimer=null;
     };
 
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
@@ -2413,8 +2408,8 @@ function meScreen() {
  '<a href="#/aristocracy" class="hs-me-level-image hs-me-level-image-vip" aria-label="مستوى VIP"><img src="assets/me-page/مستوى VIPPicsart_26-12-06_19-27-04-328.png" alt="مستوى VIP"></a>'+
  '</div>'+
  '<section class="hs-me-vip-strip hs-me-vip-strip-inline" aria-label="عضويات همسات">'+
- '<a href="#/aristocracy" class="hs-me-vip-tile hs-me-vip-gold"><span class="hs-me-vip-art"><img class="hs-me-custom-icon hs-me-vip-custom-icon hs-me-vip-banner-noble" src="assets/me-page/noble-membership-banner.webp" alt="النبيل"></span><span><small>HAMSAT MEMBERSHIP</small><b>النبيل</b><em>المزايا والشارات الملكية</em></span><i data-lucide="chevron-left"></i></a>'+
- '<a href="#/aristocracy" class="hs-me-vip-tile hs-me-vip-green"><span class="hs-me-vip-art"><img class="hs-me-custom-icon hs-me-vip-custom-icon hs-me-vip-banner-vip" src="assets/me-page/vip-membership-banner.webp" alt="VIP"></span><span><small>VIP EXPERIENCE</small><b>عضوية VIP</b><em>'+(p.vipLevel>0?'عضويتك الحالية: VIP '+num(p.vipLevel):'اكتشفي مزايا VIP')+'</em></span><i data-lucide="chevron-left"></i></a>'+
+ '<a href="#/aristocracy" class="hs-me-vip-tile hs-me-vip-gold"><span class="hs-me-vip-art"><img class="hs-me-custom-icon hs-me-vip-custom-icon hs-me-vip-banner-noble" src="assets/me-page/membership-banners.webp" alt="النبيل"></span><span><small>HAMSAT MEMBERSHIP</small><b>النبيل</b><em>المزايا والشارات الملكية</em></span><i data-lucide="chevron-left"></i></a>'+
+ '<a href="#/aristocracy" class="hs-me-vip-tile hs-me-vip-green"><span class="hs-me-vip-art"><img class="hs-me-custom-icon hs-me-vip-custom-icon hs-me-vip-banner-vip" src="assets/me-page/membership-banners.webp" alt="VIP"></span><span><small>VIP EXPERIENCE</small><b>عضوية VIP</b><em>'+(p.vipLevel>0?'عضويتك الحالية: VIP '+num(p.vipLevel):'اكتشفي مزايا VIP')+'</em></span><i data-lucide="chevron-left"></i></a>'+
  '</section>'+ '<div class="hs-me-stats"><button data-profile-stat-go="following"><b data-profile-stat="following">—</b><span>المتابعة</span></button><i></i><button data-profile-stat-go="followers"><b data-profile-stat="followers">—</b><span>المعجبون</span></button><i></i><button type="button" class="hs-me-charisma-stat"><b>'+num(p.charismaLevel||0)+'</b><span>الكاريزما</span></button></div></section>'+
  
 '<section class="hs-me-currency-grid" aria-label="محفظة همسات">'+
