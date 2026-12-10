@@ -141,10 +141,10 @@ async function loadSignupTrend(days=30){
 document.querySelectorAll('[data-signup-range]').forEach(button=>button.addEventListener('click',()=>loadSignupTrend(Number(button.dataset.signupRange)).catch(error=>message('تعذر تحميل اتجاه التسجيلات: '+error.message,true))));
 async function loadAdminItemGifts(){
  const root=$('#admin-gift-list');if(!root)return;
- const {data:items,error}=await supabase.from('shop_items').select('id,name,item_type,active,duration_days,image_url').or('active.eq.true,item_type.eq.entrance').order('item_type').order('name');
+ const {data:items,error}=await supabase.from('shop_items').select('id,name,item_type,active,duration_days,image_url,animation_url').or('active.eq.true,item_type.eq.entrance').order('item_type').order('name');
  if(error)throw error;
  const select=$('#admin-gift-item');
- if(select)select.innerHTML='<option value="">اختاري العنصر من الكتالوج</option>'+(items||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.item_type)+' · '+(Number(x.duration_days)>0?Number(x.duration_days)+' يوم':'دائم')+(x.item_type==='entrance'&&!x.active?' · دخولية للإهداء الإداري':'')+'</option>').join('');
+ if(select)select.innerHTML='<option value="">اختاري العنصر من الكتالوج</option>'+(items||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.item_type)+' · '+(Number(x.duration_days)>0?Number(x.duration_days)+' يوم':'دائم')+(x.item_type==='entrance'?' · دخولية فيديو للإهداء الإداري':'')+'</option>').join('');
  const {data:audit,error:auditError}=await supabase.from('staff_audit_log').select('id,target_id,reason,metadata,created_at').eq('action','grant_shop_item').order('created_at',{ascending:false}).limit(30);
  if(auditError)throw auditError;
  root.innerHTML=(audit||[]).length?(audit||[]).map(x=>'<div class="item"><div class="min-w-0"><b>'+esc(x.metadata?.item_name||x.target_id||'عنصر')+'</b><p class="muted text-xs">إلى HAMSAT-'+esc(String(x.metadata?.recipient_public_id||'').padStart(6,'0'))+' · '+esc(x.metadata?.item_type||'')+'</p><p class="muted text-xs">'+esc(x.created_at?new Date(x.created_at).toLocaleString('ar-DZ'):'')+(x.reason?' · '+esc(x.reason):'')+'</p></div><span class="pill">هدية إدارية</span></div>').join(''):'<p class="muted text-sm">لا توجد هدايا إدارية مسجلة بعد.</p>';
