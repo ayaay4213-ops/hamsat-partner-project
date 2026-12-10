@@ -798,6 +798,14 @@ if (fs.existsSync(appRoomPath)) {
     if (!js.includes(token)) errors.push('Missing royal video entrance app behavior: ' + token);
   }
 }
+const entrancePayloadPath = path.join(root, 'supabase/migrations/20261210223000_hamsat_return_video_entrance_payload.sql');
+if (!fs.existsSync(entrancePayloadPath) || !fs.readFileSync(entrancePayloadPath, 'utf8').includes("'event',v_payload")) {
+  errors.push('Room entrance RPC must return its validated payload for local playback');
+}
+const cosmeticEquipGuardPath = path.join(root, 'supabase/migrations/20261210224500_hamsat_fix_cosmetic_equip_guard.sql');
+if (!fs.existsSync(cosmeticEquipGuardPath) || !fs.readFileSync(cosmeticEquipGuardPath, 'utf8').includes("set_config('app.hamsat_cosmetic_equip','on',true)")) {
+  errors.push('Video entrance equip RPC must respect the profile cosmetic-slot guard');
+}
 const entranceEventTypePath = path.join(root, 'supabase/migrations/20261210220000_hamsat_room_video_entrance_event_type.sql');
 if (!fs.existsSync(entranceEventTypePath) || !fs.readFileSync(entranceEventTypePath, 'utf8').includes("'user_video_entrance'")) {
   errors.push('Room activity event constraint must allow user_video_entrance');
