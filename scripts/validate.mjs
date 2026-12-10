@@ -358,7 +358,7 @@ if (fs.existsSync(appRoomPath)) {
     "state.roomMinimized=true;state.minimizedRoom=r",
     "data-room-bg-item",
     "معاينة — ستُطبّق بعد حفظ الإعدادات",
-    'r.seatLimit = Math.min(12, Math.max(1, Number(r.seatLimit) || 12))',
+    'r.seatLimit = Math.min(15, Math.max(1, Number(r.seatLimit) || 10))',
     "Array.from({length:r.seatLimit}",
     "seatsEl.dataset.layout=roomSeatLayout",
   ]) {
@@ -635,7 +635,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-hamsat-final-v3','js/app.js?v=20261203-hamsat-final-v12']) {
+  for (const token of ['css/styles.css?v=20261210-hamsat-entrance-v5','js/app.js?v=20261210-video-entrance-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -734,11 +734,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261203-hamsat-final-v3','js/app.js?v=20261203-hamsat-final-v12']) {
+  for (const token of ['css/styles.css?v=20261210-hamsat-entrance-v5','js/app.js?v=20261210-video-entrance-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261203-hamsat-final-api-v9")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261210-video-entrance-v1")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
@@ -779,8 +779,23 @@ if (fs.existsSync(integratedCssPath)) {
 if (fs.existsSync(integratedHtmlPath)) {
   const htmlSource = fs.readFileSync(integratedHtmlPath, 'utf8');
   const bottomTabs = [...htmlSource.matchAll(/data-tab="(home|moments|discover|messages|me)"/g)].map(match => match[1]);
-  if (bottomTabs.join(',') !== 'home,moments,discover,messages,me' || !htmlSource.includes('grid grid-cols-5 pb-safe')) {
+  if (bottomTabs.join(',') !== 'home,moments,messages,me' || !htmlSource.includes('hs-bottom-nav')) {
     errors.push('Bottom navigation must keep Home first, Moments second, and Me last');
+  }
+}
+const videoEntranceMigrationPath = path.join(root, 'supabase/migrations/20261210210000_hamsat_royal_video_entrances.sql');
+if (!fs.existsSync(videoEntranceMigrationPath)) {
+  errors.push('Missing royal video entrance ownership/broadcast migration');
+} else {
+  const sql = fs.readFileSync(videoEntranceMigrationPath, 'utf8').toLowerCase();
+  for (const token of ['create or replace function public.publish_user_video_entrance', "event_type,'user_video_entrance'", "s.item_type='entrance'", 'ui.expires_at>now()', 'grant execute on function public.publish_user_video_entrance(uuid) to authenticated']) {
+    if (!sql.includes(token)) errors.push('Royal video entrance migration is missing: ' + token);
+  }
+}
+if (fs.existsSync(appRoomPath)) {
+  const js = fs.readFileSync(appRoomPath, 'utf8');
+  for (const token of ['api.publishUserVideoEntrance', 'enqueueUserVideoEntrance', 'user_video_entrance', 'hs-entrance-inventory', 'data-entrance-toggle']) {
+    if (!js.includes(token)) errors.push('Missing royal video entrance app behavior: ' + token);
   }
 }
 const roomHistoryMigrationPath = path.join(root, 'supabase/migrations/20261120204747_0061_room_chat_history_since_join.sql');
