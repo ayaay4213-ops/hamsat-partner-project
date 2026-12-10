@@ -798,6 +798,20 @@ if (fs.existsSync(appRoomPath)) {
     if (!js.includes(token)) errors.push('Missing royal video entrance app behavior: ' + token);
   }
 }
+const entranceNotificationPath = path.join(root, 'supabase/migrations/20261210213000_hamsat_entrance_notification_target.sql');
+if (!fs.existsSync(entranceNotificationPath) || !fs.readFileSync(entranceNotificationPath, 'utf8').includes("then '#/inventory'")) {
+  errors.push('Admin video entrance notifications must open the recipient inventory');
+}
+if (fs.existsSync(appRoomPath)) {
+  const js = fs.readFileSync(appRoomPath, 'utf8');
+  const giftTabOrder = ['data-catalog-category="fixed"','data-catalog-category="lucky"','data-catalog-category="custom"','data-catalog-category="premium"'].map(token=>js.indexOf(token));
+  if (giftTabOrder.some((index)=>index<0) || giftTabOrder.some((index,i)=>i>0&&index<giftTabOrder[i-1])) {
+    errors.push('Gift catalogue tabs must stay ordered: fixed, lucky, custom, luxury');
+  }
+  if (!js.includes('hs-gift-catalog-video') || !js.includes('data-entrance-toggle')) {
+    errors.push('Gift and entrance video previews/actions are missing');
+  }
+}
 const roomHistoryMigrationPath = path.join(root, 'supabase/migrations/20261120204747_0061_room_chat_history_since_join.sql');
 if (!fs.existsSync(roomHistoryMigrationPath)) {
   errors.push('Missing room chat history since-join migration 0061');
