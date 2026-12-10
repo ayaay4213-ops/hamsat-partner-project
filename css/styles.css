@@ -8425,3 +8425,10 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 .hs-cannon-flash{right:1%;top:0;width:38px;height:38px;}
 .hs-cannon-shot.is-firing .hs-cannon-art{animation:hsRoyalBarrelKick .28s ease-out both;}
 @media(max-width:380px){.hs-room-gift-combo.hs-cannon-shot{width:136px;height:108px;right:4px;}}
+
+
+/* Global viewport reset: prevent browser defaults and unwanted horizontal/top gaps. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;min-height:100%;margin:0;padding:0;overflow-x:hidden;background-color:#08090c}
+body{min-height:100vh;min-height:100dvh}
+#app,#screen{width:100%;min-height:100vh;min-height:100dvh;margin:0;padding-top:0}
