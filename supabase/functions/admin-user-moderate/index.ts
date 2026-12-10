@@ -121,8 +121,14 @@ Deno.serve(async (req: Request) => {
   });
   const { data: authData, error: authError } = await caller.auth.getUser(token);
   if (authError || !authData.user) return json(401, { error: "انتهت جلسة الدخول." });
-  const { data: isAdmin, error: adminError } = await caller.rpc("is_admin");
-  if (adminError || isAdmin !== true) return json(403, { error: "هذه العملية متاحة للمديرة الرئيسية فقط." });
+  const [{ data: isAdmin, error: adminError }, { data: staffRole, error: staffError }] = await Promise.all([
+    caller.rpc("is_admin"),
+    caller.from("staff_roles").select("permissions,active").eq("user_id", authData.user.id).maybeSingle(),
+  ]);
+  if (adminError || staffError) return json(500, { error: "تعذّر التحقق من صلاحية إدارة الحسابات." });
+  const canBan = isAdmin === true || (staffRole?.active === true && Array.isArray(staffRole.permissions) && staffRole.permissions.includes("user_ban"));
+  if (action === "kick" && isAdmin !== true) return json(403, { error: "إنهاء الجلسات متاح للسوبر أدمن فقط." });
+  if (action !== "kick" && !canBan) return json(403, { error: "تحتاج هذه العملية إلى صلاحية حظر المستخدمين وفك الحظر." });
   if (authData.user.id === userId) return json(400, { error: "لا يمكنك حظر حسابك." });
 
   const service = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
