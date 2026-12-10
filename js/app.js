@@ -12,8 +12,9 @@ const state = { isAdmin: false, account: null, profile: null, wallet: null, gift
 const HAMSAT_PREVIEW_GIFT_CATALOG = [{"id":"fixed_01","name":"ثابتة 01","price":50000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D8%A7%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_10-20-55-870.png","previewOnly":true},{"id":"fixed_02","name":"ثابتة 02","price":75000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-08_16-55-41-462.png","previewOnly":true},{"id":"fixed_03","name":"ثابتة 03","price":100000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_10-37-53-392.png","previewOnly":true},{"id":"fixed_04","name":"ثابتة 04","price":150000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_10-58-22-173.png","previewOnly":true},{"id":"fixed_05","name":"ثابتة 05","price":200000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-08_16-52-41-821.png","previewOnly":true},{"id":"fixed_06","name":"ثابتة 06","price":300000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-08_16-54-56-730.png","previewOnly":true},{"id":"fixed_07","name":"ثابتة 07","price":450000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_10-39-22-579.png","previewOnly":true},{"id":"fixed_08","name":"ثابتة 08","price":600000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_11-01-31-407.png","previewOnly":true},{"id":"fixed_09","name":"ثابتة 09","price":800000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-09_11-03-03-027.png","previewOnly":true},{"id":"fixed_10","name":"ثابتة 10","price":1200000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9%20Picsart_26-12-08_16-52-02-369.png","previewOnly":true},{"id":"fixed_11","name":"ثابتة 11","price":2000000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_10-18-01-315.png","previewOnly":true},{"id":"fixed_12","name":"ثابتة 12","price":3000000,"icon":"🎁","category":"app","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A9%20%D8%AB%D8%A7%D8%A8%D8%AA%D8%A9Picsart_26-12-09_10-11-31-721.png","previewOnly":true},{"id":"lucky_01","name":"هدية الحظ 01","price":10,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_16-53-24-649.png","previewOnly":true},{"id":"lucky_02","name":"هدية الحظ 02","price":20,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-13-19-658.png","previewOnly":true},{"id":"lucky_03","name":"هدية الحظ 03","price":40,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-24-07-849.png","previewOnly":true},{"id":"lucky_04","name":"هدية الحظ 04","price":60,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-30-00-203.png","previewOnly":true},{"id":"lucky_05","name":"هدية الحظ 05","price":80,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-08_17-41-51-518.png","previewOnly":true},{"id":"lucky_06","name":"هدية الحظ 06","price":100,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_02-39-42-619.png","previewOnly":true},{"id":"lucky_07","name":"هدية الحظ 07","price":150,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-08-01-375.png","previewOnly":true},{"id":"lucky_08","name":"هدية الحظ 08","price":200,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-09-41-999.png","previewOnly":true},{"id":"lucky_09","name":"هدية الحظ 09","price":300,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-13-12-862.png","previewOnly":true},{"id":"lucky_10","name":"هدية الحظ 10","price":400,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-20-24-634.png","previewOnly":true},{"id":"lucky_11","name":"هدية الحظ 11","price":600,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-35-49-680.png","previewOnly":true},{"id":"lucky_12","name":"هدية الحظ 12","price":800,"icon":"🎁","category":"lucky","image_url":"https://raw.githubusercontent.com/ayaay4213-ops/hamsat-partner-project/hamsat-official/HAMSAT_ICON_UPLOAD/gifts/%D9%87%D8%AF%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AD%D8%B8%20Picsart_26-12-09_10-27-26-489.png","previewOnly":true}];
 function giftCatalogForDisplay(gifts){
   const rows=Array.isArray(gifts)?gifts:[];
-  const hasApprovedCatalog=rows.some(g=>/^fixed_\d{2}$/.test(String(g.id||''))||/^lucky_\d{2}$/.test(String(g.id||'')));
-  return hasApprovedCatalog?rows.filter(g=>/^fixed_\d{2}$/.test(String(g.id||''))||/^lucky_\d{2}$/.test(String(g.id||''))):HAMSAT_PREVIEW_GIFT_CATALOG;
+  const isRoomGift=g=>/^fixed_\\d{2}$/.test(String(g.id||''))||/^lucky_\\d{2}$/.test(String(g.id||''))||/^luxury_(spirit|queen|palace|cannon_gift)$/.test(String(g.id||''));
+  const hasApprovedCatalog=rows.some(isRoomGift);
+  return hasApprovedCatalog?rows.filter(isRoomGift):HAMSAT_PREVIEW_GIFT_CATALOG;
 }
 
 
@@ -804,6 +805,11 @@ async function openRoom(r) {
     <section class="hs-v2-listeners"><div class="hs-v2-section-head"><h3><i data-lucide="users"></i> الحاضرون</h3><span class="hs-room-people-live"><i></i></span></div><div id="room-members" class="hs-room-members"><span class="text-xs">جارٍ تحميل الأعضاء...</span></div></section>
     <section class="hs-v2-chat"><div class="hs-v2-section-head"><h3><i data-lucide="messages-square"></i> المحادثة</h3><span class="hs-room-people-live"><i></i></span></div><div id="room-chat-tabs" class="hs-room-chat-tabs"><button type="button" data-chat-filter="all" class="active" aria-label="الكل"><i data-lucide="layers"></i></button><button type="button" data-chat-filter="chat" aria-label="الدردشة"><i data-lucide="message-square"></i></button><button type="button" data-chat-filter="gifts" aria-label="الهدايا"><i data-lucide="gift"></i></button><button type="button" data-chat-filter="games" aria-label="الألعاب"><i data-lucide="gamepad-2"></i></button></div><div id="room-chat" class="hs-room-chat"><p class="text-xs text-center">جارٍ تحميل الرسائل...</p></div></section>
     <footer class="hs-v2-control-dock hs-room-clean-dock"><form id="room-chat-form" class="hs-room-compose"><button type="button" id="room-emoji-toggle" aria-label="إيموجي"><i data-lucide="smile"></i></button><input name="message" maxlength="1000" placeholder="اكتبي رسالة..." autocomplete="off" required><button type="submit" aria-label="إرسال"><i data-lucide="send"></i></button></form><div class="hs-room-tools-row"><button type="button" id="room-send-gift" class="hs-room-gift-launch" aria-label="فتح الهدايا وإرسال هدية" title="الهدايا"><i data-lucide="gift"></i><span class="hs-room-gift-launch-label">الهدايا</span></button><button type="button" id="room-game-center-toggle" aria-label="الألعاب"><i data-lucide="gamepad-2"></i></button><button type="button" id="voice-mute" aria-label="تشغيل الميكروفون" disabled><i data-lucide="mic"></i></button><button type="button" id="room-audio-mute" aria-label="كتم صوت الغرفة" disabled><i data-lucide="volume-2"></i></button>${isRoomOwner?'<button type="button" id="room-settings-toggle" aria-label="المزيد" aria-expanded="false"><i data-lucide="grid-2x2"></i></button>':''}<button type="button" id="room-minimize" aria-label="تصغير الغرفة"><i data-lucide="minimize-2"></i></button><button type="button" id="voice-start" aria-label="تشغيل المايك"><i data-lucide="mic"></i></button></div><button type="button" id="room-settings-shortcut" class="sr-only" tabindex="-1" aria-hidden="true"></button><p id="voice-status" class="sr-only" role="status">الصوت غير متصل</p><div class="sr-only"><button type="button" id="voice-leave" hidden>إيقاف الصوت</button><button type="button" id="voice-audio-enable" disabled>سماع المشاركين</button><div id="voice-audio" aria-hidden="true"></div></div></footer>
+      <div id="hs-room-video-gift-overlay" class="hs-room-video-gift-overlay" aria-hidden="true">
+        <video id="hs-room-video-gift-player" playsinline webkit-playsinline preload="auto"></video>
+        <div class="hs-room-video-gift-banner" id="hs-room-video-gift-banner"></div>
+        <button type="button" id="hs-room-video-gift-audio" class="hs-room-video-gift-audio" hidden>تشغيل صوت الهدية</button>
+      </div>
     </main>
     <button type="button" id="room-emoji-backdrop" class="hs-room-panel-backdrop hidden" aria-label="إغلاق التفاعلات"></button><div id="room-emoji-panel" class="hs-room-emoji-panel hidden" role="dialog" aria-label="اختيار تفاعل"><div class="hs-room-panel-handle"></div><div class="hs-room-emoji-head"><b>التفاعلات</b><button type="button" id="room-emoji-close" aria-label="إغلاق">×</button></div><div class="hs-room-emoji-categories"><button type="button" class="active" data-emoji-category="default">Default</button></div><div id="room-emoji-grid" class="hs-room-emoji-grid"></div><div id="room-emoji-pagination" class="hs-room-emoji-pagination"></div></div>
     ${isRoomOwner ? `<button id="del-room" class="btn-danger w-full mt-3"><i data-lucide="trash-2" class="w-5 h-5"></i> حذف الغرفة</button>` : ''}
@@ -1009,6 +1015,97 @@ async function openRoom(r) {
     if(state.voiceRoom){voiceMute.disabled=!state.voiceRoom.canPublish;roomAudioMute.disabled=false;roomAudioMute.innerHTML='<i data-lucide="'+(state.voiceRoom.roomAudioMuted?'volume-x':'volume-2')+'"></i>';voiceAudioEnable.disabled=false;voiceLeave.hidden=false;voiceStart.disabled=true;voiceStart.innerHTML='<i data-lucide="'+(state.voiceRoom.canPublish?'mic':'headphones')+'"></i>';voiceStart.setAttribute('aria-label',state.voiceRoom.canPublish?'الميكروفون متصل':'متصلة كمستمعة');voiceStart.title=state.voiceRoom.canPublish?'الميكروفون متصل':'متصلة كمستمعة';icons_();voiceStatus.textContent='الغرفة الصوتية مستمرة في الخلفية.';}
     let roomChatFilter='all', roomEventsLoaded=false;
     const seenRoomEventIds=new Set();
+    const premiumVideoQueue=[];
+    let premiumVideoActive=false;
+    let premiumVideoDisposed=false;
+    const premiumVideoOverlay=sheet.querySelector('#hs-room-video-gift-overlay');
+    const premiumVideoPlayer=sheet.querySelector('#hs-room-video-gift-player');
+    const premiumVideoBanner=sheet.querySelector('#hs-room-video-gift-banner');
+    const premiumVideoAudio=sheet.querySelector('#hs-room-video-gift-audio');
+    const premiumVideoGiftIds=new Set(['luxury_spirit','luxury_queen','luxury_palace','luxury_cannon_gift']);
+    const clearPremiumVideoHandlers=()=>{
+      if(!premiumVideoPlayer)return;
+      premiumVideoPlayer.onended=null;
+      premiumVideoPlayer.onerror=null;
+      premiumVideoPlayer.oncanplay=null;
+    };
+    const finishPremiumVideoGift=()=>{
+      if(!premiumVideoActive||premiumVideoDisposed)return;
+      premiumVideoActive=false;
+      premiumVideoOverlay?.classList.remove('is-playing');
+      premiumVideoOverlay?.classList.add('is-shrinking');
+      window.setTimeout(()=>{
+        if(premiumVideoDisposed)return;
+        clearPremiumVideoHandlers();
+        premiumVideoPlayer?.pause();
+        if(premiumVideoPlayer){premiumVideoPlayer.removeAttribute('src');premiumVideoPlayer.load();}
+        premiumVideoOverlay?.classList.remove('is-shrinking');
+        if(premiumVideoAudio){premiumVideoAudio.hidden=true;premiumVideoAudio.onclick=null;}
+        playNextPremiumVideoGift();
+      },520);
+    };
+    const playNextPremiumVideoGift=()=>{
+      if(premiumVideoDisposed||premiumVideoActive||!premiumVideoQueue.length)return;
+      const next=premiumVideoQueue.shift();
+      if(!next||!premiumVideoPlayer||!premiumVideoOverlay)return;
+      premiumVideoActive=true;
+      premiumVideoBanner.textContent='🎁 '+next.sender+' أرسل هدية إلى '+next.recipient;
+      premiumVideoOverlay.setAttribute('aria-hidden','false');
+      premiumVideoOverlay.classList.remove('is-shrinking');
+      premiumVideoOverlay.classList.add('is-playing');
+      premiumVideoPlayer.muted=false;
+      premiumVideoPlayer.volume=1;
+      premiumVideoPlayer.src=next.url;
+      premiumVideoPlayer.load();
+      clearPremiumVideoHandlers();
+      premiumVideoPlayer.onended=finishPremiumVideoGift;
+      premiumVideoPlayer.onerror=()=>{
+        console.warn('Premium room gift video failed to load:',next.url);
+        finishPremiumVideoGift();
+      };
+      premiumVideoPlayer.oncanplay=()=>{
+        const attempt=premiumVideoPlayer.play();
+        if(attempt&&typeof attempt.catch==='function'){
+          attempt.catch(()=>{
+            // Mobile browsers may block unmuted autoplay. Keep the video visible
+            // and let the viewer explicitly enable its original audio.
+            premiumVideoPlayer.muted=true;
+            const fallback=premiumVideoPlayer.play();
+            if(fallback&&typeof fallback.catch==='function')fallback.catch(()=>finishPremiumVideoGift());
+            if(premiumVideoAudio){
+              premiumVideoAudio.hidden=false;
+              premiumVideoAudio.onclick=()=>{
+                premiumVideoPlayer.muted=false;
+                premiumVideoPlayer.volume=1;
+                const resumed=premiumVideoPlayer.play();
+                if(resumed&&typeof resumed.catch==='function')resumed.catch(()=>{});
+                premiumVideoAudio.hidden=true;
+              };
+            }
+          });
+        }
+      };
+    };
+    const enqueuePremiumVideoGift=(gift,meta={})=>{
+      const url=safeGiftAssetUrl(gift?.animation_url||gift?.animationUrl);
+      if(!url||! /\\.(mp4|webm|mov)(?:[?#]|$)/i.test(url))return false;
+      premiumVideoQueue.push({
+        url,
+        sender:String(meta.sender||'عضو'),
+        recipient:String(meta.recipient||'عضو')
+      });
+      playNextPremiumVideoGift();
+      return true;
+    };
+    const cleanupPremiumVideoGifts=()=>{
+      premiumVideoDisposed=true;
+      premiumVideoQueue.length=0;
+      clearPremiumVideoHandlers();
+      premiumVideoPlayer?.pause();
+      if(premiumVideoPlayer){premiumVideoPlayer.removeAttribute('src');premiumVideoPlayer.load();}
+      premiumVideoOverlay?.classList.remove('is-playing','is-shrinking');
+      premiumVideoOverlay?.setAttribute('aria-hidden','true');
+    };
     const animateBombExplosion=(level=1)=>{
       const stage=sheet.querySelector('.hs-room-stage');if(!stage)return;
       const burst=document.createElement('div');burst.className='hs-bomb-explosion lv-'+Math.max(1,Math.min(5,Number(level)||1));burst.setAttribute('aria-hidden','true');
@@ -1060,12 +1157,17 @@ async function openRoom(r) {
           if(recentRoomGiftEffects.size>40)recentRoomGiftEffects.clear();
         }
         const gift=await getRoomGift(event.payload?.gift_id).catch(error=>{console.warn('Room gift asset lookup failed:',error);return null;});
-        showGiftCelebration(gift||{id:event.payload?.gift_id,name:event.payload?.gift_name||'هدية',icon:'gift'},Number(event.payload?.quantity||1),{
+        const giftMeta={
           sender:event.actor?.displayName||'عضو',
           recipient:event.payload?.all_recipients?'كل الجالسين على المايك':event.target?.displayName||'عضو',
           allRecipients:Boolean(event.payload?.all_recipients),
           createdAt:event.created_at
-        });
+        };
+        const isPremiumVideo=premiumVideoGiftIds.has(String(gift?.id||event.payload?.gift_id||''))
+          && enqueuePremiumVideoGift(gift, giftMeta);
+        if(!isPremiumVideo){
+          showGiftCelebration(gift||{id:event.payload?.gift_id,name:event.payload?.gift_name||'هدية',icon:'gift'},Number(event.payload?.quantity||1),giftMeta);
+        }
         showLuckyWinEffect(event);
       }else if(event.event_type==='bomb'){
         const completed=Number(event.payload?.level_completed||1);
@@ -1481,7 +1583,11 @@ async function openRoom(r) {
     const getRoomGiftPickerItems=()=>giftCatalogForDisplay(state.gifts);
     const refreshGiftEstimate=()=>{const gift=getRoomGiftPickerItems().find(item=>String(item.id)===String(giftForm.elements.gift.value));const recipient=giftForm.elements.recipient.value;giftSubmit.classList.toggle('is-ready',Boolean(gift&&recipient));if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet?.balance||0)+'</b>';if(!gift){giftSubmit.disabled=true;icons_();return;}const qty=Number(giftForm.elements.quantity.value||1),count=recipient==='__all__'?Number(sheet.querySelectorAll('#room-gift-recipient-grid [data-gift-recipient][data-gift-seated="true"]:not([data-gift-self="true"])').length):1,total=Number(gift.price||0)*qty*count,balance=Number(state.wallet?.balance||0);giftSubmit.disabled=!recipient||(!gift.previewOnly&&total>balance);giftSubmit.querySelector('span').textContent=gift.previewOnly?'تجربة':'إرسال';icons_();};
     const drawRoomGiftGrid=()=>{
-      if(selectedGiftCategory==='premium'){giftGrid.innerHTML='<div class="hs-gift-custom-placeholder hs-gift-custom-placeholder-room"><div class="hs-gift-custom-mark">✦</div><b>هدايا فخمة</b><p>سيُضاف هذا القسم لاحقًا.</p></div>';icons_();return;}
+      if(selectedGiftCategory==='premium'){
+        const premium=getRoomGiftPickerItems().filter(g=>premiumVideoGiftIds.has(String(g.id||'')));
+        giftGrid.innerHTML=premium.map(g=>'<button type="button" class="hs-gift-choice hs-gift-choice-video '+(String(g.id)===String(giftForm.elements.gift.value)?'selected':'')+'" data-gift="'+esc(g.id)+'" aria-pressed="'+(String(g.id)===String(giftForm.elements.gift.value))+'"><span class="hs-gift-choice-art"><video src="'+esc(safeGiftAssetUrl(g.animation_url||g.animationUrl)||'')+'" muted playsinline preload="metadata"></video><i class="hs-gift-video-mark">▶</i></span><b class="hs-gift-choice-name">'+esc(g.name)+'</b><small class="hs-gift-choice-price">'+num(g.price)+' Coins</small></button>').join('')||'<p class="text-xs opacity-70">لا توجد هدايا فخمة متاحة حالياً</p>';
+        icons_();return;
+      }
       if(selectedGiftCategory==='custom'){
         giftGrid.innerHTML='<div class="hs-gift-custom-placeholder hs-gift-custom-placeholder-room"><div class="hs-gift-custom-mark">✦</div><b>هدايا مخصصة</b><p>سنضيف هنا هداياك الخاصة لاحقًا.</p></div>';icons_();return;
       }
@@ -1538,7 +1644,7 @@ async function openRoom(r) {
       }catch(e){toast(e.message,'error');}
     };
     sheet.querySelector('#room-gift-close').onclick=()=>{giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');};sheet.querySelector('#room-gift-backdrop').onclick=()=>{giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');};
-    giftForm.onsubmit=async e=>{e.preventDefault();const b=giftSubmit;if(!giftForm.elements.gift.value){toast('اختاري هدية أولاً');return;}const chosenId=String(giftForm.elements.gift.value),recipientId=giftForm.elements.recipient.value,gift=getRoomGiftPickerItems().find(g=>String(g.id)===chosenId);if(!gift){toast('اختاري هدية من الصور أولاً','error');return;}if(!recipientId){toast('اختاري مستلماً أولاً','error');return;}if(gift.previewOnly){b.disabled=true;try{const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');/* visual preview only: no balance change and no chat text */}finally{b.disabled=false;}return;}b.disabled=true;try{const v=Object.fromEntries(new FormData(giftForm)),quantity=Number(v.quantity||1);state.wallet=(await api.wallet()).wallet;const seatsNow=recipientId==='__all__'?(await api.roomSeats(r.id)).seats.filter(x=>x.user_id!==state.profile?.uuid).length:1,total=Number(gift.price||0)*quantity*seatsNow;if(total>Number(state.wallet?.balance||0))throw new Error('رصيدك الحالي غير كافٍ لهذه الهدية. رصيدك '+num(state.wallet?.balance||0)+' عملة.');if(recipientId==='__all__'&&!confirm('سيتم إرسال '+(gift.name||'الهدية')+' ×'+quantity+' إلى '+num(seatsNow)+' أعضاء. الإجمالي المتوقع: '+num(total)+' عملة. هل تريدين المتابعة؟'))return;if(!roomGiftRequestId)roomGiftRequestId=crypto.randomUUID();const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';const result=recipientId==='__all__'?await api.sendRoomGiftToAll(r.id,chosenId,quantity,roomGiftRequestId):await api.sendRoomGift(r.id,recipientId,chosenId,quantity,roomGiftRequestId);state.wallet=(await api.wallet()).wallet;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';roomGiftRequestId=null;startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('أرسلتِ '+num(quantity)+' × '+gift.name+' إلى '+recipientName+(result?.recipients_count?' · '+num(result.recipients_count)+' مستلم':''));const luckyReturn=Number(result?.win_amount||result?.payload?.win_amount||result?.reward?.amount||0),luckyMultiplier=Number(result?.win_multiplier||result?.payload?.win_multiplier||result?.reward?.multiplier||0);const giftNotice='🎁 '+(state.profile?.displayName||'عضو')+' أرسل '+num(quantity)+' × '+gift.name+' إلى '+recipientName+' · السعر: '+num(Number(gift.price||0)*quantity)+' كوينز'+(String(gift.id||'').startsWith('lucky_')&&luckyReturn>0?' · مردود المحظوظ: +'+num(luckyReturn)+' كوينز'+(luckyMultiplier>0?' (×'+num(luckyMultiplier)+')':''):'');api.sendRoomMessage(r.id,giftNotice).catch(error=>console.warn('Gift room notice could not be posted:',error));refreshGiftEstimate();}catch(err){toast(err.message,'error');}finally{b.disabled=false;}};
+    giftForm.onsubmit=async e=>{e.preventDefault();const b=giftSubmit;if(!giftForm.elements.gift.value){toast('اختاري هدية أولاً');return;}const chosenId=String(giftForm.elements.gift.value),recipientId=giftForm.elements.recipient.value,gift=getRoomGiftPickerItems().find(g=>String(g.id)===chosenId);if(!gift){toast('اختاري هدية من الصور أولاً','error');return;}if(!recipientId){toast('اختاري مستلماً أولاً','error');return;}if(gift.previewOnly){b.disabled=true;try{const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');/* visual preview only: no balance change and no chat text */}finally{b.disabled=false;}return;}b.disabled=true;try{const v=Object.fromEntries(new FormData(giftForm)),quantity=Number(v.quantity||1);state.wallet=(await api.wallet()).wallet;const seatsNow=recipientId==='__all__'?(await api.roomSeats(r.id)).seats.filter(x=>x.user_id!==state.profile?.uuid).length:1,total=Number(gift.price||0)*quantity*seatsNow;if(total>Number(state.wallet?.balance||0))throw new Error('رصيدك الحالي غير كافٍ لهذه الهدية. رصيدك '+num(state.wallet?.balance||0)+' عملة.');if(recipientId==='__all__'&&!confirm('سيتم إرسال '+(gift.name||'الهدية')+' ×'+quantity+' إلى '+num(seatsNow)+' أعضاء. الإجمالي المتوقع: '+num(total)+' عملة. هل تريدين المتابعة؟'))return;if(!roomGiftRequestId)roomGiftRequestId=crypto.randomUUID();const recipientName=recipientId==='__all__'?'كل المايكات':String(recipientId)===String(state.profile?.uuid)?'نفسي':members.find(m=>m.userId===recipientId)?.displayName||'العضو';const result=recipientId==='__all__'?await api.sendRoomGiftToAll(r.id,chosenId,quantity,roomGiftRequestId):await api.sendRoomGift(r.id,recipientId,chosenId,quantity,roomGiftRequestId);state.wallet=(await api.wallet()).wallet;if(giftBalanceLabel)giftBalanceLabel.innerHTML='<i data-lucide="wallet"></i><b>'+num(state.wallet.balance)+'</b>';roomGiftRequestId=null;if(!premiumVideoGiftIds.has(String(gift.id||'')))startRoomGiftCombo(gift,recipientId,recipientName);giftPanel.classList.add('hidden');sheet.querySelector('#room-gift-backdrop').classList.add('hidden');toast('أرسلتِ '+num(quantity)+' × '+gift.name+' إلى '+recipientName+(result?.recipients_count?' · '+num(result.recipients_count)+' مستلم':''));const luckyReturn=Number(result?.win_amount||result?.payload?.win_amount||result?.reward?.amount||0),luckyMultiplier=Number(result?.win_multiplier||result?.payload?.win_multiplier||result?.reward?.multiplier||0);const giftNotice='🎁 '+(state.profile?.displayName||'عضو')+' أرسل '+num(quantity)+' × '+gift.name+' إلى '+recipientName+' · السعر: '+num(Number(gift.price||0)*quantity)+' كوينز'+(String(gift.id||'').startsWith('lucky_')&&luckyReturn>0?' · مردود المحظوظ: +'+num(luckyReturn)+' كوينز'+(luckyMultiplier>0?' (×'+num(luckyMultiplier)+')':''):'');api.sendRoomMessage(r.id,giftNotice).catch(error=>console.warn('Gift room notice could not be posted:',error));refreshGiftEstimate();}catch(err){toast(err.message,'error');}finally{b.disabled=false;}};
     drawRoomBomb();
     const del=sheet.querySelector('#del-room');if(del)del.onclick=async()=>{if(!confirm('هل تريد حذف هذه الغرفة؟'))return;del.disabled=true;try{await api.deleteRoom(r.id);closeSheet();toast('تم حذف الغرفة');render();}catch(e){toast(e.message,'error');del.disabled=false;}};
   });
