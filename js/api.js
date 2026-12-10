@@ -512,6 +512,10 @@ export const api = {
     const { data, error } = await client().rpc('join_room_presence', { p_room_id: roomId });
     fail(error); return api.roomMembers(roomId);
   },
+  publishUserVideoEntrance: async (roomId) => {
+    const {data,error}=await client().rpc('publish_user_video_entrance',{p_room_id:roomId});
+    fail(error);return data;
+  },
   heartbeatRoomPresence: async (roomId) => {
     const { data, error } = await client().rpc('heartbeat_room_presence', { p_room_id: roomId });
     fail(error); return data;
