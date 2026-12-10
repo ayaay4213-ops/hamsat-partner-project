@@ -545,3 +545,40 @@ body{padding-top:0!important}
 html,body,#app,.app-shell{background-color:#08090c!important;border-top:0!important;box-shadow:none!important}
 body{padding-top:0!important}
 #screen{border-top:0!important}
+
+
+/* Hide the empty geometric placeholder; retain the stop control and projectile origin. */
+.hs-room-gift-combo .hs-cannon-outline{display:none!important;visibility:hidden!important}
+.hs-room-gift-combo .hs-cannon-display{opacity:0!important;pointer-events:none!important}
+.hs-room-gift-combo .hs-cannon-muzzle-point{opacity:0!important}
+
+/* Gift receiver row: keep All and every avatar fully visible and horizontally scrollable. */
+#room-gift-panel .hs-gift-receivers-row{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  width:100%!important;min-height:76px!important;overflow:visible!important;
+  padding:5px 3px!important;box-sizing:border-box!important;
+}
+#room-gift-panel #room-gift-select-all{
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+  margin:0!important;overflow:visible!important;
+}
+#room-gift-panel #room-gift-recipient-grid{
+  flex:1 1 auto!important;min-width:0!important;min-height:66px!important;
+  display:flex!important;align-items:center!important;gap:9px!important;
+  overflow-x:auto!important;overflow-y:visible!important;padding:7px 3px!important;
+  scrollbar-width:thin!important;
+}
+#room-gift-panel .hs-gift-send-row{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  padding:8px 3px calc(8px + env(safe-area-inset-bottom,0px))!important;
+  gap:7px!important;overflow:visible!important;
+}
+#room-gift-panel .hs-gift-wallet-footer{flex:1 1 auto!important;min-width:0!important}
+#room-gift-panel .hs-gift-send-row .hs-gift-quantity{flex:0 0 52px!important;width:52px!important;min-width:52px!important}
+#room-gift-submit.hs-gift-send-button{flex:0 0 76px!important;width:76px!important;min-width:76px!important}
+@media(max-width:360px){
+ #room-gift-panel .hs-gift-send-row{gap:5px!important;padding-inline:2px!important}
+ #room-gift-panel .hs-gift-send-row .hs-gift-quantity{flex-basis:46px!important;width:46px!important;min-width:46px!important}
+ #room-gift-submit.hs-gift-send-button{flex-basis:68px!important;width:68px!important;min-width:68px!important}
+}
