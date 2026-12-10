@@ -1633,6 +1633,7 @@ async function openRoom(r) {
         const recipientProfiles=new Map((members||[]).map(m=>[String(m.userId),m]));
         (seats||[]).forEach(seat=>{if(seat.member?.uuid)recipientProfiles.set(String(seat.user_id),{...seat.member,userId:seat.user_id});});
         const recipientMembers=[...recipientProfiles.values()];
+        roomGiftMembers=recipientMembers;
         const recipientGrid=sheet.querySelector('#room-gift-recipient-grid');
         const renderRoomGiftRecipients=()=>{
           const selfId=String(state.profile?.uuid||'');
