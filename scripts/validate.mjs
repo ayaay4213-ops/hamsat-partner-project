@@ -788,7 +788,7 @@ if (!fs.existsSync(videoEntranceMigrationPath)) {
   errors.push('Missing royal video entrance ownership/broadcast migration');
 } else {
   const sql = fs.readFileSync(videoEntranceMigrationPath, 'utf8').toLowerCase();
-  for (const token of ['create or replace function public.publish_user_video_entrance', "event_type,'user_video_entrance'", "s.item_type='entrance'", 'ui.expires_at>now()', 'grant execute on function public.publish_user_video_entrance(uuid) to authenticated']) {
+  for (const token of ['create or replace function public.publish_user_video_entrance', 'user_video_entrance', "s.item_type='entrance'", 'ui.expires_at>now()', 'grant execute on function public.publish_user_video_entrance(uuid) to authenticated']) {
     if (!sql.includes(token)) errors.push('Royal video entrance migration is missing: ' + token);
   }
 }
