@@ -1632,17 +1632,21 @@ async function openRoom(r) {
         // missing from room_members briefly, but must still be selectable as a recipient.
         const recipientProfiles=new Map((members||[]).map(m=>[String(m.userId),m]));
         (seats||[]).forEach(seat=>{if(seat.member?.uuid)recipientProfiles.set(String(seat.user_id),{...seat.member,userId:seat.user_id});});
+        // Always include the signed-in user so they can test a gift on their own account.
+        if(state.profile?.uuid)recipientProfiles.set(String(state.profile.uuid),{...state.profile,userId:state.profile.uuid,isSelf:true});
         const recipientMembers=[...recipientProfiles.values()];
         roomGiftMembers=recipientMembers;
         const recipientGrid=sheet.querySelector('#room-gift-recipient-grid');
         const renderRoomGiftRecipients=()=>{
           const selfId=String(state.profile?.uuid||'');
-          const roomRecipients=recipientMembers.filter(m=>String(m.userId)!==selfId);
+          const roomRecipients=recipientMembers;
           giftForm.elements.recipient.value='';
           recipientGrid.innerHTML=roomRecipients.length?roomRecipients.map(m=>{
+            const isSelf=String(m.userId)===selfId;
             const seatNo=seatNumbers[m.userId];
             const seated=seatedIds.has(String(m.userId));
-            return '<button type="button" class="hs-gift-recipient '+(seated?'is-seated':'is-online')+'" data-gift-recipient="'+esc(m.userId)+'" data-gift-self="false" data-gift-seated="'+(seated?'true':'false')+'" title="'+esc(m.displayName)+'" aria-label="اختيار '+esc(m.displayName)+'">'+avatar(m,48)+(seatNo!=null?'<span class="hs-gift-mic-badge">'+esc(seatNo)+'</span>':'<span class="hs-gift-online-dot" aria-label="متصل"></span>')+'</button>';
+            const label=isSelf?'أنا (تجربة)':(String(m.userId)===String(r.ownerUuid)?'صاحب الغرفة':'');
+            return '<button type="button" class="hs-gift-recipient '+(seated?'is-seated':'is-online')+(isSelf?' is-self':'')+'" data-gift-recipient="'+esc(m.userId)+'" data-gift-self="'+(isSelf?'true':'false')+'" data-gift-seated="'+(seated?'true':'false')+'" title="'+esc(m.displayName)+(label?' · '+label:'')+'" aria-label="اختيار '+esc(m.displayName)+(label?' · '+label:'')+'">'+avatar(m,48)+(isSelf?'<span class="hs-gift-self-badge">أنتِ</span>':seatNo!=null?'<span class="hs-gift-mic-badge">'+esc(seatNo)+'</span>':'<span class="hs-gift-online-dot" aria-label="متصل"></span>')+'</button>';
           }).join(''):'';
           const allButton=sheet.querySelector('#room-gift-select-all');
           allButton.classList.remove('active');allButton.setAttribute('aria-pressed','false');
@@ -2370,6 +2374,7 @@ function profileView(p, own) {
             <button type="button" data-profile-stat-go="followers"><b data-profile-stat="followers">—</b><span>المعجبون</span></button><i></i>
             <button type="button" class="hs-me-charisma-stat"><b>${num(p.charismaLevel||0)}</b><span>الكاريزما</span></button>
           </div>
+          <button type="button" class="hs-me-uid hs-public-profile-uid" data-copy-public-id="${esc(p.publicId||'')}" dir="ltr" ${p.publicId?'':'disabled'}><i data-lucide="copy"></i> ID: ${esc(p.publicId||'—')}</button>
         </section>
         <section class="hs-me-currency-grid" aria-label="مستويات العضو">
           <div class="hs-me-currency-card hs-me-coins-card"><span class="hs-me-currency-art"><img class="hs-me-custom-icon hs-me-currency-icon" src="assets/me-page/الكوينزات Picsart_26-12-10_10-07-15-879.png" alt=""></span><span class="hs-me-currency-copy"><small>COINS · العملات</small><strong>— <em>Coins</em></strong><span>الرصيد خاص بصاحبه</span></span></div>
