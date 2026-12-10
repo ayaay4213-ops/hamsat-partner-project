@@ -699,3 +699,46 @@
  .hs-room-gift-combo{bottom:calc(env(safe-area-inset-bottom,0px) + 148px)!important;width:204px!important;height:166px!important}
  .hs-room-gift-combo .hs-cannon-art{width:198px!important;height:160px!important}
 }
+
+/* Premium video gifts: full-room cinematic playback, isolated from the room audio controller. */
+#sheet-root .hs-room-video-gift-overlay{
+  position:fixed!important;inset:0!important;z-index:99999!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100vw!important;height:100dvh!important;min-height:100vh!important;
+  overflow:hidden!important;background:#050505!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:scale(.12);transform-origin:center center;
+  transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .35s ease,visibility .48s;
+}
+#sheet-root .hs-room-video-gift-overlay.is-playing{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:scale(1);
+}
+#sheet-root .hs-room-video-gift-overlay.is-shrinking{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(0);
+  transition:transform .52s cubic-bezier(.55,.06,.68,.19),opacity .42s ease,visibility .52s;
+}
+#sheet-root #hs-room-video-gift-player{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;background:#050505!important;
+}
+#sheet-root .hs-room-video-gift-banner{
+  position:absolute!important;z-index:2!important;top:calc(env(safe-area-inset-top) + 22px)!important;left:50%!important;
+  transform:translateX(-50%)!important;max-width:calc(100vw - 28px)!important;
+  padding:10px 20px!important;border:1px solid rgba(245,215,150,.55)!important;border-radius:30px!important;
+  background:rgba(5,5,5,.72)!important;color:#f5d99c!important;font-size:14px!important;font-weight:800!important;
+  text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  backdrop-filter:blur(8px)!important;box-shadow:0 8px 30px #0008!important;
+}
+#sheet-root .hs-room-video-gift-audio{
+  position:absolute!important;z-index:3!important;bottom:calc(env(safe-area-inset-bottom) + 28px)!important;left:50%!important;
+  transform:translateX(-50%)!important;padding:12px 20px!important;border:1px solid #e4c783!important;border-radius:30px!important;
+  background:rgba(14,12,8,.88)!important;color:#ffe5aa!important;font-weight:800!important;
+}
+#sheet-root .hs-room-video-gift-audio[hidden]{display:none!important}
+#sheet-root .hs-gift-choice-video .hs-gift-choice-art{position:relative!important;overflow:hidden!important}
+#sheet-root .hs-gift-choice-video .hs-gift-choice-art video{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#sheet-root .hs-gift-choice-video .hs-gift-video-mark{position:absolute!important;right:6px!important;bottom:6px!important;display:grid!important;place-items:center!important;width:23px!important;height:23px!important;border-radius:50%!important;background:#090909c9!important;color:#f4d99b!important;font-size:10px!important}
+#sheet-root .hs-gift-choice-video .hs-gift-choice-name{display:block!important;margin-top:4px!important;color:#f3dfb8!important;font-size:10px!important}
+@media(prefers-reduced-motion:reduce){
+ #sheet-root .hs-room-video-gift-overlay{transition:none!important}
+}
