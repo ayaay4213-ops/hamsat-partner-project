@@ -810,6 +810,17 @@ const entranceEventTypePath = path.join(root, 'supabase/migrations/2026121022000
 if (!fs.existsSync(entranceEventTypePath) || !fs.readFileSync(entranceEventTypePath, 'utf8').includes("'user_video_entrance'")) {
   errors.push('Room activity event constraint must allow user_video_entrance');
 }
+const entranceCatalogSourcePath = path.join(root, 'js/admin.js');
+if (fs.existsSync(entranceCatalogSourcePath)) {
+  const adminSource = fs.readFileSync(entranceCatalogSourcePath, 'utf8');
+  if (!adminSource.includes(".eq('item_type','entrance').not('animation_url','is',null)")) {
+    errors.push('Admin gift catalogue must show only video-backed entrances');
+  }
+}
+const entranceVideoGuardPath = path.join(root, 'supabase/migrations/20261210230000_hamsat_video_entrance_catalog_guard.sql');
+if (!fs.existsSync(entranceVideoGuardPath) || !fs.readFileSync(entranceVideoGuardPath, 'utf8').includes("animation_url is not null")) {
+  errors.push('Admin grant and equip RPCs must reject legacy entrances without video');
+}
 const entranceNotificationPath = path.join(root, 'supabase/migrations/20261210213000_hamsat_entrance_notification_target.sql');
 if (!fs.existsSync(entranceNotificationPath) || !fs.readFileSync(entranceNotificationPath, 'utf8').includes("then '#/inventory'")) {
   errors.push('Admin video entrance notifications must open the recipient inventory');
