@@ -798,6 +798,10 @@ if (fs.existsSync(appRoomPath)) {
     if (!js.includes(token)) errors.push('Missing royal video entrance app behavior: ' + token);
   }
 }
+const entranceEventTypePath = path.join(root, 'supabase/migrations/20261210220000_hamsat_room_video_entrance_event_type.sql');
+if (!fs.existsSync(entranceEventTypePath) || !fs.readFileSync(entranceEventTypePath, 'utf8').includes("'user_video_entrance'")) {
+  errors.push('Room activity event constraint must allow user_video_entrance');
+}
 const entranceNotificationPath = path.join(root, 'supabase/migrations/20261210213000_hamsat_entrance_notification_target.sql');
 if (!fs.existsSync(entranceNotificationPath) || !fs.readFileSync(entranceNotificationPath, 'utf8').includes("then '#/inventory'")) {
   errors.push('Admin video entrance notifications must open the recipient inventory');
