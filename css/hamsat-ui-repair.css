@@ -117,3 +117,125 @@
   .hs-room-gift-combo{width:154px!important;height:128px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 88px)!important}
   .hs-room-gift-combo .hs-cannon-art{width:146px!important;height:120px!important}
 }
+
+
+/* HAMSAT global visual finish — applied by shared templates to every account */
+#screen .hs-me-reference .hs-me-user-copy .hs-me-name{display:block!important;visibility:visible!important}
+#screen .hs-me-reference .hs-me-user-copy{min-width:0!important}
+#screen .hs-me-reference .hs-me-vip-strip,
+#screen .hs-me-reference .hs-me-vip-strip-inline{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;margin:12px 13px 16px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile{
+  height:clamp(76px,23vw,104px)!important;min-height:0!important;padding:0!important;
+  border:0!important;border-radius:14px!important;background:transparent!important;
+  box-shadow:none!important;overflow:hidden!important;
+}
+#screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile>span:not(.hs-me-vip-art),
+#screen .hs-me-reference .hs-me-vip-strip-inline .hs-me-vip-tile>i{display:none!important}
+#screen .hs-me-reference .hs-me-vip-art{position:absolute!important;inset:0!important}
+#screen .hs-me-reference .hs-me-vip-art img.hs-me-vip-banner-noble,
+#screen .hs-me-reference .hs-me-vip-art img.hs-me-vip-banner-vip{
+  width:200%!important;height:100%!important;object-fit:fill!important;max-width:none!important
+}
+#screen .hs-me-reference .hs-me-user{margin-top:20px!important}
+#screen .hs-me-reference .hs-me-user-copy .hs-me-name{font-size:19px!important;line-height:1.3!important}
+#screen .hs-me-reference .hs-me-handle:empty{display:none!important}
+
+/* Moments: use the media area, remove letterbox-like white bands */
+#screen .hs-moments-panel{padding:0!important;background:transparent!important}
+#screen .hs-moments-list{gap:14px!important;margin:12px 0!important}
+#screen .hs-moment-card{padding:12px!important;border-radius:18px!important;background:#24170f!important}
+#screen .hs-moment-card img{
+  display:block!important;width:100%!important;max-width:none!important;
+  height:auto!important;max-height:none!important;aspect-ratio:4/5!important;
+  object-fit:cover!important;object-position:center!important;
+  background:transparent!important;border-radius:12px!important;margin:0 0 10px!important
+}
+
+/* Home room discovery hierarchy: All + activity + newest, then country chips */
+#screen .hs-party-top-tabs a[href="#/me"]{display:none!important}
+#screen .hs-party-room-heading{min-height:0!important;margin:8px 0 2px!important}
+#screen .hs-party-room-heading>div{display:none!important}
+#screen .hs-party-room-heading #rooms-real-count{margin-inline-start:auto!important}
+#screen .hs-party-sort-filters{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  gap:8px!important;overflow-x:auto!important;padding:8px 2px!important;
+  order:1!important;scrollbar-width:none!important
+}
+#screen .hs-party-sort-filters::-webkit-scrollbar,
+#screen .hs-party-country-filters::-webkit-scrollbar{display:none!important}
+#screen .hs-party-sort-filters button,
+#screen .hs-party-country-filters button{
+  flex:0 0 auto!important;min-height:40px!important;padding:8px 16px!important;
+  border:1px solid rgba(207,174,96,.32)!important;border-radius:999px!important;
+  background:#21170f!important;color:#d8c59e!important;font-size:12px!important
+}
+#screen .hs-party-sort-filters button.active,
+#screen .hs-party-country-filters button.active{
+  background:linear-gradient(135deg,#f6d36c,#c89422)!important;
+  border-color:#f6d36c!important;color:#21170b!important;font-weight:900!important
+}
+#screen .hs-party-country-filters{
+  display:flex!important;flex-wrap:nowrap!important;gap:7px!important;
+  overflow-x:auto!important;padding:2px 2px 12px!important;order:2!important
+}
+
+/* Room header sits directly on the room background, without the heavy card */
+#sheet-root .room-sheet .hs-room-clean-header,
+#sheet-root .room-sheet .hs-v2-topbar{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;padding:10px 14px!important
+}
+#sheet-root .room-sheet .hs-v2-room-identity{background:transparent!important}
+#sheet-root .room-sheet .hs-v2-title h2,
+#sheet-root .room-sheet .hs-v2-title p,
+#sheet-root .room-sheet .hs-v2-title small{ text-shadow:0 2px 8px #000!important }
+
+/* Gift picker: portrait recipients, larger artwork, prices only */
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice{
+  min-height:126px!important;padding:7px 5px!important;gap:4px!important;
+  background:rgba(12,15,13,.72)!important;border-radius:16px!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-art{
+  width:100%!important;height:90px!important;min-height:90px!important;
+  display:grid!important;place-items:center!important;background:transparent!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-art img,
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-art video{
+  width:100%!important;height:90px!important;object-fit:contain!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-name{display:none!important}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-choice-price{
+  display:block!important;margin:3px 0 0!important;font-size:12px!important;
+  line-height:1.2!important;color:#f4d477!important;font-weight:900!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-coins{
+  display:flex!important;align-items:center!important;gap:7px!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-coins img{
+  width:27px!important;height:27px!important;object-fit:contain!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient-grid{
+  min-height:76px!important;padding:5px 3px!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient{
+  flex-basis:62px!important;width:62px!important;height:62px!important;
+  min-width:62px!important;min-height:62px!important
+}
+#sheet-root .room-sheet #room-gift-panel .hs-gift-recipient-empty{display:none!important}
+
+/* Emoji panel only: no black backdrop, no borders or outer frame */
+#sheet-root .room-sheet #room-emoji-backdrop{display:none!important}
+#sheet-root .room-sheet #room-emoji-panel{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:linear-gradient(180deg,rgba(20,15,10,.97),rgba(13,11,9,.99))!important;
+  backdrop-filter:none!important;padding:12px 16px calc(16px + env(safe-area-inset-bottom))!important
+}
+#sheet-root .room-sheet #room-emoji-panel .hs-room-panel-handle{display:none!important}
+#sheet-root .room-sheet #room-emoji-panel .hs-room-emoji-categories button,
+#sheet-root .room-sheet #room-emoji-panel .hs-room-emoji-grid button{
+  border:0!important;box-shadow:none!important
+}
