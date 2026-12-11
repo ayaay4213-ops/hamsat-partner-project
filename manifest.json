@@ -16,7 +16,7 @@
   "theme_color": "#063c32",
   "icons": [
     {
-      "src": "icon.svg?v=20261211-hamsat-royal-icon",
+      "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
