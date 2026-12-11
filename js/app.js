@@ -225,15 +225,14 @@ function welcomeScreen() {
     <div class="auth-panel hs-welcome-panel">
       <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بكِ في همسات</h2><p>دخول آمن بالبريد الإلكتروني دون كلمة مرور</p></div><span>✧</span></div>
       
-      <form id="auth-preview-form" class="space-y-3">
-        <label class="label" id="auth-id-label">البريد الإلكتروني</label>
-        <input id="auth-identity" class="field" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
-        <p class="text-xs text-[#cbb9a5] leading-6">اكتبي بريدك الإلكتروني، وسنرسل لك رابط دخول آمن. لا تحتاجين إلى كلمة مرور.</p>
-        <button type="submit" class="btn-gold w-full mt-2"><i data-lucide="mail" class="w-5 h-5"></i>إرسال رابط الدخول</button>
+      <button id="auth-create" type="button" class="btn-gold w-full mt-2"><i data-lucide="user-plus" class="w-5 h-5"></i>إنشاء حساب / دخول بالبريد</button>
+      <form id="auth-preview-form" class="space-y-3 hidden mt-4">
+        <label class="label" id="auth-id-label">اختاري بريدك الإلكتروني من الهاتف</label>
+        <input id="auth-identity" class="field" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@example.com" required>
+        <p class="text-xs text-[#cbb9a5] leading-6">اضغطي على الخانة لاختيار بريد محفوظ على هاتفك، أو اكتبيه يدويًا. سنرسل رابط تحقق آمن إلى البريد؛ لا توجد كلمة مرور.</p>
+        <button type="submit" class="btn-gold w-full mt-2"><i data-lucide="mail" class="w-5 h-5"></i>متابعة بالبريد الإلكتروني</button>
       </form>
-      <button id="auth-forgot" type="button" class="text-sm text-gold-300 underline underline-offset-4 mt-3 w-full text-center">نسيت كلمة المرور؟</button>
       <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
-      <button id="auth-create" class="btn-ghost w-full mt-3">إنشاء حساب جديد</button>
       <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">بيانات حسابك محمية، ويمكنك العودة إلى همسات في أي وقت.</p>
     </div>
     <a href="#/rooms-preview" class="mx-4 mt-4 block rounded-xl border border-gold-600/30 px-4 py-3 text-center text-sm text-gold-300">استعراض الغرف كزائرة قبل التسجيل</a>
@@ -248,6 +247,12 @@ function welcomeScreen() {
   const submit = form.querySelector('[type="submit"]');
   const identity = $('#auth-identity');
   const feedback = $('#auth-feedback');
+  const createButton = $('#auth-create');
+  createButton?.addEventListener('click', () => {
+    form.classList.remove('hidden');
+    createButton.classList.add('hidden');
+    identity.focus();
+  });
   const installButton = $('#hamsat-install-button');
   installButton?.addEventListener('click', async () => {
     const help = $('#hamsat-install-help');
@@ -294,7 +299,7 @@ function welcomeScreen() {
       showFeedback(err.message || 'تعذّر إرسال رابط الدخول. حاولي مرة أخرى بعد قليل.', true);
     } finally {
       submit.disabled = false;
-      submit.innerHTML = '<i data-lucide="mail" class="w-5 h-5"></i>إرسال رابط الدخول';
+      submit.innerHTML = '<i data-lucide="mail" class="w-5 h-5"></i>متابعة بالبريد الإلكتروني';
       icons_();
     }
   };
