@@ -792,3 +792,23 @@ html,body{margin:0!important;min-height:100%!important;overscroll-behavior-y:non
 }
 #screen .hs-gift-choice-art [data-lucide]{width:34px;height:34px;stroke-width:1.7}
 .hs-gift-cannon-icon [data-lucide]{width:42px;height:42px}
+
+
+/* Moments feed: extend the dark surface to the actual feed wrapper and let its header sit on the page background. */
+#screen .hs-moments-feed-page{
+  min-height:calc(100dvh - 56px)!important;
+  background:#090a0d!important;
+  color:#f4ead5!important;
+}
+#screen:has(.hs-moments-feed-page)>header{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#screen .hs-moments-feed-page .hs-moments-tabs,
+#screen .hs-moments-feed-page .hs-moments-categories,
+#screen .hs-moments-feed-page .hs-moment-autoplay-row{
+  background:transparent!important;
+}
