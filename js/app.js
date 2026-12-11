@@ -1479,8 +1479,8 @@ async function openRoom(r) {
       root.querySelector('.hs-cannon-stop').onclick=stopRoomGiftCombo;
       const muzzle=root.querySelector('.hs-cannon-muzzle-point');
       launchRoomGiftProjectile(gift,recipientId,muzzle);
-      try{navigator.vibrate?.(22);}catch{}
-      roomGiftComboTimer=null;
+      try{navigator.vibrate?.(35);}catch{}
+      roomGiftComboTimer=window.setTimeout(stopRoomGiftCombo,2700);
     };
 
     giftForm.elements.quantity.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});giftForm.elements.recipient.addEventListener('change',()=>{roomGiftRequestId=null;refreshGiftEstimate();});
