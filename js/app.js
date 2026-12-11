@@ -204,54 +204,9 @@ async function loadMe() {
 
 /* ---------- screens ---------- */
 function resetPasswordScreen() {
-  tabbar.classList.add('hidden');
-  screen.className = 'flex-1 flex flex-col';
-  screen.innerHTML = `
-    <div class="auth-page flex-1 flex flex-col justify-center px-5 py-10 fade-in">
-      <div class="auth-panel p-5 rounded-3xl max-w-md w-full mx-auto">
-        <div class="text-center mb-5"><p class="text-gold-400 text-xs tracking-[.3em]">H A M S A T</p><h1 class="text-2xl font-extrabold text-gold-300 mt-2">إعادة تعيين كلمة المرور</h1><p class="text-sm text-[#b7b2a5] mt-2">اختاري كلمة مرور جديدة لحسابك</p></div>
-        <form id="password-reset-form" class="space-y-3">
-          <label class="label" for="reset-new-password">كلمة المرور الجديدة</label>
-          <div class="password-tools" data-password-tools><input id="reset-new-password" class="field" type="password" minlength="8" autocomplete="new-password" required placeholder="8 أحرف على الأقل"><button type="button" data-password-toggle aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"><i data-lucide="eye"></i></button><button type="button" data-password-copy aria-label="نسخ كلمة المرور" title="نسخ كلمة المرور"><i data-lucide="copy"></i></button></div>
-          <label class="label" for="reset-confirm-password">تأكيد كلمة المرور</label>
-          <div class="password-tools" data-password-tools><input id="reset-confirm-password" class="field" type="password" minlength="8" autocomplete="new-password" required placeholder="أعيدي كتابة كلمة المرور"><button type="button" data-password-toggle aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"><i data-lucide="eye"></i></button><button type="button" data-password-copy aria-label="نسخ كلمة المرور" title="نسخ كلمة المرور"><i data-lucide="copy"></i></button></div>
-          <p id="reset-feedback" class="hidden text-xs leading-6 rounded-xl p-3" role="status" aria-live="polite"></p>
-          <button type="submit" class="btn-gold w-full">حفظ كلمة المرور الجديدة</button>
-        </form>
-      </div>
-    </div>`;
-  const form = $('#password-reset-form');
-  const feedback = $('#reset-feedback');
-  wirePasswordTools(screen);
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const password = $('#reset-new-password').value;
-    const confirm = $('#reset-confirm-password').value;
-    if (password.length < 8) {
-      feedback.textContent = 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.';
-      feedback.className = 'text-xs leading-6 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
-      return;
-    }
-    if (password !== confirm) {
-      feedback.textContent = 'كلمتا المرور غير متطابقتين.';
-      feedback.className = 'text-xs leading-6 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
-      return;
-    }
-    const button = form.querySelector('[type="submit"]');
-    button.disabled = true;
-    try {
-      await api.updatePassword(password);
-      passwordRecoveryActive = false;
-      history.replaceState(null, '', location.pathname + location.search);
-      toast('تم تغيير كلمة المرور بنجاح. سجّلي الدخول بكلمتك الجديدة.');
-      await api.signOut();
-      state.account = state.profile = state.wallet = null;
-      welcomeScreen();
-    } catch (err) {
-      feedback.textContent = err.message || 'تعذّر تغيير كلمة المرور. افتحي رابط الاستعادة الأحدث من بريدك.';
-      feedback.className = 'text-xs leading-6 rounded-xl p-3 border border-red-500/30 bg-red-950/30 text-red-200';
-    } finally { button.disabled = false; }
-  };
+  passwordRecoveryActive = false;
+  history.replaceState(null, '', location.pathname + location.search + '#/');
+  welcomeScreen();
 }
 
 function welcomeScreen() {
@@ -268,15 +223,13 @@ function welcomeScreen() {
     </section>
     <div class="hs-welcome-intro"><span class="hs-welcome-line"></span><p>أصدقاء جدد، غرف صوتية، ولحظات تبقى في القلب</p><span class="hs-welcome-line"></span></div>
     <div class="auth-panel hs-welcome-panel">
-      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بعودتكِ</h2><p>سجّلي الدخول وعودي إلى مجتمع همسات</p></div><span>✧</span></div>
+      <div class="hs-welcome-panel-head"><span>✧</span><div><h2>مرحبًا بكِ في همسات</h2><p>دخول آمن بالبريد الإلكتروني دون كلمة مرور</p></div><span>✧</span></div>
       
       <form id="auth-preview-form" class="space-y-3">
         <label class="label" id="auth-id-label">البريد الإلكتروني</label>
         <input id="auth-identity" class="field" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
-        <div id="auth-password-fields" class="space-y-3"><label class="label" id="auth-password-label">كلمة المرور</label>
-        <div class="password-tools" data-password-tools><input id="auth-password" class="field" type="password" autocomplete="current-password" placeholder="أدخلي كلمة المرور" required><button type="button" data-password-toggle aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"><i data-lucide="eye"></i></button><button type="button" data-password-copy aria-label="نسخ كلمة المرور" title="نسخ كلمة المرور"><i data-lucide="copy"></i></button></div>
-        <div id="auth-password-rules" class="hidden rounded-xl border border-gold-600/30 bg-ink-800/70 p-3 text-xs leading-6 text-[#cbb9a6]">لإنشاء حساب، يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وحرف إنجليزي صغير وحرف كبير ورقم ورمز خاص مثل @ أو # أو !</div></div>
-        <button type="submit" class="btn-gold w-full mt-2"><i data-lucide="log-in" class="w-5 h-5"></i>دخول إلى HAMSAT</button>
+        <p class="text-xs text-[#cbb9a5] leading-6">اكتبي بريدك الإلكتروني، وسنرسل لك رابط دخول آمن. لا تحتاجين إلى كلمة مرور.</p>
+        <button type="submit" class="btn-gold w-full mt-2"><i data-lucide="mail" class="w-5 h-5"></i>إرسال رابط الدخول</button>
       </form>
       <button id="auth-forgot" type="button" class="text-sm text-gold-300 underline underline-offset-4 mt-3 w-full text-center">نسيت كلمة المرور؟</button>
       <p id="auth-feedback" class="hidden text-xs leading-6 mt-3 rounded-xl p-3" role="status" aria-live="polite"></p>
@@ -291,19 +244,10 @@ function welcomeScreen() {
     </div>
     <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
   </div>`;
-  let authMode = 'signin';
   const form = $('#auth-preview-form');
   const submit = form.querySelector('[type="submit"]');
-  const create = $('#auth-create');
   const identity = $('#auth-identity');
-  const passwordInput = $('#auth-password');
-  const rules = $('#auth-password-rules');
   const feedback = $('#auth-feedback');
-  const passwordFields = $('#auth-password-fields');
-  const identityLabel = $('#auth-id-label');
-  const forgot = $('#auth-forgot');
-  let authMethod = 'email';
-  wirePasswordTools(screen);
   const installButton = $('#hamsat-install-button');
   installButton?.addEventListener('click', async () => {
     const help = $('#hamsat-install-help');
@@ -327,124 +271,33 @@ function welcomeScreen() {
       : 'border border-gold-600/30 bg-ink-800/70 text-[#e7d8a8]');
     feedback.classList.remove('hidden');
   };
-  const clearFeedback = () => { feedback.textContent = ''; feedback.classList.add('hidden'); };
-  const normalizePhone = value => {
-    let phone = String(value || '').trim().replace(/[\s().-]/g, '');
-    if (/^0\d{9}$/.test(phone)) phone = '+213' + phone.slice(1);
-    else if (/^213\d{9}$/.test(phone)) phone = '+' + phone;
-    if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('اكتبي رقم الهاتف بالصيغة الدولية، مثال الجزائر +213XXXXXXXXX.');
-    return phone;
-  };
-  const syncAuthMode = () => {
-    const phoneMode = authMethod === 'phone';
-    const signingUp = authMode === 'signup';
-    submit.innerHTML = signingUp ? '<i data-lucide="user-plus" class="w-5 h-5"></i>إنشاء الحساب' : '<i data-lucide="log-in" class="w-5 h-5"></i>تسجيل الدخول';
-    create.textContent = signingUp ? 'لديك حساب؟ تسجيل الدخول' : 'إنشاء حساب جديد';
-    forgot.classList.toggle('hidden', signingUp || phoneMode);
-    passwordFields.classList.remove('hidden');
-    identityLabel.textContent = phoneMode ? 'رقم الهاتف' : 'البريد الإلكتروني';
-    identity.type = phoneMode ? 'tel' : 'email';
-    identity.autocomplete = phoneMode ? 'tel' : 'email';
-    identity.placeholder = phoneMode ? '+213XXXXXXXXX' : 'name@example.com';
-    identity.dir = 'ltr';
-    identity.required = true;
-    passwordInput.required = true;
-    passwordInput.autocomplete = signingUp ? 'new-password' : 'current-password';
-    passwordInput.setAttribute('aria-describedby', signingUp ? 'auth-password-rules' : '');
-    rules.classList.toggle('hidden', !signingUp);
-    clearFeedback();
-    icons_();
-  };
-  screen.querySelectorAll('[data-method]').forEach(button => button.onclick = () => {
-    authMethod = button.dataset.method;
-    authMode = 'signin';
-    identity.value = '';
-    passwordInput.value = '';
-    screen.querySelectorAll('[data-method]').forEach(x=>x.classList.toggle('active',x===button));
-    syncAuthMode();
+  identity.addEventListener('input', () => {
+    feedback.textContent = '';
+    feedback.classList.add('hidden');
   });
-  create.onclick = () => {
-    authMode = authMode === 'signin' ? 'signup' : 'signin';
-    syncAuthMode();
-  };
-  forgot.onclick = async () => {
-    const email = identity.value.trim();
-    if (!email) {
-      showFeedback('اكتبي بريدك الإلكتروني أولًا، ثم اضغطي «نسيت كلمة المرور؟».', true);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const email = identity.value.trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      showFeedback('أدخلي بريدًا إلكترونيًا صحيحًا.', true);
       identity.focus();
       return;
     }
-    forgot.disabled = true;
-    try {
-      await api.sendPasswordReset(email);
-      showFeedback('إذا كان البريد مسجلًا، فسيصلك رابط استعادة كلمة المرور. افحصي الوارد والرسائل غير المرغوب فيها.');
-    } catch (err) {
-      showFeedback(err.message || 'تعذّر إرسال رابط الاستعادة. حاولي لاحقًا.', true);
-    } finally { forgot.disabled = false; }
-  };
-  passwordInput.addEventListener('input', clearFeedback);
-  identity.addEventListener('input', clearFeedback);
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const identityValue = identity.value.trim();
-    const password = passwordInput.value;
-    const phoneMode = authMethod === 'phone';
-    let loginValue = identityValue;
-    if (phoneMode) {
-      try { loginValue = normalizePhone(identityValue); }
-      catch (err) { showFeedback(err.message, true); identity.focus(); return; }
-    }
-    if (authMode === 'signup') {
-      const checks = [
-        password.length >= 8,
-        /[a-z]/.test(password),
-        /[A-Z]/.test(password),
-        /[0-9]/.test(password),
-        /[^A-Za-z0-9]/.test(password)
-      ];
-      if (!checks.every(Boolean)) {
-        showFeedback('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي حرفًا صغيرًا وكبيرًا ورقمًا ورمزًا خاصًا.', true);
-        passwordInput.focus();
-        return;
-      }
-    }
     submit.disabled = true;
-    clearFeedback();
+    submit.textContent = 'جارٍ إرسال رابط الدخول…';
+    feedback.classList.add('hidden');
     try {
-      if (authMode === 'signin') {
-        if (phoneMode) await api.signInWithPhone(loginValue, password);
-        else await api.signInWithEmail(loginValue, password);
-        await boot();
-      } else {
-        const result = phoneMode
-          ? await api.signUpWithPhone(loginValue, password)
-          : await api.signUpWithEmail(loginValue, password);
-        if (result.session) {
-          toast('تم إنشاء الحساب بنجاح');
-          await boot();
-        } else if (phoneMode) {
-          showFeedback('تم إرسال طلب إنشاء الحساب، لكن إعداد Supabase الحالي يطلب تأكيد الهاتف. يجب تعطيل تأكيد الهاتف من إعدادات المصادقة حتى يتم الدخول دون رمز.', true);
-        } else {
-          authMode = 'signin';
-          syncAuthMode();
-          showFeedback('تم إنشاء الحساب. تحققي من بريدك الإلكتروني وافتحي رابط التأكيد المرسل إلى بريدك ثم سجّلي الدخول.');
-        }
-      }
+      await api.signInWithEmailLink(email);
+      showFeedback('أرسلنا رابط الدخول إلى بريدك الإلكتروني. افتحي الرسالة من الهاتف نفسه واضغطي «الدخول إلى HAMSAT». افحصي البريد غير المرغوب فيه أيضًا.');
+      form.reset();
     } catch (err) {
-      const message = String(err?.message || '');
-      if (/phone.*(disabled|not enabled)|sms provider/i.test(message)) {
-        showFeedback('تسجيل الدخول بالهاتف غير مفعّل بعد في إعدادات Supabase. استخدمي البريد الآن، وسنفعّل الهاتف دون رموز بعد ضبط الإعدادات.', true);
-      } else if (/password.*(weak|contain|character)|weak password/i.test(message)) {
-        showFeedback('كلمة المرور لا تحقق شروط الأمان. استخدمي 8 أحرف على الأقل مع حرف صغير وكبير ورقم ورمز خاص.', true);
-      } else if (/invalid login credentials/i.test(message)) {
-        showFeedback('بيانات الدخول غير صحيحة. تأكدي من البريد أو رقم الهاتف وكلمة المرور.', true);
-      } else {
-        showFeedback(message || 'تعذّر إكمال العملية. حاولي مرة أخرى.', true);
-      }
-    } finally { submit.disabled = false; }
+      showFeedback(err.message || 'تعذّر إرسال رابط الدخول. حاولي مرة أخرى بعد قليل.', true);
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = '<i data-lucide="mail" class="w-5 h-5"></i>إرسال رابط الدخول';
+      icons_();
+    }
   };
-  screen.querySelectorAll('[data-method]').forEach(button => button.classList.toggle('active', button.dataset.method === 'email'));
-  syncAuthMode();
 }
 
 function profileForm(p = {}, isNew = true) {
@@ -3281,9 +3134,6 @@ async function boot() {
 window.addEventListener('hashchange', () => { if (!passwordRecoveryActive) render(); });
 // Supabase may finish the email recovery callback after the initial page boot.
 api.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY' && session) {
-    passwordRecoveryActive = true;
-    resetPasswordScreen();
-  }
+  if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session && !state.account) boot();
 });
 boot();
