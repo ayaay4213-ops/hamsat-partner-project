@@ -8432,3 +8432,27 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(15,118,110,.13),tra
 html,body{width:100%;min-height:100%;margin:0;padding:0;overflow-x:hidden;background-color:#08090c}
 body{min-height:100vh;min-height:100dvh}
 #app,#screen{width:100%;min-height:100vh;min-height:100dvh;margin:0;padding-top:0}
+
+
+/* HAMSAT moments dark-surface correction: match the official profile palette */
+#screen .hs-profile-page .hs-moments-panel,
+#screen .hs-profile-page [data-profile-panel="moments"],
+#screen .hs-profile-page .hs-moments-list,
+#screen .hs-profile-page .hs-moment-empty{
+  background-color:#0b0c10!important;
+  background-image:linear-gradient(160deg,#17121a 0%,#101116 52%,#0b0c10 100%)!important;
+  color:#f4eddf!important;
+  border-color:rgba(201,166,75,.28)!important;
+}
+#screen .hs-profile-page .hs-moment-card{
+  background:linear-gradient(145deg,#1b1820 0%,#111218 100%)!important;
+  color:#f4eddf!important;
+  border-color:rgba(201,166,75,.24)!important;
+}
+#screen .hs-profile-page .hs-moment-comment-form input,
+#screen .hs-profile-page .hs-moment-compose textarea{
+  background:#090b11!important;
+  color:#f7f0e3!important;
+  border-color:rgba(201,166,75,.25)!important;
+}
+#screen .hs-profile-page .hs-moment-card p{color:#eee5d5!important}
