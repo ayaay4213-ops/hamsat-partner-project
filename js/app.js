@@ -283,6 +283,7 @@ function welcomeScreen() {
       <button id="auth-create" class="btn-ghost w-full mt-3">إنشاء حساب جديد</button>
       <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">بيانات حسابك محمية، ويمكنك العودة إلى همسات في أي وقت.</p>
     </div>
+    <a href="#/rooms-preview" class="mx-4 mt-4 block rounded-xl border border-gold-600/30 px-4 py-3 text-center text-sm text-gold-300">استعراض الغرف كزائرة قبل التسجيل</a>
     <div class="mx-4 mt-4 rounded-2xl border border-gold-600/30 bg-ink-900/75 p-4 text-center">
       <button id="hamsat-install-button" type="button" class="btn-gold w-full">تثبيت HAMSAT على الهاتف 📲</button>
       <p id="hamsat-install-note" class="mt-2 text-xs leading-6 text-[#cbb9a6]">يمكنك تثبيت همسات كتطبيق من الشاشة الرئيسية دون شريط المتصفح.</p>
@@ -2781,9 +2782,34 @@ function comingSoonScreen(route) {
   screen.innerHTML=header(title)+`<section class="hs-coming-soon"><span><i data-lucide="${icon}"></i></span><h2>${title}</h2><p>${description}</p><small>نعمل على تجهيزها لتكون جزءاً من تجربة HAMSAT</small><a href="#/me" class="btn-gold">العودة إلى حسابي</a></section>`;
   icons_();
 }
+async function guestRoomsPreviewScreen() {
+  tabbar.classList.add('hidden');
+  screen.className = 'flex-1 flex flex-col';
+  screen.innerHTML = '<main dir="rtl" class="min-h-screen bg-ink-950 text-white p-4"><header class="flex items-center justify-between gap-3 mb-5"><div><small class="text-gold-300 tracking-widest">HAMSAT · PUBLIC PREVIEW</small><h1 class="text-2xl font-bold mt-1">استكشفي الغرف</h1><p class="text-sm text-white/60 mt-1">معاينة عامة للغرف دون دخول أو تفاعل.</p></div><button id="guest-preview-back" class="btn-gold px-4 py-2">تسجيل الدخول</button></header><div id="guest-preview-list" class="grid gap-3"><div class="py-16 text-center text-white/60">جارٍ تحميل الغرف…</div></div><p class="text-center text-xs text-white/50 mt-6">للانضمام إلى غرفة أو استخدام المايك والرسائل، سجّلي الدخول أو أنشئي حسابًا.</p></main>';
+  $('#guest-preview-back').onclick = () => { location.hash = ''; welcomeScreen(); };
+  try {
+    const { rooms = [] } = await api.guestRoomsPreview();
+    const root = $('#guest-preview-list');
+    if (!root) return;
+    root.innerHTML = rooms.length ? rooms.map(room => {
+      const cover = room.cover_url ? 'background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55)),url("' + esc(room.cover_url) + '");background-size:cover;background-position:center' : 'background:linear-gradient(135deg,#262116,#101318)';
+      return '<article class="rounded-2xl overflow-hidden border border-gold-600/20 bg-ink-900"><div class="h-32 p-4 flex flex-col justify-end" style="' + cover + '"><span class="text-xs text-white/80">' + esc(room.topic || 'غرفة صوتية') + '</span><h2 class="font-bold text-lg">' + esc(room.title || 'غرفة همسات') + '</h2></div><div class="p-3 flex items-center justify-between gap-3"><div class="min-w-0"><b class="block truncate">' + esc(room.owner_name || 'عضو') + '</b><small class="text-white/50">ID: ROOM-' + String(room.public_id || '').padStart(6,'0') + '</small></div><button type="button" class="guest-preview-join btn-gold px-3 py-2 text-sm">دخول بعد التسجيل</button></div></article>';
+    }).join('') : '<div class="rounded-2xl border border-white/10 p-6 text-center text-white/60">لا توجد غرف عامة للمعاينة حاليًا.</div>';
+    root.querySelectorAll('.guest-preview-join').forEach(button => button.onclick = () => { location.hash = ''; welcomeScreen(); });
+    icons_();
+  } catch (error) {
+    const root = $('#guest-preview-list');
+    if (root) root.innerHTML = '<div class="rounded-2xl border border-white/10 p-6 text-center text-white/70">تعذّر تحميل معاينة الغرف. ' + esc(error.message || '') + '</div>';
+  }
+}
+
 async function render() {
   closeSheet();
-  if (!state.account) return welcomeScreen();
+  if (!state.account) {
+    const guestRoute = (location.hash.slice(1).split('?')[0] || '/').replace(/^\/+/, '');
+    if (guestRoute === 'rooms-preview') return guestRoomsPreviewScreen();
+    return welcomeScreen();
+  }
   if (!state.profile) return onboardingScreen();
 
   const [path, query] = (location.hash.slice(1) || '/home').split('?');
@@ -3252,7 +3278,7 @@ async function boot() {
   }
 }
 
-window.addEventListener('hashchange', () => { if (!passwordRecoveryActive && state.account) render(); });
+window.addEventListener('hashchange', () => { if (!passwordRecoveryActive) render(); });
 // Supabase may finish the email recovery callback after the initial page boot.
 api.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY' && session) {
