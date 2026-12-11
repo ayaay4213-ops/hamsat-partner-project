@@ -742,3 +742,15 @@ body{padding-top:0!important}
   #sheet-root .room-sheet #room-gift-panel #room-gift-submit{flex-basis:68px!important;width:68px!important;min-width:68px!important;max-width:68px!important;padding-inline:8px!important}
   #sheet-root .room-sheet #room-gift-panel .hs-gift-wallet-coins>img{width:21px!important;height:21px!important;flex-basis:21px!important}
 }
+
+
+/* HAMSAT navigation icons: increase artwork size while preserving the four-tab layout. */
+#tabbar.hs-floating-nav .hs-bottom-nav>.tab>img.hs-bottom-custom-image{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  max-width:42px!important;max-height:42px!important;flex-basis:42px!important;
+}
+#tabbar.hs-floating-nav .hs-bottom-nav>.tab.active>img.hs-bottom-custom-image{transform:scale(1.04)!important}
+#tabbar.hs-floating-nav{height:calc(86px + env(safe-area-inset-bottom,0px))!important;min-height:calc(86px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:380px){
+ #tabbar.hs-floating-nav .hs-bottom-nav>.tab>img.hs-bottom-custom-image{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;flex-basis:38px!important}
+}
