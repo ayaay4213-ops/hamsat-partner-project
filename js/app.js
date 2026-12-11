@@ -283,7 +283,7 @@ function welcomeScreen() {
   form.onsubmit = async (e) => {
     e.preventDefault();
     const email = identity.value.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showFeedback('أدخلي بريدًا إلكترونيًا صحيحًا.', true);
       identity.focus();
       return;
