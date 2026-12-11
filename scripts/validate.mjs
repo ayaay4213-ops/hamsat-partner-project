@@ -43,7 +43,7 @@ try {
     errors.push('manifest.json is missing required PWA fields');
   }
   for (const icon of manifest.icons || []) {
-    if (icon.src && !fs.existsSync(path.join(root, icon.src))) {
+    if (icon.src && !fs.existsSync(path.join(root, decodeURIComponent(icon.src.split(/[?#]/)[0])))) {
       errors.push(`Missing PWA icon: ${icon.src}`);
     }
   }
