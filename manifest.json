@@ -1,21 +1,36 @@
 {
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
-  "orientation": "any",
-  "id": "./",
-  "name": "HAMSAT — همسات",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "id": "/",
+  "name": "همسات - HAMSAT للدردشة الصوتية",
   "short_name": "HAMSAT",
   "description": "HAMSAT — تطبيق اجتماعي عربي للغرف الصوتية والتواصل",
-  "start_url": "./",
-  "scope": "./",
-  "background_color": "#05080b",
-  "theme_color": "#05080b",
+  "start_url": "/",
+  "scope": "/",
+  "background_color": "#120e0a",
+  "theme_color": "#120e0a",
   "icons": [
     {
-      "src": "icon.svg?v=20261211-hamsat-gold",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
