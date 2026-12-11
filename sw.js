@@ -1,10 +1,10 @@
 /* HAMSAT PWA shell worker — versioned cache, never caches authenticated API responses. */
-const CACHE_NAME = 'hamsat-shell-v43';
+const CACHE_NAME = 'hamsat-shell-v44';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg?v=20261211-hamsat-royal-icon',
+  './icon.svg?v=20261211-green-brand',
   './css/styles.css?v=20261203-hamsat-final-v4',
   './css/manager-frame-animation.css?v=20261203-hamsat-final-me-v3',
   './css/gift-cinematic.css?v=20261203-hamsat-final-gift-v3',
