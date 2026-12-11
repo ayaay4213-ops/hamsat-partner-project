@@ -424,6 +424,11 @@ export const api = {
     const owner=await mapProfileWithFrame(p);
     return {room:{id:data.id,publicId:'ROOM-'+String(data.public_id).padStart(6,'0'),seatLimit:data.seat_limit||12,seatLayout:data.seat_layout||'grid',ownerUuid:data.owner_id,title:data.title,topic:data.topic,description:data.description,coverUrl:data.cover_url||null,backgroundItemId:data.background_item_id||null,roomEmoji:data.room_emoji||'🎙️',createdAt:new Date(data.created_at).getTime(),ownerName:owner.displayName||'عضو',ownerHandle:owner.handle||'',ownerColor:owner.color||'#C9A64B'}};
   },
+  guestRoomsPreview: async () => {
+    const { data, error } = await client().rpc('get_public_rooms_preview');
+    fail(error);
+    return { rooms: Array.isArray(data) ? data : [] };
+  },
   rooms: async () => {
     // Load every public room in pages instead of silently stopping at the first 100.
     const data = [];
