@@ -1196,7 +1196,7 @@ async function openRoom(r) {
     };
     let roomJoinedAt=Date.now();
     const drawMessages=async()=>{
-      const [messageData,eventData]=await Promise.all([api.roomMessages(r.id,roomJoinedAt),api.roomEvents(r.id,roomJoinedAt).catch(()=>({events:[]}))]);
+      const [messageData,eventData]=await Promise.all([api.roomMessages(r.id),api.roomEvents(r.id,roomJoinedAt).catch(()=>({events:[]}))]);
       if(!chat.isConnected)return;
       const messages=messageData.messages||[],events=eventData.events||[];
       const ticker=sheet.querySelector('#room-announcement-ticker');
@@ -1620,7 +1620,7 @@ async function openRoom(r) {
       try{
         const [{members},{seats},giftData,walletData]=await Promise.all([api.roomMembers(r.id),api.roomSeats(r.id),state.gifts?Promise.resolve({gifts:state.gifts}):api.gifts(),api.wallet()]);
         roomGiftMembers=members||[];
-        state.gifts=giftData.gifts;state.wallet=walletData.wallet;if(giftBalanceLabel)giftBalanceLabel.textContent='رصيدك الحالي: '+num(state.wallet.balance)+' عملة';
+        state.gifts=giftData.gifts;state.wallet=walletData.wallet;if(giftBalanceLabel)giftBalanceLabel.textContent=num(state.wallet.balance)+' Coins';
         const seatedIds=new Set(seats.map(x=>x.user_id));
         const seatNumbers=Object.fromEntries(seats.map(x=>[x.user_id,x.seat_no]));
         // Merge room presence with occupied seats: the room owner/seat profile can be
@@ -2369,10 +2369,6 @@ function profileView(p, own) {
             <button type="button" class="hs-me-charisma-stat"><b>${num(p.charismaLevel||0)}</b><span>الكاريزما</span></button>
           </div>
         </section>
-        <section class="hs-me-currency-grid" aria-label="مستويات العضو">
-          <div class="hs-me-currency-card hs-me-coins-card"><span class="hs-me-currency-art"><img class="hs-me-custom-icon hs-me-currency-icon" src="assets/me-page/الكوينزات Picsart_26-12-10_10-07-15-879.png" alt=""></span><span class="hs-me-currency-copy"><small>COINS · العملات</small><strong>— <em>Coins</em></strong><span>الرصيد خاص بصاحبه</span></span></div>
-          <div class="hs-me-currency-card hs-me-diamonds-card"><span class="hs-me-currency-art"><img class="hs-me-custom-icon hs-me-currency-icon" src="assets/me-page/الماس Picsart_26-12-10_10-07-00-638.png" alt=""></span><span class="hs-me-currency-copy"><small>DIAMONDS · الماسات</small><strong>${p.vipLevel>0?'VIP '+num(p.vipLevel):'غير مفعّل'}</strong><span>مستوى العضوية</span></span></div>
-        </section>
         <div class="hs-profile-public-content">
           <div class="hs-me-public-actions">
             <div id="friend-actions" class="grid grid-cols-2 gap-2"><button id="friend-action" class="btn-ghost w-full">إضافة صديق</button><button id="follow-action" class="btn-gold w-full">متابعة</button></div>
@@ -2644,7 +2640,7 @@ async function userScreen(handle) {
       const options = state.gifts.map(g => `<option value="${esc(g.id)}">${esc(g.name)} — ${num(g.price)} عملة</option>`).join('');
       openSheet(`
         <h2 class="text-lg font-bold mb-2">إرسال هدية إلى ${esc(profile.displayName)}</h2>
-        <p class="text-xs text-[#a993c8] mb-4">رصيدك الحالي: ${num(state.wallet?.balance)} عملة</p>
+        <p class="text-xs text-[#a993c8] mb-4">Coins: ${num(state.wallet?.balance)}</p>
         <form id="gift-send-form" class="space-y-4">
           <div><label class="label">اختاري الهدية</label><select name="giftId" class="field">${options}</select></div>
           <div><label class="label">الكمية</label><input name="quantity" class="field" type="number" min="1" max="100" value="1" required></div>
