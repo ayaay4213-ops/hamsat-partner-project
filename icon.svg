@@ -1,27 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#001d19"/><stop offset=".55" stop-color="#075746"/><stop offset="1" stop-color="#00130f"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff1a6"/><stop offset=".32" stop-color="#dcae43"/><stop offset=".58" stop-color="#fff0a2"/><stop offset="1" stop-color="#9a5d12"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#14d9ae" stop-opacity=".55"/><stop offset="1" stop-color="#14d9ae" stop-opacity="0"/></radialGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
-</defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="215" r="225" fill="url(#glow)"/>
-<rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#0ce0b4" stroke-width="5" opacity=".8"/>
-<path d="M66 222 Q76 108 190 90 M446 222 Q436 108 322 90" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" opacity=".8"/>
-<path d="M102 220 Q110 140 177 124 M410 220 Q402 140 335 124" fill="none" stroke="#0be0b2" stroke-width="7" stroke-linecap="round"/>
-<path d="M114 286 Q100 168 190 124 Q256 90 322 124 Q412 168 398 286 Q390 368 310 385 L196 385 Q122 363 114 286Z" fill="#001b17" stroke="url(#gold)" stroke-width="13"/>
-<path d="M148 355 L130 405 L204 376" fill="#001b17" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
-<path d="M164 98 L183 65 L211 91 L256 43 L301 91 L329 65 L348 98" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
-<path d="M174 98 Q256 135 338 98" fill="none" stroke="url(#gold)" stroke-width="12"/>
-<circle cx="256" cy="43" r="11" fill="#fff0a2" stroke="#a86a18" stroke-width="4"/>
-<g fill="url(#gold)" stroke="#fff0a2" stroke-width="2">
- <rect x="155" y="232" width="18" height="55" rx="9"/><rect x="184" y="210" width="18" height="99" rx="9"/>
- <rect x="213" y="188" width="18" height="142" rx="9"/><rect x="242" y="216" width="18" height="87" rx="9"/>
-</g>
-<path d="M296 170 C340 165 369 204 366 248 C364 286 343 310 315 321 C293 330 278 320 273 307 C294 299 305 281 305 260 C305 237 291 223 279 216 C280 195 286 179 296 170Z" fill="url(#gold)"/>
-<path d="M287 228 Q307 214 328 228 M298 243 Q310 251 322 243" fill="none" stroke="#60380f" stroke-width="5" stroke-linecap="round"/>
-<path d="M305 318 Q332 313 346 294" fill="none" stroke="#e7bd5d" stroke-width="6" stroke-linecap="round"/>
-<text x="256" y="444" text-anchor="middle" font-family="Georgia,serif" font-size="57" font-weight="bold" letter-spacing="5" fill="url(#gold)" stroke="#4c2a08" stroke-width="1">HAMSAT</text>
-<text x="256" y="480" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="bold" fill="#f5d77b">همسات</text>
-</svg>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#05080b"/><stop offset=".55" stop-color="#071b1d"/><stop offset="1" stop-color="#020609"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fff4bd"/><stop offset=".25" stop-color="#f2d477"/><stop offset=".55" stop-color="#bd8427"/><stop offset=".78" stop-color="#ffe8a0"/><stop offset="1" stop-color="#8c5718"/></linearGradient><radialGradient id="shine"><stop stop-color="#d5a844" stop-opacity=".28"/><stop offset="1" stop-color="#d5a844" stop-opacity="0"/></radialGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/><circle cx="256" cy="226" r="240" fill="url(#shine)"/><path d="M-20 115 Q130 8 285 35 T540 5" fill="none" stroke="#08766e" stroke-width="42" opacity=".28"/><path d="M-30 465 Q140 380 290 455 T540 400" fill="none" stroke="url(#gold)" stroke-width="4" opacity=".8"/><rect x="10" y="10" width="492" height="492" rx="104" fill="none" stroke="url(#gold)" stroke-width="3" opacity=".55"/>
+<path d="M256 62 L280 94 L322 76 L314 116 Q256 142 198 116 L190 76 L232 94Z" fill="url(#gold)" stroke="#fff0b5" stroke-width="3" stroke-linejoin="round"/><circle cx="256" cy="62" r="9" fill="#fff4c2"/><circle cx="190" cy="76" r="6" fill="#e8c56b"/><circle cx="322" cy="76" r="6" fill="#e8c56b"/>
+<path d="M105 248 Q105 148 190 128 Q256 110 322 128 Q407 148 407 248 Q407 332 336 354 Q301 365 256 365 L178 365 L119 405 L135 350 Q105 315 105 248Z" fill="#071113" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/><path d="M165 260 Q165 207 204 180 L204 319 Q165 300 165 260Z" fill="url(#gold)"/><path d="M347 260 Q347 207 308 180 L308 319 Q347 300 347 260Z" fill="url(#gold)"/><path d="M198 278 Q256 318 314 278" fill="none" stroke="url(#gold)" stroke-width="19" stroke-linecap="round"/>
+<g fill="url(#gold)"><rect x="53" y="226" width="13" height="52" rx="6.5"/><rect x="76" y="204" width="13" height="96" rx="6.5"/><rect x="446" y="226" width="13" height="52" rx="6.5"/><rect x="423" y="204" width="13" height="96" rx="6.5"/></g><text x="256" y="447" text-anchor="middle" font-family="Georgia,serif" font-size="57" font-weight="bold" letter-spacing="5" fill="url(#gold)">HAMSAT</text><path d="M119 468 H221 M291 468 H393" stroke="url(#gold)" stroke-width="2"/><path d="M256 456 L267 468 L256 480 L245 468Z" fill="url(#gold)"/></svg>
