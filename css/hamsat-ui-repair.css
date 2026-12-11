@@ -812,3 +812,41 @@ html,body{margin:0!important;min-height:100%!important;overscroll-behavior-y:non
 #screen .hs-moments-feed-page .hs-moment-autoplay-row{
   background:transparent!important;
 }
+
+
+/* HAMSAT: compact premium gift/entrance video card; preserve original video ratio and audio. */
+#sheet-root .hs-room-video-gift-overlay{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  min-height:100vh!important;z-index:99999!important;display:flex!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:12px!important;padding:18px 12px!important;box-sizing:border-box!important;overflow:hidden!important;
+  background:rgba(0,0,0,.35)!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;transform:scale(.1)!important;transform-origin:center!important;
+  transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility .4s!important;
+}
+#sheet-root .hs-room-video-gift-overlay.is-playing{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:scale(1)!important;
+}
+#sheet-root .hs-room-video-gift-overlay.is-shrinking{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(0)!important;
+}
+#sheet-root #hs-room-video-gift-player{
+  display:block!important;width:min(88vw,420px)!important;max-width:88vw!important;
+  height:auto!important;max-height:62vh!important;object-fit:contain!important;
+  aspect-ratio:auto!important;border:2px solid rgba(255,215,0,.6)!important;
+  border-radius:22px!important;box-shadow:0 12px 35px rgba(0,0,0,.85)!important;
+  background:#000!important;flex:0 1 auto!important;
+}
+#sheet-root .hs-room-video-gift-banner{
+  position:relative!important;inset:auto!important;top:auto!important;left:auto!important;
+  transform:none!important;order:-1!important;margin:0 0 0!important;
+  max-width:min(88vw,420px)!important;padding:8px 20px!important;
+  border:1px solid rgba(255,215,0,.5)!important;border-radius:25px!important;
+  background:rgba(18,14,10,.9)!important;color:#ffd700!important;font-size:13px!important;
+  font-weight:700!important;text-align:center!important;white-space:normal!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.5)!important;backdrop-filter:blur(8px)!important;
+}
+#sheet-root .hs-room-video-gift-audio{position:relative!important;z-index:3!important}
+@media(max-width:380px){
+  #sheet-root #hs-room-video-gift-player{width:88vw!important;max-height:58vh!important}
+}
