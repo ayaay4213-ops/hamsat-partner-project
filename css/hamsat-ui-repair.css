@@ -382,9 +382,8 @@
   backdrop-filter:blur(16px)!important;
   -webkit-backdrop-filter:blur(16px)!important;
 }
-@media(prefers-reduced-motion:reduce){
-  #screen .hs-welcome-bg-video{display:none!important}
-}
+/* Keep the welcome video visible for first-time visitors on all devices.
+   Reduced-motion preferences must not hide the shared welcome experience. */
 
 
 /* Login: compact single-screen layout, no glass blur or decorative card frames. */
