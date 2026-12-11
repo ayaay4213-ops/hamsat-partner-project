@@ -655,7 +655,8 @@ body{padding-top:0!important}
 :root{color-scheme:dark!important;background:#08090c!important}
 html,body{width:100%!important;min-height:100%!important;margin:0!important;padding:0!important;background-color:#08090c!important;overflow-x:hidden!important}
 body{padding-top:0!important}
-#app,.app-shell,#screen{margin-top:0!important;padding-top:0!important;border-top:0!important;background-color:#08090c!important;box-shadow:none!important}
+#app,.app-shell{margin-top:0!important;padding-top:0!important;border-top:0!important;background-color:#08090c!important;box-shadow:none!important}
+#screen{margin-top:0!important;border-top:0!important;background-color:#08090c!important}
 #tabbar.hs-floating-nav .hs-bottom-nav>.tab>img.hs-bottom-custom-image{
   width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
   max-width:30px!important;max-height:30px!important;flex:0 0 30px!important;object-fit:contain!important;
@@ -719,7 +720,7 @@ body{padding-top:0!important}
 #sheet-root .room-sheet #hs-room-video-gift-overlay,
 #sheet-root .room-sheet .hs-room-video-gift-overlay{
   position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
-  z-index:99999!important;pointer-events:none!important;
+  z-index:99999!important;pointer-events:auto!important;
 }
 #sheet-root .room-sheet .hs-room-video-gift-overlay video{
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
