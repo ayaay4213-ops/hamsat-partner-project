@@ -13,7 +13,7 @@ const APP_SHELL = [
   './css/hamsat-main-me-refresh.css?v=20261203-main-me-v1',
   './css/room-premium.css?v=20261203-hamsat-final-room-v3',
   './css/hamsat-ui-repair.css?v=20261211-welcome-video-global-v1',
-  './js/app.js?v=20261211-welcome-video-global-v1',
+  './js/app.js?v=20261211-room-gifts-audio-top-v6',
   './assets/me-icons.svg',
   './css/hamsat-main-me-refresh.css',
   './icons/icon-192.png',
