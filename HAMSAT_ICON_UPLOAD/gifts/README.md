@@ -1,8 +1,7 @@
-# gifts
+# HAMSAT gifts icons
 
-ارفع الصور الأصلية هنا كل صورة بملف مستقل بصيغة PNG، واحتفظ باسم الملف المتفق عليه.
+Upload one original image per file in this folder. Use PNG with transparency when available. Do not crop the original artwork. Keep these filenames:
 
-الأسماء المطلوبة:
 - `gift_rose.png`
 - `gift_heart.png`
 - `gift_crown.png`
