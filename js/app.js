@@ -1,5 +1,5 @@
 import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+esm';
-import { api } from './api.js?v=20261210-video-entrance-v1';
+import { api } from './api.js?v=20261211-password-auth-v1';
 import { createVoiceRoom } from './voice-room.js?v=20261122-room-controls-v5';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -286,10 +286,9 @@ function welcomeScreen() {
   const feedback = $('#auth-feedback');
   const passwordFields = $('#auth-password-fields');
   const identityLabel = $('#auth-id-label');
-  const otpField = $('#auth-otp-field');
-  let authMethod = 'phone', pendingPhone = null;
-  wirePasswordTools(screen);
   const forgot = $('#auth-forgot');
+  let authMethod = 'email';
+  wirePasswordTools(screen);
   const showFeedback = (message, isError = false) => {
     feedback.textContent = message;
     feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 ' + (isError
@@ -298,23 +297,27 @@ function welcomeScreen() {
     feedback.classList.remove('hidden');
   };
   const clearFeedback = () => { feedback.textContent = ''; feedback.classList.add('hidden'); };
+  const normalizePhone = value => {
+    let phone = String(value || '').trim().replace(/[\\s().-]/g, '');
+    if (/^0\\d{9}$/.test(phone)) phone = '+213' + phone.slice(1);
+    else if (/^213\\d{9}$/.test(phone)) phone = '+' + phone;
+    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) throw new Error('اكتبي رقم الهاتف بالصيغة الدولية، مثال الجزائر +213XXXXXXXXX.');
+    return phone;
+  };
   const syncAuthMode = () => {
     const phoneMode = authMethod === 'phone';
-    const signingUp = authMode === 'signup' && !phoneMode;
-    submit.innerHTML = phoneMode ? (pendingPhone ? '<i data-lucide="shield-check" class="w-5 h-5"></i>تحقق من الرمز' : '<i data-lucide="message-square" class="w-5 h-5"></i>إرسال رمز SMS') : (signingUp ? '<i data-lucide="user-plus" class="w-5 h-5"></i>إنشاء الحساب' : '<i data-lucide="log-in" class="w-5 h-5"></i>تسجيل الدخول');
+    const signingUp = authMode === 'signup';
+    submit.innerHTML = signingUp ? '<i data-lucide="user-plus" class="w-5 h-5"></i>إنشاء الحساب' : '<i data-lucide="log-in" class="w-5 h-5"></i>تسجيل الدخول';
     create.textContent = signingUp ? 'لديك حساب؟ تسجيل الدخول' : 'إنشاء حساب جديد';
-    create.classList.toggle('hidden', phoneMode);
     forgot.classList.toggle('hidden', signingUp || phoneMode);
-    passwordFields.classList.toggle('hidden', phoneMode || !!pendingPhone);
-    otpField.classList.toggle('hidden', !phoneMode || !pendingPhone);
-    identityLabel.classList.toggle('hidden', phoneMode && !!pendingPhone);
-    identity.classList.toggle('hidden', phoneMode && !!pendingPhone);
+    passwordFields.classList.remove('hidden');
+    identityLabel.textContent = phoneMode ? 'رقم الهاتف' : 'البريد الإلكتروني';
     identity.type = phoneMode ? 'tel' : 'email';
     identity.autocomplete = phoneMode ? 'tel' : 'email';
     identity.placeholder = phoneMode ? '+213XXXXXXXXX' : 'name@example.com';
-    identity.dir = phoneMode ? 'ltr' : 'ltr';
-    identity.required = !(phoneMode && !!pendingPhone);
-    passwordInput.required = !phoneMode;
+    identity.dir = 'ltr';
+    identity.required = true;
+    passwordInput.required = true;
     passwordInput.autocomplete = signingUp ? 'new-password' : 'current-password';
     passwordInput.setAttribute('aria-describedby', signingUp ? 'auth-password-rules' : '');
     rules.classList.toggle('hidden', !signingUp);
@@ -323,9 +326,9 @@ function welcomeScreen() {
   };
   screen.querySelectorAll('[data-method]').forEach(button => button.onclick = () => {
     authMethod = button.dataset.method;
-    authMode = 'signin'; pendingPhone = null;
-    identity.value = ''; identity.readOnly = false;
-    const code = $('#auth-otp-code'); if(code) code.value = '';
+    authMode = 'signin';
+    identity.value = '';
+    passwordInput.value = '';
     screen.querySelectorAll('[data-method]').forEach(x=>x.classList.toggle('active',x===button));
     syncAuthMode();
   });
@@ -352,36 +355,24 @@ function welcomeScreen() {
   identity.addEventListener('input', clearFeedback);
   form.onsubmit = async (e) => {
     e.preventDefault();
-    if (authMethod === 'phone') {
-      submit.disabled = true; clearFeedback();
-      try {
-        if (!pendingPhone) {
-          let phone = identity.value.trim().replace(/[\s().-]/g, '');
-          if (/^0\d{9}$/.test(phone)) phone = '+213' + phone.slice(1);
-          else if (/^213\d{9}$/.test(phone)) phone = '+' + phone;
-          if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('اكتبي الرقم بالصيغة الدولية، مثال الجزائر +213XXXXXXXXX.');
-          await api.sendPhoneOtp(phone); pendingPhone = phone; identity.readOnly = true; syncAuthMode();
-          showFeedback('أرسلنا رمز التحقق إلى الرقم المدخل. أدخلي الرمز المكوّن من 6 أرقام.');
-        } else {
-          await api.verifyPhoneOtp(pendingPhone, $('#auth-otp-code').value);
-          toast('تم التحقق من الهاتف وتسجيل الدخول.'); await boot();
-        }
-      } catch(err) { showFeedback(err.message || 'تعذر إكمال التحقق. حاولي مجدداً.', true); }
-      finally { submit.disabled = false; }
-      return;
-    }
-    const email = identity.value.trim();
+    const identityValue = identity.value.trim();
     const password = passwordInput.value;
+    const phoneMode = authMethod === 'phone';
+    let loginValue = identityValue;
+    if (phoneMode) {
+      try { loginValue = normalizePhone(identityValue); }
+      catch (err) { showFeedback(err.message, true); identity.focus(); return; }
+    }
     if (authMode === 'signup') {
       const checks = [
         password.length >= 8,
         /[a-z]/.test(password),
         /[A-Z]/.test(password),
         /[0-9]/.test(password),
-        Array.from("!@#$%^&*()_+-=[]{};':\"\\\\|<>?,./`~").some((ch) => password.includes(ch))
+        Array.from("!@#$%^&*()_+-=[]{};':\\"\\\\|<>?,./`~").some((ch) => password.includes(ch))
       ];
       if (!checks.every(Boolean)) {
-        showFeedback('كلمة المرور غير مطابقة للشروط: 8 أحرف على الأقل، حرف صغير، حرف كبير، رقم، ورمز خاص مثل @ أو # أو !.', true);
+        showFeedback('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي حرفًا صغيرًا وكبيرًا ورقمًا ورمزًا خاصًا.', true);
         passwordInput.focus();
         return;
       }
@@ -390,32 +381,38 @@ function welcomeScreen() {
     clearFeedback();
     try {
       if (authMode === 'signin') {
-        await api.signInWithEmail(email, password);
+        if (phoneMode) await api.signInWithPhone(loginValue, password);
+        else await api.signInWithEmail(loginValue, password);
         await boot();
       } else {
-        const result = await api.signUpWithEmail(email, password);
+        const result = phoneMode
+          ? await api.signUpWithPhone(loginValue, password)
+          : await api.signUpWithEmail(loginValue, password);
         if (result.session) {
           toast('تم إنشاء الحساب بنجاح');
           await boot();
+        } else if (phoneMode) {
+          showFeedback('تم إرسال طلب إنشاء الحساب، لكن إعداد Supabase الحالي يطلب تأكيد الهاتف. يجب تعطيل تأكيد الهاتف من إعدادات المصادقة حتى يتم الدخول دون رمز.', true);
         } else {
           authMode = 'signin';
           syncAuthMode();
-          showFeedback('تم إنشاء الحساب. تحققي من بريدك الإلكتروني وافتحي رابط التأكيد المرسل إليكِ، ثم عودي لتسجيل الدخول. افحصي الرسائل غير المرغوب فيها إذا لم تجدي الرسالة.', false);
+          showFeedback('تم إنشاء الحساب. إذا كان تأكيد البريد مفعّلًا، افتحي رابط التأكيد المرسل إلى بريدك ثم سجّلي الدخول.');
         }
       }
     } catch (err) {
       const message = String(err?.message || '');
-      if (/password.*(weak|contain|character)|weak password/i.test(message)) {
+      if (/phone.*(disabled|not enabled)|sms provider/i.test(message)) {
+        showFeedback('تسجيل الدخول بالهاتف غير مفعّل بعد في إعدادات Supabase. استخدمي البريد الآن، وسنفعّل الهاتف دون رموز بعد ضبط الإعدادات.', true);
+      } else if (/password.*(weak|contain|character)|weak password/i.test(message)) {
         showFeedback('كلمة المرور لا تحقق شروط الأمان. استخدمي 8 أحرف على الأقل مع حرف صغير وكبير ورقم ورمز خاص.', true);
-      } else if (/email not confirmed/i.test(message)) {
-        showFeedback('لم يتم تأكيد البريد الإلكتروني بعد. افتحي رسالة التأكيد المرسلة إليكِ، ثم أعيدي تسجيل الدخول.', true);
       } else if (/invalid login credentials/i.test(message)) {
-        showFeedback('البريد أو كلمة المرور غير صحيحة. تأكدي من كتابتهما كما عند إنشاء الحساب.', true);
+        showFeedback('بيانات الدخول غير صحيحة. تأكدي من البريد أو رقم الهاتف وكلمة المرور.', true);
       } else {
         showFeedback(message || 'تعذّر إكمال العملية. حاولي مرة أخرى.', true);
       }
     } finally { submit.disabled = false; }
   };
+  screen.querySelectorAll('[data-method]').forEach(button => button.classList.toggle('active', button.dataset.method === 'email'));
   syncAuthMode();
 }
 
