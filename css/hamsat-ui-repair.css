@@ -780,3 +780,16 @@ html,body,#app{background-color:#090b0c!important;color-scheme:dark!important}
 html,body{min-height:100%;overscroll-behavior-y:none}
 body{margin:0!important}
 #app{min-height:100dvh!important}
+
+
+/* HAMSAT safe-area finish: paint every top inset and screen root with the same dark surface. */
+html,body,#app,.app-shell,#screen{background-color:#090b0c!important;color-scheme:dark!important}
+html,body{margin:0!important;min-height:100%!important;overscroll-behavior-y:none}
+#app,.app-shell,#screen{min-height:100dvh;background-color:#090b0c!important}
+#screen>header{background-color:#090b0c!important}
+@supports(padding:env(safe-area-inset-top)){
+  html,body,#app,.app-shell,#screen{--hamsat-safe-top:env(safe-area-inset-top,0px)}
+  body::before{content:"";position:fixed;z-index:999999;top:0;left:0;right:0;height:var(--hamsat-safe-top);background:#090b0c!important;pointer-events:none}
+}
+#screen .hs-gift-choice-art [data-lucide]{width:34px;height:34px;stroke-width:1.7}
+.hs-gift-cannon-icon [data-lucide]{width:42px;height:42px}
