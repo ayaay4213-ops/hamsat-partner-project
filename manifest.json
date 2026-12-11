@@ -15,14 +15,8 @@
   "theme_color": "#120e0a",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
+      "src": "/HAMSAT_ICON_UPLOAD/file_00000000ed008243bbbe53ba993de093%20%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A9%20%D9%87%D9%85%D8%B3%D8%A7%D8%AA.png",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
     },
