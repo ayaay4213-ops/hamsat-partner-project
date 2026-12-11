@@ -12,7 +12,7 @@ on:
     branches:
       - main
       - hamsat-official
-      - hamsat-approved-baseline-2026-11-25'
+      - hamsat-approved-baseline-2026-11-25
   workflow_dispatch:
 
 permissions:
@@ -44,6 +44,7 @@ jobs:
         run: |
           deno check supabase/functions/admin-user-directory/index.ts
           deno check supabase/functions/admin-user-moderate/index.ts
+          deno check supabase/functions/admin-room-moderation/index.ts
           deno check supabase/functions/livekit-kick/index.ts
           deno check supabase/functions/livekit-moderate/index.ts
           deno check supabase/functions/livekit-token/index.ts
