@@ -32,7 +32,8 @@ async function boot(){
   currentAllowedCatalogItems=[];
   if(staffRole?.active===true){const allowedResult=await supabase.from('staff_roles').select('allowed_catalog_items').eq('user_id',session.user.id).maybeSingle();if(!allowedResult.error&&Array.isArray(allowedResult.data?.allowed_catalog_items))currentAllowedCatalogItems=allowedResult.data.allowed_catalog_items;}
   const allowedPermissions=['room_moderation','report_review','catalog_grant','user_ban','moment_moderation'];
-  const hasAnyStaffAccess=currentStaffPermissions.some(p=>allowedPermissions.includes(p));
+  // HAMSAT owner-only administration: delegated staff accounts cannot open this console.
+  const hasAnyStaffAccess=false;
   if(!currentIsOwner&&!hasAnyStaffAccess){message('تم تسجيل الدخول، لكن هذا الحساب لا يملك صلاحيات لوحة الإدارة.',true);return;}
   admin.classList.remove('hidden');
   if(currentIsOwner){
