@@ -1,10 +1,10 @@
 /* HAMSAT PWA shell worker — versioned cache, never caches authenticated API responses. */
-const CACHE_NAME = 'hamsat-shell-v53';
+const CACHE_NAME = 'hamsat-shell-v54';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg?v=20261211-hamsat-gold',
+  './HAMSAT_ICON_UPLOAD/file_00000000ed008243bbbe53ba993de093%20%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A9%20%D9%87%D9%85%D8%B3%D8%A7%D8%AA.png',
   './css/styles.css?v=20261211-global-reset-v1',
   './css/manager-frame-animation.css?v=20261203-hamsat-final-me-v3',
   './css/gift-cinematic.css?v=20261211-royal-cannon-v3',
@@ -13,11 +13,10 @@ const APP_SHELL = [
   './css/hamsat-main-me-refresh.css?v=20261203-main-me-v1',
   './css/room-premium.css?v=20261203-hamsat-final-room-v3',
   './css/hamsat-ui-repair.css?v=20261211-moments-dark-v2',
-  './js/app.js?v=20261211-royal-cannon-v3',
+  './js/app.js?v=20261211-authfix-v4',
   './assets/me-icons.svg',
   './css/hamsat-main-me-refresh.css',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './HAMSAT_ICON_UPLOAD/file_00000000ed008243bbbe53ba993de093%20%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A9%20%D9%87%D9%85%D8%B3%D8%A7%D8%AA.png,
   './icons/maskable-512.png',
   './icons/apple-touch-icon-180.png'
 ];
