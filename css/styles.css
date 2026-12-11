@@ -8456,3 +8456,17 @@ body{min-height:100vh;min-height:100dvh}
   border-color:rgba(201,166,75,.25)!important;
 }
 #screen .hs-profile-page .hs-moment-card p{color:#eee5d5!important}
+
+/* HAMSAT welcome video: keep the approved welcome clip behind the email sign-in panel. */
+.hs-welcome{position:relative;isolation:isolate;overflow:hidden}
+.hs-welcome-bg-video{
+  position:absolute!important;inset:0!important;z-index:-2!important;
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center!important;
+  opacity:.42!important;pointer-events:none!important;
+}
+.hs-welcome-glow{z-index:-1!important;pointer-events:none!important}
+.hs-welcome-panel{
+  background:linear-gradient(145deg,rgba(28,26,22,.78),rgba(16,17,21,.84))!important;
+  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+}
