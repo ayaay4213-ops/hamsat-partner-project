@@ -6,6 +6,17 @@ const $ = (s, r = document) => r.querySelector(s);
 const screen = $('#screen');
 const tabbar = $('#tabbar');
 
+let hamsatInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  hamsatInstallPrompt = event;
+});
+window.addEventListener('appinstalled', () => {
+  hamsatInstallPrompt = null;
+  const note = document.getElementById('hamsat-install-note');
+  if (note) note.textContent = 'تم تثبيت HAMSAT على جهازك.';
+});
+
 const state = { isAdmin: false, account: null, profile: null, wallet: null, gifts: null, roomChannel: null, roomEventChannel: null, roomSeatInviteChannel: null, roomBombTimer: null, roomSeatTimer: null, roomPresenceTimer: null, hostSessionId: null, hostSessionTimer: null, activeRoomId: null, voiceRoom: null, roomMinimized: false, minimizedRoom: null };
 // Use the active database catalogue as the single source of truth for gift IDs and prices.
 function giftCatalogForDisplay(gifts){
@@ -272,6 +283,11 @@ function welcomeScreen() {
       <button id="auth-create" class="btn-ghost w-full mt-3">إنشاء حساب جديد</button>
       <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">بيانات حسابك محمية، ويمكنك العودة إلى همسات في أي وقت.</p>
     </div>
+    <div class="mx-4 mt-4 rounded-2xl border border-gold-600/30 bg-ink-900/75 p-4 text-center">
+      <button id="hamsat-install-button" type="button" class="btn-gold w-full">تثبيت HAMSAT على الهاتف 📲</button>
+      <p id="hamsat-install-note" class="mt-2 text-xs leading-6 text-[#cbb9a6]">يمكنك تثبيت همسات كتطبيق من الشاشة الرئيسية دون شريط المتصفح.</p>
+      <div id="hamsat-install-help" class="hidden mt-2 text-xs leading-6 text-[#cbb9a6]">Android: افتحي قائمة Chrome ⋮ ثم اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>iPhone: اضغطي مشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية».</div>
+    </div>
     <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
   </div>`;
   let authMode = 'signin';
@@ -287,6 +303,22 @@ function welcomeScreen() {
   const forgot = $('#auth-forgot');
   let authMethod = 'email';
   wirePasswordTools(screen);
+  const installButton = $('#hamsat-install-button');
+  installButton?.addEventListener('click', async () => {
+    const help = $('#hamsat-install-help');
+    const note = $('#hamsat-install-note');
+    if (hamsatInstallPrompt) {
+      try {
+        await hamsatInstallPrompt.prompt();
+        const choice = await hamsatInstallPrompt.userChoice;
+        note.textContent = choice?.outcome === 'accepted' ? 'جارٍ تثبيت HAMSAT…' : 'يمكنك تثبيته لاحقًا من قائمة المتصفح.';
+      } catch { help?.classList.remove('hidden'); }
+      hamsatInstallPrompt = null;
+    } else {
+      help?.classList.toggle('hidden');
+      note.textContent = 'اتبعي الخطوات المناسبة لنوع هاتفك:';
+    }
+  });
   const showFeedback = (message, isError = false) => {
     feedback.textContent = message;
     feedback.className = 'text-xs leading-6 mt-3 rounded-xl p-3 ' + (isError
