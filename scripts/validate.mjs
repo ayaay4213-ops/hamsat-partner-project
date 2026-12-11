@@ -503,17 +503,31 @@ if (fs.existsSync(authApiPath)) {
 }
 if (fs.existsSync(appRoomPath)) {
   const js = fs.readFileSync(appRoomPath, 'utf8');
-  if (!/data-method="email" class="auth-method active"/.test(js) || !/let authMethod = 'email'/.test(js)) {
-    errors.push('Email/password must be the default HAMSAT authentication method');
+  const authStart = js.indexOf('function welcomeScreen');
+  const authEnd = js.indexOf('function profileForm', authStart);
+  const authUi = authStart >= 0 && authEnd > authStart ? js.slice(authStart, authEnd) : '';
+  if (!authUi.includes('id="auth-create"') || !authUi.includes("createButton?.addEventListener('click'") || !authUi.includes("form.classList.remove('hidden')")) {
+    errors.push('HAMSAT must reveal the email signup form after the user presses Create Account');
   }
-  if (/id="auth-otp-field"|api\.sendPhoneOtp\(/.test(js.slice(js.indexOf('function welcomeScreen'), js.indexOf('function profileForm')))) {
-    errors.push('HAMSAT login must not require an SMS OTP');
+  if (!authUi.includes('type="email"') || !authUi.includes('autocomplete="email"') || !authUi.includes('api.signInWithEmailLink(email)')) {
+    errors.push('HAMSAT signup must use the phone email picker and passwordless email link');
   }
-  if (!js.includes("showFeedback('تم إنشاء الحساب. تحققي من بريدك الإلكتروني")) {
-    errors.push('Email signup without an immediate session must guide users to confirm email');
+  if (/type="password"|id="auth-forgot"|نسيت كلمة المرور/.test(authUi)) {
+    errors.push('HAMSAT email signup must not display password or password recovery controls');
   }
-  if (/أوقفي Confirm email|إيقاف Confirm email/.test(js)) {
+  if (/id="auth-otp-field"|api\.sendPhoneOtp\(/.test(authUi)) {
+    errors.push('HAMSAT email signup must not require an SMS OTP');
+  }
+  if (!authUi.includes('hs-welcome-bg-video') || !authUi.includes('HAMSAT')) {
+    errors.push('HAMSAT welcome video and brand intro must remain visible before authentication');
+  }
+  if (/أوقفي Confirm email|إيقاف Confirm email/.test(authUi)) {
     errors.push('Authentication UI must not instruct users to disable email confirmation');
+  }
+}
+if (html) {
+  if (!html.includes('id="hamsat-splash"') || !html.includes('HAMSAT')) {
+    errors.push('The initial HAMSAT branded splash screen must remain before the welcome video and authentication');
   }
 }
 const moderationSourcePath = path.join(root, 'supabase/functions/admin-user-moderate/index.ts');
