@@ -236,11 +236,6 @@ function welcomeScreen() {
       <p class="text-[11px] text-center text-[#9c9686] leading-5 mt-4">بيانات حسابك محمية، ويمكنك العودة إلى همسات في أي وقت.</p>
     </div>
     <a href="#/rooms-preview" class="mx-4 mt-4 block rounded-xl border border-gold-600/30 px-4 py-3 text-center text-sm text-gold-300">استعراض الغرف كزائرة قبل التسجيل</a>
-    <div class="mx-4 mt-4 rounded-2xl border border-gold-600/30 bg-ink-900/75 p-4 text-center">
-      <button id="hamsat-install-button" type="button" class="btn-gold w-full">تثبيت HAMSAT على الهاتف 📲</button>
-      <p id="hamsat-install-note" class="mt-2 text-xs leading-6 text-[#cbb9a6]">يمكنك تثبيت همسات كتطبيق من الشاشة الرئيسية دون شريط المتصفح.</p>
-      <div id="hamsat-install-help" class="hidden mt-2 text-xs leading-6 text-[#cbb9a6]">Android: افتحي قائمة Chrome ⋮ ثم اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>iPhone: اضغطي مشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية».</div>
-    </div>
     <footer class="hs-welcome-footer">صُنعت بحبّ لتجمعنا <span>✦</span></footer>
   </div>`;
   const form = $('#auth-preview-form');
