@@ -1086,7 +1086,7 @@ async function openRoom(r) {
     };
     let roomJoinedAt=Date.now();
     const drawMessages=async()=>{
-      const [messageData,eventData]=await Promise.all([api.roomMessages(r.id),api.roomEvents(r.id,roomJoinedAt).catch(()=>({events:[]}))]);
+      const [messageData,eventData]=await Promise.all([api.roomMessages(r.id,roomJoinedAt),api.roomEvents(r.id,roomJoinedAt).catch(()=>({events:[]}))]);
       if(!chat)return;
       const messages=messageData.messages||[],events=eventData.events||[];
       const ticker=sheet.querySelector('#room-announcement-ticker');
