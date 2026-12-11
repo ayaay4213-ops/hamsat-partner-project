@@ -12,8 +12,8 @@
   "description": "HAMSAT — تطبيق اجتماعي عربي للغرف الصوتية والتواصل",
   "start_url": "./",
   "scope": "./",
-  "background_color": "#031b17",
-  "theme_color": "#063c32",
+  "background_color": "#090b0c",
+  "theme_color": "#090b0c",
   "icons": [
     {
       "src": "icon.svg?v=20261211-green-brand",
