@@ -1,5 +1,5 @@
 /* HAMSAT PWA shell worker — versioned cache, never caches authenticated API responses. */
-const CACHE_NAME = 'hamsat-shell-v50';
+const CACHE_NAME = 'hamsat-shell-v51';
 const APP_SHELL = [
   './',
   './index.html',
