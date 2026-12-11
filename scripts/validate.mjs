@@ -503,8 +503,11 @@ if (fs.existsSync(authApiPath)) {
 }
 if (fs.existsSync(appRoomPath)) {
   const js = fs.readFileSync(appRoomPath, 'utf8');
-  if (!/data-method="phone" class="auth-method active"/.test(js) || !/let authMethod = 'phone'/.test(js)) {
-    errors.push('Phone OTP must be the default active HAMSAT authentication method');
+  if (!/data-method="email" class="auth-method active"/.test(js) || !/let authMethod = 'email'/.test(js)) {
+    errors.push('Email/password must be the default HAMSAT authentication method');
+  }
+  if (/id="auth-otp-field"|api\.sendPhoneOtp\(/.test(js.slice(js.indexOf('function welcomeScreen'), js.indexOf('function profileForm')))) {
+    errors.push('HAMSAT login must not require an SMS OTP');
   }
   if (!js.includes("showFeedback('تم إنشاء الحساب. تحققي من بريدك الإلكتروني")) {
     errors.push('Email signup without an immediate session must guide users to confirm email');
@@ -635,7 +638,7 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261211-global-reset-v1','js/app.js?v=20261211-hamsat-gifts-live-v1']) {
+  for (const token of ['css/styles.css?v=20261211-global-reset-v1','js/app.js?v=20261211-auth-gifts-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT room assets are missing cache-busting reference: ${token}`);
   }
 }
@@ -734,11 +737,11 @@ if (fs.existsSync(roomStylePath)) {
   }
 }
 if (html) {
-  for (const token of ['css/styles.css?v=20261211-global-reset-v1','js/app.js?v=20261211-hamsat-gifts-live-v1']) {
+  for (const token of ['css/styles.css?v=20261211-global-reset-v1','js/app.js?v=20261211-auth-gifts-v2']) {
     if (!html.includes(token)) errors.push(`HAMSAT must refresh the latest room layout assets: ${token}`);
   }
 }
-if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261210-video-entrance-v1")) {
+if (fs.existsSync(appRoomPath) && !fs.readFileSync(appRoomPath, 'utf8').includes("api.js?v=20261211-auth-gifts-v2")) {
   errors.push('HAMSAT must refresh the API module containing public-handle privacy safeguards');
 }
 
