@@ -297,10 +297,10 @@ function welcomeScreen() {
   };
   const clearFeedback = () => { feedback.textContent = ''; feedback.classList.add('hidden'); };
   const normalizePhone = value => {
-    let phone = String(value || '').trim().replace(/[\\s().-]/g, '');
-    if (/^0\\d{9}$/.test(phone)) phone = '+213' + phone.slice(1);
-    else if (/^213\\d{9}$/.test(phone)) phone = '+' + phone;
-    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) throw new Error('اكتبي رقم الهاتف بالصيغة الدولية، مثال الجزائر +213XXXXXXXXX.');
+    let phone = String(value || '').trim().replace(/[\s().-]/g, '');
+    if (/^0\d{9}$/.test(phone)) phone = '+213' + phone.slice(1);
+    else if (/^213\d{9}$/.test(phone)) phone = '+' + phone;
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('اكتبي رقم الهاتف بالصيغة الدولية، مثال الجزائر +213XXXXXXXXX.');
     return phone;
   };
   const syncAuthMode = () => {
