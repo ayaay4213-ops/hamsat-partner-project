@@ -1497,7 +1497,7 @@ async function openRoom(r) {
       if(selectedGiftCategory==='custom'){
         giftGrid.innerHTML='<div class="hs-gift-custom-placeholder hs-gift-custom-placeholder-room"><div class="hs-gift-custom-mark">✦</div><b>هدايا مخصصة</b><p>سنضيف هنا هداياك الخاصة لاحقًا.</p></div>';icons_();return;
       }
-      const filtered=getRoomGiftPickerItems().filter(g=>selectedGiftCategory==='app'?!premiumVideoGiftIds.has(String(g.id||''))&&String(g.category||'app')!=='lucky':String(g.category||'')==='lucky');
+      const filtered=getRoomGiftPickerItems().filter(g=>{const id=String(g.id||''),category=String(g.category||'').toLowerCase();if(selectedGiftCategory==='app')return !premiumVideoGiftIds.has(id)&&!id.startsWith('luxury_')&&!id.startsWith('lucky_')&&category!=='lucky';return id.startsWith('lucky_')||category==='lucky';});
       giftGrid.innerHTML=filtered.map(g=>'<button type="button" class="hs-gift-choice '+(String(g.id)===String(giftForm.elements.gift.value)?'selected':'')+'" data-gift="'+esc(g.id)+'" aria-pressed="'+(String(g.id)===String(giftForm.elements.gift.value))+'"><span class="hs-gift-choice-art">'+(g.image_url||g.imageUrl||g.image?'<img src="'+esc(g.image_url||g.imageUrl||g.image)+'" alt="'+esc(g.name)+'" loading="eager" decoding="async" fetchpriority="high">':giftIconMarkup(g))+'</span><small class="hs-gift-choice-price">'+num(g.price)+'</small></button>').join('')||'<p class="text-xs opacity-70">لا توجد هدايا في هذا التصنيف حالياً</p>';
       giftGrid.querySelectorAll('[data-gift]').forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.gift)===String(giftForm.elements.gift.value))));
       icons_();
