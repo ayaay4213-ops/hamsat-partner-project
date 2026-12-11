@@ -773,3 +773,10 @@ html body #tabbar.hs-floating-nav>.hs-bottom-nav>a.tab>span{font-size:11px!impor
  }
  html body #tabbar.hs-floating-nav{height:88px!important;min-height:88px!important}
 }
+
+
+/* HAMSAT global dark safe-area: prevent the white strip above every screen. */
+html,body,#app{background-color:#090b0c!important;color-scheme:dark!important}
+html,body{min-height:100%;overscroll-behavior-y:none}
+body{margin:0!important}
+#app{min-height:100dvh!important}
