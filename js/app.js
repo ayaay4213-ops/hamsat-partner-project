@@ -1,5 +1,5 @@
 import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+esm';
-import { api } from './api.js?v=20261211-password-auth-v1';
+import { api } from './api.js?v=20261211-auth-gifts-v2';
 import { createVoiceRoom } from './voice-room.js?v=20261122-room-controls-v5';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -13,7 +13,7 @@ const HAMSAT_PREVIEW_GIFT_CATALOG = [{"id":"fixed_01","name":"ثابتة 01","pr
 function giftCatalogForDisplay(gifts){
   const rows=Array.isArray(gifts)?gifts:[];
   const isPreviewGift=g=>/^fixed_\d{2}$/.test(String(g.id||''))||/^lucky_\d{2}$/.test(String(g.id||''))||/^luxury_(spirit|queen|palace|cannon_gift)$/.test(String(g.id||''));
-  const dbRows=rows.filter(isPreviewGift).map(g=>({...g,previewOnly:/^luxury_(spirit|queen|palace|cannon_gift)$/.test(String(g.id||''))}));
+  const dbRows=rows.filter(isPreviewGift).map(g=>({...g,previewOnly:false}));
   const known=new Set(dbRows.map(g=>String(g.id)));
   // Keep the visual fixed/lucky catalogue visible even when Supabase currently
   // contains only the premium video gifts. These entries never call a paid RPC.
