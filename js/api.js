@@ -75,6 +75,18 @@ export const api = {
     const { data, error } = await client().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     fail(error); return data;
   },
+  signInWithPhone: async (phone, password) => {
+    const normalized=String(phone||'').trim();
+    if(!/^\\+[1-9]\\d{7,14}$/.test(normalized))throw new Error('رقم الهاتف غير صحيح. استخدمي الصيغة الدولية.');
+    const {data,error}=await client().auth.signInWithPassword({phone:normalized,password});
+    fail(error);return data;
+  },
+  signUpWithPhone: async (phone, password) => {
+    const normalized=String(phone||'').trim();
+    if(!/^\\+[1-9]\\d{7,14}$/.test(normalized))throw new Error('رقم الهاتف غير صحيح. استخدمي الصيغة الدولية.');
+    const {data,error}=await client().auth.signUp({phone:normalized,password});
+    fail(error);return data;
+  },
   sendPhoneOtp: async (phone) => {
     const normalized=String(phone||'').trim();
     if(!/^\+[1-9]\d{7,14}$/.test(normalized))throw new Error('اكتبي الرقم بالصيغة الدولية مثل +213XXXXXXXXX');
