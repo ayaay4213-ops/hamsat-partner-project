@@ -266,7 +266,6 @@ function welcomeScreen() {
         <div id="auth-password-fields" class="space-y-3"><label class="label" id="auth-password-label">كلمة المرور</label>
         <div class="password-tools" data-password-tools><input id="auth-password" class="field" type="password" autocomplete="current-password" placeholder="أدخلي كلمة المرور" required><button type="button" data-password-toggle aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"><i data-lucide="eye"></i></button><button type="button" data-password-copy aria-label="نسخ كلمة المرور" title="نسخ كلمة المرور"><i data-lucide="copy"></i></button></div>
         <div id="auth-password-rules" class="hidden rounded-xl border border-gold-600/30 bg-ink-800/70 p-3 text-xs leading-6 text-[#cbb9a6]">لإنشاء حساب، يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وحرف إنجليزي صغير وحرف كبير ورقم ورمز خاص مثل @ أو # أو !</div></div>
-        <div id="auth-otp-field" class="hidden"><label class="label" for="auth-otp-code">رمز التحقق المرسل برسالة SMS</label><input id="auth-otp-code" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" placeholder="000000"></div>
         <button type="submit" class="btn-gold w-full mt-2"><i data-lucide="log-in" class="w-5 h-5"></i>دخول إلى HAMSAT</button>
       </form>
       <button id="auth-forgot" type="button" class="text-sm text-gold-300 underline underline-offset-4 mt-3 w-full text-center">نسيت كلمة المرور؟</button>
@@ -369,7 +368,7 @@ function welcomeScreen() {
         /[a-z]/.test(password),
         /[A-Z]/.test(password),
         /[0-9]/.test(password),
-        Array.from("!@#$%^&*()_+-=[]{};':\\"\\\\|<>?,./`~").some((ch) => password.includes(ch))
+        /[^A-Za-z0-9]/.test(password)
       ];
       if (!checks.every(Boolean)) {
         showFeedback('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي حرفًا صغيرًا وكبيرًا ورقمًا ورمزًا خاصًا.', true);
