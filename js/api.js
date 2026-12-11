@@ -71,8 +71,13 @@ export const api = {
     return data === true;
   },
   onAuthStateChange: (callback) => client().auth.onAuthStateChange(callback),
-  signInWithEmail: async (email, password) => {
-    const { data, error } = await client().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  signInWithEmailLink: async (email) => {
+    const normalized = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new Error('أدخلي بريدًا إلكترونيًا صحيحًا.');
+    const { data, error } = await client().auth.signInWithOtp({
+      email: normalized,
+      options: { emailRedirectTo: AUTH_REDIRECT_URL, shouldCreateUser: true }
+    });
     fail(error); return data;
   },
   signInWithPhone: async (phone, password) => {
