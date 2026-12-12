@@ -16,7 +16,7 @@ const APP_SHELL = [
   './js/app.js?v=20261211-authfix-v4',
   './assets/me-icons.svg',
   './css/hamsat-main-me-refresh.css',
-  './HAMSAT_ICON_UPLOAD/file_00000000ed008243bbbe53ba993de093%20%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A9%20%D9%87%D9%85%D8%B3%D8%A7%D8%AA.png,
+  './HAMSAT_ICON_UPLOAD/file_00000000ed008243bbbe53ba993de093%20%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A9%20%D9%87%D9%85%D8%B3%D8%A7%D8%AA.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon-180.png'
 ];
