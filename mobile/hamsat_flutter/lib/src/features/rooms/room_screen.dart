@@ -58,7 +58,7 @@ class _RoomScreenState extends State<RoomScreen> {
           schema: 'public',
           table: 'room_seats',
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
-          callback: (_) => _loadSeats(),
+          callback: (_) => _onSeatsChanged(),
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -112,6 +112,11 @@ class _RoomScreenState extends State<RoomScreen> {
 
   Future<void> _loadRoomContent() async {
     await Future.wait([_loadSeats(), _loadMessages()]);
+  }
+
+  Future<void> _onSeatsChanged() async {
+    await _loadSeats();
+    await _refreshAudioPermissions();
   }
 
   Future<void> _loadSeats() async {
