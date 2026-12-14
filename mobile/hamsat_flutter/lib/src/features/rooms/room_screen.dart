@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import '../../services/hamsat_livekit_audio.dart';
 
 class RoomScreen extends StatefulWidget {
   const RoomScreen({super.key, required this.roomId, required this.roomTitle});
@@ -17,6 +18,12 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   final _client = HamsatSupabase.client;
+  final _audio = HamsatLiveKitAudio();
+  bool _audioLoading = false;
+  bool _audioConnected = false;
+  bool _micMuted = true;
+  bool _canPublish = false;
+  String? _audioError;
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   Map<String, dynamic>? _room;
@@ -43,6 +50,7 @@ class _RoomScreenState extends State<RoomScreen> {
       _room = result;
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomContent();
+      _connectAudio();
       _channel = _client.channel('flutter-room-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.all,
@@ -67,6 +75,37 @@ class _RoomScreenState extends State<RoomScreen> {
       if (mounted) setState(() { _loading = false; _error = null; });
     } catch (error) {
       if (mounted) setState(() { _loading = false; _error = error.toString(); });
+    }
+  }
+
+  Future<void> _connectAudio() async {
+    if (_audioLoading || _audioConnected) return;
+    if (mounted) setState(() { _audioLoading = true; _audioError = null; });
+    try {
+      await _audio.connect(widget.roomId);
+      if (mounted) setState(() { _audioConnected = _audio.connected; _canPublish = _audio.canPublish; _micMuted = _audio.muted; _audioError = null; });
+    } catch (error) {
+      if (mounted) setState(() { _audioConnected = false; _audioError = error.toString(); });
+    } finally {
+      if (mounted) setState(() => _audioLoading = false);
+    }
+  }
+
+  Future<void> _toggleMic() async {
+    try {
+      await _audio.setMuted(!_micMuted);
+      if (mounted) setState(() => _micMuted = _audio.muted);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _refreshAudioPermissions() async {
+    try {
+      await _audio.refreshPermissions(widget.roomId);
+      if (mounted) setState(() { _audioConnected = _audio.connected; _canPublish = _audio.canPublish; _micMuted = _audio.muted; });
+    } catch (error) {
+      if (mounted) setState(() { _audioConnected = _audio.connected; _audioError = error.toString(); });
     }
   }
 
@@ -110,6 +149,7 @@ class _RoomScreenState extends State<RoomScreen> {
     try {
       await _client.rpc('request_room_seat', params: {'p_room_id': widget.roomId, 'p_seat_no': seatNo});
       await _loadSeats();
+      await _refreshAudioPermissions();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال طلب المقعد.')));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -151,6 +191,7 @@ class _RoomScreenState extends State<RoomScreen> {
     _scrollController.dispose();
     final channel = _channel;
     if (channel != null) _client.removeChannel(channel);
+    _audio.disconnect();
     _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId}).ignore();
     super.dispose();
   }
@@ -176,6 +217,16 @@ class _RoomScreenState extends State<RoomScreen> {
             ])))
           : Column(children: [
               _RoomInfo(room: room ?? {}, seats: _seats.length),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Row(children: [
+                  Expanded(child: Text(_audioError ?? (_audioLoading ? 'جارٍ الاتصال بالصوت...' : (_audioConnected ? 'الصوت المباشر متصل' : 'الصوت غير متصل')), style: TextStyle(color: _audioConnected ? HamsatApp.teal : Colors.white54, fontSize: 12))),
+                  if (_audioConnected && _canPublish)
+                    IconButton.filledTonal(onPressed: _toggleMic, icon: Icon(_micMuted ? Icons.mic_off : Icons.mic), tooltip: _micMuted ? 'تشغيل المايك' : 'كتم المايك')
+                  else if (!_audioConnected)
+                    IconButton(onPressed: _audioLoading ? null : _connectAudio, icon: const Icon(Icons.refresh), tooltip: 'إعادة الاتصال بالصوت'),
+                ]),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: Row(children: [
@@ -239,7 +290,7 @@ class _RoomScreenState extends State<RoomScreen> {
                   ]),
                 ),
               ),
-              Container(width: double.infinity, padding: const EdgeInsets.all(10), color: HamsatApp.surface, child: const Text('الصوت المباشر LiveKit قيد النقل إلى Flutter Native ولم يتم تفعيله بعد.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60, fontSize: 11))),
+              Container(width: double.infinity, padding: const EdgeInsets.all(10), color: HamsatApp.surface, child: Text(_audioConnected ? (_canPublish ? (_micMuted ? 'أنتِ متصلة كمستمعة. شغّلي المايك عند الحاجة.' : 'المايك يعمل') : 'أنتِ تستمعين. احجزي مقعدًا لتفعيل المايك.') : 'تعذّر بدء الصوت المباشر. تحققي من الاتصال ثم أعيدي المحاولة.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 11))),
             ]),
     );
   }
