@@ -15,6 +15,13 @@ The web application remains in the repository root and the `hamsat-official` bra
 - Port features incrementally and test each feature with separate accounts/devices.
 - Do not merge to `hamsat-official`, change Vercel production, or apply production database migrations without explicit approval.
 
-## First migration milestone
+## Current migration milestone
 
-Create a Flutter shell, then port authentication, profile, discovery, rooms, and voice in reviewed stages. The current scaffold is not yet a feature-complete app.
+- The native app initializes `supabase_flutter` with the existing HAMSAT project URL and public publishable key.
+- `HamsatSupabase` centralizes access to the client, current user/session, and auth-state stream.
+- No database schema, RLS policy, Edge Function, wallet, gift, or LiveKit configuration is changed by this milestone.
+- Authentication screens and native email-link callback handling are the next implementation step; do not treat SDK initialization alone as a completed login flow.
+
+## Migration sequence
+
+Port authentication and profile first, then discovery and rooms, then LiveKit voice, followed by chat, gifts/economy, wallet, messages, moments, store/inventory, and admin/moderation. Verify each module against the existing web behavior before moving on.
