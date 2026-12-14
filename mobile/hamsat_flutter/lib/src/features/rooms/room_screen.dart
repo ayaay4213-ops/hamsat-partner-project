@@ -30,6 +30,8 @@ class _RoomScreenState extends State<RoomScreen> {
   Map<String, dynamic>? _room;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _messages = [];
+  Map<String, dynamic>? _bomb;
+  List<Map<String, dynamic>> _bombLevels = [];
   bool _loading = true;
   bool _sending = false;
   String? _error;
@@ -175,7 +177,14 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _loadRoomContent() async {
-    await Future.wait([_loadSeats(), _loadMessages()]);
+    await Future.wait([_loadSeats(), _loadMessages(), _loadBomb()]);
+  }
+
+  Future<void> _loadBomb() async {
+    await _client.rpc('refresh_room_bomb', params: {'p_room_id': widget.roomId});
+    final bomb = await _client.from('room_bombs').select('*').eq('room_id', widget.roomId).maybeSingle();
+    final levels = await _client.from('room_bomb_levels').select('level,threshold,reward_min,reward_max,active').order('level');
+    if (mounted) setState(() { _bomb = bomb; _bombLevels = levels.cast<Map<String, dynamic>>(); });
   }
 
   Future<void> _onSeatsChanged() async {
@@ -291,6 +300,7 @@ class _RoomScreenState extends State<RoomScreen> {
             ])))
           : Column(children: [
               _RoomInfo(room: room ?? {}, seats: _seats.length),
+              if (_bomb != null) _RoomBombCard(bomb: _bomb!, levels: _bombLevels),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Row(children: [
@@ -389,4 +399,35 @@ class _RoomInfo extends StatelessWidget {
       ],
     ]),
   );
+}
+
+class _RoomBombCard extends StatelessWidget {
+  const _RoomBombCard({required this.bomb, required this.levels});
+  final Map<String, dynamic> bomb;
+  final List<Map<String, dynamic>> levels;
+  @override
+  Widget build(BuildContext context) {
+    final level = (bomb['level'] as num?)?.toInt() ?? 1;
+    final progress = (bomb['progress'] as num?)?.toDouble() ?? 0;
+    final config = levels.where((x) => (x['level'] as num?)?.toInt() == level).firstOrNull;
+    final threshold = (config?['threshold'] as num?)?.toDouble() ?? 1;
+    final fraction = (progress / threshold).clamp(0.0, 1.0);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: HamsatApp.gold.withValues(alpha: .25))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.bolt, color: HamsatApp.gold),
+          const SizedBox(width: 8),
+          Expanded(child: Text('قنبلة الغرفة · LV$level', style: const TextStyle(fontWeight: FontWeight.bold))),
+          Text('${progress.toInt()} / ${threshold.toInt()}', style: const TextStyle(color: HamsatApp.gold, fontSize: 12)),
+        ]),
+        const SizedBox(height: 8),
+        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: fraction, minHeight: 8, backgroundColor: Colors.white12, color: HamsatApp.gold)),
+        const SizedBox(height: 5),
+        const Text('تتقدم القنبلة مع الهدايا المرسلة داخل الغرفة.', style: TextStyle(color: Colors.white54, fontSize: 10)),
+      ]),
+    );
+  }
 }
