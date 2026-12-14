@@ -16,7 +16,7 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     env:
-      ANDROID_SIGNING_CONFIGURED: env.ANDROID_SIGNING_CONFIGURED == 'true'
+      ANDROID_SIGNING_CONFIGURED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     defaults:
       run:
         working-directory: mobile/hamsat_flutter
