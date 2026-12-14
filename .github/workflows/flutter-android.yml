@@ -37,6 +37,23 @@ jobs:
       - name: Generate Android platform files with fixed application ID
         run: flutter create --platforms=android --org=com.hamsat --project-name=hamsat .
 
+      - name: Add native voice permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permissions = [
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+          ]
+          missing = [line for line in permissions if line not in s]
+          if missing:
+              s = s.replace('    <application', '\\n'.join(missing) + '\\n    <application', 1)
+              p.write_text(s)
+          PY
+
       - name: Set monotonically increasing Android version
         run: |
           sed -i "s/^version:.*/version: 1.0.${GITHUB_RUN_NUMBER}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
