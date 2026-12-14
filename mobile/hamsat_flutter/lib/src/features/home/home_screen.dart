@@ -88,6 +88,36 @@ class _HomeScreenState extends State<HomeScreen> {
     if (saved == true) await _refresh();
   }
 
+
+  Future<void> _createRoom() async {
+    final controller = TextEditingController();
+    final title = await showDialog<String>(context: context, builder: (context) => AlertDialog(
+      title: const Text('إنشاء غرفة صوتية'),
+      content: TextField(controller: controller, maxLength: 50, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('إنشاء')),
+      ],
+    ));
+    controller.dispose();
+    if ((title ?? '').isEmpty) return;
+    try {
+      final roomId = await HamsatSupabase.client.rpc('create_owned_room', params: {
+        'p_title': title,
+        'p_topic': 'عام',
+        'p_description': '',
+        'p_cover_url': null,
+      });
+      await _refresh();
+      if (!mounted) return;
+      if (roomId != null) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => RoomScreen(roomId: roomId.toString(), roomTitle: title!)));
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<void> _signOut() async {
     await HamsatSupabase.client.auth.signOut();
   }
@@ -159,6 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       const Expanded(child: Text('الغرف الصوتية', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+                      TextButton.icon(onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء غرفة')),
                       Text('${data.rooms.length} غرفة', style: TextStyle(color: Colors.white.withValues(alpha: .6))),
                     ],
                   ),
