@@ -31,6 +31,9 @@ jobs:
       - name: Show Flutter version
         run: flutter --version
 
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --org=com.hamsat --project-name=hamsat .
+
       - name: Get packages
         run: flutter pub get
 
