@@ -5,6 +5,7 @@ import '../../services/hamsat_supabase.dart';
 import '../rooms/room_screen.dart';
 import '../wallet/store_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../gifts/gifts_screen.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -141,6 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 10),
                     Expanded(child: _QuickLink(icon: Icons.notifications_none, label: 'الإشعارات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())))),
                   ]),
+                  const SizedBox(height: 10),
+                  _QuickLink(icon: Icons.card_giftcard, label: 'الهدايا', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsScreen()))),
                   const SizedBox(height: 24),
                   Row(
                     children: [
