@@ -13,9 +13,9 @@ Last updated: 2026-12-14
 | Area | Status | Notes |
 |---|---|---|
 | Flutter foundation | Implemented, CI verification pending | Supabase client and native app shell |
-| Email/password sign-in | Implemented, CI verification pending | Native screen and repository |
-| Email/password sign-up | Implemented, CI verification pending | Uses existing Supabase Auth |
-| Password reset request | Implemented, delivery verification pending | Depends on configured redirect URLs |
+| Email magic-link sign-in | Implemented, CI and deep-link allowlist verification pending | Native email-only flow; Android callback scheme `hamsat://auth-callback/` |
+| Email-based account creation | Implemented, CI verification pending | Uses Supabase email OTP with account creation enabled |
+| Password reset | Not applicable to passwordless flow | Email magic link is used instead of passwords |
 | Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
 | Home/profile | Implemented, CI verification pending | Loads profile, wallet summary, room directory; edit profile |
 | Rooms/presence/seats/chat | Implemented, CI verification pending | Native presence, seat requests, realtime chat; not yet parity-complete |
@@ -26,8 +26,8 @@ Last updated: 2026-12-14
 | Messages | Implemented, CI verification pending | Inbox, conversation creation, text chat |
 | Notifications | Implemented, CI verification pending | Read list, mark read/all read |
 | Moments | Implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
-| Games | Not started | Room games and sessions |
-| Agencies | Not started | Agency workflows |
+| Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs |
+| Agencies | Partially implemented, CI verification pending | Member dashboard, balances, member list, recharge history; agent operations pending |
 | Super Admin/moderation | Not started | Must preserve server-side admin authorization |
 | APK/AAB acceptance | Not started | Requires functional acceptance tests; current workflow builds APK only |
 
