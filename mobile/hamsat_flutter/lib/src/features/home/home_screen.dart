@@ -10,6 +10,7 @@ import '../messages/inbox_screen.dart';
 import '../moments/moments_screen.dart';
 import '../agencies/agencies_screen.dart';
 import '../safety/safety_feedback_screen.dart';
+import '../people/people_screen.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -182,6 +183,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 10),
                     Expanded(child: _QuickLink(icon: Icons.message_outlined, label: 'الرسائل', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const InboxScreen())))),
                   ]),
+                  const SizedBox(height: 10),
+                  _QuickLink(icon: Icons.people_outline, label: 'الأعضاء والمتابعة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen()))),
                   const SizedBox(height: 10),
                   _QuickLink(icon: Icons.business_outlined, label: 'الوكالات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgenciesScreen()))),
                   const SizedBox(height: 10),
