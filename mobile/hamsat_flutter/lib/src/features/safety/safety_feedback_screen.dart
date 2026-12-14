@@ -22,14 +22,15 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
 
   Future<void> _submit() async {
     final details = _details.text.trim();
-    if (details.isEmpty) {
+    if (details.length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اكتبي تفاصيل الطلب أولًا.')));
       return;
     }
     setState(() => _busy = true);
     try {
       if (_kind == 'feedback') {
-        await _client.rpc('submit_user_feedback', params: {'p_type': _reason, 'p_body': details});
+        final feedbackType = _reason == 'suggestion' ? 'اقتراح' : (_reason == 'technical' ? 'مشكلة تقنية' : 'شكوى');
+        await _client.rpc('submit_user_feedback', params: {'p_type': feedbackType, 'p_body': details});
       } else if (_kind == 'user') {
         final raw = _target.text.trim().toUpperCase().replaceFirst(RegExp(r'^HAMSAT-?'), '');
         final publicId = int.tryParse(raw);
