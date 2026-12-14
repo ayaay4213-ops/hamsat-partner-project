@@ -28,12 +28,11 @@ class HamsatLiveKitAudio {
   Future<void> connect(String roomId) async {
     if (connected) return;
     final credentials = await _credentials(roomId);
-    final room = Room();
+    final room = Room(roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
     try {
       await room.connect(
         credentials['url'].toString(),
         credentials['token'].toString(),
-        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
       );
       _room = room;
       _canPublish = credentials['can_publish'] == true;
@@ -61,7 +60,9 @@ class HamsatLiveKitAudio {
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
       if (_canPublish && !wasMuted) {
-        await room.localParticipant.setMicrophoneEnabled(true);
+        final participant = room.localParticipant;
+        if (participant == null) throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
+        await participant.setMicrophoneEnabled(true);
         _muted = false;
       }
     } catch (_) {
@@ -80,7 +81,9 @@ class HamsatLiveKitAudio {
       _muted = true;
       return;
     }
-    await room.localParticipant.setMicrophoneEnabled(!muted);
+    final participant = room.localParticipant;
+    if (participant == null) throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
+    await participant.setMicrophoneEnabled(!muted);
     _muted = muted;
   }
 
