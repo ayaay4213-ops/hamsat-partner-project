@@ -1,0 +1,94 @@
+import 'package:livekit_client/livekit_client.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'hamsat_supabase.dart';
+
+class HamsatLiveKitAudio {
+  Room? _room;
+  bool _canPublish = false;
+  bool _muted = true;
+  bool get connected => _room?.connectionState == ConnectionState.connected;
+  bool get canPublish => _canPublish;
+  bool get muted => _muted;
+
+  Future<Map<String, dynamic>> _credentials(String roomId) async {
+    final response = await HamsatSupabase.client.functions.invoke(
+      'livekit-token',
+      body: {'room_id': roomId},
+    );
+    final data = response.data;
+    if (data is! Map) throw const AuthException('خادم الصوت لم يُرجع بيانات اتصال صالحة.');
+    final result = Map<String, dynamic>.from(data);
+    if (result['url'] == null || result['token'] == null) {
+      throw AuthException(result['error']?.toString() ?? 'تعذّر الحصول على رمز الاتصال الصوتي.');
+    }
+    return result;
+  }
+
+  Future<void> connect(String roomId) async {
+    if (connected) return;
+    final credentials = await _credentials(roomId);
+    final room = Room();
+    try {
+      await room.connect(
+        credentials['url'].toString(),
+        credentials['token'].toString(),
+        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+      );
+      _room = room;
+      _canPublish = credentials['can_publish'] == true;
+      _muted = true;
+    } catch (_) {
+      await room.disconnect();
+      rethrow;
+    }
+  }
+
+  Future<void> refreshPermissions(String roomId) async {
+    final wasConnected = connected;
+    if (!wasConnected) return;
+    final wasMuted = _muted;
+    await disconnect();
+    final credentials = await _credentials(roomId);
+    final room = Room();
+    try {
+      await room.connect(
+        credentials['url'].toString(),
+        credentials['token'].toString(),
+        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+      );
+      _room = room;
+      _canPublish = credentials['can_publish'] == true;
+      _muted = true;
+      if (_canPublish && !wasMuted) {
+        await room.localParticipant.setMicrophoneEnabled(true);
+        _muted = false;
+      }
+    } catch (_) {
+      await room.disconnect();
+      rethrow;
+    }
+  }
+
+  Future<void> setMuted(bool muted) async {
+    final room = _room;
+    if (room == null || !connected) throw const AuthException('الصوت غير متصل.');
+    if (!muted && !_canPublish) {
+      throw const AuthException('احجزي مقعدًا أولًا لتفعيل المايك.');
+    }
+    if (!_canPublish && muted) {
+      _muted = true;
+      return;
+    }
+    await room.localParticipant.setMicrophoneEnabled(!muted);
+    _muted = muted;
+  }
+
+  Future<void> disconnect() async {
+    final room = _room;
+    _room = null;
+    _canPublish = false;
+    _muted = true;
+    if (room != null) await room.disconnect();
+  }
+}
