@@ -12,7 +12,8 @@ Last updated: 2026-12-14
 ## Feature status
 | Area | Status | Notes |
 |---|---|---|
-| Flutter foundation | Implemented, CI verification pending | Supabase client and native app shell |
+| Flutter foundation | Implemented, CI verification pending | Supabase client, native app shell, Android permissions and auth deep link |
+| Branding/splash/icon | Not started | Approved HAMSAT icon and first-launch welcome video still need asset integration |
 | Email magic-link sign-in | Implemented, CI and deep-link allowlist verification pending | Native email-only flow; Android callback scheme `hamsat://auth-callback/` |
 | Email-based account creation | Implemented, CI verification pending | Uses Supabase email OTP with account creation enabled |
 | Password reset | Not applicable to passwordless flow | Email magic link is used instead of passwords |
