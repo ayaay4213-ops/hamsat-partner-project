@@ -34,4 +34,4 @@ Last updated: 2026-12-14
 | APK/AAB acceptance | Not started | Requires functional acceptance tests; current workflow builds APK only |
 
 ## Verification gate
-Run Flutter format, analyze, widget tests, and Android debug build. Then test sign-in/sign-up/reset using dedicated test accounts. A successful CI build alone does not certify functional acceptance.
+Run Dart format, analyze, widget tests, and Android release build. Then test email magic-link login, account creation, profile, rooms, LiveKit audio on two devices, gifts, wallet, messages, games and permissions with dedicated test accounts. A successful CI build alone does not certify functional acceptance.
