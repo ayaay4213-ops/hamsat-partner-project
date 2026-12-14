@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/auth/welcome_intro_screen.dart';
 import 'services/hamsat_supabase.dart';
 
 class HamsatApp extends StatelessWidget {
@@ -51,24 +53,66 @@ class HamsatApp extends StatelessWidget {
       );
 }
 
-class _AuthGate extends StatelessWidget {
+class _AuthGate extends StatefulWidget {
   const _AuthGate();
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<AuthState>(
-        stream: HamsatSupabase.authChanges,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting &&
-              HamsatSupabase.currentSession == null) {
-            return const Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(color: HamsatApp.gold),
-              ),
-            );
-          }
-          return HamsatSupabase.currentSession == null
-              ? const AuthScreen()
-              : const HomeScreen();
-        },
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
+  bool _loadingIntro = true;
+  bool _introSeen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadIntroPreference();
+  }
+
+  Future<void> _loadIntroPreference() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      _introSeen = preferences.getBool('hamsat_intro_seen_v1') ?? false;
+    } catch (_) {
+      _introSeen = true;
+    }
+    if (mounted) setState(() => _loadingIntro = false);
+  }
+
+  Future<void> _continueFromIntro() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool('hamsat_intro_seen_v1', true);
+    } catch (_) {}
+    if (mounted) setState(() => _introSeen = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loadingIntro) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: HamsatApp.gold)),
       );
+    }
+    if (!_introSeen && HamsatSupabase.currentSession == null) {
+      return WelcomeIntroScreen(onContinue: _continueFromIntro);
+    }
+    return StreamBuilder<AuthState>(
+      stream: HamsatSupabase.authChanges,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            HamsatSupabase.currentSession == null) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(color: HamsatApp.gold),
+            ),
+          );
+        }
+        return HamsatSupabase.currentSession == null
+            ? const AuthScreen()
+            : const HomeScreen();
+      },
+    );
+  }
 }
