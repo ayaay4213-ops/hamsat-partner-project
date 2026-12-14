@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import '../rooms/room_screen.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -225,9 +226,9 @@ class _RoomTile extends StatelessWidget {
         title: Text(room['title']?.toString() ?? 'غرفة همسات', maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('${room['topic'] ?? 'عام'} · ${room['owner_name']} · ${room['member_count']} متصل'),
         trailing: const Icon(Icons.chevron_left, color: HamsatApp.gold),
-        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('سيتم تفعيل دخول الغرف بعد نقل نظام المقاعد والصوت واختباره.')),
-        ),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => RoomScreen(roomId: room['id'].toString(), roomTitle: room['title']?.toString() ?? 'غرفة همسات'),
+        )),
       ),
     );
   }
