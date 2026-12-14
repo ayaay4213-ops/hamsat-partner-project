@@ -55,6 +55,8 @@ class _RoomScreenState extends State<RoomScreen> {
       ).eq('id', widget.roomId).single();
       _room = result;
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+      // Match the web client's stale-presence cleanup before rendering the member list.
+      await _client.rpc('cleanup_stale_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomContent();
       _connectAudio();
       _channel = _client.channel('flutter-room-${widget.roomId}')
@@ -100,7 +102,7 @@ class _RoomScreenState extends State<RoomScreen> {
           TextField(controller: title, maxLength: 50, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
           TextField(controller: topic, maxLength: 20, decoration: const InputDecoration(labelText: 'التصنيف')),
           TextField(controller: description, maxLength: 160, maxLines: 2, decoration: const InputDecoration(labelText: 'الوصف')),
-          TextField(controller: seats, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد المقاعد (1–15)')),
+          TextField(controller: seats, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد المقاعد (1–12)')),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             initialValue: layout,
@@ -118,7 +120,7 @@ class _RoomScreenState extends State<RoomScreen> {
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
           FilledButton(onPressed: () async {
             final seatLimit = int.tryParse(seats.text);
-            if (title.text.trim().isEmpty || seatLimit == null || seatLimit < 1 || seatLimit > 15) {
+            if (title.text.trim().isEmpty || seatLimit == null || seatLimit < 1 || seatLimit > 12) {
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تحققي من الاسم وعدد المقاعد.')));
               return;
             }
