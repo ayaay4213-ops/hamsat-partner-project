@@ -57,6 +57,12 @@ class _RoomScreenState extends State<RoomScreen> {
       _room = result;
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       joinedPresence = true;
+      // If the screen was closed while the join request was in flight, undo
+      // the late join instead of leaving an invisible member in the room.
+      if (!mounted) {
+        await _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+        return;
+      }
       // Match the web client's stale-presence cleanup before rendering the member list.
       await _client.rpc('cleanup_stale_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomContent();
@@ -203,10 +209,22 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _loadBomb() async {
-    await _client.rpc('refresh_room_bomb', params: {'p_room_id': widget.roomId});
-    final bomb = await _client.from('room_bombs').select('*').eq('room_id', widget.roomId).maybeSingle();
-    final levels = await _client.from('room_bomb_levels').select('level,threshold,reward_min,reward_max,active').order('level');
-    if (mounted) setState(() { _bomb = bomb; _bombLevels = levels.cast<Map<String, dynamic>>(); });
+    try {
+      await _client.rpc('refresh_room_bomb', params: {'p_room_id': widget.roomId});
+      final bomb = await _client.from('room_bombs').select('*').eq('room_id', widget.roomId).maybeSingle();
+      final levels = await _client.from('room_bomb_levels').select('level,threshold,reward_min,reward_max,active').order('level');
+      if (mounted) setState(() {
+        _bomb = bomb;
+        _bombLevels = levels.cast<Map<String, dynamic>>();
+      });
+    } catch (_) {
+      // The bomb is an optional room feature. A missing/temporarily unavailable
+      // bomb RPC must not block room entry or make a successful gift look failed.
+      if (mounted) setState(() {
+        _bomb = null;
+        _bombLevels = [];
+      });
+    }
   }
 
   Future<void> _onSeatsChanged() async {
