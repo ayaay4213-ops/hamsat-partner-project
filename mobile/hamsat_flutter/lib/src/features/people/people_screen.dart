@@ -30,23 +30,23 @@ class _PeopleScreenState extends State<PeopleScreen> {
       final idText = term.toUpperCase().replaceFirst(RegExp(r'^HAMSAT-?'), '').replaceFirst('#', '');
       final isId = RegExp(r'^\d+$').hasMatch(idText);
       final sanitized = term.replaceAll(RegExp(r'[,()%]'), '');
-      final requests = <Future<List<Map<String, dynamic>>>>[];
-      requests.add(_client.from('profiles')
+      final primaryRows = await _client.from('profiles')
         .select('id,public_id,handle,display_name,bio,country,vip_level,avatar_url,color')
         .or('handle.ilike.%$sanitized%,display_name.ilike.%$sanitized%')
-        .neq('id', user.id).limit(25));
-      if (isId) {
-        requests.add(_client.from('profiles')
-          .select('id,public_id,handle,display_name,bio,country,vip_level,avatar_url,color')
-          .eq('public_id', int.parse(idText)).neq('id', user.id).limit(1));
-      }
-      final results = await Future.wait(requests);
+        .neq('id', user.id).limit(25);
       final unique = <String, Map<String, dynamic>>{};
-      for (final rows in results) {
-        for (final row in rows) {
+      for (final row in primaryRows) {
+        final handle = row['handle']?.toString() ?? '';
+        if (handle.contains('@')) continue;
+        unique[row['id'].toString()] = row;
+      }
+      if (isId) {
+        final exactRows = await _client.from('profiles')
+          .select('id,public_id,handle,display_name,bio,country,vip_level,avatar_url,color')
+          .eq('public_id', int.parse(idText)).neq('id', user.id).limit(1);
+        for (final row in exactRows) {
           final handle = row['handle']?.toString() ?? '';
-          if (handle.contains('@')) continue;
-          unique[row['id'].toString()] = row;
+          if (!handle.contains('@')) unique[row['id'].toString()] = row;
         }
       }
       final ids = unique.keys.toList();
