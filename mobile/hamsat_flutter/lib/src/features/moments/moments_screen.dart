@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
@@ -89,7 +88,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
     controller.dispose();
     if ((body ?? '').isEmpty) return;
     try {
-      await _client.rpc('hamsat_can_comment_on_moment', params: {'p_moment_id': moment['id'], 'p_user_id': _client.auth.currentUser?.id});
+      final allowed = await _client.rpc('hamsat_can_comment_on_moment', params: {'p_moment_id': moment['id'], 'p_user_id': _client.auth.currentUser?.id});
+      if (allowed != true) throw Exception('التعليقات غير متاحة على هذه اللحظة.');
       await _client.from('moment_comments').insert({'moment_id': moment['id'], 'user_id': _client.auth.currentUser?.id, 'body': body});
       await _load();
     } catch (error) {
