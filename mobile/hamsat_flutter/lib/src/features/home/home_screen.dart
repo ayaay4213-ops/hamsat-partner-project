@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
 import '../rooms/room_screen.dart';
+import '../wallet/store_screen.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -131,6 +132,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                 children: [
                   _ProfileCard(profile: profile, balance: data.walletBalance, onEdit: () => _editProfile(profile)),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: _QuickLink(icon: Icons.account_balance_wallet_outlined, label: 'المحفظة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _QuickLink(icon: Icons.storefront_outlined, label: 'المتجر', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen())))),
+                  ]),
                   const SizedBox(height: 24),
                   Row(
                     children: [
@@ -264,6 +271,30 @@ class _ErrorState extends StatelessWidget {
         const SizedBox(height: 16),
         FilledButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
       ]),
+    ),
+  );
+}
+
+class _QuickLink extends StatelessWidget {
+  const _QuickLink({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: HamsatApp.surface,
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, color: HamsatApp.gold),
+          const SizedBox(width: 8),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ]),
+      ),
     ),
   );
 }
