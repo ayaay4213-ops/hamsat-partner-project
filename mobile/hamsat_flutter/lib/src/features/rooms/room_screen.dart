@@ -189,7 +189,17 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _loadRoomContent() async {
-    await Future.wait([_loadSeats(), _loadMembers(), _loadMessages(), _loadBomb()]);
+    // Core room data must remain available even if the optional bomb feature
+    // is temporarily unavailable or its tables/RPC are not accessible.
+    await Future.wait([_loadSeats(), _loadMembers(), _loadMessages()]);
+    try {
+      await _loadBomb();
+    } catch (_) {
+      if (mounted) setState(() {
+        _bomb = null;
+        _bombLevels = [];
+      });
+    }
   }
 
   Future<void> _loadBomb() async {
@@ -334,6 +344,14 @@ class _RoomScreenState extends State<RoomScreen> {
     try {
       await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId});
       await _loadSeats();
+      // Refresh the LiveKit token immediately so a former seat holder loses
+      // publish permission without waiting for the next realtime event.
+      await _refreshAudioPermissions();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تمت مغادرة المقعد.')),
+        );
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
