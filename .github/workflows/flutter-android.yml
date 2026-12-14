@@ -112,6 +112,16 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/hamsat_flutter/android/**/*.gradle*', 'mobile/hamsat_flutter/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Get packages
         run: flutter pub get
 
