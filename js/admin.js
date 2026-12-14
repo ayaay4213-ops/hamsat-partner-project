@@ -455,86 +455,92 @@ async function loadLogins(){
 }
 
 async function loadUsers(term=''){
- const clean=String(term||'').trim().replace(/[,%()]/g,'');
- const data=[];const pageSize=200;
- for(let from=0;;from+=pageSize){
-  const {data:directory,error}=await supabase.functions.invoke('admin-user-directory',{body:{search:clean,offset:from,limit:pageSize}});
-  if(error)throw error;
-  if(directory?.error)throw new Error(directory.error);
-  const page=directory?.users||[];
-  data.push(...page);
-  if(page.length<pageSize)break;
- }
- const out=$('#user-results');
- let activityByUser={},walletByUser={};
- if(data.length&&currentIsOwner){
-  const activity=await supabase.rpc('admin_user_activity',{p_user_ids:data.map(x=>x.id)});
-  if(!activity.error)activityByUser=Object.fromEntries((activity.data||[]).map(x=>[x.user_id,x]));
-  else console.warn('HAMSAT admin user activity is unavailable:',activity.error.message);
-  const wallets=await supabase.from('wallets').select('user_id,balance').in('user_id',data.map(x=>x.id));
-  if(!wallets.error)walletByUser=Object.fromEntries((wallets.data||[]).map(x=>[x.user_id,x]));
-  else console.warn('HAMSAT admin wallet balances are unavailable:',wallets.error.message);
- }
- const dateText=value=>value?new Date(value).toLocaleString('ar-DZ'):'غير متاح';
- out.innerHTML=data.length?data.map(x=>{
-  const activity=activityByUser[x.id]||{};
-  const publicId=String(x.public_id??'').padStart(6,'0');
-  const name=String(x.display_name||'').trim();
-  const handle=String(x.handle||'').trim();
-  const registered=activity.account_created_at||x.created_at;
-  const lastLogin=activity.last_sign_in_at;
-  return '<div class="item"><div class="min-w-0"><b>'+esc(name||'عضو بدون اسم')+'</b><p class="muted text-xs">HAMSAT-'+esc(publicId)+' · '+esc(handle?'@'+handle:'لم يحدد اسم مستخدم')+' · '+esc(x.role||'user')+' · '+(x.is_banned?'محظور':'نشط')+'</p>'+(currentIsOwner?'<p class="muted text-xs mt-1">رصيد Coins: '+(walletByUser[x.id]?.balance===undefined?'غير متاح':Number(walletByUser[x.id].balance).toLocaleString('ar-DZ'))+'</p><p class="muted text-xs mt-1">تاريخ التسجيل: '+esc(dateText(registered))+' · آخر دخول: '+esc(dateText(lastLogin))+'</p>':'')+(name&&handle?'':'<p class="text-amber-200 text-xs mt-1">لم يكمل العضو بيانات الملف الشخصي؛ لا يوجد اسم معلن للتعرّف عليه.</p>')+'</div><div class="flex flex-wrap gap-2">'+(currentIsOwner?'<button type="button" class="ghost text-xs" data-user-details="'+esc(x.id)+'">التفاصيل</button>':'')+'<button class="ghost text-xs" data-moderate-user="'+esc(x.id)+'" data-banned="'+(x.is_banned?'true':'false')+'">'+(x.is_banned?'فك الحظر':'حظر الحساب')+'</button></div></div>';
- }).join(''):'<p class="muted">لا يوجد أعضاء مطابقون.</p>';
+  const clean=String(term||'').trim().replace(/[,%()]/g,'');
+  const data=[];const pageSize=200;
+  for(let from=0;;from+=pageSize){
+    const {data:directory,error}=await supabase.functions.invoke('admin-user-directory',{body:{search:clean,offset:from,limit:pageSize}});
+    if(error)throw error;
+    if(directory?.error)throw new Error(directory.error);
+    const page=directory?.users||[];
+    data.push(...page);
+    if(page.length<pageSize)break;
+  }
+  const out=$('#user-results');
+  let activityByUser={};
+  if(data.length&&currentIsOwner){
+    const activity=await supabase.rpc('admin_user_activity',{p_user_ids:data.map(x=>x.id)});
+    if(!activity.error)activityByUser=Object.fromEntries((activity.data||[]).map(x=>[x.user_id,x]));
+    else console.warn('HAMSAT admin user activity is unavailable:',activity.error.message);
+  }
+  const dateText=value=>value?new Date(value).toLocaleString('ar-DZ'):'غير متاح';
+  out.innerHTML=data.length?data.map(x=>{
+    const activity=activityByUser[x.id]||{};
+    const publicId=String(x.public_id??'').padStart(6,'0');
+    const name=String(x.display_name||'').trim();
+    const handle=String(x.handle||'').trim();
+    const registered=activity.account_created_at||x.created_at;
+    const lastLogin=activity.last_sign_in_at;
+    return '<tr data-user-row="'+esc(x.id)+'">'+
+      '<td><span class="user-id">HAMSAT-'+esc(publicId)+'</span></td>'+
+      '<td><b>'+esc(name||'عضو بدون اسم')+'</b></td>'+
+      '<td>'+esc(handle?'@'+handle:'—')+'</td>'+
+      '<td class="user-muted">'+(currentIsOwner?esc(dateText(registered)):'—')+'</td>'+
+      '<td class="user-muted">'+(currentIsOwner?esc(dateText(lastLogin)):'—')+'</td>'+
+      '<td><span class="user-status'+(x.is_banned?' banned':'')+'">'+(x.is_banned?'محظور':'نشط')+'</span></td>'+
+      '<td><div class="user-actions">'+
+        (currentIsOwner?'<button type="button" class="ghost" data-user-details="'+esc(x.id)+'">التفاصيل</button>':'')+
+        '<button type="button" class="ghost" data-kick-user="'+esc(x.id)+'">إخراج</button>'+
+        '<button type="button" class="ghost" data-moderate-user="'+esc(x.id)+'" data-banned="'+(x.is_banned?'true':'false')+'">'+(x.is_banned?'فك الحظر':'حظر')+'</button>'+
+      '</div></td></tr>';
+  }).join(''):'<tr><td colspan="7" class="muted">لا يوجد أعضاء مطابقون.</td></tr>';
 
- out.querySelectorAll('[data-user-details]').forEach(detailButton=>{
-  detailButton.onclick=()=>{
-   const x=data.find(item=>item.id===detailButton.dataset.userDetails);
-   if(!x)return;
-   const activity=activityByUser[x.id]||{};
-   const existing=detailButton.closest('.item')?.nextElementSibling;
-   if(existing?.dataset.userDetail===x.id){existing.remove();return;}
-   const panel=document.createElement('div');panel.className='panel text-sm space-y-2';panel.dataset.userDetail=x.id;
-   const publicId=String(x.public_id??'').padStart(6,'0');
-   panel.innerHTML='<b class="text-amber-200">تفاصيل العضو · HAMSAT-'+esc(publicId)+'</b>'+
-    '<p>الاسم: '+esc(x.display_name||'غير محدد')+'</p>'+
-    '<p>اسم المستخدم: '+esc(x.handle?'@'+x.handle:'غير محدد')+'</p>'+
-    '<p>نوع الحساب: '+esc(x.role||'user')+'</p>'+
-    '<p>الحالة: '+(x.is_banned?'محظور':'نشط')+'</p>'+
-    '<p>رصيد Coins: '+(walletByUser[x.id]?.balance===undefined?'غير متاح':Number(walletByUser[x.id].balance).toLocaleString('ar-DZ'))+'</p>'+
-    '<p class="muted text-xs">تعديل الرصيد غير متاح من الواجهة الحالية؛ يجب أن يمر عبر إجراء مالي آمن ومسجل.</p>'+
-    '<p>تاريخ التسجيل: '+esc(dateText(activity.account_created_at||x.created_at))+'</p>'+
-    '<p>آخر دخول: '+esc(dateText(activity.last_sign_in_at))+'</p>'+
-    '<p class="muted text-xs">لا تُعرض أرقام الهاتف أو البريد الإلكتروني في هذه اللوحة.</p>';
-   detailButton.closest('.item')?.after(panel);
-  };
- });
- out.querySelectorAll('[data-moderate-user]').forEach(moderateButton=>{
-  const kickButton=document.createElement('button');
-  kickButton.type='button';kickButton.className='ghost text-xs';kickButton.textContent='إخراج الآن';
-  kickButton.onclick=async()=>{
-   if(!confirm('هل تريدين إنهاء جلسة هذا العضو وإخراجه من التطبيق الآن؟'))return;
-   kickButton.disabled=true;
-   try{
-    const {data,error}=await supabase.functions.invoke('admin-user-moderate',{body:{user_id:moderateButton.dataset.moderateUser,action:'kick'}});
-    if(error)throw error;if(data?.error)throw new Error(data.error);
-    message(data?.warning || 'تم إنهاء جلسة العضو. لم يتم حظره ويمكنه تسجيل الدخول مجدداً.', Boolean(data?.warning));
-    await loadUsers(clean);
-   }catch(e){message(e.message||'تعذّر إخراج العضو.',true);kickButton.disabled=false;}
-  };
-  moderateButton.after(kickButton);
- });
-
- out.querySelectorAll('[data-moderate-user]').forEach(b=>b.onclick=async()=>{
-  const next=b.dataset.banned!=='true';
-  if(next&&!confirm('هل تريدين حظر هذا الحساب من HAMSAT؟'))return;
-  b.disabled=true;
-  try{
-   const {data,error}=await supabase.functions.invoke('admin-user-moderate',{body:{user_id:b.dataset.moderateUser,banned:next,reason:next?'إجراء إداري من لوحة HAMSAT':''}});
-   if(error)throw error;if(data?.error)throw new Error(data.error);
-   message(data?.warning || (next?'تم حظر الحساب.':'تم فك الحظر.'), Boolean(data?.warning));
-   await Promise.all([loadUsers(clean),loadStats()]);
-  }catch(e){message(e.message||'تعذّر تحديث حالة العضو.',true);b.disabled=false;}
- });
+  out.querySelectorAll('[data-user-details]').forEach(detailButton=>{
+    detailButton.onclick=()=>{
+      const x=data.find(item=>item.id===detailButton.dataset.userDetails);
+      if(!x)return;
+      const activity=activityByUser[x.id]||{};
+      const row=detailButton.closest('tr[data-user-row]');
+      const existing=row?.nextElementSibling;
+      if(existing?.dataset.userDetail===x.id){existing.remove();return;}
+      out.querySelectorAll('[data-user-detail]').forEach(node=>node.remove());
+      const detailRow=document.createElement('tr');detailRow.className='user-detail-row';detailRow.dataset.userDetail=x.id;
+      const publicId=String(x.public_id??'').padStart(6,'0');
+      detailRow.innerHTML='<td colspan="7"><div class="space-y-2 text-sm">'+
+        '<b>تفاصيل العضو · HAMSAT-'+esc(publicId)+'</b>'+
+        '<p>الاسم: '+esc(x.display_name||'غير محدد')+'</p>'+
+        '<p>اسم المستخدم: '+esc(x.handle?'@'+x.handle:'غير محدد')+'</p>'+
+        '<p>نوع الحساب: '+esc(x.role||'user')+'</p>'+
+        '<p>الحالة: '+(x.is_banned?'محظور':'نشط')+'</p>'+
+        '<p>تاريخ التسجيل: '+esc(dateText(activity.account_created_at||x.created_at))+'</p>'+
+        '<p>آخر دخول: '+esc(dateText(activity.last_sign_in_at))+'</p>'+
+        '<p class="user-muted text-xs">بيانات البريد والهاتف والمحفظة لا تظهر في دليل الأعضاء.</p>'+
+      '</div></td>';
+      row?.after(detailRow);
+    };
+  });
+  out.querySelectorAll('[data-kick-user]').forEach(kickButton=>{
+    kickButton.onclick=async()=>{
+      if(!confirm('سيتم إنهاء جلسة العضو وإخراجه من التطبيق دون حظره. هل تريدين المتابعة؟'))return;
+      kickButton.disabled=true;
+      try{
+        const {data:result,error}=await supabase.functions.invoke('admin-user-moderate',{body:{user_id:kickButton.dataset.kickUser,action:'kick'}});
+        if(error)throw error;if(result?.error)throw new Error(result.error);
+        message(result?.warning||'تم إنهاء جلسة العضو. لم يتم حظره ويمكنه تسجيل الدخول مجدداً.',Boolean(result?.warning));
+        await loadUsers(clean);
+      }catch(error){message(error.message||'تعذّر إخراج العضو.',true);kickButton.disabled=false;}
+    };
+  });
+  out.querySelectorAll('[data-moderate-user]').forEach(button=>button.onclick=async()=>{
+    const next=button.dataset.banned!=='true';
+    if(next&&!confirm('هل تريدين حظر هذا الحساب من HAMSAT؟'))return;
+    button.disabled=true;
+    try{
+      const {data:result,error}=await supabase.functions.invoke('admin-user-moderate',{body:{user_id:button.dataset.moderateUser,banned:next,reason:next?'إجراء إداري من لوحة HAMSAT':''}});
+      if(error)throw error;if(result?.error)throw new Error(result.error);
+      message(result?.warning||(next?'تم حظر الحساب.':'تم فك الحظر.'),Boolean(result?.warning));
+      await Promise.all([loadUsers(clean),loadStats()]);
+    }catch(error){message(error.message||'تعذّر تحديث حالة العضو.',true);button.disabled=false;}
+  });
 }
 let roomDesignRooms=[],roomPresenceByRoom={},roomPresenceAvailable=false,roomPresenceUpdatedAt=null,roomRosterByRoom={},roomRosterOpen=new Set();
 function renderRoomRosterHtml(roomId){
@@ -752,6 +758,7 @@ $('#staff-assign-form').onsubmit=async e=>{
  }catch(err){message(err.message,true);}finally{b.disabled=false;}
 };
 $('#user-search').onsubmit=async e=>{e.preventDefault();try{await loadUsers(e.currentTarget.elements.term.value);}catch(err){$('#user-results').innerHTML='<p class="text-red-300">'+esc(err.message)+'</p>';}};
+$('#user-refresh')?.addEventListener('click',async()=>{const button=$('#user-refresh');button.disabled=true;try{await loadUsers($('#user-search')?.elements.term.value||'');}catch(error){message(error.message||'تعذّر تحديث دليل الأعضاء.',true);}finally{button.disabled=false;}});
 $('#seed-default-games').onclick=async()=>{
  const button=$('#seed-default-games');button.disabled=true;
  const templates=[
