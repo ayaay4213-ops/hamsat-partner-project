@@ -1,5 +1,6 @@
 name: HAMSAT Flutter Android Build
 
+# Trigger a fresh build to validate the configured release signing secrets.
 on:
   workflow_dispatch:
   push:
