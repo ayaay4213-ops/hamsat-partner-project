@@ -46,9 +46,11 @@ class HamsatLiveKitAudio {
   Future<void> refreshPermissions(String roomId) async {
     final wasConnected = connected;
     if (!wasConnected) return;
+    final credentials = await _credentials(roomId);
+    final nextCanPublish = credentials['can_publish'] == true;
+    if (nextCanPublish == _canPublish) return;
     final wasMuted = _muted;
     await disconnect();
-    final credentials = await _credentials(roomId);
     final room = Room(roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
     try {
       await room.connect(
