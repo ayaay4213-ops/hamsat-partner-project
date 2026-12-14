@@ -243,7 +243,7 @@ class _RoomScreenState extends State<RoomScreen> {
         context: context,
         isScrollControlled: true,
         backgroundColor: HamsatApp.surface,
-        builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) => Padding(
+        builder: (_) => StatefulBuilder(builder: (context, setSheetState) => Padding(
           padding: EdgeInsets.fromLTRB(18, 20, 18, MediaQuery.of(context).viewInsets.bottom + 24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('إهداء داخل الغرفة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
