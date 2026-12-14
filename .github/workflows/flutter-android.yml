@@ -50,7 +50,7 @@ jobs:
           ]
           missing = [line for line in permissions if line not in s]
           if missing:
-              s = s.replace('    <application', '\\n'.join(missing) + '\\n    <application', 1)
+              s = s.replace('    <application', '\n'.join(missing) + '\n    <application', 1)
               p.write_text(s)
           PY
 
