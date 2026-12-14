@@ -25,10 +25,12 @@ Last updated: 2026-12-14
 | Store/inventory | Implemented, CI verification pending | Catalogue, purchase confirmation, equip |
 | Messages | Implemented, CI verification pending | Inbox, conversation creation, text chat |
 | Notifications | Implemented, CI verification pending | Read list, mark read/all read |
-| Moments | Implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
-| Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs |
+| Moments | Partially implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
+| Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs; needs multi-device playtest |
 | Agencies | Partially implemented, CI verification pending | Member dashboard, balances, member list, recharge history; agent operations pending |
 | Super Admin/moderation | Not started | Must preserve server-side admin authorization |
+| Safety/reporting | Implemented, CI verification pending | Member, room reports and user feedback via existing RPCs |
+| Super Admin/moderation | Not started | Must preserve server-side owner/staff permission checks |
 | APK/AAB acceptance | Not started | Requires functional acceptance tests; current workflow builds APK only |
 
 ## Verification gate
