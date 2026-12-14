@@ -1,11 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hamsat_flutter/src/app.dart';
 
 void main() {
-  testWidgets('HAMSAT app starts and shows its brand', (tester) async {
+  setUpAll(() async {
+    await Supabase.initialize(
+      url: 'https://example.supabase.co',
+      publishableKey: 'test-publishable-key',
+    );
+  });
+
+  testWidgets('HAMSAT shows native sign-in screen when signed out', (tester) async {
     await tester.pumpWidget(const HamsatApp());
+    await tester.pump();
 
     expect(find.text('HAMSAT'), findsOneWidget);
-    expect(find.text('نحو تطبيق همسات الأصلي على Flutter'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
   });
 }
