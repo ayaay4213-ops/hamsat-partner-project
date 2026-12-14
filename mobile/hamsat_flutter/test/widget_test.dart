@@ -16,7 +16,7 @@ void main() {
 
   testWidgets('HAMSAT shows native sign-in screen when signed out', (tester) async {
     await tester.pumpWidget(const HamsatApp());
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('HAMSAT'), findsOneWidget);
     expect(find.text('متابعة بالبريد الإلكتروني'), findsOneWidget);
