@@ -4,6 +4,7 @@ import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
 import '../rooms/room_screen.dart';
 import '../wallet/store_screen.dart';
+import '../notifications/notifications_screen.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -137,6 +138,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(child: _QuickLink(icon: Icons.account_balance_wallet_outlined, label: 'المحفظة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())))),
                     const SizedBox(width: 10),
                     Expanded(child: _QuickLink(icon: Icons.storefront_outlined, label: 'المتجر', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen())))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _QuickLink(icon: Icons.notifications_none, label: 'الإشعارات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())))),
                   ]),
                   const SizedBox(height: 24),
                   Row(
