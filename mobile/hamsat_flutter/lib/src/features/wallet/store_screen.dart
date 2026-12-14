@@ -141,7 +141,6 @@ class _StoreScreenState extends State<StoreScreen> {
         _client.from('shop_items').select('*').eq('active', true).order('price'),
         _client.from('user_inventory').select('item_id,purchased_at,expires_at,shop_items(id,name,item_type,price,rarity,visual_key,image_url,animation_url,description,duration_days)').eq('user_id', user.id).order('purchased_at', ascending: false),
       ]);
-      final owned = (results[1] as List).map((row) => row['item_id'].toString()).toSet();
       if (mounted) setState(() {
         _items = (results[0] as List).cast<Map<String, dynamic>>();
         _inventory = (results[1] as List).cast<Map<String, dynamic>>();
