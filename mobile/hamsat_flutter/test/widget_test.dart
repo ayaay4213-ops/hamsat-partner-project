@@ -15,7 +15,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('HAMSAT'), findsOneWidget);
-    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(find.text('متابعة بالبريد الإلكتروني'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
   });
 }
