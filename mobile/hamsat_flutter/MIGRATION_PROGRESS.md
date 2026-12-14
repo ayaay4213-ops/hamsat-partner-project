@@ -23,7 +23,8 @@ Last updated: 2026-12-14
 | Gifts | Implemented, CI verification pending | Catalog and explicit-confirm send via existing send_gift RPC |
 | Wallet | Implemented, CI verification pending | Balance, transaction list, daily claim |
 | Store/inventory | Implemented, CI verification pending | Catalogue, purchase confirmation, equip |
-| Messages | Implemented, CI verification pending | Inbox, conversation creation, text chat |
+| People/following | Implemented, CI verification pending | Search by handle or public ID and follow/unfollow |
+| Messages | Implemented, CI verification pending | Inbox, conversation creation, text chat; private media and voice notes pending |
 | Notifications | Implemented, CI verification pending | Read list, mark read/all read |
 | Moments | Partially implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
 | Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs; needs multi-device playtest |
