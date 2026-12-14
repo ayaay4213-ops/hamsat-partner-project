@@ -352,7 +352,7 @@ class _RoomScreenState extends State<RoomScreen> {
       await _client.rpc('request_room_seat', params: {'p_room_id': widget.roomId, 'p_seat_no': seatNo});
       await _loadSeats();
       await _refreshAudioPermissions();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال طلب المقعد.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حجز المقعد.')));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
@@ -463,14 +463,22 @@ class _RoomScreenState extends State<RoomScreen> {
                     final member = occupied?['member'] as Map<String, dynamic>?;
                     final mine = occupied?['user_id'] == _userId;
                     return InkWell(
-                      onTap: occupied == null ? () => _takeSeat(seatNo) : null,
+                      onTap: occupied == null && (seatNo != 1 || room?['owner_id'] == _userId)
+                          ? () => _takeSeat(seatNo)
+                          : null,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: mine ? HamsatApp.gold : Colors.white12)),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                           Icon(occupied == null ? Icons.add_circle_outline : Icons.person, color: occupied == null ? HamsatApp.teal : HamsatApp.gold, size: 22),
                           const SizedBox(height: 4),
-                          Text(member?['display_name']?.toString() ?? 'مقعد $seatNo', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+                          Text(
+                            member?['display_name']?.toString() ??
+                                (seatNo == 1 ? 'مقعد المضيفة' : 'مقعد $seatNo'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11),
+                          ),
                         ]),
                       ),
                     );
