@@ -2,47 +2,267 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import 'home_repository.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final user = HamsatSupabase.currentUser;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('HAMSAT', textDirection: TextDirection.ltr),
-        actions: [
-          IconButton(
-            tooltip: 'تسجيل الخروج',
-            onPressed: () => HamsatSupabase.client.auth.signOut(),
-            icon: const Icon(Icons.logout),
-          ),
-        ],
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.verified_user_outlined, color: HamsatApp.gold, size: 52),
-              const SizedBox(height: 16),
-              const Text('تم تسجيل الدخول بنجاح', style: TextStyle(fontSize: 20)),
-              const SizedBox(height: 8),
-              Text(
-                'هذه شاشة انتقال مؤقتة بعد المصادقة. ستُستبدل بالصفحة الرئيسية الأصلية عند نقل وحدة Home.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: .65), height: 1.6),
-              ),
-              const SizedBox(height: 12),
-              Text('معرّف الحساب: ${user?.id.substring(0, 8) ?? '—'}',
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(color: HamsatApp.teal, fontSize: 12)),
-            ],
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _repository = HomeRepository();
+  late Future<HamsatHomeData> _load;
+
+  @override
+  void initState() {
+    super.initState();
+    _load = _repository.load();
+  }
+
+  Future<void> _refresh() async {
+    final next = _repository.load();
+    setState(() => _load = next);
+    await next;
+  }
+
+  Future<void> _editProfile(Map<String, dynamic>? profile) async {
+    final handle = TextEditingController(text: profile?['safe_handle'] == 'عضو' ? '' : profile?['safe_handle']?.toString());
+    final name = TextEditingController(text: profile?['display_name']?.toString() ?? '');
+    final bio = TextEditingController(text: profile?['bio']?.toString() ?? '');
+    final country = TextEditingController(text: profile?['country']?.toString() ?? '');
+    final formKey = GlobalKey<FormState>();
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: HamsatApp.surface,
+      builder: (context) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('إعداد الملف الشخصي', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                TextFormField(controller: name, decoration: const InputDecoration(labelText: 'الاسم الظاهر'), validator: (v) => (v ?? '').trim().isEmpty ? 'اكتبي اسمك الظاهر' : null),
+                const SizedBox(height: 10),
+                TextFormField(controller: handle, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'اسم المستخدم', hintText: 'username'), validator: (v) => (v ?? '').trim().isEmpty || (v ?? '').contains('@') ? 'اختاري اسم مستخدم بدون بريد إلكتروني' : null),
+                const SizedBox(height: 10),
+                TextFormField(controller: bio, maxLines: 2, decoration: const InputDecoration(labelText: 'نبذة عنك')),
+                const SizedBox(height: 10),
+                TextFormField(controller: country, decoration: const InputDecoration(labelText: 'البلد')),
+                const SizedBox(height: 18),
+                FilledButton(
+                  onPressed: () async {
+                    if (!formKey.currentState!.validate()) return;
+                    try {
+                      await _repository.saveMyProfile(handle: handle.text, displayName: name.text, bio: bio.text, country: country.text);
+                      if (context.mounted) Navigator.pop(context, true);
+                    } catch (error) {
+                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+                    }
+                  },
+                  child: const Text('حفظ الملف الشخصي'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
+    handle.dispose();
+    name.dispose();
+    bio.dispose();
+    country.dispose();
+    if (saved == true) await _refresh();
   }
+
+  Future<void> _signOut() async {
+    await HamsatSupabase.client.auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('HAMSAT', textDirection: TextDirection.ltr),
+          actions: [
+            IconButton(tooltip: 'تحديث', onPressed: _refresh, icon: const Icon(Icons.refresh)),
+            IconButton(tooltip: 'تسجيل الخروج', onPressed: _signOut, icon: const Icon(Icons.logout)),
+          ],
+        ),
+        body: FutureBuilder<HamsatHomeData>(
+          future: _load,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator(color: HamsatApp.gold));
+            }
+            if (snapshot.hasError) {
+              return _ErrorState(message: snapshot.error.toString(), onRetry: _refresh);
+            }
+            final data = snapshot.data!;
+            final profile = data.profile;
+            if (profile == null || (profile['display_name'] ?? '').toString().trim().isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.person_add_alt_1, size: 54, color: HamsatApp.gold),
+                      const SizedBox(height: 14),
+                      const Text('أكملي ملفك الشخصي', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      const Text('اختاري اسمًا ظاهرًا واسم مستخدم قبل متابعة استخدام همسات.', textAlign: TextAlign.center),
+                      const SizedBox(height: 18),
+                      FilledButton(onPressed: () => _editProfile(profile), child: const Text('إعداد الملف الشخصي')),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                children: [
+                  _ProfileCard(profile: profile, balance: data.walletBalance, onEdit: () => _editProfile(profile)),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      const Expanded(child: Text('الغرف الصوتية', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+                      Text('${data.rooms.length} غرفة', style: TextStyle(color: Colors.white.withValues(alpha: .6))),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (data.rooms.isEmpty)
+                    const _EmptyRooms()
+                  else
+                    ...data.rooms.map((room) => _RoomTile(room: room)),
+                  const SizedBox(height: 20),
+                  const Text('المزيد من أقسام همسات سيُنقل تباعًا بعد اعتماد بيانات الصفحة والغرف.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.profile, required this.balance, required this.onEdit});
+  final Map<String, dynamic> profile;
+  final num balance;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = profile['avatar_url']?.toString();
+    final name = profile['display_name']?.toString() ?? 'عضو';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: HamsatApp.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: HamsatApp.gold.withValues(alpha: .25)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 29,
+                backgroundColor: HamsatApp.teal,
+                backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null,
+                child: avatar == null || avatar.isEmpty ? Text(name.characters.first, style: const TextStyle(fontSize: 23)) : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                  Text('@${profile['safe_handle']}', textDirection: TextDirection.ltr, style: const TextStyle(color: HamsatApp.teal)),
+                  if (profile['public_id'] != null)
+                    Text('HAMSAT-${profile['public_id'].toString().padLeft(6, '0')}', textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                ]),
+              ),
+              IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
+            ],
+          ),
+          const Divider(height: 24),
+          Row(
+            children: [
+              const Icon(Icons.account_balance_wallet_outlined, color: HamsatApp.gold),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('رصيد محفظتك')),
+              Text(balance.toString(), style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoomTile extends StatelessWidget {
+  const _RoomTile({required this.room});
+  final Map<String, dynamic> room;
+
+  @override
+  Widget build(BuildContext context) {
+    final cover = room['cover_url']?.toString();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(16)),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: HamsatApp.teal.withValues(alpha: .2),
+          backgroundImage: cover != null && cover.isNotEmpty ? NetworkImage(cover) : null,
+          child: cover == null || cover.isEmpty ? Text(room['room_emoji']?.toString() ?? '🎙️') : null,
+        ),
+        title: Text(room['title']?.toString() ?? 'غرفة همسات', maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text('${room['topic'] ?? 'عام'} · ${room['owner_name']} · ${room['member_count']} متصل'),
+        trailing: const Icon(Icons.chevron_left, color: HamsatApp.gold),
+        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('سيتم تفعيل دخول الغرف بعد نقل نظام المقاعد والصوت واختباره.')),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyRooms extends StatelessWidget {
+  const _EmptyRooms();
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(28),
+    child: Column(children: [
+      Icon(Icons.graphic_eq, size: 42, color: HamsatApp.gold),
+      SizedBox(height: 8),
+      Text('لا توجد غرف ظاهرة حاليًا'),
+    ]),
+  );
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.cloud_off_outlined, color: Colors.orangeAccent, size: 42),
+        const SizedBox(height: 12),
+        const Text('تعذر تحميل بيانات همسات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        const SizedBox(height: 8),
+        Text(message, textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
+      ]),
+    ),
+  );
 }
