@@ -3,35 +3,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/hamsat_supabase.dart';
 
 class AuthRepository {
+  static const redirectUrl = 'hamsat://auth-callback/';
   SupabaseClient get _client => HamsatSupabase.client;
 
-  Future<void> signIn({required String email, required String password}) async {
+  Future<void> sendMagicLink(String email) async {
     final normalizedEmail = email.trim().toLowerCase();
     if (!_validEmail(normalizedEmail)) {
       throw const AuthException('أدخلي بريدًا إلكترونيًا صحيحًا.');
     }
-    if (password.isEmpty) throw const AuthException('أدخلي كلمة المرور.');
-    await _client.auth.signInWithPassword(email: normalizedEmail, password: password);
-  }
-
-  Future<bool> signUp({required String email, required String password}) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    if (!_validEmail(normalizedEmail)) {
-      throw const AuthException('أدخلي بريدًا إلكترونيًا صحيحًا.');
-    }
-    if (password.length < 6) {
-      throw const AuthException('كلمة المرور يجب ألا تقل عن 6 أحرف.');
-    }
-    final response = await _client.auth.signUp(email: normalizedEmail, password: password);
-    return response.session == null;
-  }
-
-  Future<void> sendPasswordReset(String email) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    if (!_validEmail(normalizedEmail)) {
-      throw const AuthException('أدخلي بريدًا إلكترونيًا صحيحًا.');
-    }
-    await _client.auth.resetPasswordForEmail(normalizedEmail);
+    await _client.auth.signInWithOtp(
+      email: normalizedEmail,
+      emailRedirectTo: redirectUrl,
+      shouldCreateUser: true,
+    );
   }
 
   Future<void> signOut() => _client.auth.signOut();
