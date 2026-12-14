@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   supabase_flutter: ^2.18.5
   livekit_client: ^2.15.0
+  video_player: ^2.10.0
 
 dev_dependencies:
   flutter_test:
