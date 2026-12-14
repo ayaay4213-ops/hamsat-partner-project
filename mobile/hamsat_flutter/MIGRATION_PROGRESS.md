@@ -18,7 +18,7 @@ Last updated: 2026-12-14
 | Password reset | Not applicable to passwordless flow | Email magic link is used instead of passwords |
 | Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
 | Home/profile | Implemented, CI verification pending | Loads profile, wallet summary, room directory; edit profile |
-| Rooms/presence/seats/chat | Partially implemented, CI verification pending | Native presence, seat requests, owner settings, realtime chat, room bomb meter; advanced room controls and room gifts pending |
+| Rooms/presence/seats/chat | Partially implemented, CI verification pending | Native presence, seat requests, owner settings, realtime chat, room-member gifts and room bomb meter; advanced room controls pending |
 | LiveKit native audio | Implemented, CI and device verification pending | Calls existing livekit-token function; requires two-device audio/permission tests |
 | Gifts | Implemented, CI verification pending | Catalog and explicit-confirm send via existing send_gift RPC |
 | Wallet | Implemented, CI verification pending | Balance, transaction list, daily claim |
