@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
 
 class SafetyFeedbackScreen extends StatefulWidget {
@@ -64,7 +63,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
       const Text('يمكنك إرسال بلاغ أو ملاحظة. ستصل إلى النظام المخصص للمراجعة.', style: TextStyle(color: Colors.white60)),
       const SizedBox(height: 18),
       DropdownButtonFormField<String>(
-        value: _kind,
+        initialValue: _kind,
         decoration: const InputDecoration(labelText: 'نوع الطلب'),
         items: const [
           DropdownMenuItem(value: 'feedback', child: Text('ملاحظة أو اقتراح')),
@@ -79,7 +78,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
       ],
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
-        value: _reason,
+        initialValue: _reason,
         decoration: const InputDecoration(labelText: 'التصنيف'),
         items: const [
           DropdownMenuItem(value: 'other', child: Text('أخرى')),
