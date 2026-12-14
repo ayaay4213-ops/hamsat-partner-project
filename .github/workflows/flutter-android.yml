@@ -31,8 +31,56 @@ jobs:
       - name: Show Flutter version
         run: flutter --version
 
-      - name: Generate Android platform files
+      - name: Generate Android platform files with fixed application ID
         run: flutter create --platforms=android --org=com.hamsat --project-name=hamsat .
+
+      - name: Set monotonically increasing Android version
+        run: |
+          sed -i "s/^version:.*/version: 1.0.${GITHUB_RUN_NUMBER}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
+          grep '^version:' pubspec.yaml
+
+      - name: Configure stable release signing
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/hamsat-upload-key.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=hamsat-upload-key.jks
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          marker = "android {"
+          signing = """android {
+              signingConfigs {
+                  create("release") {
+                      val props = java.util.Properties()
+                      val propsFile = rootProject.file("key.properties")
+                      props.load(propsFile.inputStream())
+                      keyAlias = props.getProperty("keyAlias")
+                      keyPassword = props.getProperty("keyPassword")
+                      storeFile = file(props.getProperty("storeFile"))
+                      storePassword = props.getProperty("storePassword")
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Android Gradle Kotlin file format changed; refusing to patch")
+          s = s.replace(marker, signing, 1)
+          old = 'signingConfig = signingConfigs.getByName("debug")'
+          if old not in s:
+              raise SystemExit("Expected Flutter release signing line not found; refusing to patch")
+          s = s.replace(old, 'signingConfig = signingConfigs.getByName("release")', 1)
+          p.write_text(s)
+          PY
 
       - name: Get packages
         run: flutter pub get
@@ -40,10 +88,29 @@ jobs:
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
 
-      - name: Build debug APK
+      - name: Build signed release APK and AAB
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          flutter build apk --release
+          flutter build appbundle --release
+
+      - name: Build debug APK until release signing is configured
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEYSTORE_PASSWORD == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' }}
         run: flutter build apk --debug
 
+      - name: Upload signed release files
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamsat-android-release
+          path: |
+            mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-release.apk
+            mobile/hamsat_flutter/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload debug APK
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEYSTORE_PASSWORD == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: hamsat-flutter-debug-apk
