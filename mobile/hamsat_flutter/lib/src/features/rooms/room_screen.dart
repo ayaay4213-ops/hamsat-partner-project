@@ -413,7 +413,7 @@ class _RoomScreenState extends State<RoomScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   scrollDirection: Axis.horizontal,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.35),
-                  itemCount: (room?['seat_limit'] as num?)?.toInt() ?? 12,
+                  itemCount: ((room?['seat_limit'] as num?)?.toInt() ?? 12).clamp(1, 12).toInt(),
                   itemBuilder: (context, index) {
                     final seatNo = index + 1;
                     final occupied = _seats.where((s) => (s['seat_no'] as num).toInt() == seatNo).firstOrNull;
