@@ -92,24 +92,20 @@ jobs:
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
 
-      - name: Build signed release APK and AAB
+      - name: Build signed, phone-optimized arm64 release APK
         if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        run: |
-          flutter build apk --release
-          flutter build appbundle --release
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Build debug APK until release signing is configured
         if: env.ANDROID_SIGNING_CONFIGURED != 'true'
         run: flutter build apk --debug
 
-      - name: Upload signed release files
+      - name: Upload signed arm64 release APK only
         if: env.ANDROID_SIGNING_CONFIGURED == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: hamsat-android-release
-          path: |
-            mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-release.apk
-            mobile/hamsat_flutter/build/app/outputs/bundle/release/app-release.aab
+          name: hamsat-android-release-arm64
+          path: mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
