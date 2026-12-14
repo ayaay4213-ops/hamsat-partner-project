@@ -53,10 +53,10 @@ class _AdminScreenState extends State<AdminScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       final counts = await Future.wait([
-        _client.from('profiles').select('id', const FetchOptions(count: CountOption.exact, head: true)),
-        _client.from('rooms').select('id', const FetchOptions(count: CountOption.exact, head: true)),
-        _client.from('gifts').select('id', const FetchOptions(count: CountOption.exact, head: true)),
-        _client.from('shop_items').select('id', const FetchOptions(count: CountOption.exact, head: true)),
+        _client.from('profiles').select('id').limit(10000),
+        _client.from('rooms').select('id').limit(10000),
+        _client.from('gifts').select('id').limit(10000),
+        _client.from('shop_items').select('id').limit(10000),
       ]);
       final reports = await _client.from('user_reports').select('id,subject_user_id,room_id,reason,details,status,created_at')
         .inFilter('status', ['open','reviewing']).order('created_at', ascending: false).limit(50);
@@ -68,10 +68,10 @@ class _AdminScreenState extends State<AdminScreen> {
       final byId = {for (final p in profiles) p['id'].toString(): p};
       if (mounted) setState(() {
         _stats = {
-          'members': counts[0].count ?? 0,
-          'rooms': counts[1].count ?? 0,
-          'gifts': counts[2].count ?? 0,
-          'items': counts[3].count ?? 0,
+          'members': counts[0].length,
+          'rooms': counts[1].length,
+          'gifts': counts[2].length,
+          'items': counts[3].length,
         };
         _reports = reports.map((r) => {...r, 'profile': byId[r['subject_user_id']?.toString()]}).toList();
         _items = items.cast<Map<String, dynamic>>();
