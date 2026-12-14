@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Shared Supabase access for the native HAMSAT application.
+/// Keep this client configuration aligned with supabase/config.js on the web.
 ///
 /// Only the project's public publishable key belongs in a client app.
 /// Privileged operations must remain behind secured database functions.
