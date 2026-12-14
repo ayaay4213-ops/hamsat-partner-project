@@ -3,10 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/hamsat_supabase.dart';
 
 class HamsatHomeData {
-  const HamsatHomeData({required this.profile, required this.rooms, required this.walletBalance});
+  const HamsatHomeData({required this.profile, required this.rooms, required this.walletBalance, required this.isAdmin});
   final Map<String, dynamic>? profile;
   final List<Map<String, dynamic>> rooms;
   final num walletBalance;
+  final bool isAdmin;
 }
 
 class HomeRepository {
@@ -74,7 +75,10 @@ class HomeRepository {
       };
     }).toList();
 
+    final isAdmin = await _client.rpc('is_admin') == true;
+
     return HamsatHomeData(
+      isAdmin: isAdmin,
       profile: profile == null ? null : {
         ...profile,
         'safe_handle': _safeHandle(profile['handle'], profile['public_id']),
