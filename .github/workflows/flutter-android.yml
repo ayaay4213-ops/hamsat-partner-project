@@ -51,7 +51,16 @@ jobs:
           missing = [line for line in permissions if line not in s]
           if missing:
               s = s.replace('    <application', '\n'.join(missing) + '\n    <application', 1)
-              p.write_text(s)
+          callback = """            <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="hamsat" android:host="auth-callback" />
+                      </intent-filter>
+          """
+          if 'android:scheme="hamsat"' not in s:
+              s = s.replace('        </activity>', callback + '\n        </activity>', 1)
+          p.write_text(s)
           PY
 
       - name: Set monotonically increasing Android version
