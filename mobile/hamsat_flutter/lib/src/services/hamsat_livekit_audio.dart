@@ -49,12 +49,11 @@ class HamsatLiveKitAudio {
     final wasMuted = _muted;
     await disconnect();
     final credentials = await _credentials(roomId);
-    final room = Room();
+    final room = Room(roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
     try {
       await room.connect(
         credentials['url'].toString(),
         credentials['token'].toString(),
-        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
       );
       _room = room;
       _canPublish = credentials['can_publish'] == true;
