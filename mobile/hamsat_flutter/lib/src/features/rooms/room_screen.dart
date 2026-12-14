@@ -79,6 +79,70 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+
+  Future<void> _editRoomSettings() async {
+    final room = _room;
+    if (room == null || room['owner_id'] != _userId) return;
+    final title = TextEditingController(text: room['title']?.toString() ?? '');
+    final topic = TextEditingController(text: room['topic']?.toString() ?? 'عام');
+    final description = TextEditingController(text: room['description']?.toString() ?? '');
+    final seats = TextEditingController(text: ((room['seat_limit'] as num?)?.toInt() ?? 12).toString());
+    String layout = room['seat_layout']?.toString() ?? 'grid';
+    final saved = await showDialog<bool>(context: context, builder: (context) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        title: const Text('إعدادات الغرفة'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: title, maxLength: 50, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
+          TextField(controller: topic, maxLength: 20, decoration: const InputDecoration(labelText: 'التصنيف')),
+          TextField(controller: description, maxLength: 160, maxLines: 2, decoration: const InputDecoration(labelText: 'الوصف')),
+          TextField(controller: seats, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد المقاعد (1–15)')),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: layout,
+            decoration: const InputDecoration(labelText: 'توزيع المقاعد'),
+            items: const [
+              DropdownMenuItem(value: 'grid', child: Text('شبكة')),
+              DropdownMenuItem(value: 'one-top', child: Text('مقعد علوي واحد')),
+              DropdownMenuItem(value: 'two-top', child: Text('مقعدان علويان')),
+              DropdownMenuItem(value: 'row', child: Text('صف')),
+            ],
+            onChanged: (value) => setDialogState(() => layout = value ?? 'grid'),
+          ),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () async {
+            final seatLimit = int.tryParse(seats.text);
+            if (title.text.trim().isEmpty || seatLimit == null || seatLimit < 1 || seatLimit > 15) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تحققي من الاسم وعدد المقاعد.')));
+              return;
+            }
+            try {
+              await _client.from('rooms').update({
+                'title': title.text.trim(),
+                'topic': topic.text.trim().isEmpty ? 'عام' : topic.text.trim(),
+                'description': description.text.trim(),
+                'seat_limit': seatLimit,
+                'seat_layout': layout,
+              }).eq('id', widget.roomId).eq('owner_id', _userId ?? '');
+              if (context.mounted) Navigator.pop(context, true);
+            } catch (error) {
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+            }
+          }, child: const Text('حفظ')),
+        ],
+      ),
+    ));
+    title.dispose();
+    topic.dispose();
+    description.dispose();
+    seats.dispose();
+    if (saved == true) {
+      final fresh = await _client.from('rooms').select('id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout').eq('id', widget.roomId).single();
+      if (mounted) setState(() => _room = fresh);
+    }
+  }
+
   Future<void> _connectAudio() async {
     if (_audioLoading || _audioConnected) return;
     if (mounted) setState(() { _audioLoading = true; _audioError = null; });
@@ -209,6 +273,7 @@ class _RoomScreenState extends State<RoomScreen> {
       appBar: AppBar(
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          if (_room?['owner_id'] == _userId) IconButton(tooltip: 'إعدادات الغرفة', onPressed: _editRoomSettings, icon: const Icon(Icons.settings_outlined)),
           IconButton(tooltip: 'ألعاب الغرفة', onPressed: _room == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomGamesScreen(roomId: widget.roomId, isHost: _room?['owner_id'] == _userId))), icon: const Icon(Icons.sports_esports_outlined)),
           IconButton(tooltip: 'تحديث', onPressed: _loadRoomContent, icon: const Icon(Icons.refresh)),
         ],
