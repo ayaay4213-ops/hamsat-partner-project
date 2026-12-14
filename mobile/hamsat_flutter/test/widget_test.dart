@@ -7,7 +7,7 @@ import 'package:hamsat_flutter/src/app.dart';
 void main() {
   setUpAll(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'hamsat_intro_seen_v1': true});
     await Supabase.initialize(
       url: 'https://example.supabase.co',
       publishableKey: 'test-publishable-key',
