@@ -411,7 +411,7 @@ class _RoomBombCard extends StatelessWidget {
     final progress = (bomb['progress'] as num?)?.toDouble() ?? 0;
     final config = levels.where((x) => (x['level'] as num?)?.toInt() == level).firstOrNull;
     final threshold = (config?['threshold'] as num?)?.toDouble() ?? 1;
-    final fraction = (progress / threshold).clamp(0.0, 1.0);
+    final fraction = (progress / threshold).clamp(0.0, 1.0).toDouble();
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       padding: const EdgeInsets.all(12),
