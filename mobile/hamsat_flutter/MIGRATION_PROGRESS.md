@@ -1,6 +1,6 @@
 # HAMSAT Native Flutter Migration — Progress
 
-Last updated: 2026-12-14 (room reliability pass)
+Last updated: 2026-12-14 (room reliability and status audit)
 
 ## Safety boundaries
 - Source branch: `hamsat-official` (read-only).
@@ -30,7 +30,6 @@ Last updated: 2026-12-14 (room reliability pass)
 | Moments | Partially implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
 | Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs; needs multi-device playtest |
 | Agencies | Partially implemented, CI verification pending | Member dashboard, balances, member list, recharge history; agent operations pending |
-| Super Admin/moderation | Not started | Must preserve server-side admin authorization |
 | Safety/reporting | Implemented, CI verification pending | Member, room reports and user feedback via existing RPCs |
 | Super Admin/moderation | Partially implemented, CI verification pending | Server-verified owner gate, overview, user/room report review, catalog item grants; advanced users, room moderation, staff roles, agencies and moment moderation pending |
 | APK/AAB acceptance | Not started | Requires functional acceptance tests; current workflow builds APK only |
