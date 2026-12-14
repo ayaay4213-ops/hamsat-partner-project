@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
 import '../../services/hamsat_livekit_audio.dart';
+import '../games/room_games_screen.dart';
 
 class RoomScreen extends StatefulWidget {
   const RoomScreen({super.key, required this.roomId, required this.roomTitle});
@@ -202,7 +203,10 @@ class _RoomScreenState extends State<RoomScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [IconButton(tooltip: 'تحديث', onPressed: _loadRoomContent, icon: const Icon(Icons.refresh))],
+        actions: [
+          IconButton(tooltip: 'ألعاب الغرفة', onPressed: _room == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomGamesScreen(roomId: widget.roomId, isHost: _room?['owner_id'] == _userId))), icon: const Icon(Icons.sports_esports_outlined)),
+          IconButton(tooltip: 'تحديث', onPressed: _loadRoomContent, icon: const Icon(Icons.refresh)),
+        ],
       ),
       body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
