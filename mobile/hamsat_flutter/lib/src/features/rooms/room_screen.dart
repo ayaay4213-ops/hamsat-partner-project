@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -29,6 +31,7 @@ class _RoomScreenState extends State<RoomScreen> {
   final _scrollController = ScrollController();
   Map<String, dynamic>? _room;
   List<Map<String, dynamic>> _seats = [];
+  List<Map<String, dynamic>> _members = [];
   List<Map<String, dynamic>> _messages = [];
   Map<String, dynamic>? _bomb;
   List<Map<String, dynamic>> _bombLevels = [];
@@ -177,7 +180,7 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _loadRoomContent() async {
-    await Future.wait([_loadSeats(), _loadMessages(), _loadBomb()]);
+    await Future.wait([_loadSeats(), _loadMembers(), _loadMessages(), _loadBomb()]);
   }
 
   Future<void> _loadBomb() async {
@@ -205,6 +208,89 @@ class _RoomScreenState extends State<RoomScreen> {
       ...r,
       'member': byId[r['user_id'].toString()],
     }).toList());
+  }
+
+  Future<void> _loadMembers() async {
+    final rows = await _client.from('room_members').select('user_id,joined_at').eq('room_id', widget.roomId).order('joined_at');
+    final ids = rows.map((r) => r['user_id'].toString()).toList();
+    final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : await _client.from('profiles').select('id,display_name,handle,avatar_url').inFilter('id', ids);
+    final byId = {for (final p in profiles) p['id'].toString(): p};
+    if (mounted) setState(() => _members = rows.map((r) => {...r, 'profile': byId[r['user_id'].toString()]}).toList());
+  }
+
+  String _requestUuid() {
+    final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = Uint8List.fromList(bytes).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0,8)}-${hex.substring(8,12)}-${hex.substring(12,16)}-${hex.substring(16,20)}-${hex.substring(20)}';
+  }
+
+  Future<void> _openRoomGiftSheet() async {
+    if (_members.isEmpty) {
+      await _loadMembers();
+    }
+    try {
+      final gifts = await _client.from('gifts').select('id,name,price,image_url').eq('active', true).order('price');
+      if (!mounted) return;
+      if (_members.isEmpty || gifts.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا توجد هدايا أو أعضاء متاحون داخل الغرفة.')));
+        return;
+      }
+      String recipientId = _members.first['user_id'].toString();
+      String giftId = gifts.first['id'].toString();
+      final selected = await showModalBottomSheet<Map<String, String>>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: HamsatApp.surface,
+        builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(18, 20, 18, MediaQuery.of(context).viewInsets.bottom + 24),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('إهداء داخل الغرفة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              initialValue: recipientId,
+              decoration: const InputDecoration(labelText: 'المستلم'),
+              items: _members.map((m) {
+                final profile = m['profile'] as Map<String, dynamic>? ?? {};
+                return DropdownMenuItem(value: m['user_id'].toString(), child: Text(profile['display_name']?.toString() ?? 'عضو'));
+              }).toList(),
+              onChanged: (v) => setSheetState(() => recipientId = v ?? recipientId),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: giftId,
+              decoration: const InputDecoration(labelText: 'الهدية'),
+              items: gifts.map((g) => DropdownMenuItem(value: g['id'].toString(), child: Text('${g['name']} · ${g['price']} Coins'))).toList(),
+              onChanged: (v) => setSheetState(() => giftId = v ?? giftId),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () => Navigator.pop(context, {'recipient': recipientId, 'gift': giftId}), child: const Text('متابعة')),
+          ]),
+        )),
+      );
+      if (selected == null || !mounted) return;
+      final gift = gifts.firstWhere((g) => g['id'].toString() == selected['gift']);
+      final member = _members.firstWhere((m) => m['user_id'].toString() == selected['recipient']);
+      final profile = member['profile'] as Map<String, dynamic>? ?? {};
+      final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+        title: const Text('تأكيد إرسال الهدية'),
+        content: Text('إرسال ${gift['name']} إلى ${profile['display_name'] ?? 'عضو'} مقابل ${gift['price']} Coins؟'),
+        actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد'))],
+      ));
+      if (confirm != true) return;
+      await _client.rpc('send_room_gift', params: {
+        'p_room_id': widget.roomId,
+        'p_recipient': selected['recipient'],
+        'p_gift_id': selected['gift'],
+        'p_quantity': 1,
+        'p_request_id': _requestUuid(),
+      });
+      await _loadBomb();
+      if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('تم إرسال الهدية داخل الغرفة.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
   Future<void> _loadMessages() async {
@@ -283,6 +369,7 @@ class _RoomScreenState extends State<RoomScreen> {
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (_room?['owner_id'] == _userId) IconButton(tooltip: 'إعدادات الغرفة', onPressed: _editRoomSettings, icon: const Icon(Icons.settings_outlined)),
+          IconButton(tooltip: 'إهداء داخل الغرفة', onPressed: _room == null ? null : _openRoomGiftSheet, icon: const Icon(Icons.card_giftcard)),
           IconButton(tooltip: 'ألعاب الغرفة', onPressed: _room == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomGamesScreen(roomId: widget.roomId, isHost: _room?['owner_id'] == _userId))), icon: const Icon(Icons.sports_esports_outlined)),
           IconButton(tooltip: 'تحديث', onPressed: _loadRoomContent, icon: const Icon(Icons.refresh)),
         ],
