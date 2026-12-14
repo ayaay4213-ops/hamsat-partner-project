@@ -75,7 +75,10 @@ class HomeRepository {
       };
     }).toList();
 
-    final isAdmin = await _client.rpc('is_admin') == true;
+    var isAdmin = false;
+    try {
+      isAdmin = (await _client.rpc('is_admin')) == true;
+    } catch (_) {}
 
     return HamsatHomeData(
       isAdmin: isAdmin,
