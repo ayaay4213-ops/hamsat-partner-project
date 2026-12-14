@@ -49,12 +49,14 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _enterRoom() async {
+    var joinedPresence = false;
     try {
       final result = await _client.from('rooms').select(
         'id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout',
       ).eq('id', widget.roomId).single();
       _room = result;
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+      joinedPresence = true;
       // Match the web client's stale-presence cleanup before rendering the member list.
       await _client.rpc('cleanup_stale_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomContent();
@@ -82,6 +84,11 @@ class _RoomScreenState extends State<RoomScreen> {
       });
       if (mounted) setState(() { _loading = false; _error = null; });
     } catch (error) {
+      if (joinedPresence) {
+        try {
+          await _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+        } catch (_) {}
+      }
       if (mounted) setState(() { _loading = false; _error = error.toString(); });
     }
   }
