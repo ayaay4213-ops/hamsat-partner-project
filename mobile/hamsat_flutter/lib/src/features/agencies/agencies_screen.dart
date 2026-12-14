@@ -83,21 +83,26 @@ class _AgencyDetailsScreenState extends State<AgencyDetailsScreen> {
       final agencyId = widget.agency['agency_id'].toString();
       final role = widget.agency['member_role']?.toString();
       final canViewAgency = role == 'owner' || role == 'manager';
-      final results = await Future.wait([
-        _client.from('agency_members').select('user_id,member_role,status,joined_at').eq('agency_id', agencyId).order('joined_at'),
-        _client.from('agency_recharges').select('id,coins,price_dzd,total_commission_dzd,agent_commission_dzd,agency_commission_dzd,payment_method,created_at').eq('agency_id', agencyId).order('created_at', ascending: false).limit(50),
-        _client.from('agent_commission_wallets').select('balance_dzd').eq('user_id', _client.auth.currentUser!.id).maybeSingle(),
-        if (canViewAgency) _client.from('agency_wallets').select('balance_dzd').eq('agency_id', agencyId).maybeSingle() else Future.value(null),
-      ]);
-      final memberRows = (results[0] as List).cast<Map<String, dynamic>>();
+      final memberRows = await _client.from('agency_members')
+        .select('user_id,member_role,status,joined_at').eq('agency_id', agencyId).order('joined_at');
+      final rechargeRows = await _client.from('agency_recharges')
+        .select('id,coins,price_dzd,total_commission_dzd,agent_commission_dzd,agency_commission_dzd,payment_method,created_at')
+        .eq('agency_id', agencyId).order('created_at', ascending: false).limit(50);
+      final agentRow = await _client.from('agent_commission_wallets')
+        .select('balance_dzd').eq('user_id', _client.auth.currentUser!.id).maybeSingle();
+      Map<String, dynamic>? agencyRow;
+      if (canViewAgency) {
+        agencyRow = await _client.from('agency_wallets')
+          .select('balance_dzd').eq('agency_id', agencyId).maybeSingle();
+      }
       final ids = memberRows.map((m) => m['user_id'].toString()).toList();
       final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : await _client.from('profiles').select('id,public_id,display_name,handle').inFilter('id', ids);
       final byId = {for (final p in profiles) p['id'].toString(): p};
       if (mounted) setState(() {
         _members = memberRows.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
-        _recharges = (results[1] as List).cast<Map<String, dynamic>>();
-        _agentBalance = ((results[2] as Map<String, dynamic>?)?['balance_dzd'] as num?) ?? 0;
-        _agencyBalance = ((results[3] as Map<String, dynamic>?)?['balance_dzd'] as num?);
+        _recharges = rechargeRows.cast<Map<String, dynamic>>();
+        _agentBalance = (agentRow?['balance_dzd'] as num?) ?? 0;
+        _agencyBalance = agencyRow?['balance_dzd'] as num?;
         _loading = false;
         _error = null;
       });
