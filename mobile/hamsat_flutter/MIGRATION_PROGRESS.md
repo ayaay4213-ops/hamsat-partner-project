@@ -12,18 +12,24 @@ Last updated: 2026-12-14
 ## Feature status
 | Area | Status | Notes |
 |---|---|---|
-| Flutter foundation | In progress | Existing Flutter project and Supabase client retained |
-| Email/password sign-in | Implemented, build verification pending | Native screen and repository |
-| Email/password sign-up | Implemented, build verification pending | Uses existing Supabase Auth |
+| Flutter foundation | Implemented, CI verification pending | Supabase client and native app shell |
+| Email/password sign-in | Implemented, CI verification pending | Native screen and repository |
+| Email/password sign-up | Implemented, CI verification pending | Uses existing Supabase Auth |
 | Password reset request | Implemented, delivery verification pending | Depends on configured redirect URLs |
-| Auth session gate | Implemented, build verification pending | Routes authenticated sessions |
-| Home/profile | Not started | Temporary post-login screen only |
-| Rooms/chat | Not started | API/schema mapping required |
-| LiveKit native audio | Not started | Requires Flutter SDK and two-device testing |
-| Gifts/wallet/store | Not started | No real-balance tests |
-| Messages/notifications | Not started | Pending |
-| Games/agencies/admin | Not started | Pending |
-| APK/AAB acceptance | Not started | Requires functional acceptance tests |
+| Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
+| Home/profile | Implemented, CI verification pending | Loads profile, wallet summary, room directory; edit profile |
+| Rooms/presence/seats/chat | Implemented, CI verification pending | Native presence, seat requests, realtime chat; not yet parity-complete |
+| LiveKit native audio | Implemented, CI and device verification pending | Calls existing livekit-token function; requires two-device audio/permission tests |
+| Gifts | Implemented, CI verification pending | Catalog and explicit-confirm send via existing send_gift RPC |
+| Wallet | Implemented, CI verification pending | Balance, transaction list, daily claim |
+| Store/inventory | Implemented, CI verification pending | Catalogue, purchase confirmation, equip |
+| Messages | Implemented, CI verification pending | Inbox, conversation creation, text chat |
+| Notifications | Implemented, CI verification pending | Read list, mark read/all read |
+| Moments | Implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
+| Games | Not started | Room games and sessions |
+| Agencies | Not started | Agency workflows |
+| Super Admin/moderation | Not started | Must preserve server-side admin authorization |
+| APK/AAB acceptance | Not started | Requires functional acceptance tests; current workflow builds APK only |
 
 ## Verification gate
 Run Flutter format, analyze, widget tests, and Android debug build. Then test sign-in/sign-up/reset using dedicated test accounts. A successful CI build alone does not certify functional acceptance.
