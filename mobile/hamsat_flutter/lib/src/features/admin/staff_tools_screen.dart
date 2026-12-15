@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -17,6 +19,9 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
   List<Map<String,dynamic>> _users = [];
   List<Map<String,dynamic>> _momentReports = [];
   List<Map<String,dynamic>> _commentReports = [];
+  List<Map<String,dynamic>> _catalogItems = [];
+  final _grantPublicId = TextEditingController();
+  String? _selectedCatalogItem;
   final Map<String,List<Map<String,dynamic>>> _rosters = {};
   Set<String> _permissions = {};
   bool _active = false;
@@ -27,15 +32,16 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
   @override
   void initState() { super.initState(); _load(); }
   @override
-  void dispose() { _search.dispose(); super.dispose(); }
+  void dispose() { _search.dispose(); _grantPublicId.dispose(); super.dispose(); }
 
   Future<void> _load() async {
     try {
       final userId = _client.auth.currentUser?.id;
       if (userId == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
-      final role = await _client.from('staff_roles').select('permissions,active').eq('user_id', userId).maybeSingle();
+      final role = await _client.from('staff_roles').select('permissions,allowed_catalog_items,active').eq('user_id', userId).maybeSingle();
       if (role == null || role['active'] != true) throw const AuthException('لا توجد صلاحيات مشرف مفعّلة لهذا الحساب.');
       final permissions = (role['permissions'] as List? ?? const []).cast<String>().toSet();
+      final allowedItems = (role['allowed_catalog_items'] as List? ?? const []).map((v) => v.toString()).toList();
       final results = await Future.wait([
         permissions.contains('room_moderation')
           ? _client.from('rooms').select('id,public_id,title,topic').order('created_at', ascending: false).limit(100)
@@ -46,16 +52,24 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
         permissions.contains('moment_moderation')
           ? _client.from('moment_comment_reports').select('*').order('created_at', ascending: false).limit(100)
           : Future.value(<Map<String,dynamic>>[]),
+        permissions.contains('catalog_grant') && allowedItems.isNotEmpty
+          ? _client.from('shop_items').select('id,name,item_type,image_url,animation_url').inFilter('id', allowedItems)
+          : Future.value(<Map<String,dynamic>>[]),
       ]);
       final rooms = results[0] as List;
       final momentReports = results[1] as List;
       final commentReports = results[2] as List;
+      final catalogItems = results[3] as List;
       if (mounted) setState(() {
         _permissions = permissions;
         _active = true;
         _rooms = rooms.cast<Map<String,dynamic>>();
         _momentReports = momentReports.cast<Map<String,dynamic>>();
         _commentReports = commentReports.cast<Map<String,dynamic>>();
+        _catalogItems = catalogItems.cast<Map<String,dynamic>>();
+        if (_selectedCatalogItem == null || !_catalogItems.any((item) => item['id'].toString() == _selectedCatalogItem)) {
+          _selectedCatalogItem = _catalogItems.isEmpty ? null : _catalogItems.first['id'].toString();
+        }
         _loading = false;
         _error = null;
       });
@@ -175,6 +189,52 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
         'p_comment_id': report['comment_id'],
       });
       await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _requestUuid() {
+    final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0,8)}-${hex.substring(8,12)}-${hex.substring(12,16)}-${hex.substring(16,20)}-${hex.substring(20)}';
+  }
+
+  Future<void> _grantCatalogItem() async {
+    if (_busy || !_permissions.contains('catalog_grant') || _selectedCatalogItem == null) return;
+    final raw = _grantPublicId.text.trim().toUpperCase().replaceFirst(RegExp(r'^HAMSAT-?'), '');
+    final publicId = int.tryParse(raw);
+    if (publicId == null || publicId < 1) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أدخلي HAMSAT ID صحيحًا.')));
+      return;
+    }
+    final item = _catalogItems.firstWhere((row) => row['id'].toString() == _selectedCatalogItem);
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: const Text('إهداء عنصر'),
+      content: Text('إضافة ${item['name']} إلى حقيبة HAMSAT-${raw.padLeft(6, '0')} دون خصم Coins؟'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد الإهداء')),
+      ],
+    ));
+    if (yes != true) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _client.rpc('admin_grant_shop_item', params: {
+        'p_public_id': publicId,
+        'p_item_id': _selectedCatalogItem,
+        'p_request_id': _requestUuid(),
+        'p_reason': 'Staff catalog grant',
+      });
+      if (result is Map && result['success'] == false) {
+        throw AuthException(result['error']?.toString() ?? 'لم يؤكد الخادم الإهداء.');
+      }
+      _grantPublicId.clear();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال العنصر إلى الحقيبة.')));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
@@ -332,10 +392,40 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
                 icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block, color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
             )),
           ],
+          if (_permissions.contains('catalog_grant')) ...[
+            const SizedBox(height: 18),
+            const Text('إهداء العناصر المصرّح بها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            if (_catalogItems.isEmpty)
+              const Padding(padding: EdgeInsets.all(12), child: Text('لم يخصص لك Super Admin عناصر للإهداء بعد.'))
+            else ...[
+              TextField(
+                controller: _grantPublicId,
+                keyboardType: TextInputType.number,
+                textDirection: TextDirection.ltr,
+                decoration: const InputDecoration(labelText: 'HAMSAT ID للمستلم', hintText: 'مثال: 123456'),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: _selectedCatalogItem,
+                decoration: const InputDecoration(labelText: 'العنصر المسموح'),
+                items: _catalogItems.map((item) => DropdownMenuItem(
+                  value: item['id'].toString(),
+                  child: Text('${item['name']} · ${item['item_type']}'),
+                )).toList(),
+                onChanged: _busy ? null : (value) => setState(() => _selectedCatalogItem = value),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _busy ? null : _grantCatalogItem,
+                icon: const Icon(Icons.card_giftcard),
+                label: const Text('إرسال إلى الحقيبة'),
+              ),
+            ],
+          ],
           if (_permissions.contains('report_review') || _permissions.contains('catalog_grant')) ...[
             const SizedBox(height: 18),
             Card(color: HamsatApp.surface, child: const Padding(padding: EdgeInsets.all(14), child: Text(
-              'صلاحية مراجعة البلاغات العامة وإهداء عناصر الكتالوج غير متاحة في أدوات المشرف حتى تكتمل مراجعة عقود الخادم وتُختبر بقيود كل دور. تبقى هذه الإجراءات ضمن لوحة Super Admin.',
+              'صلاحية مراجعة البلاغات العامة تبقى ضمن لوحة Super Admin حتى يثبت عقدها الخاص بالمشرفين. إهداء الكتالوج متاح فقط للعناصر التي خصصها Super Admin لهذا الحساب، والخادم يتحقق من القائمة المسموح بها.',
               style: TextStyle(color: Colors.white60, fontSize: 12),
             ))),
           ],
