@@ -230,6 +230,22 @@ class _PeopleScreenState extends State<PeopleScreen> {
                               children: _friends
                                   .map(
                                     (p) => ListTile(
+                                      onTap: () {
+                                        final friendId = p['id']?.toString();
+                                        if (friendId == null ||
+                                            friendId.isEmpty) {
+                                          return;
+                                        }
+                                        Navigator.pop(sheetContext);
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                PublicProfileScreen(
+                                                  userId: friendId,
+                                                ),
+                                          ),
+                                        );
+                                      },
                                       leading: CircleAvatar(
                                         backgroundImage:
                                             (p['avatar_url'] ?? '')
