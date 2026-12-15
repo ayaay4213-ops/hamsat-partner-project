@@ -378,3 +378,10 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 ## Validation follow-up — 2026-12-15
 - Corrected the nullable voice-recording start timestamp in `inbox_screen.dart` by capturing the nullable field in a local value before calculating elapsed time. This resolves the analyzer's `DateTime?` argument mismatch without changing recording format, upload behavior, or LiveKit integration.
 - The prior validation run had formatting success but failed analysis on this type error; widget/unit tests were skipped. A fresh validation run is required for the new commit. No APK/AAB build was run.
+
+
+## Home and navigation review — 2026-12-15
+- Reviewed the native app shell and HomeScreen navigation on `flutter/android-migration`. The bottom navigation order is Rooms, Moments, Messages, My Profile; profile remains last, and Super Admin entry is gated by the server `is_admin` result. Staff tools remain separately role-gated from the profile screen.
+- Fixed a defensive rendering edge case: empty/whitespace-only display names and room-owner names now fall back to `عضو` before reading the first character, preventing an empty-string `characters.first` failure on home/profile cards.
+- Source commit: `5b1fc3a8965c0d97bc169aa4590ad19666b77bef`.
+- Validation-only CI was triggered by the source change and is currently running. No Android build was run. Remaining home acceptance includes real-device layout review, locale completeness, room discovery ordering/filter parity and live data/RLS verification.
