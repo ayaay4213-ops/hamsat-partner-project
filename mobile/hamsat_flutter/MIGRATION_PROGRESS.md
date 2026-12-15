@@ -416,3 +416,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Changed the first-run preference read failure behavior to show the welcome intro rather than silently skipping it when local preferences cannot be read.
 - A source scan across 15 native feature screens found extensive hard-coded Arabic UI strings (including rooms, gifts, admin/staff, agencies, messages, people, profile, wallet and safety). Authentication has generated Arabic/English localization, but the rest of the app is not yet fully localized. This remains a release task; do not describe full Arabic/English parity as complete.
 - These source changes require fresh Flutter formatting, analysis and widget/unit test validation. Android build and real-device verification remain intentionally pending.
+
+
+## Notifications Arabic/English localization — 2026-12-15
+- Added paired Arabic and English localization resources for the native notifications screen, including its title, mark-all action, empty state, retry action, room-not-found/fallback messages, and sign-in guard.
+- Kept notification titles and bodies supplied by the backend untouched because they are content records, not static interface labels. Backend exception details remain visible for diagnosis.
+- This is the first post-audit localization increment beyond authentication; remaining feature screens still need the same review. Fresh validation is required after this change. No Android build was run.
