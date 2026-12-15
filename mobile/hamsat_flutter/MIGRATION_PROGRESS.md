@@ -67,3 +67,11 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Flutter inbox currently exposes conversations and direct-chat entry; private media and voice-note parity remains unverified/pending.
 - Flutter admin currently provides an is_admin-guarded overview, open reports and shop-item grant. The web admin contains broader user/room/staff/catalog/report and room-design tools; these are not yet migrated.
 - Keep the approved icon, splash and welcome-video sequence intact while rebuilding the shell. Account icon size must remain clear and unchanged; only alignment and spacing may be refined.
+
+
+## Additional migration work — 2026-12-15
+- Added a native room-header action to copy the canonical public room code (ROOM-000000) to the clipboard, with an in-app confirmation. This fills a small but user-facing web-to-Flutter parity gap without changing room membership, wallet, database schema, or LiveKit behavior.
+- Source change: lib/src/features/rooms/room_screen.dart; commit: 315ab2b3a6db1e4e91bb0321641f2c7072bd7391.
+- Not yet device-tested or analyzed. This is an implementation increment, not acceptance.
+- Room parity remains incomplete: native room minimization/audio bubble, host and moderator controls, invitations, seat layout/visuals, participant audio controls, richer gift categories/effects, and full web room event handling remain open.
+- Keep the no-build rule. Continue static source review and implementation before the single consolidated validation.
