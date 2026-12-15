@@ -8,6 +8,7 @@ on:
     paths:
       - 'mobile/hamsat_flutter/**'
       - '.github/workflows/flutter-validate.yml'
+      - '.github/workflows/flutter-android.yml'
 
 permissions:
   contents: write
