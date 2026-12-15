@@ -239,10 +239,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
                                         Navigator.pop(sheetContext);
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (_) =>
-                                                PublicProfileScreen(
-                                                  userId: friendId,
-                                                ),
+                                            builder: (_) => PublicProfileScreen(
+                                              userId: friendId,
+                                            ),
                                           ),
                                         );
                                       },
