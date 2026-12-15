@@ -247,3 +247,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added the existing server RPC flows `agent_recharge_user`, `agency_add_member`, and `agency_remove_member` with public-ID validation, receipt reference requirement, payment confirmation warning, role selection, owner protection and refresh after action. No wallet values are edited directly from the client.
 - Source contracts checked against `hamsat-official` `agencyScreen` and `js/api.js` RPC argument names and data tables. No database changes or web-branch edits.
 - Commit: 5212c2c58f2f33ce7e4e219b7fc5cdc5b24461d1. Not yet compiled or device-tested; no build run.
+
+## Native Super Admin member directory — 2026-12-15
+- Added a searchable member directory to the Flutter Super Admin screen using the existing `admin-user-directory` Edge Function, with name/HAMSAT ID search and bounded first-page results.
+- Added ban/unban actions through the existing `admin-user-moderate` Edge Function, requiring an explicit confirmation and reason. The UI shows admin accounts as protected; the server remains authoritative for owner/admin protection, session revocation, profile state, audit logging and LiveKit cleanup.
+- Verified the connected Hamsat Supabase project reports `admin-user-directory` ACTIVE v2 and `admin-user-moderate` ACTIVE v4, both with JWT verification enabled. No function deployment or database change was made in this step.
+- Commit: 30516ae8ea7b43ef730cb1cc5b476aceb8bfc823. Flutter compile and actual admin-action testing remain pending; no build run.
