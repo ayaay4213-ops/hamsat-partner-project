@@ -81,7 +81,7 @@ class _AdminScreenState extends State<AdminScreen> {
       List<Map<String,dynamic>> presence = [];
       try { presence = (await _client.rpc('get_public_room_presence') as List).cast<Map<String,dynamic>>(); } catch (_) {}
       final items = await _client.from('shop_items').select('id,name,item_type,duration_days,image_url,animation_url')
-        .eq('active', true).order('item_type').order('name');
+        .or('active.eq.true,and(item_type.eq.entrance,animation_url.not.is.null)').order('item_type').order('name');
       final momentReports = await _client.from('moment_reports').select('*')
         .order('created_at', ascending: false).limit(100);
       final commentReports = await _client.from('moment_comment_reports').select('*')
