@@ -245,7 +245,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     ),
                     title: Text(item['name']?.toString() ?? 'عنصر'),
                     subtitle: Text(item['item_type']?.toString() ?? ''),
-                    trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                    trailing: Wrap(children: [
                       TextButton(onPressed: () => _equip(item), child: const Text('تجهيز')),
                       IconButton(tooltip: 'إزالة التجهيز', onPressed: () => _unequip(item), icon: const Icon(Icons.remove_circle_outline, color: Colors.white60)),
                     ]),
