@@ -1384,6 +1384,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get sendAction;
+
+  /// No description provided for @giftCategoryFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed gifts'**
+  String get giftCategoryFixed;
+
+  /// No description provided for @giftCategoryLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky gifts'**
+  String get giftCategoryLucky;
+
+  /// No description provided for @giftCategoryCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom gifts'**
+  String get giftCategoryCustom;
+
+  /// No description provided for @giftCategoryLuxury.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxury gifts'**
+  String get giftCategoryLuxury;
+
+  /// No description provided for @giftCategoryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get giftCategoryGeneric;
+
+  /// No description provided for @giftRecipientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recipient username or HAMSAT ID.'**
+  String get giftRecipientHint;
+
+  /// No description provided for @giftMemberNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Member not found.'**
+  String get giftMemberNotFound;
+
+  /// No description provided for @giftConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm gift'**
+  String get giftConfirmTitle;
+
+  /// No description provided for @giftConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {gift} to {recipient} for {price} Coins?'**
+  String giftConfirmPrompt(Object gift, Object price, Object recipient);
+
+  /// No description provided for @giftSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send gift'**
+  String get giftSend;
+
+  /// No description provided for @giftSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift sent.'**
+  String get giftSent;
+
+  /// No description provided for @giftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get giftTitle;
+
+  /// No description provided for @giftRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get giftRetry;
+
+  /// No description provided for @giftRecipientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient: username or HAMSAT ID'**
+  String get giftRecipientLabel;
+
+  /// No description provided for @giftRecipientPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'username or HAMSAT-000123'**
+  String get giftRecipientPlaceholder;
+
+  /// No description provided for @giftEmptyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No gifts are currently available.'**
+  String get giftEmptyCategory;
+
+  /// No description provided for @giftFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get giftFallbackName;
+
+  /// No description provided for @blockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get blockedTitle;
+
+  /// No description provided for @unblockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user?'**
+  String get unblockConfirmTitle;
+
+  /// No description provided for @unblockConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock {name}?'**
+  String unblockConfirmPrompt(Object name);
+
+  /// No description provided for @keepBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep blocked'**
+  String get keepBlocked;
+
+  /// No description provided for @unblockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblockAction;
+
+  /// No description provided for @unblockedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'User unblocked.'**
+  String get unblockedSuccess;
+
+  /// No description provided for @blockedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your block list is empty.'**
+  String get blockedEmpty;
+
+  /// No description provided for @blockedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get blockedRetry;
 }
 
 class _AppLocalizationsDelegate

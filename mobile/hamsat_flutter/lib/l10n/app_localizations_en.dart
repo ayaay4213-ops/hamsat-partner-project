@@ -676,4 +676,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendAction => 'Send';
+
+  @override
+  String get giftCategoryFixed => 'Fixed gifts';
+
+  @override
+  String get giftCategoryLucky => 'Lucky gifts';
+
+  @override
+  String get giftCategoryCustom => 'Custom gifts';
+
+  @override
+  String get giftCategoryLuxury => 'Luxury gifts';
+
+  @override
+  String get giftCategoryGeneric => 'Gifts';
+
+  @override
+  String get giftRecipientHint => 'Enter the recipient username or HAMSAT ID.';
+
+  @override
+  String get giftMemberNotFound => 'Member not found.';
+
+  @override
+  String get giftConfirmTitle => 'Confirm gift';
+
+  @override
+  String giftConfirmPrompt(Object gift, Object price, Object recipient) {
+    return 'Send $gift to $recipient for $price Coins?';
+  }
+
+  @override
+  String get giftSend => 'Send gift';
+
+  @override
+  String get giftSent => 'Gift sent.';
+
+  @override
+  String get giftTitle => 'Gifts';
+
+  @override
+  String get giftRetry => 'Retry';
+
+  @override
+  String get giftRecipientLabel => 'Recipient: username or HAMSAT ID';
+
+  @override
+  String get giftRecipientPlaceholder => 'username or HAMSAT-000123';
+
+  @override
+  String get giftEmptyCategory => 'No gifts are currently available.';
+
+  @override
+  String get giftFallbackName => 'Gift';
+
+  @override
+  String get blockedTitle => 'Blocked users';
+
+  @override
+  String get unblockConfirmTitle => 'Unblock user?';
+
+  @override
+  String unblockConfirmPrompt(Object name) {
+    return 'Unblock $name?';
+  }
+
+  @override
+  String get keepBlocked => 'Keep blocked';
+
+  @override
+  String get unblockAction => 'Unblock';
+
+  @override
+  String get unblockedSuccess => 'User unblocked.';
+
+  @override
+  String get blockedEmpty => 'Your block list is empty.';
+
+  @override
+  String get blockedRetry => 'Retry';
 }

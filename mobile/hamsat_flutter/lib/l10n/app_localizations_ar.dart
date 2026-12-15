@@ -669,4 +669,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sendAction => 'إرسال';
+
+  @override
+  String get giftCategoryFixed => 'هدايا ثابتة';
+
+  @override
+  String get giftCategoryLucky => 'هدايا الحظ';
+
+  @override
+  String get giftCategoryCustom => 'هدايا مخصصة';
+
+  @override
+  String get giftCategoryLuxury => 'هدايا فخمة';
+
+  @override
+  String get giftCategoryGeneric => 'هدايا';
+
+  @override
+  String get giftRecipientHint => 'اكتبي اسم المستخدم أو رقم HAMSAT للمستلم.';
+
+  @override
+  String get giftMemberNotFound => 'لم نعثر على هذا العضو.';
+
+  @override
+  String get giftConfirmTitle => 'تأكيد إرسال الهدية';
+
+  @override
+  String giftConfirmPrompt(Object gift, Object price, Object recipient) {
+    return 'إرسال $gift إلى $recipient مقابل $price Coins؟';
+  }
+
+  @override
+  String get giftSend => 'إرسال الهدية';
+
+  @override
+  String get giftSent => 'تم إرسال الهدية.';
+
+  @override
+  String get giftTitle => 'الهدايا';
+
+  @override
+  String get giftRetry => 'إعادة المحاولة';
+
+  @override
+  String get giftRecipientLabel => 'المستلم: اسم المستخدم أو HAMSAT ID';
+
+  @override
+  String get giftRecipientPlaceholder => 'username أو HAMSAT-000123';
+
+  @override
+  String get giftEmptyCategory => 'لا توجد هدايا متاحة حاليًا.';
+
+  @override
+  String get giftFallbackName => 'هدية';
+
+  @override
+  String get blockedTitle => 'قائمة المحظورين';
+
+  @override
+  String get unblockConfirmTitle => 'إلغاء الحظر؟';
+
+  @override
+  String unblockConfirmPrompt(Object name) {
+    return 'هل تريد إلغاء حظر $name؟';
+  }
+
+  @override
+  String get keepBlocked => 'إبقاء الحظر';
+
+  @override
+  String get unblockAction => 'إلغاء الحظر';
+
+  @override
+  String get unblockedSuccess => 'تم إلغاء الحظر.';
+
+  @override
+  String get blockedEmpty => 'قائمة الحظر فارغة.';
+
+  @override
+  String get blockedRetry => 'إعادة المحاولة';
 }

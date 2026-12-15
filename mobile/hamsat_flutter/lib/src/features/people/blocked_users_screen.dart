@@ -27,7 +27,8 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   Future<void> _load() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) throw AuthException(AppLocalizations.of(context)!.loginRequired);
+      if (userId == null)
+        throw AuthException(AppLocalizations.of(context)!.loginRequired);
       final blocks = await _client
           .from('user_blocks')
           .select('blocked_id')
@@ -67,7 +68,11 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.unblockConfirmTitle),
         content: Text(
-          AppLocalizations.of(context)!.unblockConfirmPrompt((profile['display_name'] ?? AppLocalizations.of(context)!.defaultMember).toString()),
+          AppLocalizations.of(context)!.unblockConfirmPrompt(
+            (profile['display_name'] ??
+                    AppLocalizations.of(context)!.defaultMember)
+                .toString(),
+          ),
         ),
         actions: [
           TextButton(
@@ -90,9 +95,11 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       );
       await _load();
       if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.unblockedSuccess)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.unblockedSuccess),
+          ),
+        );
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -130,7 +137,9 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                 ? ListView(
                     children: [
                       const SizedBox(height: 160),
-                      Center(child: Text(AppLocalizations.of(context)!.blockedEmpty)),
+                      Center(
+                        child: Text(AppLocalizations.of(context)!.blockedEmpty),
+                      ),
                     ],
                   )
                 : ListView.separated(
@@ -151,7 +160,8 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                               : null,
                         ),
                         title: Text(
-                          profile['display_name']?.toString() ?? AppLocalizations.of(context)!.defaultMember,
+                          profile['display_name']?.toString() ??
+                              AppLocalizations.of(context)!.defaultMember,
                         ),
                         subtitle: Text(
                           'HAMSAT-${(profile['public_id'] ?? '').toString().padLeft(6, '0')}',

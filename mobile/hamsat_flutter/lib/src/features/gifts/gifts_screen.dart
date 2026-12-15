@@ -89,11 +89,9 @@ class _GiftsScreenState extends State<GiftsScreen> {
     final l = AppLocalizations.of(context)!;
     final raw = _recipientController.text.trim();
     if (raw.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l.giftRecipientHint),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.giftRecipientHint)));
       return;
     }
     try {
@@ -108,14 +106,17 @@ class _GiftsScreenState extends State<GiftsScreen> {
       final recipient = isId
           ? await query.eq('public_id', int.parse(idText)).maybeSingle()
           : await query.eq('handle', raw.toLowerCase()).maybeSingle();
-      if (recipient == null)
-        throw AuthException(l.giftMemberNotFound);
+      if (recipient == null) throw AuthException(l.giftMemberNotFound);
       final confirm = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l.giftConfirmTitle),
           content: Text(
-            l.giftConfirmPrompt(gift['name'].toString(), (recipient['display_name'] ?? recipient['handle']).toString(), gift['price'].toString()),
+            l.giftConfirmPrompt(
+              gift['name'].toString(),
+              (recipient['display_name'] ?? recipient['handle']).toString(),
+              gift['price'].toString(),
+            ),
           ),
           actions: [
             TextButton(
@@ -181,7 +182,9 @@ class _GiftsScreenState extends State<GiftsScreen> {
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.giftRecipientLabel,
-                    hintText: AppLocalizations.of(context)!.giftRecipientPlaceholder,
+                    hintText: AppLocalizations.of(
+                      context,
+                    )!.giftRecipientPlaceholder,
                   ),
                 ),
               ),
@@ -228,7 +231,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
                   child: _visibleGifts.isEmpty
                       ? Center(
                           child: Text(
-                            AppLocalizations.of(context)!.giftEmptyCategory
+                            AppLocalizations.of(context)!.giftEmptyCategory,
                           ),
                         )
                       : GridView.builder(
@@ -263,7 +266,10 @@ class _GiftsScreenState extends State<GiftsScreen> {
                                     ),
                                   ),
                                   Text(
-                                    gift['name']?.toString() ?? AppLocalizations.of(context)!.giftFallbackName,
+                                    gift['name']?.toString() ??
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.giftFallbackName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -292,7 +298,11 @@ class _GiftsScreenState extends State<GiftsScreen> {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : Text(AppLocalizations.of(context)!.giftSend),
+                                          : Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.giftSend,
+                                            ),
                                     ),
                                   ),
                                 ],
