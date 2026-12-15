@@ -127,7 +127,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
       }
       if (_tab == 'trending') {
         mapped.sort((a, b) {
-          final likesOrder = (b['likes_count'] as int).compareTo(a['likes_count'] as int);
+          final likesOrder = b['likes_count'].compareTo(a['likes_count']);
           return likesOrder != 0 ? likesOrder : (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString());
         });
       }
