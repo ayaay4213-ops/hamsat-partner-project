@@ -41,6 +41,9 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
 
+      - name: Generate localization sources
+        run: flutter gen-l10n
+
       - name: Format Dart sources
         run: dart format lib test
 
