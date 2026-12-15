@@ -106,3 +106,11 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Background-picker follow-up: premium backgrounds now use the existing server-side `purchase_shop_item` RPC after an explicit price confirmation, then are applied through `save_room_background`; no client-side wallet arithmetic was introduced. Commit: `693ad789eeb492e6eebc3091cc245544e97e5e3d`. Room AppBar action cases were also made explicit in commit `bca4f16c488c8e6238ee6839fcdec3f114931131`.
 
 - Room-games follow-up: added Realtime subscriptions for room game sessions, players and answers so the host and participants refresh synchronized lobby/question/score state without manual refresh. Source commit: `27f712708804e545ca13cce98b1aafd11d78212b`. This still needs a two-device playtest.
+
+
+## Room seat layout completion increment — 2026-12-15
+- Implemented the previously missing native visual behavior for the configured `one-top` and `two-top` room layouts: the first one or two seats are now presented as centered prominent seats, with remaining seats in a separate horizontally scrollable two-row area.
+- Extracted seat rendering into a shared native seat-card builder so seat-taking, owner moderation, occupied-member avatars and labels behave consistently across layouts.
+- Existing `row` and `grid` layouts remain on their previous rendering path.
+- Source: `lib/src/features/rooms/room_screen.dart`; commit: `bdf93c2b4e4ccd22bc3a86eab67778b2740f3a27`.
+- Static analysis and device layout checks remain pending; no APK/AAB build was run.
