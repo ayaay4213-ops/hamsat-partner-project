@@ -75,3 +75,10 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Not yet device-tested or analyzed. This is an implementation increment, not acceptance.
 - Room parity remains incomplete: native room minimization/audio bubble, host and moderator controls, invitations, seat layout/visuals, participant audio controls, richer gift categories/effects, and full web room event handling remain open.
 - Keep the no-build rule. Continue static source review and implementation before the single consolidated validation.
+
+
+## Gift catalog migration increment — 2026-12-15
+- Added native category filters to the Flutter gift catalogue in the approved order: fixed (app), lucky, custom/event, luxury/special. The category mapping follows the existing web/Supabase gift-category constraint; no catalogue rows, prices, images, or wallet data were changed.
+- Preserved the existing send_gift RPC, recipient lookup by public HAMSAT ID or handle, confirmation step, and per-request UUID idempotency.
+- Source change: lib/src/features/gifts/gifts_screen.dart; commit: 5c6bf9c138fae6076e066a087a4ed283ef757c17.
+- Source inspection confirms all four category labels and the existing send RPC/request ID remain present. Full Flutter analysis and device verification are deferred to the single final validation; no build has been run.
