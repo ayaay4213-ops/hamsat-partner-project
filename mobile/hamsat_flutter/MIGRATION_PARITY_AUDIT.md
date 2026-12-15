@@ -79,3 +79,9 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 ## Direct-chat block/unblock parity increment — 2026-12-15
 - Added block/unblock controls in the direct-chat header using existing server RPCs, a current-user block-state check, and a clear blocked-state banner that disables sending/attachments/recording.
 - Wired the other participant ID through inbox and public-profile navigation. Compile and two-account enforcement tests remain pending; no build was run.
+
+
+## Moments feed paging and visibility contract — 2026-12-15
+- Added native offset/range pagination in 60-row pages with a Load More control and independent loading state.
+- Aligned the visibility option with the production constraint: `everyone` rather than unsupported `public`; retained followers/friends/private values.
+- Existing view tracking stays capped at 50 IDs per batch. Analyze and device testing remain pending; no build was run.
