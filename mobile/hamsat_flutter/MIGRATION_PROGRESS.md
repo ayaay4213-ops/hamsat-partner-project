@@ -141,7 +141,7 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added the owner-only room announcement action using the same verified web contract: insert a `system` event with `{message}` payload into `room_activity_events`. New system/gift/game/bomb/video-entrance events update a visible ticker, now animated horizontally.
 - Source changes: `lib/src/features/rooms/room_screen.dart`; commits: `3613f998e3570644a7e105db67632967422e3729`, `904858168cddb54527824167e09ec5fbb03b3a15`, `57ceb22eb56f496c9f97ea0a104644c2479a7439`, `16ca80cc1b5971e549ac8aa955786de266959487`.
 - The activity schema and announcement insert contract were inspected in the read-only `hamsat-official` source/migrations; no SQL or production data was changed. No LiveKit changes.
-- Remaining room parity: full-screen cinematic gift/effect queue and original-audio affordance, bomb completion effects, game event animation, user video entrance playback, daily rewards/offers if room-specific source exists, moderator role permissions, safe local mute, and multi-device acceptance tests.
+- Remaining room parity: full-screen cinematic gift/effect queue and richer transition effects, bomb completion effects, game event animation, user video entrance playback, daily rewards/offers if room-specific source exists, moderator role permissions, safe local mute, and multi-device acceptance tests.
 - No Dart format/analyze, device tests, APK/AAB build, or workflow dispatch was run. Keep the single-build-at-the-end rule.
 
 - Follow-up: the in-room video celebration now exposes an explicit speaker toggle so members can enable/disable the original gift-video audio after it appears; catalogue previews remain muted. Commit: `6508aebd10213204405a1dba68d8f63916c2d11a`.
