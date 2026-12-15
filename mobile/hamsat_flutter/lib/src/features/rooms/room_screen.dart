@@ -1989,6 +1989,7 @@ class _BombBurstPainter extends CustomPainter {
 }
 
 class _HamsatCannonPainter extends CustomPainter {
+  const _HamsatCannonPainter();
   @override
   void paint(Canvas canvas, Size size) {
     final gold = Paint()..shader = const LinearGradient(
