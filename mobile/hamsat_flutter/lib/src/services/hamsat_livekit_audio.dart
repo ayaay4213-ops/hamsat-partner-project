@@ -8,6 +8,7 @@ class HamsatLiveKitAudio {
   bool _canPublish = false;
   bool _muted = true;
   bool _roomAudioMuted = false;
+  EventsListener<RoomEvent>? _roomEventListener;
   bool get connected => _room?.connectionState == ConnectionState.connected;
   bool get canPublish => _canPublish;
   bool get muted => _muted;
@@ -27,6 +28,29 @@ class HamsatLiveKitAudio {
     return result;
   }
 
+  void _attachRoomEventListener(Room room) {
+    _roomEventListener?.dispose();
+    final listener = room.createListener();
+    _roomEventListener = listener;
+    listener.on<TrackSubscribedEvent>((event) {
+      if (_roomAudioMuted && event.publication.kind == TrackType.AUDIO) {
+        event.publication.disable();
+      }
+    });
+  }
+
+  Future<void> _applyRoomAudioMute(Room room) async {
+    for (final participant in room.remoteParticipants.values) {
+      for (final publication in participant.audioTrackPublications) {
+        if (_roomAudioMuted) {
+          await publication.disable();
+        } else {
+          await publication.enable();
+        }
+      }
+    }
+  }
+
   Future<void> connect(String roomId) async {
     if (connected) return;
     final credentials = await _credentials(roomId);
@@ -39,7 +63,8 @@ class HamsatLiveKitAudio {
       _room = room;
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
-      if (_roomAudioMuted) await setRoomAudioMuted(true);
+      _attachRoomEventListener(room);
+      await _applyRoomAudioMute(room);
     } catch (_) {
       await room.disconnect();
       rethrow;
@@ -63,7 +88,8 @@ class HamsatLiveKitAudio {
       _room = room;
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
-      if (_roomAudioMuted) await setRoomAudioMuted(true);
+      _attachRoomEventListener(room);
+      await _applyRoomAudioMute(room);
       if (_canPublish && !wasMuted) {
         final participant = room.localParticipant;
         if (participant == null) throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
@@ -80,15 +106,7 @@ class HamsatLiveKitAudio {
     _roomAudioMuted = muted;
     final room = _room;
     if (room == null || !connected) return;
-    for (final participant in room.remoteParticipants.values) {
-      for (final publication in participant.audioTrackPublications) {
-        if (muted) {
-          await publication.disable();
-        } else {
-          await publication.enable();
-        }
-      }
-    }
+    await _applyRoomAudioMute(room);
   }
 
   Future<void> setMuted(bool muted) async {
@@ -109,6 +127,8 @@ class HamsatLiveKitAudio {
 
   Future<void> disconnect() async {
     final room = _room;
+    _roomEventListener?.dispose();
+    _roomEventListener = null;
     _room = null;
     _canPublish = false;
     _muted = true;
