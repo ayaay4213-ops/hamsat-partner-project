@@ -143,3 +143,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - The activity schema and announcement insert contract were inspected in the read-only `hamsat-official` source/migrations; no SQL or production data was changed. No LiveKit changes.
 - Remaining room parity: full-screen cinematic gift/effect queue and original-audio affordance, bomb completion effects, game event animation, user video entrance playback, daily rewards/offers if room-specific source exists, moderator role permissions, safe local mute, and multi-device acceptance tests.
 - No Dart format/analyze, device tests, APK/AAB build, or workflow dispatch was run. Keep the single-build-at-the-end rule.
+
+- Follow-up: the in-room video celebration now exposes an explicit speaker toggle so members can enable/disable the original gift-video audio after it appears; catalogue previews remain muted. Commit: `6508aebd10213204405a1dba68d8f63916c2d11a`.
