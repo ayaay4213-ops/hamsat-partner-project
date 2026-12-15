@@ -14,9 +14,9 @@ Last updated: 2026-12-14 (room reliability and status audit)
 |---|---|---|
 | Flutter foundation | Implemented, CI verification pending | Supabase client, native app shell, Android permissions and auth deep link |
 | Branding/splash/icon | In implementation, CI/device verification pending | Animated HAMSAT wordmark splash precedes the separate welcome video; launcher icon generation uses the existing approved HAMSAT branding asset. Verify the installed icon against the user's approved original image before acceptance |
-| Email magic-link sign-in | Implemented, CI and deep-link allowlist verification pending | Native email-only flow; Android callback scheme `hamsat://auth-callback/` |
-| Email-based account creation | Implemented, CI verification pending | Uses Supabase email OTP with account creation enabled |
-| Password reset | Not applicable to passwordless flow | Email magic link is used instead of passwords |
+| Email + password sign-in | Implemented in current Flutter code, CI/device verification pending | signInWithPassword is the normal flow; reset uses hamsat://auth-callback/ |
+| Email + password account creation | Implemented in current Flutter code, CI verification pending | Uses Supabase signUp with password; verify first-time confirmation policy and session behavior |
+| Password reset | Implemented, CI/device verification pending | Sends reset link through the app callback and exposes password recovery screen |
 | Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
 | Home/profile | Partially implemented, CI verification pending | Loads profile, wallet summary and room directory; edit profile works in code. Persistent bottom navigation and full home parity are still pending |
 | Rooms/presence/seats/chat | Partially implemented, CI/device verification pending | Added cleanup for late room joins, made optional bomb failures non-blocking, refreshes LiveKit publish permissions after leaving a seat, and restricts seat 1 to the room owner. Still needs verified `leave_room_seat` backend availability, invitation flow, host moderation controls and two-device tests |
@@ -41,7 +41,7 @@ Last updated: 2026-12-14 (room reliability and status audit)
 
 ## Newly reported visual defect / acceptance requirement
 - User reports the installed Flutter screen is split into two halves: one half white and the other displaying HAMSAT. Treat this as a release-blocking visual defect. Target is one full-screen HAMSAT interface with the approved dark luxury background (#120e0a), gold/teal accents, and no white half/pane. Do not guess the root cause or mark fixed until a screenshot/device reproduction and visual verification are available.
-- User has approved email + password as the normal sign-in method. Passwordless email magic-link sign-in should no longer be the normal login UI. Existing passwordless accounts need a one-time password setup/recovery flow. Normal sign-in must stay inside the installed app; email is used only for initial account verification or password recovery when needed.
+- User has approved email + password as the normal sign-in method. The current Flutter AuthRepository uses signInWithPassword and password-based signUp; reset is available for existing passwordless accounts. Verify actual recovery callback and existing-account migration on device. Normal sign-in must stay inside the installed app.
 - Continue implementation only on `flutter/android-migration`; preserve the original `hamsat-official` branch and the existing LiveKit audio path.
 
 ## Verification gate
@@ -54,3 +54,16 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Generate the Android launcher icon from `assets/branding/hamsat_icon.png`; compare the installed result with the exact approved original before acceptance.
 - Account/profile icons must be organized and aligned consistently with balanced spacing. **Do not reduce their size**; keep them clearly visible.
 - Preserve the dark luxury palette and prevent split white/HAMSAT panes. Device verification remains required.
+
+
+## Web-to-Flutter parity findings — verified 2026-12-15
+- The Android workflow is currently manual-only (workflow_dispatch); implementation commits on this branch will not automatically launch an Android build. Do not dispatch it during migration.
+- Flutter already contains feature modules for home, rooms, gifts, wallet/store, people, messages, moments, notifications, games, agencies, safety and admin. Their presence is not full parity.
+- Home navigation currently has four destinations, but the profile destination opens the edit-profile dialog rather than a full profile/bag page; the navigation bar also always reports selected index 0. This is a confirmed shell/navigation defect.
+- Flutter home has All / Most active / Newest and country filters, but the web app has additional SPA routes and profile/inventory entry points that still need mapping.
+- Flutter room currently implements room presence, seats, chat, LiveKit join/mute and the bomb meter, plus a basic gift picker. The web room behavior includes more host/moderator controls, invitation flows, richer room actions, effects and minimized audio behavior; these need feature-by-feature porting and backend contract verification.
+- Flutter gifts screen currently reads the active gifts table and calls send_gift; it does not yet reproduce the web room's fixed/lucky/custom/luxury visual catalogue and cinematic effects. Do not alter the existing web catalog or luxury assets.
+- Flutter moments currently has a text-oriented feed/create/comment path; web media upload/playback and related interactions still need parity review.
+- Flutter inbox currently exposes conversations and direct-chat entry; private media and voice-note parity remains unverified/pending.
+- Flutter admin currently provides an is_admin-guarded overview, open reports and shop-item grant. The web admin contains broader user/room/staff/catalog/report and room-design tools; these are not yet migrated.
+- Keep the approved icon, splash and welcome-video sequence intact while rebuilding the shell. Account icon size must remain clear and unchanged; only alignment and spacing may be refined.
