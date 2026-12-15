@@ -339,3 +339,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Direct chats now receive the other participant's user ID from inbox and public-profile entry points. The chat menu exposes block/unblock using the existing `block_user` and `unblock_user` RPCs and confirms the action.
 - The chat checks the current user's `user_blocks` relation on open, displays the blocked state, and disables message composition, attachments and voice recording while the user has blocked that participant. No direct table writes are used for blocking.
 - Requires two-account testing of block/unblock, server enforcement, and realtime inbox refresh. No build was run.
+
+
+## Moments pagination and visibility contract fix — 2026-12-15
+- Added 60-item range pagination with a native Load More control, append-only loading state and end-of-feed handling; the existing first-page refresh and feed filters remain intact.
+- Corrected the new-moment visibility default and Everyone option from `public` to the database's accepted `everyone` value, matching the existing migration constraint. Other values remain `followers`, `friends`, and `private`.
+- The existing `record_moment_views` call remains batched to at most 50 IDs per page. Pending compile and live-feed tests; no build was run.
