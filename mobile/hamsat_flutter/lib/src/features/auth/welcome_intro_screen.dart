@@ -46,7 +46,11 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Stack(fit: StackFit.expand, children: [
+    backgroundColor: HamsatApp.background,
+    body: ColoredBox(
+      color: HamsatApp.background,
+      child: SizedBox.expand(
+        child: Stack(fit: StackFit.expand, children: [
       if (_videoReady)
         FittedBox(
           fit: BoxFit.cover,
@@ -96,6 +100,8 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
           ),
         ]),
       )),
-    ]),
+        ]),
+      ),
+    ),
   );
 }

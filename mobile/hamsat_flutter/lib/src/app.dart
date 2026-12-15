@@ -45,9 +45,12 @@ class HamsatApp extends StatelessWidget {
           ),
           useMaterial3: true,
         ),
-        builder: (context, child) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
+        builder: (context, child) => ColoredBox(
+          color: background,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.expand(),
+          ),
         ),
         home: const _AuthGate(),
       );
@@ -73,7 +76,7 @@ class _AuthGateState extends State<_AuthGate> {
   Future<void> _loadIntroPreference() async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      _introSeen = preferences.getBool('hamsat_intro_seen_v1') ?? false;
+      _introSeen = preferences.getBool('hamsat_intro_seen_v2') ?? false;
     } catch (_) {
       _introSeen = true;
     }
@@ -83,7 +86,7 @@ class _AuthGateState extends State<_AuthGate> {
   Future<void> _continueFromIntro() async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      await preferences.setBool('hamsat_intro_seen_v1', true);
+      await preferences.setBool('hamsat_intro_seen_v2', true);
     } catch (_) {}
     if (mounted) setState(() => _introSeen = true);
   }

@@ -124,8 +124,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Center(
+        backgroundColor: HamsatApp.background,
+        body: ColoredBox(
+          color: HamsatApp.background,
+          child: SizedBox.expand(
+            child: SafeArea(
+              child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               child: ConstrainedBox(
@@ -257,6 +261,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     ],
                   ),
                 ),
+              ),
+            ),
               ),
             ),
           ),

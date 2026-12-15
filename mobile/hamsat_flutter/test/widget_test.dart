@@ -7,7 +7,7 @@ import 'package:hamsat_flutter/src/app.dart';
 void main() {
   setUpAll(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.setMockInitialValues({'hamsat_intro_seen_v1': true});
+    SharedPreferences.setMockInitialValues({'hamsat_intro_seen_v2': true});
     await Supabase.initialize(
       url: 'https://example.supabase.co',
       publishableKey: 'test-publishable-key',
@@ -19,7 +19,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('HAMSAT'), findsOneWidget);
-    expect(find.text('متابعة بالبريد الإلكتروني'), findsOneWidget);
+    expect(find.text('دخول إلى HAMSAT'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
   });
 }
