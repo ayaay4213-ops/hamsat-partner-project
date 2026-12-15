@@ -176,3 +176,11 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Room-specific reward SQL was reviewed against the existing wallet transaction constraint from migration 0046; the added `room_daily_reward` value extends the existing known types without changing other ledger types. The migration remains source-only and must be applied separately before live use.
 - Outstanding blockers before room acceptance: local speaker mute parity for remote LiveKit tracks is not yet implemented; staff moderation changes require deployment of the two updated Edge Functions and the existing staff-role migration/function; no database migration or function deployment has been performed; test all realtime effects, gift exactly-once accounting, invitations, moderation and minimized audio on two physical devices.
 - No Flutter/Dart formatter, analyzer, widget tests, device tests, Android build, workflow dispatch, Supabase production migration, Edge Function deployment, LiveKit project setting change, or web-branch write was performed.
+
+
+## Local room speaker mute parity — 2026-12-15
+- Added a separate local-only room speaker mute control beside the microphone control. It toggles current remote audio track subscriptions for this device only, without muting other users or changing microphone publishing.
+- Uses the LiveKit Flutter SDK's documented `RemoteTrackPublication.disable()/enable()` subscriber controls; the setting is retained and reapplied when the audio connection is refreshed. It does not alter LiveKit project settings or server moderation state.
+- Source commits: `630851761df38e9b4b1fe1f1a0554deb6f9c9ac8` (audio service); `08464ded61368612749e2638226f724b7e32a21e` (room UI); `54fe5e7b7bb7b82825df14e7a7bcf17c3d2ac88e` (preserve local setting on reconnect).
+- Limitation to verify: publications already present at the time of toggle are handled; newly arriving remote audio tracks while local mute remains enabled still need a realtime track-subscription listener and device verification.
+- No Dart analysis, build, two-device test, or LiveKit server/configuration change was performed.
