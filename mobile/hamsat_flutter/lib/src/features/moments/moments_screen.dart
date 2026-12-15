@@ -54,7 +54,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
       });
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      if (user == null) throw const AuthException(l.signInRequired);
       List<String>? followingIds;
       List<String>? savedIds;
       if (_tab == 'saved') {
@@ -257,6 +257,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
   }
 
   Future<Map<String, dynamic>?> _compose() async {
+    final l = AppLocalizations.of(context)!;
     final body = TextEditingController();
     final location = TextEditingController();
     XFile? media;
@@ -281,7 +282,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'لحظة جديدة',
+                  l.newMoment,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 14),
@@ -290,7 +291,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   maxLength: 500,
                   maxLines: 4,
                   decoration: const InputDecoration(
-                    hintText: 'اكتبي ما تريدين مشاركته... #هاشتاغ',
+                    hintText: l.momentBodyHint,
                   ),
                 ),
                 TextField(
@@ -298,7 +299,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   maxLength: 120,
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.location_on_outlined),
-                    labelText: 'المكان (اختياري)',
+                    labelText: l.optionalLocation,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -315,7 +316,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                         ScaffoldMessenger.of(sheetContext).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'الصيغ المدعومة JPG وPNG وWEBP وMP4 وWEBM وMOV.',
+                              l.supportedMediaFormats,
                             ),
                           ),
                         );
@@ -328,8 +329,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
                           SnackBar(
                             content: Text(
                               isVideo
-                                  ? 'حجم الفيديو يجب ألا يتجاوز 50 ميغابايت.'
-                                  : 'حجم الصورة يجب ألا يتجاوز 5 ميغابايت.',
+                                  ? l.videoTooLarge
+                                  : l.imageTooLarge,
                             ),
                           ),
                         );
@@ -340,24 +341,24 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   icon: const Icon(Icons.add_photo_alternate_outlined),
                   label: Text(
                     media == null
-                        ? 'إضافة صورة أو فيديو'
-                        : 'تم اختيار ' + media!.name,
+                        ? l.addPhotoOrVideo
+                        : l.selectedMediaPrefix + media!.name,
                   ),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: visibility,
                   decoration: const InputDecoration(
-                    labelText: 'من يستطيع المشاهدة',
+                    labelText: l.whoCanView,
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'everyone', child: Text('الجميع')),
+                    DropdownMenuItem(value: 'everyone', child: Text(l.audienceEveryone)),
                     DropdownMenuItem(
                       value: 'followers',
-                      child: Text('المتابعون'),
+                      child: Text(l.audienceFollowers),
                     ),
-                    DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')),
-                    DropdownMenuItem(value: 'private', child: Text('أنا فقط')),
+                    DropdownMenuItem(value: 'friends', child: Text(l.audienceFriends)),
+                    DropdownMenuItem(value: 'private', child: Text(l.audiencePrivate)),
                   ],
                   onChanged: (value) =>
                       refresh(() => visibility = value ?? 'everyone'),
@@ -365,17 +366,17 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: commentPolicy,
-                  decoration: const InputDecoration(labelText: 'التعليقات'),
+                  decoration: const InputDecoration(labelText: l.commentsLabel),
                   items: const [
-                    DropdownMenuItem(value: 'everyone', child: Text('الجميع')),
+                    DropdownMenuItem(value: 'everyone', child: Text(l.audienceEveryone)),
                     DropdownMenuItem(
                       value: 'followers',
-                      child: Text('المتابعون'),
+                      child: Text(l.audienceFollowers),
                     ),
-                    DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')),
+                    DropdownMenuItem(value: 'friends', child: Text(l.audienceFriends)),
                     DropdownMenuItem(
                       value: 'disabled',
-                      child: Text('إيقاف التعليقات'),
+                      child: Text(l.commentsDisabled),
                     ),
                   ],
                   onChanged: (value) =>
@@ -403,7 +404,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
-                            'أضيفي نصًا أو صورة أو فيديو قبل النشر.',
+                            l.addTextOrMedia,
                           ),
                         ),
                       );
@@ -419,7 +420,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                     });
                   },
                   icon: const Icon(Icons.send),
-                  label: const Text('متابعة النشر'),
+                  label: const Text(l.continuePublishing),
                 ),
               ],
             ),
@@ -433,13 +434,14 @@ class _MomentsScreenState extends State<MomentsScreen> {
   }
 
   Future<void> _create() async {
+    final l = AppLocalizations.of(context)!;
     if (_publishing) return;
     final data = await _compose();
     if (data == null) return;
     setState(() => _publishing = true);
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      if (user == null) throw const AuthException(l.signInRequired);
       String? imageUrl;
       String? videoUrl;
       final media = data['media'] as XFile?;
@@ -453,7 +455,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           'mp4' => 'video/mp4',
           'webm' => 'video/webm',
           'mov' => 'video/quicktime',
-          _ => throw const AuthException('صيغة الملف غير مدعومة.'),
+          _ => throw const AuthException(l.unsupportedFileFormat),
         };
         final path =
             user.id +
@@ -490,7 +492,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم نشر اللحظة.')));
+        ).showSnackBar(const SnackBar(content: Text(l.momentPublished)));
         await _load();
       }
     } catch (error) {
@@ -557,16 +559,17 @@ class _MomentsScreenState extends State<MomentsScreen> {
   }
 
   Future<void> _comment(Map<String, dynamic> moment) async {
+    final l = AppLocalizations.of(context)!;
     final controller = TextEditingController();
     final body = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إضافة تعليق'),
+        title: const Text(l.addComment),
         content: TextField(
           controller: controller,
           maxLength: 500,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'اكتبي تعليقك'),
+          decoration: const InputDecoration(hintText: l.writeComment),
         ),
         actions: [
           TextButton(
@@ -591,7 +594,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         },
       );
       if (allowed != true)
-        throw const AuthException('التعليقات غير متاحة على هذه اللحظة.');
+        throw const AuthException(l.commentsUnavailable);
       await _client.from('moment_comments').insert({
         'moment_id': moment['id'],
         'user_id': _client.auth.currentUser?.id,
@@ -618,7 +621,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
             if (own) ...[
               ListTile(
                 leading: const Icon(Icons.edit_outlined),
-                title: const Text('تعديل النص'),
+                title: const Text(l.editText),
                 onTap: () => Navigator.pop(context, 'edit'),
               ),
               ListTile(
@@ -626,18 +629,18 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   Icons.delete_outline,
                   color: Colors.redAccent,
                 ),
-                title: const Text('حذف اللحظة'),
+                title: const Text(l.deleteMoment),
                 onTap: () => Navigator.pop(context, 'delete'),
               ),
             ] else ...[
               ListTile(
                 leading: const Icon(Icons.person_off_outlined),
-                title: const Text('إخفاء منشورات هذا العضو'),
+                title: const Text(l.hideMemberMoments),
                 onTap: () => Navigator.pop(context, 'mute'),
               ),
               ListTile(
                 leading: const Icon(Icons.flag_outlined),
-                title: const Text('الإبلاغ عن اللحظة'),
+                title: const Text(l.reportMoment),
                 onTap: () => Navigator.pop(context, 'report'),
               ),
             ],
@@ -651,8 +654,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final confirm = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('حذف اللحظة؟'),
-            content: const Text('سيتم حذف المنشور من همسات.'),
+            title: const Text(l.deleteMomentConfirm),
+            content: const Text(l.deleteMomentBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -688,7 +691,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           'reporter_id': _client.auth.currentUser?.id,
           'reported_user_id': moment['user_id'],
           'reason': 'other',
-          'details': 'بلاغ من تطبيق Flutter',
+          'details': l.reportFlutterDetails,
         });
       } else if (choice == 'edit') {
         final controller = TextEditingController(
@@ -697,7 +700,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final edited = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('تعديل اللحظة'),
+            title: const Text(l.editMoment),
             content: TextField(
               controller: controller,
               maxLength: 500,
@@ -845,7 +848,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                           children: const [
                             SizedBox(height: 150),
                             Center(
-                              child: Text('لا توجد لحظات في هذا القسم بعد.'),
+                              child: Text(l.emptyMoments),
                             ),
                           ],
                         )
@@ -1032,7 +1035,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                           ),
                                         ),
                                         if (moment['is_edited'] == true)
-                                          const Text(
+                                          Text(
                                             AppLocalizations.of(context)!.editedLabel,
                                             style: TextStyle(
                                               color: Colors.white38,
@@ -1141,7 +1144,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                                 comment['user_id'],
                                                             'reason': 'other',
                                                             'details':
-                                                                'بلاغ من تطبيق Flutter',
+                                                                l.reportFlutterDetails,
                                                           });
                                                       if (mounted)
                                                         ScaffoldMessenger.of(
@@ -1149,7 +1152,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                         ).showSnackBar(
                                                           const SnackBar(
                                                             content: Text(
-                                                              'تم إرسال بلاغ التعليق.',
+                                                              l.commentReportSent,
                                                             ),
                                                           ),
                                                         );
