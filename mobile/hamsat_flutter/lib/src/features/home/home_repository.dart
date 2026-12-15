@@ -16,7 +16,8 @@ class HomeRepository {
   static const _profileColumns =
       'id,public_id,handle,display_name,bio,country,age,gender,role,vip_level,'
       'wealth_level,charisma_level,color,avatar_url,cover_url,background_url,'
-      'equipped_profile_frame_id,created_at';
+      'equipped_frame_id,equipped_emoji_pack_id,equipped_entrance_id,equipped_bubble_id,'
+      'equipped_special_id,equipped_profile_frame_id,equipped_sound_frame_id,equipped_voice_wave_id,created_at';
 
   String _safeHandle(dynamic raw, dynamic publicId) {
     final handle = (raw ?? '').toString().trim().toLowerCase();
