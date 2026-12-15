@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
 class GiftsScreen extends StatefulWidget {
   const GiftsScreen({super.key});
@@ -63,13 +64,16 @@ class _GiftsScreenState extends State<GiftsScreen> {
       )
       .toList();
 
-  String _categoryTitle(String category) => switch (category) {
-    'app' => 'هدايا ثابتة',
-    'lucky' => 'هدايا الحظ',
-    'event' => 'هدايا مخصصة',
-    'special' => 'هدايا فخمة',
-    _ => 'هدايا',
-  };
+  String _categoryTitle(String category) {
+    final l = AppLocalizations.of(context)!;
+    return switch (category) {
+      'app' => l.giftCategoryFixed,
+      'lucky' => l.giftCategoryLucky,
+      'event' => l.giftCategoryCustom,
+      'special' => l.giftCategoryLuxury,
+      _ => l.giftCategoryGeneric,
+    };
+  }
 
   String _requestId() {
     final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
@@ -82,11 +86,12 @@ class _GiftsScreenState extends State<GiftsScreen> {
   }
 
   Future<void> _send(Map<String, dynamic> gift) async {
+    final l = AppLocalizations.of(context)!;
     final raw = _recipientController.text.trim();
     if (raw.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('اكتبي اسم المستخدم أو رقم HAMSAT للمستلم.'),
+          content: Text(l.giftRecipientHint),
         ),
       );
       return;
@@ -104,22 +109,22 @@ class _GiftsScreenState extends State<GiftsScreen> {
           ? await query.eq('public_id', int.parse(idText)).maybeSingle()
           : await query.eq('handle', raw.toLowerCase()).maybeSingle();
       if (recipient == null)
-        throw const AuthException('لم نعثر على هذا العضو.');
+        throw AuthException(l.giftMemberNotFound);
       final confirm = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('تأكيد إرسال الهدية'),
+          title: Text(l.giftConfirmTitle),
           content: Text(
-            'إرسال ${gift['name']} إلى ${recipient['display_name'] ?? recipient['handle']} مقابل ${gift['price']} Coins؟',
+            l.giftConfirmPrompt.replaceAll('{gift}', gift['name'].toString()).replaceAll('{recipient}', (recipient['display_name'] ?? recipient['handle']).toString()).replaceAll('{price}', gift['price'].toString()),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('إلغاء'),
+              child: Text(l.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('إرسال الهدية'),
+              child: Text(l.giftSend),
             ),
           ],
         ),
@@ -138,7 +143,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم إرسال الهدية.')));
+        ).showSnackBar(SnackBar(content: Text(l.giftSent)));
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -151,7 +156,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('الهدايا')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.giftTitle)),
     body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : _error != null
@@ -162,7 +167,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
                 Text(_error!),
                 TextButton(
                   onPressed: _load,
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(AppLocalizations.of(context)!.giftRetry),
                 ),
               ],
             ),
@@ -175,8 +180,8 @@ class _GiftsScreenState extends State<GiftsScreen> {
                   controller: _recipientController,
                   textDirection: TextDirection.ltr,
                   decoration: const InputDecoration(
-                    labelText: 'المستلم: اسم المستخدم أو HAMSAT ID',
-                    hintText: 'username أو HAMSAT-000123',
+                    labelText: AppLocalizations.of(context)!.giftRecipientLabel,
+                    hintText: AppLocalizations.of(context)!.giftRecipientPlaceholder,
                   ),
                 ),
               ),
@@ -223,9 +228,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
                   child: _visibleGifts.isEmpty
                       ? Center(
                           child: Text(
-                            'لا توجد ' +
-                                _categoryTitle(_selectedCategory) +
-                                ' متاحة حاليًا.',
+                            AppLocalizations.of(context)!.giftEmptyCategory
                           ),
                         )
                       : GridView.builder(
@@ -260,7 +263,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
                                     ),
                                   ),
                                   Text(
-                                    gift['name']?.toString() ?? 'هدية',
+                                    gift['name']?.toString() ?? AppLocalizations.of(context)!.giftFallbackName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -289,7 +292,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : const Text('إرسال'),
+                                          : Text(AppLocalizations.of(context)!.giftSend),
                                     ),
                                   ),
                                 ],

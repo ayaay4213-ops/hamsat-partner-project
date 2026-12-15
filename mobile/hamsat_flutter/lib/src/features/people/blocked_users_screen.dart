@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
 class BlockedUsersScreen extends StatefulWidget {
   const BlockedUsersScreen({super.key});
@@ -26,7 +27,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   Future<void> _load() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      if (userId == null) throw AuthException(AppLocalizations.of(context)!.loginRequired);
       final blocks = await _client
           .from('user_blocks')
           .select('blocked_id')
@@ -64,18 +65,18 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إلغاء الحظر؟'),
+        title: Text(AppLocalizations.of(context)!.unblockConfirmTitle),
         content: Text(
-          'هل تريد إلغاء حظر ${profile['display_name'] ?? 'هذا العضو'}؟',
+          AppLocalizations.of(context)!.unblockConfirmPrompt.replaceAll('{name}', (profile['display_name'] ?? AppLocalizations.of(context)!.defaultMember).toString()),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إبقاء الحظر'),
+            child: Text(AppLocalizations.of(context)!.keepBlocked),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('إلغاء الحظر'),
+            child: Text(AppLocalizations.of(context)!.unblockAction),
           ),
         ],
       ),
@@ -91,7 +92,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم إلغاء الحظر.')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.unblockedSuccess)));
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -104,7 +105,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('قائمة المحظورين')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.blockedTitle)),
     body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : _error != null
@@ -117,7 +118,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                   Text(_error!, textAlign: TextAlign.center),
                   TextButton(
                     onPressed: _load,
-                    child: const Text('إعادة المحاولة'),
+                    child: Text(AppLocalizations.of(context)!.blockedRetry),
                   ),
                 ],
               ),
@@ -129,7 +130,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                 ? ListView(
                     children: const [
                       SizedBox(height: 160),
-                      Center(child: Text('قائمة الحظر فارغة.')),
+                      Center(child: Text(AppLocalizations.of(context)!.blockedEmpty)),
                     ],
                   )
                 : ListView.separated(
@@ -150,7 +151,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                               : null,
                         ),
                         title: Text(
-                          profile['display_name']?.toString() ?? 'عضو',
+                          profile['display_name']?.toString() ?? AppLocalizations.of(context)!.defaultMember,
                         ),
                         subtitle: Text(
                           'HAMSAT-${(profile['public_id'] ?? '').toString().padLeft(6, '0')}',
