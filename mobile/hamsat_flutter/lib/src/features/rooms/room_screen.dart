@@ -27,6 +27,7 @@ class _RoomScreenState extends State<RoomScreen> {
   final _client = HamsatSupabase.client;
   final _audio = HamsatLiveKitAudio();
   bool _canModerateRoom = false;
+  bool _roomAudioMuted = false;
   bool _audioLoading = false;
   bool _audioConnected = false;
   bool _micMuted = true;
@@ -268,6 +269,16 @@ class _RoomScreenState extends State<RoomScreen> {
       if (mounted) setState(() { _audioConnected = false; _audioError = error.toString(); });
     } finally {
       if (mounted) setState(() => _audioLoading = false);
+    }
+  }
+
+  Future<void> _toggleRoomAudio() async {
+    final next = !_roomAudioMuted;
+    try {
+      await _audio.setRoomAudioMuted(next);
+      if (mounted) setState(() => _roomAudioMuted = next);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -1401,6 +1412,12 @@ class _RoomScreenState extends State<RoomScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Row(children: [
                   Expanded(child: Text(_audioError ?? (_audioLoading ? 'جارٍ الاتصال بالصوت...' : (_audioConnected ? 'الصوت المباشر متصل' : 'الصوت غير متصل')), style: TextStyle(color: _audioConnected ? HamsatApp.teal : Colors.white54, fontSize: 12))),
+                  if (_audioConnected)
+                    IconButton.filledTonal(
+                      onPressed: _toggleRoomAudio,
+                      icon: Icon(_roomAudioMuted ? Icons.volume_off : Icons.volume_up),
+                      tooltip: _roomAudioMuted ? 'تشغيل صوت الأعضاء على جهازي' : 'كتم صوت الأعضاء على جهازي',
+                    ),
                   if (_audioConnected && _canPublish)
                     IconButton.filledTonal(onPressed: _toggleMic, icon: Icon(_micMuted ? Icons.mic_off : Icons.mic), tooltip: _micMuted ? 'تشغيل المايك' : 'كتم المايك')
                   else if (!_audioConnected)
