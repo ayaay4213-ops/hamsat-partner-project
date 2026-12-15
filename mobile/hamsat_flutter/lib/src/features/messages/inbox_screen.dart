@@ -192,6 +192,102 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     }
   }
 
+  Future<void> _privacySettings() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    try {
+      final current = await _client.from('dm_privacy_settings').select('*').eq('user_id', userId).maybeSingle();
+      var who = current?['who_can_message']?.toString() ?? 'everyone';
+      var online = current?['show_online'] != false;
+      var receipts = current?['read_receipts'] != false;
+      final saved = await showDialog<Map<String,dynamic>>(context: context, builder: (dialog) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('خصوصية الرسائل'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: who, decoration: const InputDecoration(labelText: 'من يستطيع مراسلتي'),
+              items: const [
+                DropdownMenuItem(value: 'everyone', child: Text('الجميع')),
+                DropdownMenuItem(value: 'friends', child: Text('الأصدقاء فقط')),
+                DropdownMenuItem(value: 'nobody', child: Text('لا أحد')),
+              ], onChanged: (v) => refresh(() => who = v ?? who),
+            ),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('إظهار حالة الاتصال'), value: online,
+              onChanged: (v) => refresh(() => online = v)),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('إيصالات القراءة'), value: receipts,
+              onChanged: (v) => refresh(() => receipts = v)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialog, {'who': who, 'online': online, 'receipts': receipts}), child: const Text('حفظ')),
+          ],
+        )));
+      if (saved == null) return;
+      await _client.from('dm_privacy_settings').upsert({
+        'user_id': userId, 'who_can_message': saved['who'],
+        'show_online': saved['online'], 'read_receipts': saved['receipts'],
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, onConflict: 'user_id');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ خصوصية الرسائل.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _messageOptions(Map<String,dynamic> message) async {
+    final mine = message['sender_id'] == _client.auth.currentUser?.id;
+    final choice = await showModalBottomSheet<String>(context: context, builder: (context) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.delete_outline), title: const Text('حذف لديّ فقط'),
+          onTap: () => Navigator.pop(context, 'delete_me')),
+        if (mine) ListTile(leading: const Icon(Icons.delete_forever, color: Colors.redAccent),
+          title: const Text('حذف لدى الطرفين (خلال 5 دقائق)'),
+          onTap: () => Navigator.pop(context, 'delete_all')),
+        if (!mine) ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('الإبلاغ عن الرسالة'),
+          onTap: () => Navigator.pop(context, 'report')),
+      ]),
+    ));
+    if (choice == null) return;
+    try {
+      if (choice == 'delete_me' || choice == 'delete_all') {
+        await _client.rpc('hamsat_delete_dm_message', params: {
+          'p_message_id': message['id'], 'p_scope': choice == 'delete_all' ? 'all' : 'me',
+        });
+      } else if (choice == 'report') {
+        final details = TextEditingController();
+        var reason = 'other';
+        final data = await showDialog<Map<String,String>>(context: context, builder: (dialog) => StatefulBuilder(
+          builder: (context, refresh) => AlertDialog(
+            title: const Text('الإبلاغ عن رسالة'),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<String>(value: reason, decoration: const InputDecoration(labelText: 'السبب'),
+                items: const [
+                  DropdownMenuItem(value: 'spam', child: Text('رسائل مزعجة أو احتيال')),
+                  DropdownMenuItem(value: 'harassment', child: Text('إساءة أو مضايقة')),
+                  DropdownMenuItem(value: 'inappropriate', child: Text('محتوى غير مناسب')),
+                  DropdownMenuItem(value: 'other', child: Text('أخرى')),
+                ], onChanged: (v) => refresh(() => reason = v ?? reason)),
+              TextField(controller: details, maxLength: 1000, maxLines: 3, decoration: const InputDecoration(labelText: 'تفاصيل إضافية')),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+              FilledButton(onPressed: () => Navigator.pop(dialog, {'reason': reason, 'details': details.text.trim()}), child: const Text('إرسال البلاغ')),
+            ],
+          )));
+        final detailsText = details.text.trim();
+        details.dispose();
+        if (data == null) return;
+        await _client.from('dm_message_reports').insert({
+          'message_id': message['id'], 'reporter_id': _client.auth.currentUser?.id,
+          'reported_user_id': message['sender_id'], 'reason': data['reason'], 'details': data['details'] ?? detailsText,
+        });
+      }
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<void> _pickImage() async {
     try {
       final image = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 88, maxWidth: 1920);
@@ -265,7 +361,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.otherName)),
+    appBar: AppBar(title: Text(widget.otherName), actions: [IconButton(tooltip: 'خصوصية الرسائل', onPressed: _privacySettings, icon: const Icon(Icons.shield_outlined))]),
     body: Column(children: [
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : ListView.builder(
@@ -282,6 +378,14 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 constraints: const BoxConstraints(maxWidth: 300),
                 decoration: BoxDecoration(color: mine ? const Color(0xFF285B53) : HamsatApp.surface, borderRadius: BorderRadius.circular(14)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Align(alignment: AlignmentDirectional.centerEnd, child: PopupMenuButton<String>(
+                    tooltip: 'خيارات الرسالة',
+                    onSelected: (value) {
+                      if (value == 'options') _messageOptions(m);
+                    },
+                    itemBuilder: (_) => const [PopupMenuItem(value: 'options', child: Text('خيارات الرسالة'))],
+                    icon: const Icon(Icons.more_horiz, size: 16, color: Colors.white54),
+                  )),
                   if (m['message_type'] == 'image' && (m['media_url'] ?? '').toString().isNotEmpty)
                     ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(
                       m['media_url'].toString(), width: 220, fit: BoxFit.cover,
