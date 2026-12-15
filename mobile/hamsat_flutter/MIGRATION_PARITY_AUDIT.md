@@ -111,3 +111,9 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - First validation run completed dependency resolution but failed during formatting. The log exposed a parser error in the home profile image upload conditional expressions; the source was rewritten using explicit null initialization and guarded awaits.
 - Validation workflow now formats Dart sources, verifies formatting, analyzes and tests, and only then commits formatting changes. It remains validation-only, with no Android build commands.
 - Awaiting a successful post-fix validation run. The original split-screen issue and real-device/two-account tests remain open; do not build until all release gates pass.
+
+
+## Home/navigation audit follow-up — 2026-12-15
+- Confirmed the current Flutter shell uses a four-destination bottom navigation with Rooms first and My Profile last. Moments and Messages open their native feature routes; the profile route loads the current account data and exposes profile editing/sign-out. Super Admin entry is only rendered when the `is_admin` RPC returns true; staff tools are separately gated.
+- Corrected empty display-name/room-owner-name handling in HomeScreen to avoid indexing the first character of an empty string. Commit `5b1fc3a8965c0d97bc169aa4590ad19666b77bef`.
+- CI validation for this commit is pending. The earlier validation run passed, but this latest change is not yet validated. Do not build Android yet.
