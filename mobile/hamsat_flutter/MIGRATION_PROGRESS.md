@@ -356,3 +356,8 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Pending before build: Dart format/analyze/tests, compile validation, complete route/backend parity pass, fix/verify the reported split white pane, and two-device tests for LiveKit/audio, gifts, room effects, messaging, staff permissions and agency commissions. No APK/AAB build has been run.
 
 - Build workflow preparation: kept `workflow_dispatch` manual-only, corrected the Kotlin Gradle release-signing injection to place `signingConfigs` inside the generated `android {}` DSL block, and added APK + AAB outputs for both signed release and unsigned debug fallback. This workflow was edited but NOT dispatched; no build has run.
+
+
+## Validation gate preparation — 2026-12-15
+- Added `.github/workflows/flutter-validate.yml`, a validation-only workflow that runs on Flutter-branch source changes or manual dispatch. It resolves packages, checks Dart formatting, runs `flutter analyze`, and executes widget/unit tests. It does not create APK/AAB artifacts and does not invoke Android build commands.
+- The separate Android build workflow remains manual-only and was not dispatched. Validation workflow has been committed but has not yet been run; formatting/analyzer/test status therefore remains unknown until CI executes.
