@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _WalletScreenState extends State<WalletScreen> {
       await _load();
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم استلام المكافأة اليومية.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.dailyRewardClaimed)),
         );
     } catch (error) {
       if (mounted)
@@ -87,7 +88,7 @@ class _WalletScreenState extends State<WalletScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('المحفظة')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.walletTitle)),
     body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : _error != null
@@ -95,7 +96,7 @@ class _WalletScreenState extends State<WalletScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('تعذّر تحميل المحفظة'),
+                Text(AppLocalizations.of(context)!.walletLoadError),
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
@@ -103,7 +104,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
                 TextButton(
                   onPressed: _load,
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(AppLocalizations.of(context)!.retry),
                 ),
               ],
             ),
@@ -132,8 +133,8 @@ class _WalletScreenState extends State<WalletScreen> {
                         size: 36,
                       ),
                       const SizedBox(height: 10),
-                      const Text(
-                        'رصيد Coins',
+                      Text(
+                        AppLocalizations.of(context)!.coinsBalance,
                         style: TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 6),
@@ -161,16 +162,16 @@ class _WalletScreenState extends State<WalletScreen> {
                             : const Icon(Icons.card_giftcard),
                         label: Text(
                           _dailyAvailable
-                              ? 'استلام المكافأة اليومية'
-                              : 'تم استلام مكافأة اليوم',
+                              ? AppLocalizations.of(context)!.claimDailyReward
+                              : AppLocalizations.of(context)!.dailyRewardClaimedToday,
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  'آخر الحركات',
+                Text(
+                  AppLocalizations.of(context)!.latestTransactions,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                 ),
                 const SizedBox(height: 10),
@@ -200,7 +201,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               : Colors.redAccent,
                         ),
                       ),
-                      title: Text(tx['label']?.toString() ?? 'حركة محفظة'),
+                      title: Text(tx['label']?.toString() ?? AppLocalizations.of(context)!.walletTransactionFallback),
                       subtitle: Text(
                         tx['created_at']?.toString() ?? '',
                         style: const TextStyle(
@@ -286,16 +287,16 @@ class _StoreScreenState extends State<StoreScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تأكيد الشراء'),
-        content: Text('شراء ${item['name']} مقابل ${item['price']} Coins؟'),
+        title: Text(AppLocalizations.of(context)!.confirmPurchase),
+        content: Text(AppLocalizations.of(context)!.purchasePrompt(item['name']?.toString() ?? AppLocalizations.of(context)!.itemFallback, item['price']?.toString() ?? '0')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('تأكيد'),
+            child: Text(AppLocalizations.of(context)!.confirm),
           ),
         ],
       ),
@@ -308,7 +309,7 @@ class _StoreScreenState extends State<StoreScreen> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم الشراء بنجاح.')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.purchaseSuccess)));
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -328,7 +329,7 @@ class _StoreScreenState extends State<StoreScreen> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم تجهيز العنصر.')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.itemEquipped)));
       await _load();
     } catch (error) {
       if (mounted)
@@ -348,7 +349,7 @@ class _StoreScreenState extends State<StoreScreen> {
       await _client.rpc('unequip_shop_item', params: {'p_item_type': type});
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تمت إزالة تجهيز العنصر.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.itemUnequipped)),
         );
       await _load();
     } catch (error) {
@@ -363,7 +364,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('المتجر والمقتنيات')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.storeAndInventory)),
     body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : _error != null
@@ -385,8 +386,8 @@ class _StoreScreenState extends State<StoreScreen> {
                       RefreshIndicator(
                         onRefresh: _load,
                         child: _items.isEmpty
-                            ? const Center(
-                                child: Text('لا توجد عناصر متاحة حاليًا.'),
+                            ? Center(
+                                child: Text(AppLocalizations.of(context)!.noAvailableItems),
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(12),
@@ -427,14 +428,14 @@ class _StoreScreenState extends State<StoreScreen> {
                                             : null,
                                       ),
                                       title: Text(
-                                        item['name']?.toString() ?? 'عنصر',
+                                        item['name']?.toString() ?? AppLocalizations.of(context)!.itemFallback,
                                       ),
                                       subtitle: Text(
                                         '${item['item_type'] ?? 'عنصر'} · ${item['price'] ?? 0} Coins',
                                       ),
                                       trailing: owned
-                                          ? const Text(
-                                              'مملوك',
+                                          ? Text(
+                                              AppLocalizations.of(context)!.owned,
                                               style: TextStyle(
                                                 color: HamsatApp.teal,
                                               ),
@@ -452,7 +453,7 @@ class _StoreScreenState extends State<StoreScreen> {
                                                             strokeWidth: 2,
                                                           ),
                                                     )
-                                                  : const Text('شراء'),
+                                                  : Text(AppLocalizations.of(context)!.buy),
                                             ),
                                     ),
                                   );
@@ -462,7 +463,7 @@ class _StoreScreenState extends State<StoreScreen> {
                       RefreshIndicator(
                         onRefresh: _load,
                         child: _inventory.isEmpty
-                            ? const Center(child: Text('لم تقتني عناصر بعد.'))
+                            ? Center(child: Text(AppLocalizations.of(context)!.noInventoryItems))
                             : ListView.builder(
                                 padding: const EdgeInsets.all(12),
                                 itemCount: _inventory.length,
@@ -504,10 +505,10 @@ class _StoreScreenState extends State<StoreScreen> {
                                         children: [
                                           TextButton(
                                             onPressed: () => _equip(item),
-                                            child: const Text('تجهيز'),
+                                            child: Text(AppLocalizations.of(context)!.equip),
                                           ),
                                           IconButton(
-                                            tooltip: 'إزالة التجهيز',
+                                            tooltip: AppLocalizations.of(context)!.unequipTooltip,
                                             onPressed: () => _unequip(item),
                                             icon: const Icon(
                                               Icons.remove_circle_outline,
