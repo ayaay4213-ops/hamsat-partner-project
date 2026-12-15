@@ -45,7 +45,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         _client.from('user_inventory').select('item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', widget.userId).order('purchased_at', ascending: false).limit(12).then((value) => value),
         if (!_isSelf) _client.from('friend_requests').select('id,sender_id,receiver_id,status').or(
           'and(sender_id.eq.' + me + ',receiver_id.eq.' + widget.userId + '),and(sender_id.eq.' + widget.userId + ',receiver_id.eq.' + me + ')',
-        ).maybeSingle() else Future.value(null),
+        ).maybeSingle().then((value) => value) else Future.value(null),
         if (!_isSelf) _client.from('user_follows').select('follower_id').eq('follower_id', me).eq('followed_id', widget.userId).maybeSingle() else Future.value(null),
         if (!_isSelf) _client.from('user_blocks').select('blocked_id').eq('blocker_id', me).eq('blocked_id', widget.userId).maybeSingle() else Future.value(null),
       ]);
