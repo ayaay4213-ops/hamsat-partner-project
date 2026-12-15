@@ -90,7 +90,7 @@ jobs:
           p = Path("android/app/build.gradle.kts")
           s = p.read_text()
           marker = "android {"
-          signing = """extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
+          signing = """android {
               signingConfigs {
                   create("release") {
                       val props = Properties()
@@ -103,8 +103,8 @@ jobs:
                   }
               }
           """
-          if marker not in s:
-              raise SystemExit("Android Gradle Kotlin file format changed; refusing to patch")
+          if s.count(marker) != 1:
+              raise SystemExit("Expected exactly one Android DSL block; refusing to patch")
           s = "import java.util.Properties\n\n" + s
           s = s.replace(marker, signing, 1)
           old = 'signingConfig = signingConfigs.getByName("debug")'
