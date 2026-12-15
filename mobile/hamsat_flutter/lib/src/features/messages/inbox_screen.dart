@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
@@ -176,7 +177,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       final hydrated = <Map<String, dynamic>>[];
       for (final raw in visible) {
         final message = Map<String, dynamic>.from(raw);
-        if (message['message_type'] == 'image' && message['media_path'] != null && message['is_deleted'] != true) {
+        if (message['media_path'] != null && message['is_deleted'] != true) {
           try {
             message['media_url'] = await _client.storage.from('hamsat-private-dm')
               .createSignedUrl(message['media_path'].toString(), 3600);
@@ -185,8 +186,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         hydrated.add(message);
       }
       if (mounted) setState(() { _messages = hydrated; _loading = false; });
-      await _client.from('dm_messages').update({'read_at': DateTime.now().toUtc().toIso8601String()})
-        .eq('conversation_id', widget.conversationId).neq('sender_id', userId ?? '').isFilter('read_at', null);
+      final privacy = await _client.from('dm_privacy_settings').select('read_receipts')
+        .eq('user_id', userId ?? '').maybeSingle();
+      if (privacy?['read_receipts'] != false) {
+        await _client.from('dm_messages').update({'read_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('conversation_id', widget.conversationId).neq('sender_id', userId ?? '').isFilter('read_at', null);
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
@@ -393,7 +398,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     )),
                   if ((m['body'] ?? '').toString().isNotEmpty && m['body'] != 'صورة')
                     Padding(padding: const EdgeInsets.only(top: 3), child: Text(m['body'].toString())),
-                  if (m['message_type'] == 'voice') const Text('🎙️ رسالة صوتية'),
+                  if (m['message_type'] == 'voice' && (m['media_url'] ?? '').toString().isNotEmpty)
+                    _VoiceMessage(url: m['media_url'].toString(), durationMs: m['voice_duration_ms'] as int?),
+
                 ]),
               ),
             );
@@ -420,4 +427,62 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       )),
     ]),
   );
+}
+
+
+class _VoiceMessage extends StatefulWidget {
+  const _VoiceMessage({required this.url, this.durationMs});
+  final String url;
+  final int? durationMs;
+  @override
+  State<_VoiceMessage> createState() => _VoiceMessageState();
+}
+
+class _VoiceMessageState extends State<_VoiceMessage> {
+  VideoPlayerController? _controller;
+  bool _failed = false;
+
+  @override
+  void initState() { super.initState(); _initialize(); }
+
+  Future<void> _initialize() async {
+    try {
+      final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      await controller.initialize();
+      if (!mounted) { await controller.dispose(); return; }
+      controller.addListener(_changed);
+      setState(() => _controller = controller);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  void _changed() { if (mounted) setState(() {}); }
+
+  @override
+  void dispose() { _controller?.removeListener(_changed); _controller?.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (_failed) return const Text('تعذر تشغيل الرسالة الصوتية.');
+    if (controller == null) return const SizedBox(width: 170, height: 42, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+    final position = controller.value.position;
+    final duration = controller.value.duration;
+    final remaining = duration - position;
+    final seconds = remaining.inSeconds.clamp(0, 3600);
+    return SizedBox(width: 220, child: Row(children: [
+      IconButton(onPressed: () {
+        if (controller.value.isPlaying) { controller.pause(); }
+        else { if (controller.value.position >= controller.value.duration) controller.seekTo(Duration.zero); controller.play(); }
+      }, icon: Icon(controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle, color: HamsatApp.gold, size: 30)),
+      Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        VideoProgressIndicator(controller, allowScrubbing: true, padding: const EdgeInsets.symmetric(vertical: 5)),
+        Align(alignment: AlignmentDirectional.centerEnd, child: Text(
+          (seconds ~/ 60).toString().padLeft(2, '0') + ':' + (seconds % 60).toString().padLeft(2, '0'),
+          style: const TextStyle(fontSize: 10, color: Colors.white60),
+        )),
+      ])),
+    ]));
+  }
 }
