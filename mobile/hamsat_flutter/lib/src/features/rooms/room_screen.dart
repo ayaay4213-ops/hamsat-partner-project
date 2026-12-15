@@ -1107,8 +1107,23 @@ class _RoomScreenState extends State<RoomScreen> {
               IconButton(tooltip: 'إغلاق التأثير', onPressed: _dismissCurrentRoomEffect, icon: const Icon(Icons.close, color: Colors.white70)),
             ]),
             const SizedBox(height: 14),
-            SizedBox(height: 230, width: double.infinity, child: _RoomGiftArtwork(
-              animationUrl: gift['animation_url']?.toString(), imageUrl: gift['image_url']?.toString(), showAudioToggle: true)),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: .12, end: 1),
+              duration: const Duration(milliseconds: 760),
+              curve: Curves.easeOutBack,
+              builder: (context, progress, child) => SizedBox(
+                height: 230, width: double.infinity,
+                child: CustomPaint(
+                  painter: _GiftSparklePainter(progress),
+                  child: Center(child: Transform.scale(scale: .72 + progress * .28, child: child)),
+                ),
+              ),
+              child: _RoomGiftArtwork(
+                animationUrl: gift['animation_url']?.toString(),
+                imageUrl: gift['image_url']?.toString(),
+                showAudioToggle: true,
+              ),
+            ),
             const SizedBox(height: 12),
             Text(gift['gift_name']?.toString() ?? 'هدية', textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
@@ -1905,6 +1920,39 @@ class _RoomGiftCannonAnimationState extends State<_RoomGiftCannonAnimation>
     child: const SizedBox(width: 150, height: 120, child: CustomPaint(painter: _HamsatCannonPainter())),
     builder: (context, child) => Transform.rotate(angle: _controller.value, child: child),
   );
+}
+
+class _GiftSparklePainter extends CustomPainter {
+  const _GiftSparklePainter(this.progress);
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final halo = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..color = const Color(0xFFFFD77A).withOpacity(1 - progress * .55);
+    canvas.drawCircle(center, 22 + progress * 74, halo);
+    canvas.drawCircle(center, 34 + progress * 92, halo..strokeWidth = 1.2);
+    final ray = Paint()
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFF65D8C7).withOpacity(1 - progress * .7);
+    final sparkle = Paint()..color = const Color(0xFFFFE8B0).withOpacity(1 - progress * .6);
+    for (var i = 0; i < 24; i++) {
+      final angle = i * math.pi * 2 / 24;
+      final inner = 30 + progress * 12;
+      final outer = 46 + progress * 82;
+      final start = Offset(center.dx + math.cos(angle) * inner, center.dy + math.sin(angle) * inner);
+      final end = Offset(center.dx + math.cos(angle) * outer, center.dy + math.sin(angle) * outer);
+      canvas.drawLine(start, end, ray);
+      canvas.drawCircle(end, 1.8 + progress * 2, sparkle);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GiftSparklePainter oldDelegate) => oldDelegate.progress != progress;
 }
 
 class _BombBurstPainter extends CustomPainter {
