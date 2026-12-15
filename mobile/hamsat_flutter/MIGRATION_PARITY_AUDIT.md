@@ -117,3 +117,5 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Confirmed the current Flutter shell uses a four-destination bottom navigation with Rooms first and My Profile last. Moments and Messages open their native feature routes; the profile route loads the current account data and exposes profile editing/sign-out. Super Admin entry is only rendered when the `is_admin` RPC returns true; staff tools are separately gated.
 - Corrected empty display-name/room-owner-name handling in HomeScreen to avoid indexing the first character of an empty string. Commit `5b1fc3a8965c0d97bc169aa4590ad19666b77bef`.
 - CI validation for this commit is pending. The earlier validation run passed, but this latest change is not yet validated. Do not build Android yet.
+
+- Found and fixed stale profile data after edits from the My Profile route: successful save refreshes the home repository, then reopens the profile route using newly loaded data; cancel leaves the route unchanged. Commit `79cd8636371c49bb78e196b96c629173f801d18d`. CI validation pending.
