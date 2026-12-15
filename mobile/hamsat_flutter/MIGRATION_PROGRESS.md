@@ -126,3 +126,11 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Source commits: `d4dd546795a4a936b0116a9cee458fa4193aae06`, `d3f3f98a6f3e341838d2d20e0af0492ac690656f`, `03379e6ade7a9b810df8018bf6b66b66e94b2fa1`, `e023d373d804aaf879c4082687787ce0d3567a26`.
 - Remaining room work: source-verified moving announcement/offers and room-specific daily rewards; actual gift animation playback/effects; moderator role permissions and safe local mute parity; two-device audio, invitations, moderation and minimized-room tests.
 - No LiveKit service changes, no backend/schema changes, no web-branch changes, no Flutter analyze/device test and no APK/AAB build were performed in this increment.
+
+
+## Room gift animation preview increment — 2026-12-15
+- Extended the native in-room gift picker with a live preview for the currently selected gift. It reads the existing `animation_url` and `image_url` values already returned by the gift catalogue query.
+- MP4 previews loop silently using the existing `video_player` dependency; image artwork is used when animation is absent or fails. Changing category or selected gift updates the preview through the existing sheet state.
+- Sending behavior is unchanged: explicit confirmation and the existing `send_room_gift` server RPC with request UUID remain in place. No wallet arithmetic, schema, catalog rows, assets, LiveKit, or web-branch changes.
+- Source: `lib/src/features/rooms/room_screen.dart`; commit: `4f0f285df2ba6c5a3f4d7b3bca214ad7e6da8591`.
+- Still pending: in-room received-gift effects/overlay, animation performance and device playback tests. No Dart analysis, device tests, or APK/AAB build was run.
