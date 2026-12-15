@@ -1,4 +1,4 @@
-name: HAMSAT Flutter Validation
+name: HAMSAT Flutter Validation and Formatting
 
 on:
   workflow_dispatch:
