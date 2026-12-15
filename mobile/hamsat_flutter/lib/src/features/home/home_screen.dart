@@ -24,6 +24,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _repository = HomeRepository();
   late Future<HamsatHomeData> _load;
+  String _roomMode = 'الكل';
+  String _country = 'كل الدول';
 
   @override
   void initState() {
@@ -162,72 +164,101 @@ class _HomeScreenState extends State<HomeScreen> {
             }
             final data = snapshot.data!;
             final profile = data.profile;
-            if (profile == null || (profile['display_name'] ?? '').toString().trim().isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.person_add_alt_1, size: 54, color: HamsatApp.gold),
-                      const SizedBox(height: 14),
-                      const Text('أكملي ملفك الشخصي', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      const Text('اختاري اسمًا ظاهرًا واسم مستخدم قبل متابعة استخدام همسات.', textAlign: TextAlign.center),
-                      const SizedBox(height: 18),
-                      FilledButton(onPressed: () => _editProfile(profile), child: const Text('إعداد الملف الشخصي')),
-                    ],
-                  ),
-                ),
-              );
-            }
             return RefreshIndicator(
               onRefresh: _refresh,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
                 children: [
-                  _ProfileCard(profile: profile, balance: data.walletBalance, onEdit: () => _editProfile(profile)),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(child: _QuickLink(icon: Icons.account_balance_wallet_outlined, label: 'المحفظة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())))),
-                    const SizedBox(width: 10),
-                    Expanded(child: _QuickLink(icon: Icons.storefront_outlined, label: 'المتجر', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen())))),
-                    const SizedBox(width: 10),
-                    Expanded(child: _QuickLink(icon: Icons.notifications_none, label: 'الإشعارات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())))),
-                  ]),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(child: _QuickLink(icon: Icons.card_giftcard, label: 'الهدايا', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsScreen())))),
-                    const SizedBox(width: 10),
-                    Expanded(child: _QuickLink(icon: Icons.message_outlined, label: 'الرسائل', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const InboxScreen())))),
-                  ]),
-                  if (data.isAdmin) ...[
-                    const SizedBox(height: 10),
-                    _QuickLink(icon: Icons.admin_panel_settings_outlined, label: 'Super Admin', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminScreen()))),
-                  ],
-                  const SizedBox(height: 10),
-                  _QuickLink(icon: Icons.people_outline, label: 'الأعضاء والمتابعة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen()))),
-                  const SizedBox(height: 10),
-                  _QuickLink(icon: Icons.business_outlined, label: 'الوكالات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgenciesScreen()))),
-                  const SizedBox(height: 10),
-                  _QuickLink(icon: Icons.shield_outlined, label: 'المساعدة والأمان', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyFeedbackScreen()))),
-                  const SizedBox(height: 10),
-                  _QuickLink(icon: Icons.photo_camera_back_outlined, label: 'لحظات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MomentsScreen()))),
-                  const SizedBox(height: 24),
                   Row(
                     children: [
-                      const Expanded(child: Text('الغرف الصوتية', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
-                      TextButton.icon(onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء غرفة')),
-                      Text('${data.rooms.length} غرفة', style: TextStyle(color: Colors.white.withValues(alpha: .6))),
+                      const Expanded(child: Text('HAMSAT', textDirection: TextDirection.ltr, style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, letterSpacing: 2, color: HamsatApp.gold))),
+                      IconButton(tooltip: 'الأعضاء', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen())), icon: const Icon(Icons.people_alt_outlined)),
+                      IconButton(tooltip: 'الإشعارات', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())), icon: const Icon(Icons.notifications_none)),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  if (data.rooms.isEmpty)
-                    const _EmptyRooms()
-                  else
-                    ...data.rooms.map((room) => _RoomTile(room: room)),
+                  if (profile != null) ...[
+                    const SizedBox(height: 8),
+                    _ProfileCard(profile: profile, balance: data.walletBalance, onEdit: () => _editProfile(profile)),
+                  ] else
+                    const SizedBox(height: 8),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(child: Text('الغرف الصوتية', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold))),
+                      TextButton.icon(onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء غرفة')),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      for (final mode in ['الكل', 'الأكثر نشاطاً', 'الأحدث'])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: ChoiceChip(
+                            label: Text(mode),
+                            selected: _roomMode == mode,
+                            onSelected: (_) => setState(() => _roomMode = mode),
+                            selectedColor: HamsatApp.gold,
+                            labelStyle: TextStyle(color: _roomMode == mode ? Colors.black : Colors.white),
+                          ),
+                        ),
+                    ]),
+                  ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      for (final country in ['كل الدول', ...data.rooms.map((r) => (r['country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: FilterChip(
+                            label: Text(country),
+                            selected: _country == country,
+                            onSelected: (_) => setState(() => _country = country),
+                          ),
+                        ),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                  Builder(builder: (context) {
+                    final rooms = data.rooms.where((room) => _country == 'كل الدول' || (room['country'] ?? '').toString() == _country).toList();
+                    if (_roomMode == 'الأكثر نشاطاً') {
+                      rooms.sort((a, b) => ((b['member_count'] ?? 0) as num).compareTo((a['member_count'] ?? 0) as num));
+                    } else if (_roomMode == 'الأحدث') {
+                      rooms.sort((a, b) => (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString()));
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (rooms.isEmpty) const _EmptyRooms()
+                        else ...rooms.map((room) => _RoomTile(room: room)),
+                        if (data.isAdmin) ...[
+                          const SizedBox(height: 12),
+                          _QuickLink(icon: Icons.admin_panel_settings_outlined, label: 'Super Admin', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminScreen()))),
+                        ],
+                      ],
+                    );
+                  }),
                   const SizedBox(height: 20),
-                  const Text('المزيد من أقسام همسات سيُنقل تباعًا بعد اعتماد بيانات الصفحة والغرف.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  const Text('اكتشفي همسات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 9,
+                    crossAxisSpacing: 9,
+                    childAspectRatio: 1.12,
+                    children: [
+                      _FeatureTile(icon: Icons.card_giftcard, label: 'الهدايا', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsScreen()))),
+                      _FeatureTile(icon: Icons.account_balance_wallet_outlined, label: 'المحفظة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()))),
+                      _FeatureTile(icon: Icons.storefront_outlined, label: 'المتجر', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()))),
+                      _FeatureTile(icon: Icons.people_outline, label: 'الأعضاء', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen()))),
+                      _FeatureTile(icon: Icons.business_outlined, label: 'الوكالات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgenciesScreen()))),
+                      _FeatureTile(icon: Icons.shield_outlined, label: 'الأمان', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyFeedbackScreen()))),
+                    ],
+                  ),
                 ],
               ),
             );
@@ -244,6 +275,27 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       );
+}
+
+class _FeatureTile extends StatelessWidget {
+  const _FeatureTile({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: HamsatApp.surface,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, color: HamsatApp.gold, size: 25),
+        const SizedBox(height: 7),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+      ]),
+    ),
+  );
 }
 
 class _ProfileCard extends StatelessWidget {
