@@ -361,3 +361,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 ## Validation gate preparation — 2026-12-15
 - Added `.github/workflows/flutter-validate.yml`, a validation-only workflow that runs on Flutter-branch source changes or manual dispatch. It resolves packages, checks Dart formatting, runs `flutter analyze`, and executes widget/unit tests. It does not create APK/AAB artifacts and does not invoke Android build commands.
 - The separate Android build workflow remains manual-only and was not dispatched. Validation workflow has been committed but has not yet been run; formatting/analyzer/test status therefore remains unknown until CI executes.
+
+
+## Native authentication localization pass — 2026-12-15
+- Localized the native sign-in/sign-up and password-recovery labels, validation text, common Supabase auth errors, reset-link feedback and success states in Arabic and English ARB resources. The public email remains a private sign-in identifier and is not exposed as the profile display name.
+- Updated the sign-in widget test to assert the Arabic email label and removed a duplicate assertion. Generated localization accessors are produced by Flutter's gen-l10n during package resolution/build.
+- This is a focused auth localization increment, not a claim that the whole app is fully translated. Other feature screens still require a full Arabic/English string audit. No Android build was run.
