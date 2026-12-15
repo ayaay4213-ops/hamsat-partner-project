@@ -39,5 +39,10 @@ Last updated: 2026-12-14 (room reliability and status audit)
 - The room-seat invitation migration expands the invitation column constraint to seats 2–15, but the invitation/acceptance function bodies in the earlier migration still allocate with `generate_series(2,10)`. The Flutter client does not yet expose the complete host invite/recipient response flow. Any SQL correction must be reviewed and explicitly applied separately; it is not deployed by this branch.
 - The database currently permits up to 15 seats, while the approved Flutter room UI and owner settings intentionally cap the displayed/configurable layout at 12. Do not silently change the production schema.
 
+## Newly reported visual defect / acceptance requirement
+- User reports the installed Flutter screen is split into two halves: one half white and the other displaying HAMSAT. Treat this as a release-blocking visual defect. Target is one full-screen HAMSAT interface with the approved dark luxury background (#120e0a), gold/teal accents, and no white half/pane. Do not guess the root cause or mark fixed until a screenshot/device reproduction and visual verification are available.
+- User has approved email + password as the normal sign-in method. Passwordless email magic-link sign-in should no longer be the normal login UI. Existing passwordless accounts need a one-time password setup/recovery flow. Normal sign-in must stay inside the installed app; email is used only for initial account verification or password recovery when needed.
+- Continue implementation only on `flutter/android-migration`; preserve the original `hamsat-official` branch and the existing LiveKit audio path.
+
 ## Verification gate
 Run Dart format, analyze, widget tests, and Android release build. Then test email magic-link login, account creation, profile, rooms, LiveKit audio on two devices, gifts, wallet, messages, games and permissions with dedicated test accounts. A successful CI build alone does not certify functional acceptance.
