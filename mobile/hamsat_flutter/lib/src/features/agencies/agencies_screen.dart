@@ -96,7 +96,7 @@ class _AgencyDetailsScreenState extends State<AgencyDetailsScreen> {
         _client.from('agent_commission_wallets').select('balance_dzd').eq('user_id', userId).maybeSingle(),
         if (canViewAgency) _client.from('agency_wallets').select('balance_dzd').eq('agency_id', agencyId).maybeSingle() else Future.value(null),
         if (_canManage) _client.from('agency_members').select('user_id,member_role,status,joined_at').eq('agency_id', agencyId).order('joined_at') else Future.value(<Map<String,dynamic>>[]),
-        if (_canRecharge) _client.from('agency_recharges').select('id,agent_id,target_user_id,coins,price_dzd,payment_method,payment_reference,created_at').eq('agency_id', agencyId).order('created_at', ascending: false).limit(50) else Future.value(<Map<String,dynamic>>[]),
+        if (_canRecharge) _client.from('agency_recharges').select('id,agent_id,target_user_id,coins,price_dzd,total_commission_dzd,agent_commission_dzd,agency_commission_dzd,payment_method,payment_reference,created_at').eq('agency_id', agencyId).order('created_at', ascending: false).limit(50) else Future.value(<Map<String,dynamic>>[]),
         if (_canRecharge) _client.from('topup_packages').select('id,name,coins,price_dzd,sort_order').eq('active', true).order('sort_order') else Future.value(<Map<String,dynamic>>[]),
         if (_hasHosts) _client.from('agency_host_daily_stats').select('host_id,live_seconds,gift_coins,session_count,stat_date').eq('agency_id', agencyId).order('stat_date', ascending: false).limit(120) else Future.value(<Map<String,dynamic>>[]),
       ]);
@@ -269,7 +269,7 @@ class _AgencyDetailsScreenState extends State<AgencyDetailsScreen> {
               final target = r['target'] as Map<String,dynamic>? ?? {};
               return ListTile(contentPadding: EdgeInsets.zero,
                 title: Text((r['coins'] ?? 0).toString() + ' Coins'),
-                subtitle: Text('اللاعب #' + (target['public_id'] ?? '—').toString() + ' · ' + (r['payment_method'] ?? '').toString() + ' · ' + (r['created_at'] ?? '').toString(), style: const TextStyle(fontSize: 10)),
+                subtitle: Text('اللاعب #' + (target['public_id'] ?? '—').toString() + ' · ' + (r['payment_method'] ?? '').toString() + '\\nعمولة العملية: ' + (r['total_commission_dzd'] ?? 0).toString() + ' دج · وكيل: ' + (r['agent_commission_dzd'] ?? 0).toString() + ' · وكالة: ' + (r['agency_commission_dzd'] ?? 0).toString(), style: const TextStyle(fontSize: 10)),
                 trailing: Text((r['price_dzd'] ?? 0).toString() + ' دج'),
               );
             }),
