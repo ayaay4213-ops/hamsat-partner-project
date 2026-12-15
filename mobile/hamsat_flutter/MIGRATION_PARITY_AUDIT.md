@@ -95,3 +95,8 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Agency recharge history now shows the web contract's total, agent and agency commission amounts. No withdrawal flow was found in the web source, so none was fabricated.
 - Profile equipment previews, blocked-user management, direct-chat block controls, Moments saved tab/pagination and visibility contract corrections are recorded in the progress log.
 - Still release-blocking: Flutter SDK analysis/format/tests and build, the user's previously reported split white/HAMSAT screen (must be visually reproduced and fixed), and real two-device acceptance for audio, gifts/effects, rooms, messages and staff permissions. No build has been run.
+
+
+## Validation-only CI gate — 2026-12-15
+- Added a separate Flutter validation workflow for `flutter/android-migration` that runs package resolution, Dart formatting check, `flutter analyze`, and `flutter test` only. It contains no APK/AAB build steps.
+- This separates source validation from the final Android build and preserves the one-build-at-the-end rule. The workflow has not yet been dispatched or observed running; no compile/test pass is claimed.
