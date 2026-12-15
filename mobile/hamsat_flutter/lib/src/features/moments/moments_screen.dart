@@ -1146,7 +1146,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                                 comment['user_id'],
                                                             'reason': 'other',
                                                             'details':
-                                                                l.reportFlutterDetails,
+                                                                AppLocalizations.of(context)!.reportFlutterDetails,
                                                           });
                                                       if (mounted)
                                                         ScaffoldMessenger.of(
