@@ -58,8 +58,7 @@ class _RoomScreenState extends State<RoomScreen> {
   Timer? _giftCannonTimer;
   bool _giftCannonVisible = false;
   Map<String, dynamic>? _roomGiftOverlay;
-  final List<Map<String, dynamic>> _roomGiftQueue = [];
-  Timer? _roomEntranceTimer;
+  final List<Map<String, dynamic>> _roomEffectQueue = [];
   Map<String, dynamic>? _roomEntranceOverlay;
   Timer? _bombCelebrationTimer;
   Map<String, dynamic>? _bombCelebration;
@@ -998,10 +997,9 @@ class _RoomScreenState extends State<RoomScreen> {
     }
     if (eventType == 'user_video_entrance') {
       final videoUrl = payload['video_url']?.toString() ?? '';
-      if (videoUrl.startsWith('http')) {
-        _roomEntranceTimer?.cancel();
-        if (mounted) setState(() => _roomEntranceOverlay = payload);
-        _roomEntranceTimer = Timer(const Duration(seconds: 8), () { if (mounted) setState(() => _roomEntranceOverlay = null); });
+      if (videoUrl.startsWith('https://')) {
+        _roomEffectQueue.add({...payload, '_effect_type': 'entrance'});
+        _showNextRoomEffect();
       }
       return;
     }
@@ -1031,26 +1029,37 @@ class _RoomScreenState extends State<RoomScreen> {
         'sender_avatar': byId[actorId]?['avatar_url'],
         'recipient_name': targetId == null ? 'كل الغرفة' : byId[targetId]?['display_name'] ?? 'عضو',
         'preview_only': payload['preview_only'] == true,
+        '_effect_type': 'gift',
       });
-      _showNextRoomGift();
+      _showNextRoomEffect();
     } catch (_) {
       // This visual layer must never interrupt room audio or gift sending.
     }
   }
 
-  void _showNextRoomGift() {
-    if (!mounted || _roomGiftOverlay != null || _roomGiftQueue.isEmpty) return;
-    final next = _roomGiftQueue.removeAt(0);
-    setState(() => _roomGiftOverlay = next);
+  void _showNextRoomEffect() {
+    if (!mounted || _roomGiftOverlay != null || _roomEntranceOverlay != null || _roomEffectQueue.isEmpty) return;
+    final next = _roomEffectQueue.removeAt(0);
+    final isEntrance = next['_effect_type'] == 'entrance';
+    setState(() {
+      _roomGiftOverlay = isEntrance ? null : next;
+      _roomEntranceOverlay = isEntrance ? next : null;
+    });
     _giftOverlayTimer?.cancel();
-    _giftOverlayTimer = Timer(Duration(seconds: next['preview_only'] == true ? 8 : 7), _dismissCurrentRoomGift);
+    _giftOverlayTimer = Timer(
+      Duration(seconds: isEntrance ? 8 : (next['preview_only'] == true ? 8 : 7)),
+      _dismissCurrentRoomEffect,
+    );
   }
 
-  void _dismissCurrentRoomGift() {
+  void _dismissCurrentRoomEffect() {
     _giftOverlayTimer?.cancel();
     if (!mounted) return;
-    setState(() => _roomGiftOverlay = null);
-    _showNextRoomGift();
+    setState(() {
+      _roomGiftOverlay = null;
+      _roomEntranceOverlay = null;
+    });
+    _showNextRoomEffect();
   }
 
   Widget _buildRoomGiftOverlay() {
@@ -1076,7 +1085,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 child: senderAvatar == null ? const Icon(Icons.person) : null),
               const SizedBox(width: 10),
               Expanded(child: Text('${gift['sender_name']} أرسل هدية', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 16))),
-              IconButton(tooltip: 'إغلاق التأثير', onPressed: _dismissCurrentRoomGift, icon: const Icon(Icons.close, color: Colors.white70)),
+              IconButton(tooltip: 'إغلاق التأثير', onPressed: _dismissCurrentRoomEffect, icon: const Icon(Icons.close, color: Colors.white70)),
             ]),
             const SizedBox(height: 14),
             SizedBox(height: 230, width: double.infinity, child: _RoomGiftArtwork(
@@ -1090,8 +1099,8 @@ class _RoomScreenState extends State<RoomScreen> {
               const Padding(padding: EdgeInsets.only(top: 8), child: Text('معاينة مجانية', style: TextStyle(color: HamsatApp.teal)))
             else if (multiplier > 0 && winAmount > 0)
               Padding(padding: const EdgeInsets.only(top: 8), child: Text('فوز ×$multiplier · +$winAmount Coins', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold))),
-            if (_roomGiftQueue.isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 10), child: Text('بعدها ${_roomGiftQueue.length} هدية في الانتظار', style: const TextStyle(color: Colors.white54, fontSize: 11))),
+            if (_roomEffectQueue.isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 10), child: Text('بعدها ${_roomEffectQueue.length} تأثير في الانتظار', style: const TextStyle(color: Colors.white54, fontSize: 11))),
           ]),
         )),
       ))),
@@ -1114,7 +1123,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
               const SizedBox(width: 10),
               Expanded(child: Text('${entrance['user_name'] ?? 'عضو'} دخل الغرفة', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 17))),
-              IconButton(onPressed: () { _roomEntranceTimer?.cancel(); setState(() => _roomEntranceOverlay = null); }, icon: const Icon(Icons.close)),
+              IconButton(onPressed: _dismissCurrentRoomEffect, icon: const Icon(Icons.close)),
             ]),
             const SizedBox(height: 12),
             SizedBox(height: 300, width: double.infinity, child: _RoomGiftArtwork(animationUrl: videoUrl, imageUrl: avatar)),
@@ -1306,10 +1315,9 @@ class _RoomScreenState extends State<RoomScreen> {
     _refreshTimer?.cancel();
     _giftOverlayTimer?.cancel();
     _giftCannonTimer?.cancel();
-    _roomEntranceTimer?.cancel();
     _bombCelebrationTimer?.cancel();
     _gameActivityTimer?.cancel();
-    _roomGiftQueue.clear();
+    _roomEffectQueue.clear();
     RoomMiniController.hide();
     _messageController.dispose();
     _scrollController.dispose();
