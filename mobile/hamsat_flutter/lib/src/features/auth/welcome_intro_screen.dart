@@ -55,12 +55,19 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
       child: SizedBox.expand(
         child: Stack(fit: StackFit.expand, children: [
       if (_videoReady)
-        FittedBox(
-          fit: BoxFit.cover,
-          child: SizedBox(
-            width: _controller.value.size.width,
-            height: _controller.value.size.height,
-            child: VideoPlayer(_controller),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 420),
+              child: AspectRatio(
+                aspectRatio: _controller.value.aspectRatio,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: VideoPlayer(_controller),
+                ),
+              ),
+            ),
           ),
         )
       else
