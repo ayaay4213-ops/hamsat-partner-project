@@ -121,7 +121,9 @@ class _AuthGateState extends State<_AuthGate> {
       final preferences = await SharedPreferences.getInstance();
       _introSeen = preferences.getBool('hamsat_intro_seen_v2') ?? false;
     } catch (_) {
-      _introSeen = true;
+      // If local preferences are unavailable, fail open and still show the
+      // welcome screen rather than silently skipping the first-run intro.
+      _introSeen = false;
     }
     if (mounted) setState(() => _loadingIntro = false);
   }
