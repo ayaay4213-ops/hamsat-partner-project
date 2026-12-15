@@ -442,7 +442,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
     setState(() => _publishing = true);
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw const AuthException(l.signInRequired);
+      if (user == null) throw AuthException(l.signInRequired);
       String? imageUrl;
       String? videoUrl;
       final media = data['media'] as XFile?;
@@ -456,7 +456,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           'mp4' => 'video/mp4',
           'webm' => 'video/webm',
           'mov' => 'video/quicktime',
-          _ => throw const AuthException(l.unsupportedFileFormat),
+          _ => throw AuthException(l.unsupportedFileFormat),
         };
         final path =
             user.id +
@@ -493,7 +493,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text(l.momentPublished)));
+        ).showSnackBar(SnackBar(content: Text(l.momentPublished)));
         await _load();
       }
     } catch (error) {
@@ -565,7 +565,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
     final body = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(l.addComment),
+        title: Text(l.addComment),
         content: TextField(
           controller: controller,
           maxLength: 500,
@@ -595,7 +595,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         },
       );
       if (allowed != true)
-        throw const AuthException(l.commentsUnavailable);
+        throw AuthException(l.commentsUnavailable);
       await _client.from('moment_comments').insert({
         'moment_id': moment['id'],
         'user_id': _client.auth.currentUser?.id,
@@ -623,7 +623,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
             if (own) ...[
               ListTile(
                 leading: const Icon(Icons.edit_outlined),
-                title: const Text(l.editText),
+                title: Text(l.editText),
                 onTap: () => Navigator.pop(context, 'edit'),
               ),
               ListTile(
@@ -631,18 +631,18 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   Icons.delete_outline,
                   color: Colors.redAccent,
                 ),
-                title: const Text(l.deleteMoment),
+                title: Text(l.deleteMoment),
                 onTap: () => Navigator.pop(context, 'delete'),
               ),
             ] else ...[
               ListTile(
                 leading: const Icon(Icons.person_off_outlined),
-                title: const Text(l.hideMemberMoments),
+                title: Text(l.hideMemberMoments),
                 onTap: () => Navigator.pop(context, 'mute'),
               ),
               ListTile(
                 leading: const Icon(Icons.flag_outlined),
-                title: const Text(l.reportMoment),
+                title: Text(l.reportMoment),
                 onTap: () => Navigator.pop(context, 'report'),
               ),
             ],
@@ -656,8 +656,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final confirm = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text(l.deleteMomentConfirm),
-            content: const Text(l.deleteMomentBody),
+            title: Text(l.deleteMomentConfirm),
+            content: Text(l.deleteMomentBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -702,7 +702,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final edited = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text(l.editMoment),
+            title: Text(l.editMoment),
             content: TextField(
               controller: controller,
               maxLength: 500,
@@ -850,7 +850,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                           children: const [
                             SizedBox(height: 150),
                             Center(
-                              child: Text(l.emptyMoments),
+                              child: Text(AppLocalizations.of(context)!.emptyMoments),
                             ),
                           ],
                         )
@@ -1154,7 +1154,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                         ).showSnackBar(
                                                           const SnackBar(
                                                             content: Text(
-                                                              l.commentReportSent,
+                                                              AppLocalizations.of(context)!.commentReportSent,
                                                             ),
                                                           ),
                                                         );
