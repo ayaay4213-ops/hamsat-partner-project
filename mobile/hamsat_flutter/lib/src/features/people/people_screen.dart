@@ -14,11 +14,105 @@ class _PeopleScreenState extends State<PeopleScreen> {
   final _client = HamsatSupabase.client;
   final _search = TextEditingController();
   List<Map<String, dynamic>> _people = [];
+  List<Map<String, dynamic>> _incoming = [];
+  List<Map<String, dynamic>> _outgoing = [];
+  List<Map<String, dynamic>> _friends = [];
   bool _loading = false;
   String? _error;
 
   @override
   void dispose() { _search.dispose(); super.dispose(); }
+
+  @override
+  void initState() { super.initState(); _loadSocial(); }
+
+  Future<void> _loadSocial() async {
+    try {
+      final userId = _client.auth.currentUser?.id;
+      if (userId == null) return;
+      final results = await Future.wait([
+        _client.from('friend_requests').select('id,sender_id,receiver_id,created_at')
+          .eq('status', 'pending').or('sender_id.eq.' + userId + ',receiver_id.eq.' + userId).order('created_at', ascending: false),
+        _client.from('friend_requests').select('sender_id,receiver_id,created_at')
+          .eq('status', 'accepted').or('sender_id.eq.' + userId + ',receiver_id.eq.' + userId).order('created_at', ascending: false),
+      ]);
+      final pending = (results[0] as List).cast<Map<String,dynamic>>();
+      final accepted = (results[1] as List).cast<Map<String,dynamic>>();
+      final ids = <String>{
+        ...pending.map((r) => r['sender_id'] == userId ? r['receiver_id'].toString() : r['sender_id'].toString()),
+        ...accepted.map((r) => r['sender_id'] == userId ? r['receiver_id'].toString() : r['sender_id'].toString()),
+      }.toList();
+      final profiles = ids.isEmpty ? <Map<String,dynamic>>[] :
+        (await _client.from('profiles').select('id,public_id,handle,display_name,avatar_url').inFilter('id', ids)).cast<Map<String,dynamic>>();
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      if (mounted) setState(() {
+        _incoming = pending.where((r) => r['receiver_id'] == userId)
+          .map((r) => {...r, 'profile': byId[r['sender_id'].toString()]}).toList();
+        _outgoing = pending.where((r) => r['sender_id'] == userId)
+          .map((r) => {...r, 'profile': byId[r['receiver_id'].toString()]}).toList();
+        _friends = accepted.map((r) {
+          final id = r['sender_id'] == userId ? r['receiver_id'].toString() : r['sender_id'].toString();
+          return byId[id];
+        }).whereType<Map<String,dynamic>>().toList();
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _sendFriendRequest(Map<String,dynamic> person) async {
+    try {
+      await _client.from('friend_requests').insert({
+        'sender_id': _client.auth.currentUser?.id, 'receiver_id': person['id'],
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال طلب الصداقة.')));
+      await _loadSocial();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _respondFriend(Map<String,dynamic> request, bool accept) async {
+    try {
+      await _client.from('friend_requests').update({
+        'status': accept ? 'accepted' : 'rejected',
+        'responded_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', request['id']).eq('receiver_id', _client.auth.currentUser?.id ?? '');
+      await _loadSocial();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _showSocial() async {
+    await _loadSocial();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: HamsatApp.surface,
+      builder: (sheetContext) => SafeArea(child: SizedBox(height: MediaQuery.of(sheetContext).size.height * .72,
+        child: DefaultTabController(length: 3, child: Column(children: [
+          const TabBar(tabs: [Tab(text: 'الواردة'), Tab(text: 'المرسلة'), Tab(text: 'أصدقائي')]),
+          Expanded(child: TabBarView(children: [
+            _incoming.isEmpty ? const Center(child: Text('لا توجد طلبات واردة.')) : ListView(children: _incoming.map((r) {
+              final p = r['profile'] as Map<String,dynamic>? ?? {};
+              return ListTile(title: Text(p['display_name']?.toString() ?? 'عضو'),
+                subtitle: Text('HAMSAT-' + (p['public_id'] ?? '').toString().padLeft(6,'0')),
+                trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(onPressed: () { Navigator.pop(sheetContext); _respondFriend(r, true); }, icon: const Icon(Icons.check_circle, color: Colors.greenAccent)),
+                  IconButton(onPressed: () { Navigator.pop(sheetContext); _respondFriend(r, false); }, icon: const Icon(Icons.close, color: Colors.redAccent)),
+                ]));
+            }).toList()),
+            _outgoing.isEmpty ? const Center(child: Text('لا توجد طلبات مرسلة.')) : ListView(children: _outgoing.map((r) {
+              final p = r['profile'] as Map<String,dynamic>? ?? {};
+              return ListTile(title: Text(p['display_name']?.toString() ?? 'عضو'),
+                subtitle: Text('بانتظار الرد · HAMSAT-' + (p['public_id'] ?? '').toString().padLeft(6,'0')));
+            }).toList()),
+            _friends.isEmpty ? const Center(child: Text('قائمة الأصدقاء فارغة.')) : ListView(children: _friends.map((p) => ListTile(
+              leading: CircleAvatar(backgroundImage: (p['avatar_url'] ?? '').toString().isNotEmpty ? NetworkImage(p['avatar_url'].toString()) : null, child: (p['avatar_url'] ?? '').toString().isEmpty ? const Icon(Icons.person) : null),
+              title: Text(p['display_name']?.toString() ?? 'عضو'),
+              subtitle: Text('HAMSAT-' + (p['public_id'] ?? '').toString().padLeft(6,'0')),
+            )).toList()),
+          ])),
+        ]))),
+    );
+  }
 
   Future<void> _find() async {
     final term = _search.text.trim();
@@ -82,7 +176,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('الأعضاء')),
+    appBar: AppBar(title: const Text('الأعضاء'), actions: [
+      IconButton(tooltip: 'طلبات الصداقة والأصدقاء', onPressed: _showSocial,
+        icon: Badge(label: Text(_incoming.length.toString()), isLabelVisible: _incoming.isNotEmpty, child: const Icon(Icons.people_alt_outlined))),
+    ]),
     body: Column(children: [
       Padding(
         padding: const EdgeInsets.all(12),
@@ -105,7 +202,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
               leading: CircleAvatar(backgroundColor: HamsatApp.teal, backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null, child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
               title: Text(p['display_name']?.toString() ?? 'عضو'),
               subtitle: Text('@${p['handle'] ?? 'member'} · HAMSAT-${(p['public_id'] ?? '').toString().padLeft(6, '0')}', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 11)),
-              trailing: TextButton(onPressed: () => _toggleFollow(p), child: Text(p['following'] == true ? 'متابَع' : 'متابعة')),
+              trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                TextButton(onPressed: () => _toggleFollow(p), child: Text(p['following'] == true ? 'متابَع' : 'متابعة')),
+                TextButton(onPressed: () => _sendFriendRequest(p), child: const Text('إضافة صديق', style: TextStyle(fontSize: 10))),
+              ]),
             );
           },
         )),
