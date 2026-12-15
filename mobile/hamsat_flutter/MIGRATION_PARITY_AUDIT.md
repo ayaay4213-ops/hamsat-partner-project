@@ -123,3 +123,13 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Profile review found stale profile data after edit and a staff shortcut shown for active rows even if no permissions were assigned. Fixed successful edit refresh/reopen and require active staff with non-empty permissions before showing the shortcut. Commits `79cd8636371c49bb78e196b96c629173f801d18d`, `9b94f1ea19c08df840452d842abd7625e7ef821c`. Validation pending.
 
 - Added navigation from the accepted-friends list to each friend's native public profile. Commit `9a87275f703e91655e4e5bdfbc779365137a15d7`. CI validation pending.
+
+
+## Social, messaging and cross-feature source audit — 2026-12-15
+- People search now queries handle and display name separately and deduplicates by profile ID. Historical rejected friend requests are excluded from active friend-state detection. Changes: `e0a2ef056ababa68f166acbf30a54bffdc84b743`, `6445119d44d2c70d40240ee89508e610fa35cd3f`.
+- Reviewed public-profile actions (follow, friend request/accept, DM, block/unblock, report), accepted-friends navigation, blocked-user list, inbox polling/realtime and direct-chat block controls.
+- Reviewed direct-message text/image/voice paths, private storage signed URLs, read receipts, report/delete actions and the no-recording-while-LiveKit-room-active guard. No LiveKit audio code was changed.
+- Reviewed room presence enter/leave cleanup, LiveKit connection and permission refresh calls, invitations, realtime event handling and queued gift/entrance overlays; device-level sound/effect playback remains unverified.
+- Reviewed Moments 60-row pagination, saved/following/trending paths, mute filtering and view RPC batching; notification polling/realtime and route handling; app shell layout/background and welcome-video natural aspect-ratio/audio configuration.
+- Validation-only run `49585162094` passed package resolution, Dart formatting, `flutter analyze`, and widget/unit tests on the latest code. This does not verify Android rendering, audio routing, media codecs, Supabase RLS with multiple accounts or production permissions.
+- Release remains blocked by the user's previously reported split white/HAMSAT screen pending device reproduction, launcher icon/welcome video visual check, two-device end-to-end acceptance for rooms/audio/gifts/DM/social flows, and live RLS/agency/staff permission verification. No Android build was dispatched.
