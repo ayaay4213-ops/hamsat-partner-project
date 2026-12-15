@@ -37,31 +37,63 @@ jobs:
       - name: Generate Android platform files with fixed application ID
         run: flutter create --platforms=android --org=com.hamsat --project-name=hamsat .
 
-      - name: Apply HAMSAT dark native launch surface
+      - name: Apply HAMSAT dark native launch surface across Android themes
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          drawable = Path("android/app/src/main/res/drawable/launch_background.xml")
-          if not drawable.exists():
-              raise SystemExit("Flutter launch background was not generated; refusing to continue")
-          xml = drawable.read_text()
-          xml = xml.replace("@android:color/white", "#120E0A")
-          drawable.write_text(xml)
+          root = Path("android/app/src/main/res")
+          background = "#120E0A"
 
-          for candidate in (
-              Path("android/app/src/main/res/values/styles.xml"),
-              Path("android/app/src/main/res/values-night/styles.xml"),
-          ):
-              if not candidate.exists():
-                  continue
-              content = candidate.read_text()
-              content = re.sub(
-                  r'(<style name="(?:LaunchTheme|NormalTheme)"[^>]*>\s*.*?<item name="android:windowBackground">)[^<]*(</item>)',
-                  r'\1#120E0A\2', content, flags=re.S,
-              )
-              candidate.write_text(content)
+          # Flutter's generated launch drawable can contain a white layer-list
+          # background. Apply the brand surface to every generated variant.
+          launch_files = list(root.glob("drawable*/launch_background.xml"))
+          if not launch_files:
+              raise SystemExit("Flutter launch background was not generated; refusing to continue")
+          for drawable in launch_files:
+              content = drawable.read_text()
+              content = content.replace("@android:color/white", background)
+              content = re.sub(r"#(?:fff|ffffff)\\b", background, content, flags=re.I)
+              drawable.write_text(content)
+
+          # Android 12+ uses values-v31 themes. Patch all generated values
+          # variants, not only values/ and values-night/, to avoid a white
+          # native splash or window surface before Flutter paints its first frame.
+          theme_files = list(root.glob("values*/styles.xml"))
+          if not theme_files:
+              raise SystemExit("Flutter Android theme files were not generated")
+          for theme_file in theme_files:
+              content = theme_file.read_text()
+              for theme_name in ("LaunchTheme", "NormalTheme"):
+                  pattern = rf'(<style name="{theme_name}"[^>]*>)(.*?)(</style>)'
+                  match = re.search(pattern, content, flags=re.S)
+                  if not match:
+                      continue
+                  body = match.group(2)
+                  for item_name in (
+                      "android:windowBackground",
+                      "android:windowSplashScreenBackground",
+                      "android:statusBarColor",
+                      "android:navigationBarColor",
+                  ):
+                      item = rf'<item name="{re.escape(item_name)}">.*?</item>'
+                      value = f'<item name="{item_name}">{background}</item>'
+                      if re.search(item, body, flags=re.S):
+                          body = re.sub(item, value, body, flags=re.S)
+                      elif item_name in ("android:windowBackground", "android:windowSplashScreenBackground"):
+                          body += f"\\n        {value}"
+                  body = body.replace(
+                      '<item name="android:windowLightStatusBar">true</item>',
+                      '<item name="android:windowLightStatusBar">false</item>',
+                  )
+                  body = body.replace(
+                      '<item name="android:windowLightNavigationBar">true</item>',
+                      '<item name="android:windowLightNavigationBar">false</item>',
+                  )
+                  content = content[:match.start(2)] + body + content[match.end(2):]
+              theme_file.write_text(content)
+          print(f"Applied HAMSAT dark launch/window surfaces to {len(launch_files)} drawable and {len(theme_files)} theme files.")
           PY
 
       - name: Add native voice permissions
