@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 import '../moments/moments_screen.dart';
 import '../messages/inbox_screen.dart';
@@ -59,7 +60,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _load() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) throw Exception('يرجى تسجيل الدخول أولًا.');
+      if (userId == null) throw Exception(AppLocalizations.of(context)!.loginRequired);
       final rows = await _client
           .from('notifications')
           .select('id,type,title,body,actor_id,target_url,created_at,read_at')
@@ -143,14 +144,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             MaterialPageRoute(
               builder: (_) => RoomScreen(
                 roomId: room['id'].toString(),
-                roomTitle: room['title']?.toString() ?? 'غرفة همسات',
+                roomTitle: room['title']?.toString() ?? AppLocalizations.of(context)!.roomNotificationFallback,
               ),
             ),
           );
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('لم نعثر على الغرفة المرتبطة بهذا الإشعار.'),
+              content: Text(AppLocalizations.of(context)!.roomNotificationNotFound),
             ),
           );
         }
@@ -163,7 +164,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('تمت قراءة الإشعار.')));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.notificationRead)));
     }
   }
 
@@ -186,11 +187,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('الإشعارات'),
+      title: Text(AppLocalizations.of(context)!.notificationsTitle),
       actions: [
         TextButton(
           onPressed: _items.any((x) => x['read_at'] == null) ? _markAll : null,
-          child: const Text('قراءة الكل'),
+          child: Text(AppLocalizations.of(context)!.markAllRead),
         ),
       ],
     ),
@@ -204,7 +205,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 Text(_error!),
                 TextButton(
                   onPressed: _load,
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(AppLocalizations.of(context)!.retry),
                 ),
               ],
             ),
@@ -215,7 +216,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ? ListView(
                     children: const [
                       SizedBox(height: 180),
-                      Center(child: Text('لا توجد إشعارات بعد.')),
+                      Center(child: Text(AppLocalizations.of(context)!.noNotifications)),
                     ],
                   )
                 : ListView.separated(
