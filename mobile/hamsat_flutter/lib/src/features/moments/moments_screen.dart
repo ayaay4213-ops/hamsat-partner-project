@@ -282,7 +282,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   l.newMoment,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
