@@ -60,6 +60,8 @@ class _RoomScreenState extends State<RoomScreen> {
   Map<String, dynamic>? _roomEntranceOverlay;
   Timer? _bombCelebrationTimer;
   Map<String, dynamic>? _bombCelebration;
+  Timer? _gameActivityTimer;
+  Map<String, dynamic>? _gameActivity;
   String _roomTickerText = 'مرحباً بك في غرفة همسات';
   String? get _userId => _client.auth.currentUser?.id;
 
@@ -957,6 +959,12 @@ class _RoomScreenState extends State<RoomScreen> {
       _bombCelebrationTimer = Timer(const Duration(seconds: 5), () { if (mounted) setState(() => _bombCelebration = null); });
       return;
     }
+    if (eventType == 'game') {
+      _gameActivityTimer?.cancel();
+      if (mounted) setState(() => _gameActivity = payload);
+      _gameActivityTimer = Timer(const Duration(seconds: 4), () { if (mounted) setState(() => _gameActivity = null); });
+      return;
+    }
     if (eventType == 'user_video_entrance') {
       final videoUrl = payload['video_url']?.toString() ?? '';
       if (videoUrl.startsWith('http')) {
@@ -1085,6 +1093,26 @@ class _RoomScreenState extends State<RoomScreen> {
         )),
       ))),
     ));
+  }
+
+  Widget _buildGameActivityOverlay() {
+    final activity = _gameActivity;
+    if (activity == null) return const SizedBox.shrink();
+    final message = activity['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة';
+    return Positioned(top: 24, left: 20, right: 20, child: IgnorePointer(child: Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: HamsatApp.surface.withOpacity(.98), borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: HamsatApp.teal, width: 1.3), boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 20)]),
+        child: Row(children: [
+          const Icon(Icons.emoji_events, color: HamsatApp.gold, size: 34),
+          const SizedBox(width: 12),
+          Expanded(child: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+        ]),
+      ),
+    )));
   }
 
   Widget _buildBombCelebration() {
@@ -1248,6 +1276,7 @@ class _RoomScreenState extends State<RoomScreen> {
     _giftOverlayTimer?.cancel();
     _roomEntranceTimer?.cancel();
     _bombCelebrationTimer?.cancel();
+    _gameActivityTimer?.cancel();
     _roomGiftQueue.clear();
     RoomMiniController.hide();
     _messageController.dispose();
@@ -1525,6 +1554,7 @@ class _RoomScreenState extends State<RoomScreen> {
               _buildRoomGiftOverlay(),
               _buildRoomEntranceOverlay(),
               _buildBombCelebration(),
+              _buildGameActivityOverlay(),
             ]),
     );
   }
