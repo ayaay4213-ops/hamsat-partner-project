@@ -31,9 +31,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
     try {
       final userId = _client.auth.currentUser?.id;
       if (userId == null) return;
-      final results = await Future.wait([
+      final results = await Future.wait<dynamic>([
         _client.from('friend_requests').select('id,sender_id,receiver_id,created_at')
-          .eq('status', 'pending').or('sender_id.eq.' + userId + ',receiver_id.eq.' + userId).order('created_at', ascending: false),
+          .eq('status', 'pending').or('sender_id.eq.' + userId + ',receiver_id.eq.' + userId).order('created_at', ascending: false).then((value) => value),
         _client.from('friend_requests').select('sender_id,receiver_id,created_at')
           .eq('status', 'accepted').or('sender_id.eq.' + userId + ',receiver_id.eq.' + userId).order('created_at', ascending: false),
       ]);
