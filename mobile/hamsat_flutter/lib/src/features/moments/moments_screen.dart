@@ -28,6 +28,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
   bool _publishing = false;
   bool _loadingMore = false;
   bool _hasMore = true;
+  int _nextOffset = 0;
   String? _error;
 
   @override
@@ -35,7 +36,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
 
   Future<void> _load({bool append = false}) async {
     if (mounted) setState(() {
-      if (append) { _loadingMore = true; } else { _loading = true; _error = null; _hasMore = true; }
+      if (append) { _loadingMore = true; } else { _loading = true; _error = null; _hasMore = true; _nextOffset = 0; }
     });
     try {
       final user = _client.auth.currentUser;
@@ -62,9 +63,10 @@ class _MomentsScreenState extends State<MomentsScreen> {
       if (_category != 'all') query = query.eq('category', _category);
       if (followingIds != null) query = query.inFilter('user_id', followingIds);
       if (savedIds != null) query = query.inFilter('id', savedIds);
-      final offset = append ? _moments.length : 0;
+      final offset = _nextOffset;
       final rows = await query.order('created_at', ascending: false).range(offset, offset + 59);
       final pageHasMore = rows.length == 60;
+      _nextOffset = offset + rows.length;
       if (rows.isNotEmpty) {
         try { await _client.rpc('record_moment_views', params: {'p_moment_ids': rows.map((row) => row['id']).take(50).toList()}); } catch (_) {}
       }
@@ -73,7 +75,13 @@ class _MomentsScreenState extends State<MomentsScreen> {
       final visible = (rows as List).cast<Map<String, dynamic>>()
           .where((row) => !mutedIds.contains(row['user_id'].toString())).toList();
       if (visible.isEmpty) {
-        if (mounted) setState(() { if (!append) _moments = []; _loading = false; _loadingMore = false; _hasMore = false; });
+        if (mounted) setState(() {
+          if (!append) _moments = [];
+          _loading = false;
+          _loadingMore = false;
+          _hasMore = pageHasMore;
+        });
+        if (pageHasMore && mounted) await _load(append: true);
         return;
       }
       final momentIds = visible.map((row) => row['id']).toList();
