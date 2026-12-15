@@ -109,6 +109,9 @@ class _AuthGateState extends State<_AuthGate> {
             ),
           );
         }
+        if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) {
+          return const PasswordRecoveryScreen();
+        }
         return HamsatSupabase.currentSession == null
             ? const AuthScreen()
             : const HomeScreen();
