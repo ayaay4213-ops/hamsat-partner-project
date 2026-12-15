@@ -140,3 +140,8 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Updated the manual Android workflow to replace Flutter's default white native launch drawable and generated LaunchTheme/NormalTheme window backgrounds with HAMSAT dark `#120E0A`, while retaining the existing app theme and Flutter UI.
 - This is a targeted prevention of a white native launch flash, not proof that the previously reported split-screen runtime issue is fully fixed. The change has not been exercised in an Android build or on a device. Keep the release gate open until installation and first-launch inspection.
 - No Android workflow was dispatched, no APK/AAB was built, and no LiveKit, Supabase, wallet, account or production catalog behavior was changed.
+
+
+## Native splash regression follow-up — 2026-12-15
+- Build workflow now patches generated Android resource variants, including Android 12+ styles, rather than only the two legacy theme files.
+- A real-device screenshot/launch verification remains mandatory for the reported split white/HAMSAT display. Do not mark this issue closed from source inspection alone.

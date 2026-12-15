@@ -428,3 +428,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added paired Arabic/English resources and replaced the main Home screen and profile-edit form's static interface labels, validation prompts, room creation labels, empty/error states, profile balance label and room fallback labels.
 - Localized generic member/room fallback labels without changing stored profile values, room titles/topics, room creation RPC payloads, IDs, or navigation behavior.
 - The localization source and ARB resources are updated on the Flutter migration branch only. Fresh CI generation/format/analyze/tests are required; additional feature screens and real-device acceptance remain outstanding. No APK/AAB build was run.
+
+
+## Android launch-surface hardening — 2026-12-15
+- Expanded the Android build preparation step to patch every generated `drawable*/launch_background.xml` and `values*/styles.xml` variant, including Android 12+ `values-v31` resources.
+- The generated LaunchTheme and NormalTheme now receive the HAMSAT dark window/splash/status/navigation surfaces, and light system-bar icon modes are disabled.
+- This closes the known coverage gap in the previous script, which only patched the base and night styles. It is not yet proof that the user's reported split white/HAMSAT screen is resolved; the generated APK must be visually checked on the affected Android device before release acceptance.
