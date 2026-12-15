@@ -422,3 +422,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added paired Arabic and English localization resources for the native notifications screen, including its title, mark-all action, empty state, retry action, room-not-found/fallback messages, and sign-in guard.
 - Kept notification titles and bodies supplied by the backend untouched because they are content records, not static interface labels. Backend exception details remain visible for diagnosis.
 - This is the first post-audit localization increment beyond authentication; remaining feature screens still need the same review. Fresh validation is required after this change. No Android build was run.
+
+
+## Home and profile editor localization — 2026-12-15
+- Added paired Arabic/English resources and replaced the main Home screen and profile-edit form's static interface labels, validation prompts, room creation labels, empty/error states, profile balance label and room fallback labels.
+- Localized generic member/room fallback labels without changing stored profile values, room titles/topics, room creation RPC payloads, IDs, or navigation behavior.
+- The localization source and ARB resources are updated on the Flutter migration branch only. Fresh CI generation/format/analyze/tests are required; additional feature screens and real-device acceptance remain outstanding. No APK/AAB build was run.
