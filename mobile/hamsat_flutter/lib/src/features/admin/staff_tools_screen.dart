@@ -126,7 +126,7 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
       });
       final data = response.data;
       if (data is Map && data['success'] != true) throw AuthException(data['error']?.toString() ?? 'لم يؤكد الخادم الإجراء.');
-      await _searchUsers();
+      if (mounted) setState(() => _users = _users.map((row) => row['id'] == user['id'] ? {...row, 'is_banned': !banned} : row).toList());
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally { if (mounted) setState(() => _busy = false); }
