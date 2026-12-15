@@ -115,14 +115,14 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   AppLocalizations.of(context)!.profileSettings,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: name,
-                  decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.displayName),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.displayName),
                   validator: (v) =>
                       (v ?? '').trim().isEmpty ? AppLocalizations.of(context)!.enterDisplayName : null,
                 ),
@@ -130,25 +130,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 TextFormField(
                   controller: handle,
                   textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.username,
                     hintText: 'username',
                   ),
                   validator: (v) =>
                       (v ?? '').trim().isEmpty || (v ?? '').contains('@')
-                      ? 'اختاري اسم مستخدم بدون بريد إلكتروني'
+                      ? AppLocalizations.of(context)!.chooseUsernameNoEmail
                       : null,
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: bio,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.bio),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.bio),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: country,
-                  decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.country),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.country),
                 ),
                 const SizedBox(height: 12),
                 StatefulBuilder(
@@ -250,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
         content: TextField(
           controller: controller,
           maxLength: 50,
-          decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.roomName),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context)!.roomName),
         ),
         actions: [
           TextButton(
@@ -689,7 +689,7 @@ class _ProfileCard extends StatelessWidget {
                 color: HamsatApp.gold,
               ),
               const SizedBox(width: 8),
-              const Expanded(child: Text(AppLocalizations.of(context)!.walletBalance)),
+              Expanded(child: Text(AppLocalizations.of(context)!.walletBalance)),
               Text(
                 balance.toString(),
                 style: const TextStyle(
@@ -891,12 +891,12 @@ class _RoomTile extends StatelessWidget {
 class _EmptyRooms extends StatelessWidget {
   const _EmptyRooms();
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(28),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(28),
     child: Column(
       children: [
-        Icon(Icons.graphic_eq, size: 42, color: HamsatApp.gold),
-        SizedBox(height: 8),
+        const Icon(Icons.graphic_eq, size: 42, color: HamsatApp.gold),
+        const SizedBox(height: 8),
         Text(AppLocalizations.of(context)!.noRoomsVisible),
       ],
     ),
@@ -920,7 +920,7 @@ class _ErrorState extends StatelessWidget {
             size: 42,
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             AppLocalizations.of(context)!.homeLoadError,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
