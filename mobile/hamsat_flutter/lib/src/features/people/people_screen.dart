@@ -300,17 +300,22 @@ class _PeopleScreenState extends State<PeopleScreen> {
           .replaceFirst(RegExp(r'^HAMSAT-?'), '')
           .replaceFirst('#', '');
       final isId = RegExp(r'^\d+$').hasMatch(idText);
-      final sanitized = term.replaceAll(RegExp(r'[,()%]'), '');
-      final primaryRows = await _client
+      const profileFields =
+          'id,public_id,handle,display_name,bio,country,vip_level,avatar_url,color';
+      final matchingHandles = await _client
           .from('profiles')
-          .select(
-            'id,public_id,handle,display_name,bio,country,vip_level,avatar_url,color',
-          )
-          .or('handle.ilike.%$sanitized%,display_name.ilike.%$sanitized%')
+          .select(profileFields)
+          .ilike('handle', '%$term%')
+          .neq('id', user.id)
+          .limit(25);
+      final matchingNames = await _client
+          .from('profiles')
+          .select(profileFields)
+          .ilike('display_name', '%$term%')
           .neq('id', user.id)
           .limit(25);
       final unique = <String, Map<String, dynamic>>{};
-      for (final row in primaryRows) {
+      for (final row in [...matchingHandles, ...matchingNames]) {
         final handle = row['handle']?.toString() ?? '';
         if (handle.contains('@')) continue;
         unique[row['id'].toString()] = row;
@@ -335,6 +340,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
           : (await _client
                     .from('friend_requests')
                     .select('sender_id,receiver_id,status')
+                    .inFilter('status', ['pending', 'accepted'])
                     .or(
                       ids
                           .map(
