@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+
+import '../app.dart';
+
+class _RoomMiniData {
+  const _RoomMiniData({required this.title, required this.onTap});
+  final String title;
+  final VoidCallback onTap;
+}
+
+class RoomMiniController {
+  RoomMiniController._();
+
+  static final ValueNotifier<_RoomMiniData?> state = ValueNotifier(null);
+
+  static void show(String title, VoidCallback onTap) {
+    state.value = _RoomMiniData(title: title, onTap: onTap);
+  }
+
+  static void hide() {
+    state.value = null;
+  }
+}
+
+class RoomMiniBubbleOverlay extends StatelessWidget {
+  const RoomMiniBubbleOverlay({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<_RoomMiniData?>(
+    valueListenable: RoomMiniController.state,
+    builder: (context, data, _) {
+      if (data == null) return const SizedBox.shrink();
+      return PositionedDirectional(
+        end: 14,
+        bottom: MediaQuery.of(context).padding.bottom + 82,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: data.onTap,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 230),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+              decoration: BoxDecoration(
+                color: HamsatApp.surface,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: HamsatApp.gold, width: 1.3),
+                boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 14, offset: Offset(0, 5))],
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.graphic_eq, color: HamsatApp.teal, size: 20),
+                const SizedBox(width: 8),
+                Flexible(child: Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+                const SizedBox(width: 8),
+                const Icon(Icons.keyboard_arrow_up, color: HamsatApp.gold),
+              ]),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
