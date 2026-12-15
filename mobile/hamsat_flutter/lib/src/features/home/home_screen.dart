@@ -438,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         l10n.voiceRooms,
                         style: TextStyle(
