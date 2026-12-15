@@ -2,13 +2,9 @@ name: HAMSAT Flutter Android Build
 
 # Trigger a fresh build to validate the configured release signing secrets and native splash regression test.
 on:
+  # Deliberately manual only during the full Flutter UI migration.
+  # Do not spend Android build minutes on every implementation commit.
   workflow_dispatch:
-  push:
-    branches:
-      - flutter/android-migration
-    paths:
-      - "mobile/hamsat_flutter/**"
-      - ".github/workflows/flutter-android.yml"
 
 concurrency:
   group: hamsat-flutter-android-${{ github.ref }}
