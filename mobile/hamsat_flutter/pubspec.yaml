@@ -21,9 +21,19 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   generate: true
   uses-material-design: true
   assets:
     - assets/branding/hamsat_icon.png
+
+ 
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/branding/hamsat_icon.png"
+  adaptive_icon_background: "#120E0A"
+  adaptive_icon_foreground: "assets/branding/hamsat_icon.png"
+  min_sdk_android: 21
