@@ -344,8 +344,7 @@ class _RoomScreenState extends State<RoomScreen> {
         }
       }
       if (!mounted) return;
-      final eligible = items.where((item) =>
-          (item['price'] as num? ?? 0) == 0 || owned.contains(item['id'].toString())).toList();
+      final eligible = items.cast<Map<String, dynamic>>();
       final selected = await showModalBottomSheet<Map<String, dynamic>>(
         context: context,
         isScrollControlled: true,
@@ -386,7 +385,15 @@ class _RoomScreenState extends State<RoomScreen> {
                               : const Icon(Icons.wallpaper, color: HamsatApp.gold, size: 42)),
                             const SizedBox(height: 6),
                             Text(item['name']?.toString() ?? 'خلفية', maxLines: 1, overflow: TextOverflow.ellipsis),
-                            const Text('متاحة للاستخدام', style: TextStyle(color: HamsatApp.teal, fontSize: 11)),
+                            Text(
+                              (item['price'] as num? ?? 0) == 0 || owned.contains(item['id'].toString())
+                                  ? 'متاحة للاستخدام'
+                                  : 'شراء · ${item['price']} Coins',
+                              style: TextStyle(
+                                color: (item['price'] as num? ?? 0) == 0 || owned.contains(item['id'].toString()) ? HamsatApp.teal : HamsatApp.gold,
+                                fontSize: 11,
+                              ),
+                            ),
                           ]),
                         ),
                       );
@@ -400,6 +407,22 @@ class _RoomScreenState extends State<RoomScreen> {
       );
       if (selected == null) return;
       final reset = selected['reset'] == true;
+      if (!reset) {
+        final price = (selected['price'] as num?)?.toInt() ?? 0;
+        final isOwned = price == 0 || owned.contains(selected['id'].toString());
+        if (!isOwned) {
+          final confirmPurchase = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+            title: const Text('شراء خلفية الغرفة'),
+            content: Text('شراء هذه الخلفية مقابل $price Coins؟'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('شراء')),
+            ],
+          ));
+          if (confirmPurchase != true) return;
+          await _client.rpc('purchase_shop_item', params: {'p_item_id': selected['id']});
+        }
+      }
       await _client.rpc('save_room_background', params: {
         'p_room_id': widget.roomId,
         'p_image_url': reset ? null : selected['image_url'],
