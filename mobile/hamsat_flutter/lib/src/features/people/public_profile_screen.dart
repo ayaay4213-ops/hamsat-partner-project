@@ -157,6 +157,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     final text = details.text.trim();
     details.dispose();
     if (result == null) return;
+    if ((result['details'] ?? text).trim().length < 5) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اكتبي تفاصيل البلاغ أولًا.')));
+      return;
+    }
     await _run(() async {
       await _client.rpc('report_user', params: {
         'p_target_public_id': _profile?['public_id'],
