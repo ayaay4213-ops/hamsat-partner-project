@@ -281,3 +281,8 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added a native public member profile reachable from the People directory. It loads public profile fields, cover/avatar, HAMSAT ID, social statistics, VIP/wealth/charisma levels, XP, badges and owned-item highlights. Actions include follow/unfollow, friend request/accept, private message, block/unblock and user reporting through existing server RPCs. Public email fields are never requested or displayed.
 - Commits: public profile page `b51ea58e024e95f99f415a037b8f694d4cc5eff2`; report RPC wiring `05650ee3d679a8a9bb0f71b46a3e66d05867ba40`; People directory route `e0b07cef72a54cca4b38b99d5950a9df863d6cf5`.
 - Not yet compiled or tested with two real accounts; no build run.
+
+## Native Super Admin room moderation — 2026-12-15
+- Added room directory (latest 100), live presence counts, expandable live roster, seat number/mute state, and moderator actions to mute, unmute and kick a participant. All actions call the existing `admin-room-moderation` Edge Function; no direct client edits to LiveKit, room seats or room membership. Room owner is protected in the UI and again by the server.
+- Confirmed `admin-room-moderation` is ACTIVE v1 with JWT verification enabled on the connected Hamsat Supabase project. Commit: `7e4bb3bbda8f4889d405d4dcf371406d09aedf92`.
+- Not yet compiled or tested with a real moderator/admin and two room participants; no build run.
