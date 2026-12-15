@@ -66,14 +66,14 @@ class _MomentsScreenState extends State<MomentsScreen> {
       final offset = _nextOffset;
       final rows = await query.order('created_at', ascending: false).range(offset, offset + 59);
       final pageHasMore = rows.length == 60;
-      final pageLength = (rows as List).length;
+      final pageLength = rows.length;
       _nextOffset = offset + pageLength;
       if (rows.isNotEmpty) {
         try { await _client.rpc('record_moment_views', params: {'p_moment_ids': rows.map((row) => row['id']).take(50).toList()}); } catch (_) {}
       }
       final mutedRows = await _client.from('moment_mutes').select('muted_user_id').eq('user_id', user.id);
       final mutedIds = mutedRows.map((row) => row['muted_user_id'].toString()).toSet();
-      final visible = (rows as List).cast<Map<String, dynamic>>()
+      final visible = rows.cast<Map<String, dynamic>>()
           .where((row) => !mutedIds.contains(row['user_id'].toString())).toList();
       if (visible.isEmpty) {
         if (mounted) setState(() {
