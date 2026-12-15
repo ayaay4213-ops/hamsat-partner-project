@@ -300,3 +300,8 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Still requires Flutter package resolution, compile/analyze and real device testing; no build run.
 
 - Public profile visual follow-up: the native public profile now also fetches and overlays the equipped profile-frame artwork when it is available; a missing/inaccessible frame image does not prevent the profile from opening. Commits: `d97abb4e0b41ec11c30d15af8be90f697a9a1a51`; safe optional lookup `31e3c1faceea4f28d75933928878fb87b02aaf9c`.
+
+## Backend permission audit — action required before moderator rollout — 2026-12-15
+- Read-only inspection of the connected production database showed `public.has_staff_permission(text)` currently returns only `public.is_admin()` and does not inspect `staff_roles.permissions`. This means the newly assigned staff permissions are not yet honored by RPCs that rely on this helper (notably report/Moments/catalog-grant entry points), even though the room moderation Edge Function performs its own role check.
+- Prepared additive source migration `supabase/migrations/20261215133000_hamsat_enforce_granular_staff_permissions.sql` to make the helper check active staff rows and the requested permission. Commit: `4a24b2120fd9306bb89f215f82334b53340aecd1`.
+- IMPORTANT: this migration has NOT been applied to production. It requires separate owner approval after reviewing the permission model. No production schema or data was changed during this audit.
