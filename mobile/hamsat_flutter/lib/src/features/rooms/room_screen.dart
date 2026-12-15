@@ -908,10 +908,11 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
               Builder(builder: (context) {
                 final seatLimit = ((room?['seat_limit'] as num?)?.toInt() ?? 12).clamp(1, 12);
-                final topCount = seatLayout == 'one-top' ? 1 : seatLayout == 'two-top' ? 2 : 0;
+                final configuredTopCount = seatLayout == 'one-top' ? 1 : seatLayout == 'two-top' ? 2 : 0;
+                final topCount = configuredTopCount.clamp(0, seatLimit).toInt();
                 if (topCount > 0) {
                   final remaining = List<int>.generate(
-                    (seatLimit - topCount).clamp(0, 12),
+                    (seatLimit - topCount).clamp(0, 12).toInt(),
                     (index) => index + topCount + 1,
                   );
                   return Column(children: [
