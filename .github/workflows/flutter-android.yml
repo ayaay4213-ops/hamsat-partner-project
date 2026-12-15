@@ -58,8 +58,8 @@ jobs:
                   continue
               content = candidate.read_text()
               content = re.sub(
-                  r'(<style name="(?:LaunchTheme|NormalTheme)"[^>]*>\\s*.*?<item name="android:windowBackground">)[^<]*(</item>)',
-                  r'\\1#120E0A\\2', content, flags=re.S,
+                  r'(<style name="(?:LaunchTheme|NormalTheme)"[^>]*>\s*.*?<item name="android:windowBackground">)[^<]*(</item>)',
+                  r'\1#120E0A\2', content, flags=re.S,
               )
               candidate.write_text(content)
           PY
