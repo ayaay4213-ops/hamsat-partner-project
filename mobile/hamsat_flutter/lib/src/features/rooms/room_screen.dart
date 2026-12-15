@@ -1187,6 +1187,32 @@ class _RoomBombCard extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: fraction, minHeight: 8, backgroundColor: Colors.white12, color: HamsatApp.gold)),
+        const SizedBox(height: 9),
+        Row(
+          children: List.generate(5, (index) {
+            final step = index + 1;
+            final reached = step < level;
+            final current = step == level;
+            final color = reached ? HamsatApp.teal : current ? HamsatApp.gold : Colors.white24;
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(end: index == 4 ? 0 : 5),
+                child: Column(children: [
+                  Container(
+                    height: 4,
+                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('LV$step', style: TextStyle(
+                    fontSize: 9,
+                    color: current ? HamsatApp.gold : reached ? HamsatApp.teal : Colors.white38,
+                    fontWeight: current ? FontWeight.bold : FontWeight.normal,
+                  )),
+                ]),
+              ),
+            );
+          }),
+        ),
         const SizedBox(height: 5),
         const Text('تتقدم القنبلة مع الهدايا المرسلة داخل الغرفة.', style: TextStyle(color: Colors.white54, fontSize: 10)),
       ]),
