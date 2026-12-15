@@ -184,7 +184,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         textDirection: TextDirection.ltr,
                         textAlign: TextAlign.left,
                         autofillHints: const [AutofillHints.email],
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: l10n.email,
                           prefixIcon: Icon(Icons.mail_outline),
                           hintText: l10n.emailHint,
@@ -228,7 +228,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         l10n.authDescription,
                         textAlign: TextAlign.center,
                         style: TextStyle(
