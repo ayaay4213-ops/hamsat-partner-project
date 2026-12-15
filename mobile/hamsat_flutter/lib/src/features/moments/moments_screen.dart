@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 
 class MomentsScreen extends StatefulWidget {
@@ -15,23 +16,14 @@ class MomentsScreen extends StatefulWidget {
 class _MomentsScreenState extends State<MomentsScreen> {
   final _client = HamsatSupabase.client;
   final _picker = ImagePicker();
-  static const _categories = <String, String>{
-    'all': 'الكل',
-    'entertainment': 'الترفيه',
-    'daily': 'الحياة اليومية',
-    'travel': 'السفر',
-    'music': 'الموسيقى',
-    'love': 'الحب',
-    'humor': 'الفكاهة',
-    'gaming': 'الألعاب',
-    'other': 'أخرى',
-  };
-  static const _tabs = {
-    'trending': 'رائج',
-    'latest': 'الأحدث',
-    'following': 'متابعة',
-    'saved': 'المحفوظة',
-  };
+  Map<String, String> get _categories {
+    final l = AppLocalizations.of(context)!;
+    return {'all': l.categoryAll, 'entertainment': l.categoryEntertainment, 'daily': l.categoryDaily, 'travel': l.categoryTravel, 'music': l.categoryMusic, 'love': l.categoryLove, 'humor': l.categoryHumor, 'gaming': l.categoryGaming, 'other': l.categoryOther};
+  }
+  Map<String, String> get _tabs {
+    final l = AppLocalizations.of(context)!;
+    return {'trending': l.tabTrending, 'latest': l.tabLatest, 'following': l.tabFollowing, 'saved': l.tabSaved};
+  }
   String _tab = 'trending';
   String _category = 'all';
   List<Map<String, dynamic>> _moments = [];
@@ -747,11 +739,11 @@ class _MomentsScreenState extends State<MomentsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('اللحظات'),
+      title: Text(AppLocalizations.of(context)!.momentsTitle),
       actions: [
         IconButton(
           onPressed: _load,
-          tooltip: 'تحديث',
+          tooltip: AppLocalizations.of(context)!.refresh,
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -840,7 +832,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                         Text(_error!, textAlign: TextAlign.center),
                         TextButton(
                           onPressed: _load,
-                          child: const Text('إعادة المحاولة'),
+                          child: Text(AppLocalizations.of(context)!.retry),
                         ),
                       ],
                     ),
@@ -874,7 +866,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                       : OutlinedButton.icon(
                                           onPressed: () => _load(append: true),
                                           icon: const Icon(Icons.expand_more),
-                                          label: const Text('تحميل المزيد'),
+                                          label: Text(AppLocalizations.of(context)!.loadMore),
                                         ),
                                 ),
                               );
@@ -925,7 +917,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                               Text(
                                                 profile['display_name']
                                                         ?.toString() ??
-                                                    'عضو',
+                                                    AppLocalizations.of(context)!.defaultMember,
                                                 style: const TextStyle(
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -1023,7 +1015,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         Text(
                                           _categories[moment['category']
                                                   ?.toString()] ??
-                                              'الكل',
+                                              AppLocalizations.of(context)!.categoryAll,
                                           style: const TextStyle(
                                             color: HamsatApp.teal,
                                             fontSize: 11,
@@ -1031,7 +1023,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         ),
                                         const Spacer(),
                                         Text(
-                                          'مشاهدات ' +
+                                          AppLocalizations.of(context)!.viewsLabel + ' ' +
                                               (moment['view_count'] ?? 0)
                                                   .toString(),
                                           style: const TextStyle(
@@ -1041,7 +1033,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         ),
                                         if (moment['is_edited'] == true)
                                           const Text(
-                                            ' · معدّل',
+                                            AppLocalizations.of(context)!.editedLabel,
                                             style: TextStyle(
                                               color: Colors.white38,
                                               fontSize: 11,
@@ -1083,8 +1075,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         IconButton(
                                           tooltip:
                                               moment['bookmarked_by_me'] == true
-                                              ? 'إزالة من المحفوظات'
-                                              : 'حفظ اللحظة',
+                                              ? AppLocalizations.of(context)!.removeSavedMoment
+                                              : AppLocalizations.of(context)!.saveMoment,
                                           onPressed: () => _bookmark(moment),
                                           icon: Icon(
                                             moment['bookmarked_by_me'] == true
