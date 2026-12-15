@@ -186,3 +186,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - No Dart analysis, build, two-device test, or LiveKit server/configuration change was performed.
 
 - Cannon follow-up: replaced the one-shot tilt with a continuously oscillating custom-drawn cannon animation while the temporary sender overlay is visible; it still auto-hides after 2.7 seconds. Commit: `b913a0e9fe1f6c782b5962f0462d02df2efda8f5`.
+
+- Entrance publishing follow-up: on Flutter room entry, call the existing server-validated `publish_user_video_entrance(p_room_id)` RPC. Other members receive the inserted `user_video_entrance` event; the joining device uses the RPC's returned validated payload to display its own entrance even if its Realtime subscription finishes late. Missing RPC support is treated as optional and does not block room entry. Commit: `14d43919115ef35046c3328da67f2a2a31d08f22`.
