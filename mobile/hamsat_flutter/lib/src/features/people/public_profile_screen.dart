@@ -4,7 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
 import '../messages/inbox_screen.dart';
-import '../safety/safety_feedback_screen.dart';
 
 class PublicProfileScreen extends StatefulWidget {
   const PublicProfileScreen({super.key, required this.userId});
@@ -135,8 +134,37 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   });
 
   Future<void> _report() async {
-    if (_profile == null) return;
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyFeedbackScreen()));
+    final details = TextEditingController();
+    var reason = 'other';
+    final result = await showDialog<Map<String,String>>(context: context, builder: (dialog) => StatefulBuilder(
+      builder: (context, refresh) => AlertDialog(
+        title: const Text('الإبلاغ عن العضو'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(value: reason, decoration: const InputDecoration(labelText: 'السبب'),
+            items: const [
+              DropdownMenuItem(value: 'harassment', child: Text('إساءة أو مضايقة')),
+              DropdownMenuItem(value: 'spam', child: Text('رسائل مزعجة أو احتيال')),
+              DropdownMenuItem(value: 'inappropriate', child: Text('محتوى غير مناسب')),
+              DropdownMenuItem(value: 'other', child: Text('أخرى')),
+            ], onChanged: (v) => refresh(() => reason = v ?? reason)),
+          TextField(controller: details, maxLines: 3, maxLength: 1000, decoration: const InputDecoration(labelText: 'التفاصيل')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, {'reason': reason, 'details': details.text.trim()}), child: const Text('إرسال البلاغ')),
+        ],
+      )));
+    final text = details.text.trim();
+    details.dispose();
+    if (result == null) return;
+    await _run(() async {
+      await _client.rpc('report_user', params: {
+        'p_target_public_id': _profile?['public_id'],
+        'p_reason': result['reason'],
+        'p_details': result['details'] ?? text,
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال البلاغ إلى فريق همسات.')));
+    });
   }
 
   @override
