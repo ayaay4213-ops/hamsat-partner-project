@@ -239,3 +239,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Source contract reviewed from hamsat-official: private DM upload validates conversation membership, uses hamsat-private-dm, and the web supports image and voice message metadata. Flutter voice-note recording/playback, delete/report message actions, block control, and full DM privacy settings remain to be ported.
 - Commits: realtime/unread inbox f4aaf690eead809a0a05cf6b81e9d9c58850d36e; private image upload a4c1ff37e07b6c8e833dcc64ad4f4d9a7acd3077; signed URL return correction 503d69576cf6bd5f3a3d09afb16037df759ba87e.
 - No database changes, no LiveKit changes, no build or tests run.
+
+- Notifications follow-up: Flutter now subscribes to the signed-in user's notifications via Realtime and polls as a fallback. Fetch, mark-one-read and mark-all-read operations are explicitly scoped by recipient_id to the current account rather than relying on row-level policies alone. Commit: 710c2bd3cf85e8f4e1c25290b0f542552aabbf82.
