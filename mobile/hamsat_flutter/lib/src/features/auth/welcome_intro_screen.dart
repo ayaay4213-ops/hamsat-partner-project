@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -29,7 +31,7 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
 
   Future<void> _initializeVideo() async {
     try {
-      await _controller.initialize();
+      await _controller.initialize().timeout(const Duration(seconds: 15));
       await _controller.setLooping(true);
       await _controller.setVolume(1);
       await _controller.play();
