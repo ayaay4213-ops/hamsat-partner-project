@@ -7,9 +7,11 @@ class HamsatLiveKitAudio {
   Room? _room;
   bool _canPublish = false;
   bool _muted = true;
+  bool _roomAudioMuted = false;
   bool get connected => _room?.connectionState == ConnectionState.connected;
   bool get canPublish => _canPublish;
   bool get muted => _muted;
+  bool get roomAudioMuted => _roomAudioMuted;
 
   Future<Map<String, dynamic>> _credentials(String roomId) async {
     final response = await HamsatSupabase.client.functions.invoke(
@@ -69,6 +71,21 @@ class HamsatLiveKitAudio {
     } catch (_) {
       await room.disconnect();
       rethrow;
+    }
+  }
+
+  Future<void> setRoomAudioMuted(bool muted) async {
+    _roomAudioMuted = muted;
+    final room = _room;
+    if (room == null || !connected) return;
+    for (final participant in room.remoteParticipants.values) {
+      for (final publication in participant.audioTrackPublications) {
+        if (muted) {
+          await publication.disable();
+        } else {
+          await publication.enable();
+        }
+      }
     }
   }
 
