@@ -759,7 +759,7 @@ class _RoomScreenState extends State<RoomScreen> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: HamsatApp.gold.withValues(alpha: 0.18),
+        selectedColor: HamsatApp.gold.withOpacity(0.18),
         labelStyle: TextStyle(
           color: selected ? HamsatApp.gold : Colors.white70,
           fontWeight: selected ? FontWeight.bold : FontWeight.normal,
@@ -1016,7 +1016,9 @@ class _RoomScreenState extends State<RoomScreen> {
                   const SizedBox(width: 8),
                   _roomActionTab('الهدايا', 'gifts', () {
                     setState(() => _roomTab = 'gifts');
-                    _openRoomGiftSheet();
+                    _openRoomGiftSheet().whenComplete(() {
+                      if (mounted) setState(() => _roomTab = 'all');
+                    });
                   }),
                   const SizedBox(width: 8),
                   _roomActionTab('الألعاب', 'games', () {
