@@ -54,7 +54,7 @@ jobs:
           for drawable in launch_files:
               content = drawable.read_text()
               content = content.replace("@android:color/white", background)
-              content = re.sub(r"#(?:fff|ffffff)\\b", background, content, flags=re.I)
+              content = re.sub(r"#(?:fff|ffffff)\b", background, content, flags=re.I)
               drawable.write_text(content)
 
           # Android 12+ uses values-v31 themes. Patch all generated values
@@ -81,8 +81,8 @@ jobs:
                       value = f'<item name="{item_name}">{background}</item>'
                       if re.search(item, body, flags=re.S):
                           body = re.sub(item, value, body, flags=re.S)
-                      elif item_name in ("android:windowBackground", "android:windowSplashScreenBackground"):
-                          body += f"\\n        {value}"
+                      else:
+                          body += f"\n        {value}"
                   body = body.replace(
                       '<item name="android:windowLightStatusBar">true</item>',
                       '<item name="android:windowLightStatusBar">false</item>',
