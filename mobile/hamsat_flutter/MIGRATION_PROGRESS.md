@@ -290,3 +290,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 ## Native Super Admin staff permission manager — 2026-12-15
 - Added staff-role listing and edit/add flows using the existing `assign_staff_permissions_v2` RPC. Super Admin can assign or revoke granular permissions for room moderation, report review, limited catalog grants, user bans and Moments moderation; catalog grants are restricted to the exact approved frames/entrances allow-list. Includes active/inactive toggle, public-ID lookup, and protection against assigning staff permissions to the Super Admin account.
 - Commit: `cb216ac24ec7ad627837877e065f980b5c030d90`. Needs actual admin account validation and staff test accounts; no build or database change.
+
+- Admin catalog follow-up: the Super Admin gift-grant selector now includes animated entrance items that are intentionally giftable even when their shop `active` flag is false, matching the server-side `admin_grant_shop_item` allow rule. Commit: `b3b282bf6c559a22f10e3dfb0465d7b4c29f7901`.
