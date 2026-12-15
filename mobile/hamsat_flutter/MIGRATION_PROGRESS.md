@@ -272,3 +272,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - All new Flutter work remains uncompiled and untested on devices. No APK/AAB build or CI workflow has been triggered. Keep the single consolidated build deferred until implementation and static review are finished.
 
 - Moments follow-up: added a saved-moments feed tab backed by `moment_bookmarks`, idempotent daily view tracking through `record_moment_views` (50-item batch cap), and member-side reporting for individual comments using the existing `moment_comment_reports` table. Commit: `751cd9467a83b5cf4b13acac3e87e900fbdaed03`.
+
+- Notifications navigation follow-up: tapping a notification now marks it read and routes supported targets to native Moments, inbox, people/friends, store/wallet or room screens; room targets resolve by public room ID or UUID. Unknown targets remain safely read without opening external URLs. Commit: `bc83029a0d7e02aabb7086273294cf2a053523f3`.
