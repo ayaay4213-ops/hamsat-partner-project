@@ -12,6 +12,7 @@ import '../agencies/agencies_screen.dart';
 import '../safety/safety_feedback_screen.dart';
 import '../wallet/store_screen.dart';
 import '../../services/hamsat_supabase.dart';
+import '../admin/staff_tools_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -165,6 +166,8 @@ class ProfileScreen extends StatelessWidget {
               _ProfileAction(icon: Icons.shield_outlined, label: 'الأمان والدعم', onTap: () => _open(context, const SafetyFeedbackScreen())),
             ],
           ),
+          const SizedBox(height: 14),
+          _StaffToolsShortcut(),
           const SizedBox(height: 22),
           OutlinedButton.icon(
             onPressed: onSignOut,
@@ -383,4 +386,42 @@ class _SocialMetric extends StatelessWidget {
     const SizedBox(height: 3),
     Text(label, style: const TextStyle(fontSize: 10, color: Colors.white60)),
   ]));
+}
+
+
+class _StaffToolsShortcut extends StatefulWidget {
+  const _StaffToolsShortcut();
+  @override
+  State<_StaffToolsShortcut> createState() => _StaffToolsShortcutState();
+}
+
+class _StaffToolsShortcutState extends State<_StaffToolsShortcut> {
+  late Future<bool> _available;
+
+  @override
+  void initState() { super.initState(); _available = _check(); }
+
+  Future<bool> _check() async {
+    final id = HamsatSupabase.client.auth.currentUser?.id;
+    if (id == null) return false;
+    try {
+      final row = await HamsatSupabase.client.from('staff_roles')
+        .select('active').eq('user_id', id).maybeSingle();
+      return row?['active'] == true;
+    } catch (_) { return false; }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _available,
+    builder: (context, snapshot) {
+      if (snapshot.data != true) return const SizedBox.shrink();
+      return OutlinedButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffToolsScreen())),
+        icon: const Icon(Icons.admin_panel_settings_outlined, color: HamsatApp.gold),
+        label: const Text('أدوات المشرف'),
+        style: OutlinedButton.styleFrom(foregroundColor: HamsatApp.gold, side: BorderSide(color: HamsatApp.gold.withValues(alpha: .35))),
+      );
+    },
+  );
 }
