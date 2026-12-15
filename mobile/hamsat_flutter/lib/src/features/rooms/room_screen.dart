@@ -147,6 +147,24 @@ class _RoomScreenState extends State<RoomScreen> {
           callback: (_) => _loadMessages(),
         )
         ..subscribe();
+      // Ask the server to publish the equipped video entrance. The RPC returns
+      // its validated payload so this client can animate even if Realtime joins late.
+      try {
+        final entranceResult = await _client.rpc(
+          'publish_user_video_entrance',
+          params: {'p_room_id': widget.roomId},
+        );
+        if (entranceResult is Map && entranceResult['published'] == true && entranceResult['event'] is Map) {
+          await _handleRoomActivity({
+            'event_type': 'user_video_entrance',
+            'actor_id': _userId,
+            'target_user_id': _userId,
+            'payload': Map<String, dynamic>.from(entranceResult['event'] as Map),
+          });
+        }
+      } catch (_) {
+        // Existing rooms remain usable when the optional entrance RPC is not deployed.
+      }
       await _loadPendingInvitations();
       _refreshTimer = Timer.periodic(const Duration(seconds: 25), (_) async {
         try {
