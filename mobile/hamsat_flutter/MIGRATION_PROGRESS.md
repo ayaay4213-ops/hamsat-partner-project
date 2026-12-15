@@ -114,3 +114,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Existing `row` and `grid` layouts remain on their previous rendering path.
 - Source: `lib/src/features/rooms/room_screen.dart`; commit: `bdf93c2b4e4ccd22bc3a86eab67778b2740f3a27`.
 - Static analysis and device layout checks remain pending; no APK/AAB build was run.
+
+- Follow-up guard: top-seat count is capped by the configured seat limit, and generated remaining-seat counts are explicitly converted to integers; commit: `71d156169d8af223c9cda060dbec51682fe99c60`.
