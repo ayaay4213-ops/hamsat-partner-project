@@ -16,6 +16,7 @@ dependencies:
   livekit_client: ^2.15.0
   video_player: ^2.10.0
   shared_preferences: ^2.5.3
+  image_picker: ^1.2.3
 
 dev_dependencies:
   flutter_test:
