@@ -111,7 +111,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
               subtitle: Text('HAMSAT-' + (p['public_id'] ?? '').toString().padLeft(6,'0')),
             )).toList()),
           ])),
-        ]))),
+        ])))),
     );
   }
 
