@@ -131,6 +131,9 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
+      - name: Generate approved HAMSAT launcher icon
+        run: dart run flutter_launcher_icons
+
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
 
