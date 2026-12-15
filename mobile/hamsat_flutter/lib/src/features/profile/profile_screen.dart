@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../gifts/gifts_screen.dart';
@@ -132,6 +133,8 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ProfileInsights(profileId: profile['id']?.toString()),
+          const SizedBox(height: 14),
+          _EquippedCosmetics(profile: profile),
           const SizedBox(height: 14),
           _BalanceTile(balance: balance, onTap: () => _open(context, const WalletScreen())),
           const SizedBox(height: 20),
@@ -424,4 +427,182 @@ class _StaffToolsShortcutState extends State<_StaffToolsShortcut> {
       );
     },
   );
+}
+
+
+class _EquippedCosmetics extends StatefulWidget {
+  const _EquippedCosmetics({required this.profile});
+  final Map<String, dynamic> profile;
+
+  @override
+  State<_EquippedCosmetics> createState() => _EquippedCosmeticsState();
+}
+
+class _EquippedCosmeticsState extends State<_EquippedCosmetics> {
+  late Future<List<Map<String, dynamic>>> _items;
+
+  static const _slots = <String, String>{
+    'equipped_profile_frame_id': 'إطار الصورة',
+    'equipped_frame_id': 'الإطار',
+    'equipped_entrance_id': 'دخولية',
+    'equipped_emoji_pack_id': 'حزمة إيموجي',
+    'equipped_bubble_id': 'فقاعة',
+    'equipped_special_id': 'مظهر خاص',
+    'equipped_sound_frame_id': 'إطار صوتي',
+    'equipped_voice_wave_id': 'موجة صوتية',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _items = _load();
+  }
+
+  Future<List<Map<String, dynamic>>> _load() async {
+    final ids = <String, String>{};
+    for (final entry in _slots.entries) {
+      final value = widget.profile[entry.key]?.toString();
+      if (value != null && value.isNotEmpty) ids[value] = entry.value;
+    }
+    if (ids.isEmpty) return [];
+    final rows = await HamsatSupabase.client
+        .from('shop_items')
+        .select('id,name,item_type,image_url,animation_url,rarity')
+        .inFilter('id', ids.keys.toList());
+    return (rows as List).cast<Map<String, dynamic>>().map((item) => {
+      ...item,
+      'slot_label': ids[item['id'].toString()] ?? item['item_type']?.toString() ?? 'عنصر',
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+    future: _items,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Card(color: HamsatApp.surface, child: Padding(
+          padding: EdgeInsets.all(14),
+          child: LinearProgressIndicator(color: HamsatApp.gold),
+        ));
+      }
+      final items = snapshot.data ?? const <Map<String, dynamic>>[];
+      return Card(
+        color: HamsatApp.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(17),
+          side: BorderSide(color: HamsatApp.gold.withValues(alpha: .18)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Row(children: [
+              Icon(Icons.checkroom_outlined, color: HamsatApp.gold),
+              SizedBox(width: 8),
+              Text('العناصر المجهزة', style: TextStyle(fontWeight: FontWeight.bold)),
+            ]),
+            const SizedBox(height: 10),
+            if (items.isEmpty)
+              const Text('لا توجد إطارات أو دخوليات مجهزة حاليًا.',
+                style: TextStyle(color: Colors.white54, fontSize: 12))
+            else
+              Wrap(spacing: 9, runSpacing: 9, children: items.map((item) {
+                final image = item['image_url']?.toString() ?? '';
+                final animation = item['animation_url']?.toString() ?? '';
+                final isEntrance = item['item_type']?.toString() == 'entrance';
+                return SizedBox(
+                  width: 132,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (isEntrance && animation.isNotEmpty)
+                      _CosmeticAnimationPreview(url: animation)
+                    else
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: image.isEmpty
+                            ? Container(height: 76, color: Colors.black26,
+                                child: const Center(child: Icon(Icons.auto_awesome, color: HamsatApp.gold)))
+                            : Image.network(image, height: 76, width: 132, fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const SizedBox(height: 76,
+                                  child: Center(child: Icon(Icons.broken_image_outlined)))),
+                      ),
+                    const SizedBox(height: 5),
+                    Text(item['name']?.toString() ?? 'عنصر',
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                    Text(item['slot_label']?.toString() ?? '',
+                      style: const TextStyle(fontSize: 10, color: HamsatApp.teal)),
+                  ]),
+                );
+              }).toList()),
+          ]),
+        ),
+      );
+    },
+  );
+}
+
+class _CosmeticAnimationPreview extends StatefulWidget {
+  const _CosmeticAnimationPreview({required this.url});
+  final String url;
+
+  @override
+  State<_CosmeticAnimationPreview> createState() => _CosmeticAnimationPreviewState();
+}
+
+class _CosmeticAnimationPreviewState extends State<_CosmeticAnimationPreview> {
+  VideoPlayerController? _controller;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    try {
+      final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      await controller.play();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      setState(() => _controller = controller);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (_failed || controller == null) {
+      return Container(height: 76, width: 132, decoration: BoxDecoration(
+        color: Colors.black26, borderRadius: BorderRadius.circular(11)),
+        child: const Center(child: Icon(Icons.movie_outlined, color: HamsatApp.gold)));
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(11),
+      child: SizedBox(
+        height: 76,
+        width: 132,
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: controller.value.size.width,
+            height: controller.value.size.height,
+            child: VideoPlayer(controller),
+          ),
+        ),
+      ),
+    );
+  }
 }
