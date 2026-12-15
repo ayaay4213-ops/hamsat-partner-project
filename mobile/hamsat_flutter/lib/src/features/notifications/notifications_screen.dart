@@ -60,7 +60,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _load() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) throw Exception(AppLocalizations.of(context)!.loginRequired);
+      if (userId == null) throw Exception('AUTH_REQUIRED');
       final rows = await _client
           .from('notifications')
           .select('id,type,title,body,actor_id,target_url,created_at,read_at')
@@ -202,7 +202,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(_error!),
+                Text(_error == 'Exception: AUTH_REQUIRED' ? AppLocalizations.of(context)!.loginRequired : _error!),
                 TextButton(
                   onPressed: _load,
                   child: Text(AppLocalizations.of(context)!.retry),
