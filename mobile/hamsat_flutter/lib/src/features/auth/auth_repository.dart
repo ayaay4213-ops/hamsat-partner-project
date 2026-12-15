@@ -50,5 +50,5 @@ class AuthRepository {
   }
 
   bool _validEmail(String value) =>
-      RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$').hasMatch(value);
+      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value);
 }
