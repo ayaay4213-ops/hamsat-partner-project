@@ -28,3 +28,8 @@ These requirements were explicitly confirmed by the product owner on 2026-12-15.
 - Installed launcher icon matches the approved original asset.
 - Profile/account and navigation icons are consistently sized and visually balanced.
 - Do not mark complete until checked in an Android installation.
+
+
+## Correction — 2026-12-15
+- Account/profile icons are to be arranged and aligned consistently, with balanced spacing and visual consistency.
+- Do not shrink account icons; retain a clear, appropriately visible size.
