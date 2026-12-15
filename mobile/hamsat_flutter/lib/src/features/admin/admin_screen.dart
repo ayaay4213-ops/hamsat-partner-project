@@ -23,6 +23,10 @@ class _AdminScreenState extends State<AdminScreen> {
   List<Map<String, dynamic>> _reports = [];
   List<Map<String, dynamic>> _momentReports = [];
   List<Map<String, dynamic>> _momentCommentReports = [];
+  List<Map<String, dynamic>> _rooms = [];
+  Map<String,int> _roomPresence = {};
+  final Set<String> _openRoomIds = {};
+  final Map<String,List<Map<String,dynamic>>> _roomMembers = {};
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _users = [];
   final _userSearch = TextEditingController();
@@ -65,6 +69,10 @@ class _AdminScreenState extends State<AdminScreen> {
       ]);
       final reports = await _client.from('user_reports').select('id,subject_user_id,room_id,reason,details,status,created_at')
         .inFilter('status', ['open','reviewing']).order('created_at', ascending: false).limit(50);
+      final rooms = await _client.from('rooms').select('id,public_id,title,topic,owner_id,created_at')
+        .order('created_at', ascending: false).limit(100);
+      List<Map<String,dynamic>> presence = [];
+      try { presence = (await _client.rpc('get_public_room_presence') as List).cast<Map<String,dynamic>>(); } catch (_) {}
       final items = await _client.from('shop_items').select('id,name,item_type,duration_days,image_url,animation_url')
         .eq('active', true).order('item_type').order('name');
       final momentReports = await _client.from('moment_reports').select('*')
@@ -83,6 +91,8 @@ class _AdminScreenState extends State<AdminScreen> {
           'items': counts[3].length,
         };
         _reports = reports.map((r) => {...r, 'profile': byId[r['subject_user_id']?.toString()]}).toList();
+        _rooms = rooms.cast<Map<String,dynamic>>();
+        _roomPresence = {for (final row in presence) row['room_id'].toString(): (row['active_count'] as num?)?.toInt() ?? 0};
         _momentReports = momentReports.cast<Map<String,dynamic>>();
         _momentCommentReports = commentReports.cast<Map<String,dynamic>>();
         _items = items.cast<Map<String, dynamic>>();
@@ -177,6 +187,49 @@ class _AdminScreenState extends State<AdminScreen> {
         )));
       }
       await _searchUsers();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _loadRoomMembers(String roomId) async {
+    try {
+      final response = await _client.functions.invoke('admin-room-moderation', body: {'action': 'list', 'room_id': roomId});
+      final data = response.data;
+      if (data is! Map || data['success'] != true || data['members'] is! List) {
+        throw AuthException((data is Map ? data['error'] : null)?.toString() ?? 'تعذر تحميل أعضاء الغرفة.');
+      }
+      if (mounted) setState(() => _roomMembers[roomId] = (data['members'] as List).cast<Map<String,dynamic>>());
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _moderateRoom(String action, String roomId, String userId) async {
+    if (action == 'kick') {
+      final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+        title: const Text('طرد العضو من الغرفة؟'),
+        content: const Text('سيتم فصله من LiveKit وتنظيف مقعده وعضويته.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('طرد')),
+        ],
+      ));
+      if (yes != true) return;
+    }
+    try {
+      final response = await _client.functions.invoke('admin-room-moderation', body: {
+        'action': action, 'room_id': roomId, 'participant_id': userId,
+      });
+      final data = response.data;
+      if (data is Map && data['success'] != true) throw AuthException(data['error']?.toString() ?? 'تعذر تنفيذ الإجراء.');
+      final warning = data is Map ? data['warning']?.toString() : null;
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+        (action == 'kick' ? 'تم طرد العضو.' : action == 'mute' ? 'تم كتم المايك.' : 'تم إرسال طلب إلغاء الكتم.') +
+        ((warning ?? '').isNotEmpty ? ' ' + warning! : ''),
+      )));
+      await _loadRoomMembers(roomId);
+      await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
@@ -286,6 +339,55 @@ class _AdminScreenState extends State<AdminScreen> {
                   icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block,
                     color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
           ))),
+          const SizedBox(height: 24),
+          Row(children: [
+            const Expanded(child: Text('إدارة الغرف والأعضاء المتصلين', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+            Text((_rooms.length).toString() + ' غرفة', style: const TextStyle(color: HamsatApp.gold)),
+          ]),
+          if (_rooms.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد غرف مسجلة.'))
+          else ..._rooms.map((room) {
+            final id = room['id'].toString();
+            final members = _roomMembers[id];
+            final opened = _openRoomIds.contains(id);
+            final count = _roomPresence[id] ?? 0;
+            return Card(color: HamsatApp.surface, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(room['title']?.toString() ?? 'غرفة همسات', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('ROOM-' + (room['public_id'] ?? '').toString().padLeft(6,'0') + ' · ' + (room['topic'] ?? '').toString(),
+                    style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                ])),
+                Text(count.toString() + ' متصل', style: const TextStyle(color: HamsatApp.teal, fontSize: 12)),
+                IconButton(onPressed: () async {
+                  setState(() { if (opened) { _openRoomIds.remove(id); } else { _openRoomIds.add(id); } });
+                  if (!opened) await _loadRoomMembers(id);
+                }, icon: Icon(opened ? Icons.expand_less : Icons.expand_more)),
+              ]),
+              if (opened) ...[
+                if (members == null) const Padding(padding: EdgeInsets.all(10), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+                else if (members.isEmpty) const Text('لا يوجد أعضاء نشطون حاليًا.', style: TextStyle(color: Colors.white54))
+                else ...members.map((member) {
+                  final profile = member['profile'] as Map<String,dynamic>? ?? {};
+                  final owner = member['is_room_owner'] == true;
+                  final muted = member['muted'] == true;
+                  return ListTile(contentPadding: EdgeInsets.zero,
+                    title: Text(profile['display_name']?.toString() ?? 'عضو'),
+                    subtitle: Text('HAMSAT-' + (profile['public_id'] ?? '').toString().padLeft(6,'0') +
+                      (member['seat_no'] == null ? ' · مستمع' : ' · المايك ' + member['seat_no'].toString()) +
+                      (muted ? ' · مكتوم' : '')),
+                    trailing: owner ? const Text('مضيفة الغرفة', style: TextStyle(color: HamsatApp.gold, fontSize: 10))
+                      : Wrap(mainAxisSize: MainAxisSize.min, children: [
+                        IconButton(tooltip: muted ? 'إلغاء الكتم' : 'كتم المايك',
+                          onPressed: () => _moderateRoom(muted ? 'unmute' : 'mute', id, member['user_id'].toString()),
+                          icon: Icon(muted ? Icons.mic : Icons.mic_off, color: HamsatApp.gold)),
+                        IconButton(tooltip: 'طرد', onPressed: () => _moderateRoom('kick', id, member['user_id'].toString()),
+                          icon: const Icon(Icons.person_remove_alt_1, color: Colors.redAccent)),
+                      ]),
+                  );
+                }),
+              ],
+            ])));
+          }),
           const SizedBox(height: 24),
           const Text('بلاغات اللحظات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           if (_momentReports.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد بلاغات لحظات.'))
