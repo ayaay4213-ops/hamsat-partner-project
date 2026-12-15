@@ -41,6 +41,11 @@ class _RoomScreenState extends State<RoomScreen> {
   List<Map<String, dynamic>> _messages = [];
   Map<String, dynamic>? _bomb;
   List<Map<String, dynamic>> _bombLevels = [];
+  int _roomDailyRewardAmount = 10;
+  bool _roomDailyRewardClaimed = false;
+  bool _roomDailyRewardLoading = true;
+  bool _roomDailyRewardClaiming = false;
+  bool _roomDailyRewardActive = true;
   bool _loading = true;
   bool _sending = false;
   String _roomTab = 'all';
@@ -281,7 +286,73 @@ class _RoomScreenState extends State<RoomScreen> {
         _bombLevels = [];
       });
     }
+    await _loadRoomDailyReward();
   }
+
+  Future<void> _loadRoomDailyReward() async {
+    try {
+      final result = await _client.rpc('get_room_daily_reward_status', params: {'p_room_id': widget.roomId});
+      final status = Map<String, dynamic>.from(result as Map);
+      if (mounted) setState(() {
+        _roomDailyRewardAmount = (status['amount'] as num?)?.toInt() ?? 10;
+        _roomDailyRewardClaimed = status['claimed'] == true;
+        _roomDailyRewardActive = status['active'] != false;
+        _roomDailyRewardLoading = false;
+      });
+    } catch (_) {
+      // Optional reward support must never prevent the room itself from opening.
+      if (mounted) setState(() => _roomDailyRewardLoading = false);
+    }
+  }
+
+  Future<void> _claimRoomDailyReward() async {
+    if (_roomDailyRewardClaiming || _roomDailyRewardClaimed || _roomDailyRewardLoading || !_roomDailyRewardActive) return;
+    setState(() => _roomDailyRewardClaiming = true);
+    try {
+      final result = await _client.rpc('claim_room_daily_reward', params: {'p_room_id': widget.roomId});
+      final receipt = Map<String, dynamic>.from(result as Map);
+      final amount = (receipt['amount'] as num?)?.toInt() ?? _roomDailyRewardAmount;
+      await _loadRoomDailyReward();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم استلام $amount Coins من مكافأة هذه الغرفة.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      await _loadRoomDailyReward();
+    } finally {
+      if (mounted) setState(() => _roomDailyRewardClaiming = false);
+    }
+  }
+
+  Widget _buildRoomDailyRewardCard() => Container(
+    margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211B12),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HamsatApp.gold.withValues(alpha: .35)),
+    ),
+    child: Row(children: [
+      const Icon(Icons.card_giftcard, color: HamsatApp.gold, size: 27),
+      const SizedBox(width: 10),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('مكافأة الغرفة اليومية', style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(
+          _roomDailyRewardLoading ? 'جارٍ التحقق من مكافأتك...' : '$_roomDailyRewardAmount Coins · مستقلة عن مكافأة الحساب',
+          style: const TextStyle(color: Colors.white60, fontSize: 11),
+        ),
+      ])),
+      const SizedBox(width: 8),
+      FilledButton.icon(
+        onPressed: _roomDailyRewardLoading || _roomDailyRewardClaiming || _roomDailyRewardClaimed || !_roomDailyRewardActive
+            ? null : _claimRoomDailyReward,
+        icon: _roomDailyRewardClaiming
+            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+            : Icon(_roomDailyRewardClaimed ? Icons.check_circle_outline : Icons.redeem, size: 17),
+        label: Text(_roomDailyRewardLoading ? '...' : _roomDailyRewardClaimed ? 'تم الاستلام' : 'استلام'),
+      ),
+    ]),
+  );
 
   Future<void> _loadBomb() async {
     try {
@@ -1180,6 +1251,7 @@ class _RoomScreenState extends State<RoomScreen> {
               Column(children: [
               _RoomInfo(room: room ?? {}, seats: _seats.length, backgroundUrl: _roomBackgroundUrl),
               _buildRoomTicker(),
+              if (_roomDailyRewardActive) _buildRoomDailyRewardCard(),
               if (_pendingInvitations.isNotEmpty) _SeatInvitationCard(
                 invitation: _pendingInvitations.first,
                 onAccept: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), true),
