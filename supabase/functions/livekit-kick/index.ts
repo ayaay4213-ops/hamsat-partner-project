@@ -66,7 +66,13 @@ Deno.serve(async (req: Request) => {
   const { data: room, error: roomError } = await callerClient.from("rooms")
     .select("owner_id").eq("id", roomId).maybeSingle();
   if (roomError) return json(500, { error: "تعذّر التحقق من الغرفة." });
-  if (!room || room.owner_id !== authData.user.id) return json(403, { error: "طرد الأعضاء متاح لمضيفة الغرفة فقط." });
+  const isOwner = room?.owner_id === authData.user.id;
+  const { data: staffCanModerate, error: staffPermissionError } = await callerClient.rpc(
+    "has_staff_permission", { p_permission: "room_moderation" }
+  );
+  if (!isOwner && (staffPermissionError || staffCanModerate !== true)) {
+    return json(403, { error: "طرد الأعضاء متاح للمضيف أو لمشرف يملك صلاحية إدارة الغرف." });
+  }
 
   const { data: member, error: memberError } = await callerClient.from("room_members")
     .select("user_id").eq("room_id", roomId).eq("user_id", participantId).maybeSingle();
