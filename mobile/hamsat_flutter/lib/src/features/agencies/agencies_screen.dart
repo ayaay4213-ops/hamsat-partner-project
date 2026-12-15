@@ -94,7 +94,7 @@ class _AgencyDetailsScreenState extends State<AgencyDetailsScreen> {
       final userId = _client.auth.currentUser!.id;
       final results = await Future.wait<dynamic>([
         _client.from('agent_commission_wallets').select('balance_dzd').eq('user_id', userId).maybeSingle().then((value) => value),
-        if (canViewAgency) _client.from('agency_wallets').select('balance_dzd').eq('agency_id', agencyId).maybeSingle() else Future.value(null),
+        if (canViewAgency) _client.from('agency_wallets').select('balance_dzd').eq('agency_id', agencyId).maybeSingle().then((value) => value) else Future.value(null),
         if (_canManage) _client.from('agency_members').select('user_id,member_role,status,joined_at').eq('agency_id', agencyId).order('joined_at').then((value) => value) else Future.value(<Map<String,dynamic>>[]),
         if (_canRecharge) _client.from('agency_recharges').select('id,agent_id,target_user_id,coins,price_dzd,total_commission_dzd,agent_commission_dzd,agency_commission_dzd,payment_method,payment_reference,created_at').eq('agency_id', agencyId).order('created_at', ascending: false).limit(50).then((value) => value) else Future.value(<Map<String,dynamic>>[]),
         if (_canRecharge) _client.from('topup_packages').select('id,name,coins,price_dzd,sort_order').eq('active', true).order('sort_order').then((value) => value) else Future.value(<Map<String,dynamic>>[]),
