@@ -20,6 +20,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
   bool _loading = true;
   String? _error;
   String? _sendingGiftId;
+  String _selectedCategory = 'app';
 
   @override
   void initState() { super.initState(); _load(); }
@@ -34,6 +35,17 @@ class _GiftsScreenState extends State<GiftsScreen> {
       if (mounted) setState(() { _loading = false; _error = error.toString(); });
     }
   }
+
+  List<Map<String, dynamic>> get _visibleGifts =>
+      _gifts.where((gift) => (gift['category']?.toString() ?? 'app') == _selectedCategory).toList();
+
+  String _categoryTitle(String category) => switch (category) {
+    'app' => 'هدايا ثابتة',
+    'lucky' => 'هدايا الحظ',
+    'event' => 'هدايا مخصصة',
+    'special' => 'هدايا فخمة',
+    _ => 'هدايا',
+  };
 
   String _requestId() {
     final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
@@ -95,14 +107,34 @@ class _GiftsScreenState extends State<GiftsScreen> {
               decoration: const InputDecoration(labelText: 'المستلم: اسم المستخدم أو HAMSAT ID', hintText: 'username أو HAMSAT-000123'),
             ),
           ),
-          Expanded(child: RefreshIndicator(onRefresh: _load, child: _gifts.isEmpty
-            ? const Center(child: Text('لا توجد هدايا متاحة حاليًا.'))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (final category in const ['app', 'lucky', 'event', 'special'])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text(_categoryTitle(category)),
+                      selected: _selectedCategory == category,
+                      onSelected: (_) => setState(() => _selectedCategory = category),
+                      selectedColor: HamsatApp.gold.withValues(alpha: .2),
+                      labelStyle: TextStyle(color: _selectedCategory == category ? HamsatApp.gold : Colors.white70, fontWeight: FontWeight.w600),
+                      side: BorderSide(color: _selectedCategory == category ? HamsatApp.gold : Colors.white12),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+          Expanded(child: RefreshIndicator(onRefresh: _load, child: _visibleGifts.isEmpty
+            ? Center(child: Text('لا توجد ' + _categoryTitle(_selectedCategory) + ' متاحة حاليًا.'))
             : GridView.builder(
               padding: const EdgeInsets.all(12),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .83),
-              itemCount: _gifts.length,
+              itemCount: _visibleGifts.length,
               itemBuilder: (context, index) {
-                final gift = _gifts[index];
+                final gift = _visibleGifts[index];
                 final busy = _sendingGiftId == gift['id'].toString();
                 final image = gift['image_url']?.toString();
                 return Container(
