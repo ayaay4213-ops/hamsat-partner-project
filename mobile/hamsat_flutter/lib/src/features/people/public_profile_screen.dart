@@ -37,12 +37,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     try {
       final me = _client.auth.currentUser?.id;
       if (me == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
-      final results = await Future.wait([
-        _client.from('profiles').select('id,public_id,handle,display_name,bio,country,avatar_url,cover_url,vip_level,wealth_level,charisma_level,color,equipped_profile_frame_id').eq('id', widget.userId).single(),
+      final results = await Future.wait<dynamic>([
+        _client.from('profiles').select('id,public_id,handle,display_name,bio,country,avatar_url,cover_url,vip_level,wealth_level,charisma_level,color,equipped_profile_frame_id').eq('id', widget.userId).single().then((value) => value),
         _client.rpc('get_profile_stats', params: {'p_profile_id': widget.userId}),
-        _client.from('user_progress').select('xp,level').eq('user_id', widget.userId).maybeSingle(),
-        _client.from('user_badges').select('earned_at,badge:badge_catalog(id,name,description,icon,rarity)').eq('user_id', widget.userId).order('earned_at', ascending: false),
-        _client.from('user_inventory').select('item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', widget.userId).order('purchased_at', ascending: false).limit(12),
+        _client.from('user_progress').select('xp,level').eq('user_id', widget.userId).maybeSingle().then((value) => value),
+        _client.from('user_badges').select('earned_at,badge:badge_catalog(id,name,description,icon,rarity)').eq('user_id', widget.userId).order('earned_at', ascending: false).then((value) => value),
+        _client.from('user_inventory').select('item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', widget.userId).order('purchased_at', ascending: false).limit(12).then((value) => value),
         if (!_isSelf) _client.from('friend_requests').select('id,sender_id,receiver_id,status').or(
           'and(sender_id.eq.' + me + ',receiver_id.eq.' + widget.userId + '),and(sender_id.eq.' + widget.userId + ',receiver_id.eq.' + me + ')',
         ).maybeSingle() else Future.value(null),
