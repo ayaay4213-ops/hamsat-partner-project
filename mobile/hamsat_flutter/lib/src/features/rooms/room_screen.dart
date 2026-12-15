@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
@@ -1179,12 +1180,29 @@ class _RoomScreenState extends State<RoomScreen> {
     final level = (bomb['level_completed'] as num?)?.toInt() ?? 1;
     return Positioned.fill(child: IgnorePointer(child: Container(
       color: Colors.black.withOpacity(.68), alignment: Alignment.center,
-      child: Container(margin: const EdgeInsets.all(28), padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+      child: Container(margin: const EdgeInsets.all(28), padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
         decoration: BoxDecoration(color: const Color(0xFF21170D), borderRadius: BorderRadius.circular(24),
           border: Border.all(color: HamsatApp.gold, width: 2), boxShadow: const [BoxShadow(color: Colors.orangeAccent, blurRadius: 32, spreadRadius: 2)]),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.local_fire_department, color: Colors.orangeAccent, size: 96),
-          const SizedBox(height: 10),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: .05, end: 1),
+            duration: const Duration(milliseconds: 850),
+            curve: Curves.easeOutBack,
+            builder: (context, progress, child) => SizedBox(
+              width: 220, height: 170,
+              child: CustomPaint(
+                painter: _BombBurstPainter(progress),
+                child: Center(child: Transform.scale(
+                  scale: .55 + progress * .55,
+                  child: Transform.rotate(
+                    angle: (1 - progress) * -.28,
+                    child: const Icon(Icons.local_fire_department, color: Colors.orangeAccent, size: 96),
+                  ),
+                )),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text('💥 انفجار القنبلة · LV$level', textAlign: TextAlign.center,
             style: const TextStyle(color: HamsatApp.gold, fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
@@ -1887,6 +1905,39 @@ class _RoomGiftCannonAnimationState extends State<_RoomGiftCannonAnimation>
     child: const SizedBox(width: 150, height: 120, child: CustomPaint(painter: _HamsatCannonPainter())),
     builder: (context, child) => Transform.rotate(angle: _controller.value, child: child),
   );
+}
+
+class _BombBurstPainter extends CustomPainter {
+  const _BombBurstPainter(this.progress);
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final rayPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3.5
+      ..color = const Color(0xFFFFC65A).withOpacity(1 - progress * .55);
+    final sparkPaint = Paint()..color = const Color(0xFFFFE3A0).withOpacity(1 - progress * .65);
+    for (var i = 0; i < 20; i++) {
+      final angle = i * math.pi * 2 / 20;
+      final inner = 18 + progress * 10;
+      final outer = 36 + progress * 58;
+      final start = Offset(center.dx + math.cos(angle) * inner, center.dy + math.sin(angle) * inner);
+      final end = Offset(center.dx + math.cos(angle) * outer, center.dy + math.sin(angle) * outer);
+      canvas.drawLine(start, end, rayPaint);
+      canvas.drawCircle(end, 2.2 + progress * 1.8, sparkPaint);
+    }
+    final halo = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0xFFFF8A32).withOpacity(1 - progress * .7);
+    canvas.drawCircle(center, 24 + progress * 48, halo);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BombBurstPainter oldDelegate) => oldDelegate.progress != progress;
 }
 
 class _HamsatCannonPainter extends CustomPainter {
