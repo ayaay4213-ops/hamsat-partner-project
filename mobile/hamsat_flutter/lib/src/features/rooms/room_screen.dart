@@ -77,6 +77,7 @@ class _RoomScreenState extends State<RoomScreen> {
       await _client.rpc('cleanup_stale_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomContent();
       await _loadRoomBackground();
+      await _loadRoomTicker();
       _connectAudio();
       _channel = _client.channel('flutter-room-${widget.roomId}')
         ..onPostgresChanges(
@@ -771,6 +772,32 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+
+  Future<void> _loadRoomTicker() async {
+    try {
+      final event = await _client.from('room_activity_events')
+          .select('event_type,payload')
+          .eq('room_id', widget.roomId)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (event == null || !mounted) return;
+      final payload = event['payload'] is Map
+          ? Map<String, dynamic>.from(event['payload'] as Map)
+          : <String, dynamic>{};
+      final message = switch (event['event_type']?.toString()) {
+        'system' => payload['message']?.toString() ?? 'إعلان من إدارة الغرفة',
+        'gift' => '${payload['gift_name'] ?? 'هدية'} أُرسلت داخل الغرفة',
+        'game' => payload['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة',
+        'bomb' => '💣 انفجرت قنبلة الغرفة وتم توزيع الجوائز',
+        'user_video_entrance' => '✨ انضم ${payload['user_name'] ?? 'عضو'} إلى الغرفة',
+        _ => 'مرحباً بك في غرفة همسات',
+      };
+      setState(() => _roomTickerText = message);
+    } catch (_) {
+      // Keep the welcome ticker when event history is unavailable.
+    }
+  }
 
   Future<void> _publishRoomAnnouncement() async {
     if (_room?['owner_id'] != _userId || _userId == null) return;
