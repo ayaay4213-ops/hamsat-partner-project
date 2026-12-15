@@ -63,3 +63,9 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Verified execution grants: authenticated = true; anon = false. `staff_roles.permissions` is `text[]` as expected.
 - This resolves the helper mismatch in the database, but actual report/Moments/catalog-grant flows still need end-to-end testing with a real active staff account. Production currently has zero active staff-role rows.
 - No Flutter build was run; all no-build and branch safeguards remain in force. No wallet, inventory, account or LiveKit data/settings were changed.
+
+
+## Profile equipped-cosmetics parity increment — 2026-12-15
+- Native profile data now requests the equipped cosmetic IDs present in the web profile contract and displays the user's equipped items, including entrance animation previews where an `animation_url` is available.
+- The display is read-only and uses the existing `shop_items` rows; purchase/equip/unequip remains on existing server RPCs. No wallet or inventory mutation was introduced.
+- Pending validation: ensure the current production schema exposes all selected profile columns, compile the `video_player` integration, and verify animation playback/performance on Android. No build was run.
