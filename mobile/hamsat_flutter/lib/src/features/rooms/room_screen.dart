@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
@@ -160,6 +161,18 @@ class _RoomScreenState extends State<RoomScreen> {
     if (saved == true) {
       final fresh = await _client.from('rooms').select('id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout').eq('id', widget.roomId).single();
       if (mounted) setState(() => _room = fresh);
+    }
+  }
+
+  Future<void> _copyRoomId() async {
+    final publicId = _room?['public_id'];
+    if (publicId == null) return;
+    final roomCode = 'ROOM-${publicId.toString().padLeft(6, '0')}';
+    await Clipboard.setData(ClipboardData(text: roomCode));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم نسخ رقم الغرفة: $roomCode')),
+      );
     }
   }
 
@@ -413,6 +426,11 @@ class _RoomScreenState extends State<RoomScreen> {
       appBar: AppBar(
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            tooltip: 'نسخ رقم الغرفة',
+            onPressed: _room == null ? null : _copyRoomId,
+            icon: const Icon(Icons.copy_outlined),
+          ),
           if (_room?['owner_id'] == _userId) IconButton(tooltip: 'إعدادات الغرفة', onPressed: _editRoomSettings, icon: const Icon(Icons.settings_outlined)),
           IconButton(tooltip: 'إهداء داخل الغرفة', onPressed: _room == null ? null : _openRoomGiftSheet, icon: const Icon(Icons.card_giftcard)),
           IconButton(tooltip: 'ألعاب الغرفة', onPressed: _room == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomGamesScreen(roomId: widget.roomId, isHost: _room?['owner_id'] == _userId))), icon: const Icon(Icons.sports_esports_outlined)),
