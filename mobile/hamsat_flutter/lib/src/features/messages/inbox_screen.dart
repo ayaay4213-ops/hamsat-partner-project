@@ -712,14 +712,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.closeRoomBeforeVoiceRecord),
-            ),
           ),
         );
       return;
     }
     try {
       if (!await _recorder.hasPermission())
-        throw const AuthException(
+        throw AuthException(
           AppLocalizations.of(context)!.microphonePermissionRequired,
         );
       final path =
