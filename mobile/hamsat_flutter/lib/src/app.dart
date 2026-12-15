@@ -8,6 +8,7 @@ import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/auth/welcome_intro_screen.dart';
 import 'services/hamsat_supabase.dart';
+import 'services/room_mini_controller.dart';
 
 class HamsatApp extends StatelessWidget {
   const HamsatApp({super.key});
@@ -78,7 +79,10 @@ class HamsatApp extends StatelessWidget {
           color: background,
           child: Directionality(
             textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-            child: child ?? const SizedBox.expand(),
+            child: Stack(children: [
+              Positioned.fill(child: child ?? const SizedBox.expand()),
+              const RoomMiniBubbleOverlay(),
+            ]),
           ),
         ),
         home: const _AuthGate(),
