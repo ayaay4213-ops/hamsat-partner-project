@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../app.dart';
+import '../../services/hamsat_supabase.dart';
+
+class StaffToolsScreen extends StatefulWidget {
+  const StaffToolsScreen({super.key});
+  @override
+  State<StaffToolsScreen> createState() => _StaffToolsScreenState();
+}
+
+class _StaffToolsScreenState extends State<StaffToolsScreen> {
+  final _client = HamsatSupabase.client;
+  final _search = TextEditingController();
+  List<Map<String,dynamic>> _rooms = [];
+  List<Map<String,dynamic>> _users = [];
+  final Map<String,List<Map<String,dynamic>>> _rosters = {};
+  Set<String> _permissions = {};
+  bool _active = false;
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() { super.initState(); _load(); }
+  @override
+  void dispose() { _search.dispose(); super.dispose(); }
+
+  Future<void> _load() async {
+    try {
+      final userId = _client.auth.currentUser?.id;
+      if (userId == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      final role = await _client.from('staff_roles').select('permissions,active').eq('user_id', userId).maybeSingle();
+      if (role == null || role['active'] != true) throw const AuthException('لا توجد صلاحيات مشرف مفعّلة لهذا الحساب.');
+      final permissions = (role['permissions'] as List? ?? const []).cast<String>().toSet();
+      final rooms = permissions.contains('room_moderation')
+        ? await _client.from('rooms').select('id,public_id,title,topic').order('created_at', ascending: false).limit(100)
+        : <Map<String,dynamic>>[];
+      if (mounted) setState(() {
+        _permissions = permissions;
+        _active = true;
+        _rooms = rooms.cast<Map<String,dynamic>>();
+        _loading = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() { _loading = false; _error = error.toString(); });
+    }
+  }
+
+  Future<void> _loadRoster(String roomId) async {
+    try {
+      final response = await _client.functions.invoke('admin-room-moderation', body: {'action': 'list', 'room_id': roomId});
+      final data = response.data;
+      if (data is! Map || data['success'] != true) throw AuthException((data is Map ? data['error'] : null)?.toString() ?? 'تعذر تحميل أعضاء الغرفة.');
+      if (mounted) setState(() => _rosters[roomId] = (data['members'] as List).cast<Map<String,dynamic>>());
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _moderate(String action, String roomId, String userId) async {
+    if (_busy) return;
+    if (action == 'kick') {
+      final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+        title: const Text('طرد العضو؟'),
+        content: const Text('سيتم فصله من الغرفة وإزالة عضويته ومقعده.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('طرد')),
+        ],
+      ));
+      if (yes != true) return;
+    }
+    setState(() => _busy = true);
+    try {
+      final response = await _client.functions.invoke('admin-room-moderation', body: {
+        'action': action, 'room_id': roomId, 'participant_id': userId,
+      });
+      final data = response.data;
+      if (data is Map && data['success'] != true) throw AuthException(data['error']?.toString() ?? 'تعذر تنفيذ الإجراء.');
+      await _loadRoster(roomId);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+        action == 'kick' ? 'تم طرد العضو.' : action == 'mute' ? 'تم كتم المايك.' : 'تم إرسال طلب إلغاء الكتم.',
+      )));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _searchUsers() async {
+    if (!_permissions.contains('user_ban') || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final response = await _client.functions.invoke('admin-user-directory', body: {
+        'search': _search.text.trim(), 'offset': 0, 'limit': 50,
+      });
+      final data = response.data;
+      if (data is! Map || data['users'] is! List) throw AuthException((data is Map ? data['error'] : null)?.toString() ?? 'تعذر تحميل دليل الأعضاء.');
+      if (mounted) setState(() => _users = (data['users'] as List).cast<Map<String,dynamic>>());
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _toggleBan(Map<String,dynamic> user) async {
+    if (_busy || !_permissions.contains('user_ban') || user['role'] == 'admin') return;
+    final reason = TextEditingController();
+    final banned = user['is_banned'] == true;
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: Text(banned ? 'رفع الحظر؟' : 'حظر العضو؟'),
+      content: TextField(controller: reason, maxLength: 300, decoration: const InputDecoration(labelText: 'سبب الإجراء')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(banned ? 'رفع الحظر' : 'حظر')),
+      ],
+    ));
+    final reasonText = reason.text.trim();
+    reason.dispose();
+    if (yes != true) return;
+    setState(() => _busy = true);
+    try {
+      final response = await _client.functions.invoke('admin-user-moderate', body: {
+        'user_id': user['id'], 'banned': !banned, 'reason': reasonText,
+      });
+      final data = response.data;
+      if (data is Map && data['success'] != true) throw AuthException(data['error']?.toString() ?? 'لم يؤكد الخادم الإجراء.');
+      await _searchUsers();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('أدوات المشرف'), actions: [
+      IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
+    ]),
+    body: _loading ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
+      : _error != null ? Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_error!, textAlign: TextAlign.center)))
+      : !_active ? const Center(child: Text('حساب المشرف غير مفعّل.'))
+      : ListView(padding: const EdgeInsets.all(14), children: [
+          Card(color: HamsatApp.surface, child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('صلاحيات حسابك', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 7, runSpacing: 7, children: _permissions.map((p) => Chip(label: Text(switch (p) {
+              'room_moderation' => 'إدارة الغرف',
+              'user_ban' => 'حظر الأعضاء',
+              'report_review' => 'مراجعة البلاغات',
+              'moment_moderation' => 'إدارة اللحظات',
+              'catalog_grant' => 'إهداء عناصر',
+              _ => p,
+            }))).toList()),
+          ]))),
+          if (_permissions.contains('room_moderation')) ...[
+            const SizedBox(height: 18),
+            const Text('إدارة الغرف', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            for (final room in _rooms) Builder(builder: (context) {
+              final id = room['id'].toString();
+              final roster = _rosters[id];
+              return Card(color: HamsatApp.surface, child: Column(children: [
+                ListTile(title: Text(room['title']?.toString() ?? 'غرفة'),
+                  subtitle: Text('ROOM-' + (room['public_id'] ?? '').toString().padLeft(6,'0')),
+                  trailing: IconButton(onPressed: () {
+                    if (roster == null) { _loadRoster(id); }
+                    else { setState(() => _rosters.remove(id)); }
+                  }, icon: Icon(roster == null ? Icons.expand_more : Icons.expand_less))),
+                if (roster != null) for (final member in roster) ...[
+                  ListTile(dense: true, title: Text((member['profile'] as Map<String,dynamic>?)?['display_name']?.toString() ?? 'عضو'),
+                    subtitle: Text('HAMSAT-' + (((member['profile'] as Map<String,dynamic>?)?['public_id'] ?? '').toString()).padLeft(6,'0') +
+                      (member['seat_no'] == null ? ' · مستمع' : ' · المايك ' + member['seat_no'].toString())),
+                    trailing: member['is_room_owner'] == true ? const Text('مالكة الغرفة') : Wrap(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(onPressed: _busy ? null : () => _moderate(member['muted'] == true ? 'unmute' : 'mute', id, member['user_id'].toString()),
+                        icon: Icon(member['muted'] == true ? Icons.mic : Icons.mic_off, color: HamsatApp.gold)),
+                      IconButton(onPressed: _busy ? null : () => _moderate('kick', id, member['user_id'].toString()),
+                        icon: const Icon(Icons.person_remove_alt_1, color: Colors.redAccent)),
+                    ])),
+                ],
+              ]));
+            }),
+          ],
+          if (_permissions.contains('user_ban')) ...[
+            const SizedBox(height: 18),
+            const Text('حظر الأعضاء', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            Row(children: [
+              Expanded(child: TextField(controller: _search, decoration: const InputDecoration(labelText: 'الاسم أو HAMSAT ID'),
+                onSubmitted: (_) => _searchUsers())),
+              IconButton.filled(onPressed: _busy ? null : _searchUsers, icon: const Icon(Icons.search)),
+            ]),
+            for (final user in _users) Card(color: HamsatApp.surface, child: ListTile(
+              title: Text(user['display_name']?.toString() ?? user['handle']?.toString() ?? 'عضو'),
+              subtitle: Text('HAMSAT-' + (user['public_id'] ?? '').toString().padLeft(6,'0') + ' · ' + (user['is_banned'] == true ? 'محظور' : 'نشط')),
+              trailing: user['role'] == 'admin' ? const Text('ADMIN') : IconButton(onPressed: _busy ? null : () => _toggleBan(user),
+                icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block, color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
+            )),
+          ],
+          if (_permissions.any((p) => ['report_review','moment_moderation','catalog_grant'].contains(p))) ...[
+            const SizedBox(height: 18),
+            Card(color: HamsatApp.surface, child: const Padding(padding: EdgeInsets.all(14), child: Text(
+              'بعض صلاحيات المراجعة وإهداء الكتالوج تنتظر تفعيل تصحيح التحقق الخلفي بعد موافقة مالكة المشروع. لن نعرض أزرارًا قد تفشل أو تتجاوز الصلاحيات.',
+              style: TextStyle(color: Colors.white60, fontSize: 12),
+            ))),
+          ],
+          if (_busy) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: HamsatApp.gold))),
+        ]),
+  );
+}
