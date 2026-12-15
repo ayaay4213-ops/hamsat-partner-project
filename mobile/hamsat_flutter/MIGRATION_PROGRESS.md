@@ -157,3 +157,12 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Source changes: `mobile/hamsat_flutter/lib/src/features/rooms/room_screen.dart` and `supabase/migrations/20261215120000_hamsat_room_daily_rewards.sql`. This migration is committed to the Flutter branch only; it has **not** been applied to the connected Supabase project.
 - UTC calendar-day reset is used consistently by the server. Default reward: 10 Coins per member, per room, per UTC day.
 - No LiveKit, web branch, account daily reward, existing balances, or gift send logic was changed. No Flutter analysis/device test or APK/AAB build was run.
+
+
+## Room event effects and staff moderation parity — 2026-12-15
+- Replaced the single transient gift banner with a sequential queue. Each received gift is shown as a centered cinematic overlay with the existing MP4/image artwork, sender/recipient/quantity, lucky-win metadata, and the explicit video-audio toggle. New gift events wait in order instead of cancelling the previous effect.
+- Added native room event celebrations for validated `user_video_entrance` payloads (video_url, entrance_name, user_name, user_avatar) and bomb completion payloads (level_completed). These use the existing room_activity_events contract; no client-generated or guessed event payload is inserted.
+- Added permission-aware moderator UI lookup via the existing `has_staff_permission('room_moderation')` RPC. Room mute/kick Edge Functions now accept either the room owner or a caller with that explicit staff permission. Seat removal, room settings, invitations, backgrounds and announcements remain owner-only; this avoids granting moderators actions not backed by the current server contract.
+- Backend Edge Function changes require deployment, and staff permissions require the existing staff_roles migration/function to be applied in Supabase. If the RPC is unavailable, the Flutter UI fails closed for non-owners; owner moderation continues.
+- Source commits: room effects `ba005c2a50a6a1eccfd9f7309112aac59d34911c`; Flutter staff permission gate `6a7ee4115e10383edce2923b350c2e7ad5101252`; LiveKit mute authorization `fdd1ba71617394d7bc9ee381e023108122c4bcfc`; LiveKit kick authorization `f06f5e811cff108a6d7f3cb1233847f5f10cfc0a`.
+- No LiveKit connection/token/service implementation was changed. No production Supabase migration was applied, no Edge Function was deployed, no web branch was modified, and no build/test/analyze was run.
