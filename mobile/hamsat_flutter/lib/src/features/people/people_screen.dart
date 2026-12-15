@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import 'public_profile_screen.dart';
 
 class PeopleScreen extends StatefulWidget {
   const PeopleScreen({super.key});
@@ -215,6 +216,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
             return ListTile(
               leading: CircleAvatar(backgroundColor: HamsatApp.teal, backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null, child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
               title: Text(p['display_name']?.toString() ?? 'عضو'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PublicProfileScreen(userId: p['id'].toString()))),
               subtitle: Text('@${p['handle'] ?? 'member'} · HAMSAT-${(p['public_id'] ?? '').toString().padLeft(6, '0')}', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 11)),
               trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 TextButton(onPressed: () => _toggleFollow(p), child: Text(p['following'] == true ? 'متابَع' : 'متابعة')),
