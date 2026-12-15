@@ -117,7 +117,8 @@ class _WalletScreenState extends State<WalletScreen> {
 }
 
 class StoreScreen extends StatefulWidget {
-  const StoreScreen({super.key});
+  const StoreScreen({super.key, this.initialTab = 0});
+  final int initialTab;
   @override
   State<StoreScreen> createState() => _StoreScreenState();
 }
@@ -191,7 +192,7 @@ class _StoreScreenState extends State<StoreScreen> {
     appBar: AppBar(title: const Text('المتجر والمقتنيات')),
     body: _loading ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
       : _error != null ? Center(child: Text(_error!, textAlign: TextAlign.center))
-      : DefaultTabController(length: 2, child: Column(children: [
+      : DefaultTabController(length: 2, initialIndex: widget.initialTab.clamp(0, 1), child: Column(children: [
           const TabBar(tabs: [Tab(text: 'المتجر'), Tab(text: 'مقتنياتي')]),
           Expanded(child: TabBarView(children: [
             RefreshIndicator(onRefresh: _load, child: _items.isEmpty
