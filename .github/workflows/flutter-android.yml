@@ -37,6 +37,33 @@ jobs:
       - name: Generate Android platform files with fixed application ID
         run: flutter create --platforms=android --org=com.hamsat --project-name=hamsat .
 
+      - name: Apply HAMSAT dark native launch surface
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          drawable = Path("android/app/src/main/res/drawable/launch_background.xml")
+          if not drawable.exists():
+              raise SystemExit("Flutter launch background was not generated; refusing to continue")
+          xml = drawable.read_text()
+          xml = xml.replace("@android:color/white", "#120E0A")
+          drawable.write_text(xml)
+
+          for candidate in (
+              Path("android/app/src/main/res/values/styles.xml"),
+              Path("android/app/src/main/res/values-night/styles.xml"),
+          ):
+              if not candidate.exists():
+                  continue
+              content = candidate.read_text()
+              content = re.sub(
+                  r'(<style name="(?:LaunchTheme|NormalTheme)"[^>]*>\\s*.*?<item name="android:windowBackground">)[^<]*(</item>)',
+                  r'\\1#120E0A\\2', content, flags=re.S,
+              )
+              candidate.write_text(content)
+          PY
+
       - name: Add native voice permissions
         run: |
           python3 - <<'PY'
