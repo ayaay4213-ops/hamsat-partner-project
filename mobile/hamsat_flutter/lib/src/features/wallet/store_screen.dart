@@ -192,7 +192,7 @@ class _StoreScreenState extends State<StoreScreen> {
     appBar: AppBar(title: const Text('المتجر والمقتنيات')),
     body: _loading ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
       : _error != null ? Center(child: Text(_error!, textAlign: TextAlign.center))
-      : DefaultTabController(length: 2, initialIndex: widget.initialTab.clamp(0, 1), child: Column(children: [
+      : DefaultTabController(length: 2, initialIndex: widget.initialTab == 1 ? 1 : 0, child: Column(children: [
           const TabBar(tabs: [Tab(text: 'المتجر'), Tab(text: 'مقتنياتي')]),
           Expanded(child: TabBarView(children: [
             RefreshIndicator(onRefresh: _load, child: _items.isEmpty
