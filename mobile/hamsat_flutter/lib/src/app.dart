@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'l10n/app_localizations.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
 import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
@@ -77,7 +77,7 @@ class HamsatApp extends StatelessWidget {
         builder: (context, child) => ColoredBox(
           color: background,
           child: Directionality(
-            textDirection: TextDirection.rtl,
+            textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
             child: child ?? const SizedBox.expand(),
           ),
         ),

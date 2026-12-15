@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
 class WelcomeIntroScreen extends StatefulWidget {
   const WelcomeIntroScreen({super.key, required this.onContinue});
@@ -91,7 +91,7 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
               const CircularProgressIndicator(color: HamsatApp.gold),
             ],
             if (_videoFailed)
-              const Padding(padding: EdgeInsets.only(top: 12), child: Text('يمكنك المتابعة، وسيتم تحميل واجهة همسات.', style: TextStyle(color: Colors.white60, fontSize: 12))),
+              Padding(padding: const EdgeInsets.only(top: 12), child: Text(l10n.videoFallback, style: const TextStyle(color: Colors.white60, fontSize: 12))),
           ]),
           SizedBox(
             width: double.infinity,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import 'auth_repository.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -165,7 +165,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const SizedBox(height: 28),
                       SegmentedButton<bool>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(value: false, label: Text(l10n.signIn)),
                           ButtonSegment(value: true, label: Text(l10n.createAccount)),
                         ],

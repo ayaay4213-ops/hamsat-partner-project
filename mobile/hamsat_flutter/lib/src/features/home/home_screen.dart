@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 import '../rooms/room_screen.dart';
 import '../wallet/store_screen.dart';
