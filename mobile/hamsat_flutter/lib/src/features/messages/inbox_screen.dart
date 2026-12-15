@@ -222,32 +222,35 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   Future<void> _toggleBlock() async {
     final other = widget.otherUserId;
     if (other == null || other.isEmpty) return;
-    final profile = await _client.from('profiles').select('public_id')
-        .eq('id', other).maybeSingle();
-    final publicId = profile?['public_id'];
-    if (publicId == null) throw const AuthException('تعذر العثور على معرف العضو.');
-    final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-      title: Text(_blocked ? 'إلغاء الحظر؟' : 'حظر العضو؟'),
-      content: Text(_blocked
-          ? 'سيتمكن هذا العضو من التواصل معك وفق إعدادات الخصوصية.'
-          : 'لن يتمكن هذا العضو من مراسلتك وفق قواعد الحظر.'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-        FilledButton(onPressed: () => Navigator.pop(context, true),
-          child: Text(_blocked ? 'إلغاء الحظر' : 'حظر')),
-      ],
-    ));
-    if (confirmed != true) return;
     try {
-      if (_blocked) {
+      final profile = await _client.from('profiles').select('public_id')
+          .eq('id', other).maybeSingle();
+      final publicId = profile?['public_id'];
+      if (publicId == null) throw const AuthException('تعذر العثور على معرف العضو.');
+      final wasBlocked = _blocked;
+      final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+        title: Text(wasBlocked ? 'إلغاء الحظر؟' : 'حظر العضو؟'),
+        content: Text(wasBlocked
+            ? 'سيتمكن هذا العضو من التواصل معك وفق إعدادات الخصوصية.'
+            : 'لن يتمكن هذا العضو من مراسلتك وفق قواعد الحظر.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true),
+            child: Text(wasBlocked ? 'إلغاء الحظر' : 'حظر')),
+        ],
+      ));
+      if (confirmed != true) return;
+      if (wasBlocked) {
         await _client.rpc('unblock_user', params: {'p_target_public_id': publicId});
       } else {
         await _client.rpc('block_user', params: {'p_target_public_id': publicId});
       }
-      if (mounted) setState(() => _blocked = !_blocked);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_blocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.'),
-      ));
+      if (mounted) {
+        setState(() => _blocked = !wasBlocked);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(!wasBlocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.'),
+        ));
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
