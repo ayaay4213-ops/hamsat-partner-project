@@ -92,13 +92,13 @@ class _AgencyDetailsScreenState extends State<AgencyDetailsScreen> {
       final role = widget.agency['member_role']?.toString();
       final canViewAgency = role == 'owner' || role == 'manager';
       final userId = _client.auth.currentUser!.id;
-      final results = await Future.wait([
-        _client.from('agent_commission_wallets').select('balance_dzd').eq('user_id', userId).maybeSingle(),
+      final results = await Future.wait<dynamic>([
+        _client.from('agent_commission_wallets').select('balance_dzd').eq('user_id', userId).maybeSingle().then((value) => value),
         if (canViewAgency) _client.from('agency_wallets').select('balance_dzd').eq('agency_id', agencyId).maybeSingle() else Future.value(null),
-        if (_canManage) _client.from('agency_members').select('user_id,member_role,status,joined_at').eq('agency_id', agencyId).order('joined_at') else Future.value(<Map<String,dynamic>>[]),
-        if (_canRecharge) _client.from('agency_recharges').select('id,agent_id,target_user_id,coins,price_dzd,total_commission_dzd,agent_commission_dzd,agency_commission_dzd,payment_method,payment_reference,created_at').eq('agency_id', agencyId).order('created_at', ascending: false).limit(50) else Future.value(<Map<String,dynamic>>[]),
-        if (_canRecharge) _client.from('topup_packages').select('id,name,coins,price_dzd,sort_order').eq('active', true).order('sort_order') else Future.value(<Map<String,dynamic>>[]),
-        if (_hasHosts) _client.from('agency_host_daily_stats').select('host_id,live_seconds,gift_coins,session_count,stat_date').eq('agency_id', agencyId).order('stat_date', ascending: false).limit(120) else Future.value(<Map<String,dynamic>>[]),
+        if (_canManage) _client.from('agency_members').select('user_id,member_role,status,joined_at').eq('agency_id', agencyId).order('joined_at').then((value) => value) else Future.value(<Map<String,dynamic>>[]),
+        if (_canRecharge) _client.from('agency_recharges').select('id,agent_id,target_user_id,coins,price_dzd,total_commission_dzd,agent_commission_dzd,agency_commission_dzd,payment_method,payment_reference,created_at').eq('agency_id', agencyId).order('created_at', ascending: false).limit(50).then((value) => value) else Future.value(<Map<String,dynamic>>[]),
+        if (_canRecharge) _client.from('topup_packages').select('id,name,coins,price_dzd,sort_order').eq('active', true).order('sort_order').then((value) => value) else Future.value(<Map<String,dynamic>>[]),
+        if (_hasHosts) _client.from('agency_host_daily_stats').select('host_id,live_seconds,gift_coins,session_count,stat_date').eq('agency_id', agencyId).order('stat_date', ascending: false).limit(120).then((value) => value) else Future.value(<Map<String,dynamic>>[]),
       ]);
       final memberRows = (results[2] as List).cast<Map<String,dynamic>>();
       final rechargeRows = (results[3] as List).cast<Map<String,dynamic>>();
