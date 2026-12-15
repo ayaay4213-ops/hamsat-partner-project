@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
 
 import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
@@ -10,14 +12,41 @@ import 'services/hamsat_supabase.dart';
 class HamsatApp extends StatelessWidget {
   const HamsatApp({super.key});
 
+  static final ValueNotifier<Locale> localeNotifier = ValueNotifier(const Locale('ar'));
+
+  static Future<void> loadSavedLocale() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final saved = preferences.getString('hamsat_locale') ?? 'ar';
+      localeNotifier.value = Locale(saved == 'en' ? 'en' : 'ar');
+    } catch (_) {}
+  }
+
+  static Future<void> setLocale(Locale locale) async {
+    final supported = locale.languageCode == 'en' ? const Locale('en') : const Locale('ar');
+    localeNotifier.value = supported;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('hamsat_locale', supported.languageCode);
+  }
+
   static const gold = Color(0xFFD4AF37);
   static const background = Color(0xFF120E0A);
   static const surface = Color(0xFF1B1711);
   static const teal = Color(0xFF2D8C82);
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
+        valueListenable: localeNotifier,
+        builder: (context, locale, _) => MaterialApp(
         title: 'HAMSAT',
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           brightness: Brightness.dark,
@@ -53,7 +82,7 @@ class HamsatApp extends StatelessWidget {
           ),
         ),
         home: const _AuthGate(),
-      );
+      ));
 }
 
 class _AuthGate extends StatefulWidget {

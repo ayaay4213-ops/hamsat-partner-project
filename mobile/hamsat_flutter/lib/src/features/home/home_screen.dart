@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 import '../rooms/room_screen.dart';
 import '../wallet/store_screen.dart';
@@ -145,12 +146,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
         appBar: AppBar(
           title: const Text('HAMSAT', textDirection: TextDirection.ltr),
           actions: [
             IconButton(tooltip: 'تحديث', onPressed: _refresh, icon: const Icon(Icons.refresh)),
-            IconButton(tooltip: 'تسجيل الخروج', onPressed: _signOut, icon: const Icon(Icons.logout)),
+            PopupMenuButton<String>(
+              tooltip: l10n.language,
+              icon: const Icon(Icons.translate),
+              onSelected: (value) => HamsatApp.setLocale(Locale(value)),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'ar', child: Text(l10n.arabic)),
+                PopupMenuItem(value: 'en', child: Text(l10n.english)),
+              ],
+            ),
+            IconButton(tooltip: l10n.signOut, onPressed: _signOut, icon: const Icon(Icons.logout)),
           ],
         ),
         body: FutureBuilder<HamsatHomeData>(
@@ -185,14 +197,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       const Expanded(child: Text('الغرف الصوتية', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold))),
-                      TextButton.icon(onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء غرفة')),
+                      TextButton.icon(onPressed: _createRoom, icon: const Icon(Icons.add), label: Text(l10n.createRoom)),
                     ],
                   ),
                   const SizedBox(height: 10),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
-                      for (final mode in ['الكل', 'الأكثر نشاطاً', 'الأحدث'])
+                      for (final mode in [l10n.all, l10n.mostActive, l10n.newest])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
@@ -209,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
-                      for (final country in ['كل الدول', ...data.rooms.map((r) => (r['owner_country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
+                      for (final country in [l10n.allCountries, ...data.rooms.map((r) => (r['owner_country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: FilterChip(
@@ -222,10 +234,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Builder(builder: (context) {
-                    final rooms = data.rooms.where((room) => _country == 'كل الدول' || (room['owner_country'] ?? '').toString() == _country).toList();
-                    if (_roomMode == 'الأكثر نشاطاً') {
+                    final rooms = data.rooms.where((room) => _country == l10n.allCountries || (room['owner_country'] ?? '').toString() == _country).toList();
+                    if (_roomMode == l10n.mostActive) {
                       rooms.sort((a, b) => ((b['member_count'] ?? 0) as num).compareTo((a['member_count'] ?? 0) as num));
-                    } else if (_roomMode == 'الأحدث') {
+                    } else if (_roomMode == l10n.newest) {
                       rooms.sort((a, b) => (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString()));
                     }
                     return Column(
@@ -241,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   }),
                   const SizedBox(height: 20),
-                  const Text('اكتشفي همسات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(l10n.discoverHamsat, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   GridView.count(
                     crossAxisCount: 3,
@@ -251,12 +263,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisSpacing: 9,
                     childAspectRatio: 1.12,
                     children: [
-                      _FeatureTile(icon: Icons.card_giftcard, label: 'الهدايا', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsScreen()))),
-                      _FeatureTile(icon: Icons.account_balance_wallet_outlined, label: 'المحفظة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()))),
-                      _FeatureTile(icon: Icons.storefront_outlined, label: 'المتجر', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()))),
-                      _FeatureTile(icon: Icons.people_outline, label: 'الأعضاء', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen()))),
-                      _FeatureTile(icon: Icons.business_outlined, label: 'الوكالات', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgenciesScreen()))),
-                      _FeatureTile(icon: Icons.shield_outlined, label: 'الأمان', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyFeedbackScreen()))),
+                      _FeatureTile(icon: Icons.card_giftcard, label: l10n.gifts, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsScreen()))),
+                      _FeatureTile(icon: Icons.account_balance_wallet_outlined, label: l10n.wallet, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()))),
+                      _FeatureTile(icon: Icons.storefront_outlined, label: l10n.store, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()))),
+                      _FeatureTile(icon: Icons.people_outline, label: l10n.members, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen()))),
+                      _FeatureTile(icon: Icons.business_outlined, label: l10n.agencies, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgenciesScreen()))),
+                      _FeatureTile(icon: Icons.shield_outlined, label: l10n.safety, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyFeedbackScreen()))),
                     ],
                   ),
                 ],
@@ -268,13 +280,14 @@ class _HomeScreenState extends State<HomeScreen> {
           selectedIndex: 0,
           onDestinationSelected: _openMainTab,
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'الغرف'),
-            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'لحظات'),
-            NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'الرسائل'),
-            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'خاصتي'),
+            NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: l10n.rooms),
+            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: l10n.moments),
+            NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: l10n.messages),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: l10n.myProfile),
           ],
         ),
       );
+  }
 }
 
 class _FeatureTile extends StatelessWidget {

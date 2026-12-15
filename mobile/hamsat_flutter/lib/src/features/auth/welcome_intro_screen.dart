@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
+import '../../l10n/app_localizations.dart';
 
 class WelcomeIntroScreen extends StatefulWidget {
   const WelcomeIntroScreen({super.key, required this.onContinue});
@@ -45,7 +46,9 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
     backgroundColor: HamsatApp.background,
     body: ColoredBox(
       color: HamsatApp.background,
@@ -80,9 +83,9 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
           Column(children: [
             const Text('HAMSAT', textDirection: TextDirection.ltr, style: TextStyle(color: HamsatApp.gold, fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 6)),
             const SizedBox(height: 10),
-            const Text('حيث تلتقي الأصوات بالقلوب', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(l10n.introHeadline, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            const Text('غرف صوتية · أصدقاء جدد · لحظات تبقى', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13)),
+            Text(l10n.introSubline, textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13)),
             if (!_videoReady && !_videoFailed) ...[
               const SizedBox(height: 20),
               const CircularProgressIndicator(color: HamsatApp.gold),
@@ -95,7 +98,7 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
             child: FilledButton(
               onPressed: widget.onContinue,
               style: FilledButton.styleFrom(backgroundColor: HamsatApp.gold, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 17)),
-              child: const Text('ابدأ الآن', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              child: Text(l10n.startNow, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             ),
           ),
         ]),
@@ -104,4 +107,5 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
       ),
     ),
   );
+  }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
+import '../../l10n/app_localizations.dart';
 import 'auth_repository.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -123,7 +124,9 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
         backgroundColor: HamsatApp.background,
         body: ColoredBox(
           color: HamsatApp.background,
@@ -163,8 +166,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 28),
                       SegmentedButton<bool>(
                         segments: const [
-                          ButtonSegment(value: false, label: Text('تسجيل الدخول')),
-                          ButtonSegment(value: true, label: Text('حساب جديد')),
+                          ButtonSegment(value: false, label: Text(l10n.signIn)),
+                          ButtonSegment(value: true, label: Text(l10n.createAccount)),
                         ],
                         selected: {_isSignUp},
                         onSelectionChanged: _busy
@@ -202,7 +205,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ? const [AutofillHints.newPassword]
                             : const [AutofillHints.password],
                         decoration: InputDecoration(
-                          labelText: 'كلمة المرور',
+                          labelText: l10n.password,
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             onPressed: () => setState(
@@ -268,6 +271,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ),
       );
+  }
 }
 
 class PasswordRecoveryScreen extends StatefulWidget {
