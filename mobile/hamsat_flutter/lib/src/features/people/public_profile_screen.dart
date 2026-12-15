@@ -51,8 +51,13 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       ]);
       final loadedProfile = results[0] as Map<String,dynamic>;
       final frameId = loadedProfile['equipped_profile_frame_id']?.toString();
-      final frame = frameId == null ? null : await _client.from('shop_items').select('image_url')
-        .eq('id', frameId).eq('item_type', 'profile_frame').maybeSingle();
+      Map<String,dynamic>? frame;
+      if (frameId != null) {
+        try {
+          frame = await _client.from('shop_items').select('image_url')
+            .eq('id', frameId).eq('item_type', 'profile_frame').maybeSingle();
+        } catch (_) {}
+      }
       final badgeRows = (results[3] as List).map((row) => (row['badge'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
       final itemRows = (results[4] as List).map((row) => (row['item'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
       if (mounted) setState(() {
