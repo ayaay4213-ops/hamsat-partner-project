@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:record/record.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
+import '../../services/hamsat_livekit_audio.dart';
 
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
@@ -152,6 +155,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   final _picker = ImagePicker();
   XFile? _selectedImage;
   PlatformFile? _selectedVoice;
+  final AudioRecorder _recorder = AudioRecorder();
+  bool _recording = false;
+  DateTime? _recordingStartedAt;
   final _client = HamsatSupabase.client;
   final _controller = TextEditingController();
   List<Map<String, dynamic>> _messages = [];
@@ -309,6 +315,62 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     }
   }
 
+  Future<void> _startVoiceRecording() async {
+    if (_recording || _sending) return;
+    if (HamsatLiveKitAudio.hasActiveRoom) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أغلقي الغرفة الصوتية أو صغّريها قبل تسجيل رسالة صوتية حتى لا يتأثر صوت الغرفة.')));
+      return;
+    }
+    try {
+      if (!await _recorder.hasPermission()) throw const AuthException('يجب السماح باستخدام المايك لتسجيل الرسالة الصوتية.');
+      final path = Directory.systemTemp.path + '/hamsat_voice_' + DateTime.now().microsecondsSinceEpoch.toString() + '.m4a';
+      await _recorder.start(const RecordConfig(
+        encoder: AudioEncoder.aacLc, bitRate: 64000, sampleRate: 24000, numChannels: 1,
+        autoGain: true, echoCancel: true, noiseSuppress: true,
+      ), path: path);
+      if (mounted) setState(() { _recording = true; _recordingStartedAt = DateTime.now(); });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _cancelVoiceRecording() async {
+    try { await _recorder.cancel(); } catch (_) {}
+    if (mounted) setState(() { _recording = false; _recordingStartedAt = null; });
+  }
+
+  Future<void> _finishVoiceRecording() async {
+    if (!_recording || _sending) return;
+    setState(() { _recording = false; _sending = true; });
+    try {
+      final path = await _recorder.stop();
+      final duration = _recordingStartedAt == null ? 0 : DateTime.now().difference(_recordingStartedAt!).inMilliseconds;
+      _recordingStartedAt = null;
+      if (path == null) throw const AuthException('لم يتم حفظ التسجيل الصوتي.');
+      if (duration < 500 || duration > 180000) throw const AuthException('يجب أن تكون الرسالة الصوتية بين نصف ثانية و3 دقائق.');
+      final file = File(path);
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty || bytes.length > 25 * 1024 * 1024) throw const AuthException('حجم التسجيل غير صالح أو يتجاوز 25 ميغابايت.');
+      final user = _client.auth.currentUser;
+      if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      final storagePath = user.id + '/' + widget.conversationId + '/' +
+        DateTime.now().microsecondsSinceEpoch.toString() + '.m4a';
+      await _client.storage.from('hamsat-private-dm').uploadBinary(storagePath, bytes,
+        fileOptions: const FileOptions(contentType: 'audio/mp4', upsert: false));
+      await _client.from('dm_messages').insert({
+        'conversation_id': widget.conversationId, 'sender_id': user.id,
+        'body': 'رسالة صوتية', 'message_type': 'voice', 'media_path': storagePath,
+        'media_type': 'audio/mp4', 'media_size': bytes.length, 'voice_duration_ms': duration,
+      });
+      await file.delete();
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Future<void> _pickVoice() async {
     try {
       final result = await FilePicker.platform.pickFiles(
@@ -405,6 +467,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    unawaited(_recorder.dispose());
     _selectedImage = null;
     _selectedVoice = null;
     final channel = _channel;
@@ -454,6 +517,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             );
           },
         )),
+      if (_recording)
+        Padding(padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0), child: Row(children: [
+          const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 12),
+          const SizedBox(width: 8),
+          const Expanded(child: Text('جارٍ تسجيل الرسالة الصوتية…', style: TextStyle(color: Colors.white70, fontSize: 12))),
+          TextButton(onPressed: _cancelVoiceRecording, child: const Text('إلغاء')),
+        ])),
       if (_selectedVoice != null)
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0),
@@ -478,6 +548,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       SafeArea(child: Padding(
         padding: const EdgeInsets.all(10),
         child: Row(children: [
+          IconButton(
+            tooltip: _recording ? 'إيقاف وإرسال التسجيل' : 'تسجيل رسالة صوتية',
+            onPressed: _sending ? null : (_recording ? _finishVoiceRecording : _startVoiceRecording),
+            icon: Icon(_recording ? Icons.stop_circle : Icons.mic_none,
+              color: _recording ? Colors.redAccent : HamsatApp.gold),
+          ),
           PopupMenuButton<String>(
             onSelected: (value) { if (value == 'image') _pickImage(); if (value == 'voice') _pickVoice(); },
             itemBuilder: (_) => const [
