@@ -16,9 +16,11 @@ void main() {
 
   testWidgets('HAMSAT shows native sign-in screen when signed out', (tester) async {
     await tester.pumpWidget(const HamsatApp());
+    expect(find.text('همسات'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1800));
     await tester.pumpAndSettle();
 
-    expect(find.text('HAMSAT'), findsOneWidget);
+    expect(find.text('دخول إلى HAMSAT'), findsOneWidget);
     expect(find.text('دخول إلى HAMSAT'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
   });
