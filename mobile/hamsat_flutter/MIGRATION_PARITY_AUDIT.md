@@ -47,3 +47,11 @@ The original HAMSAT web implementation on `hamsat-official` is the behavioral an
 Implementation has progressed beyond inventory: Home, profile, Moments, messaging, friends, notifications, agencies and parts of Super Admin have native Flutter implementations connected to the existing Supabase contracts. Rooms remain in final source review and device acceptance. The implementation is still incomplete: see `MIGRATION_PROGRESS.md` for the dated list of completed passes and outstanding parity gaps.
 
 Important: source edits and commits are not equivalent to a successful Flutter compile or feature acceptance. Flutter/Dart SDK tools are not available in the current workspace, so these new edits have not been formatted, analyzed, or run on devices. Do not trigger Android/Flutter builds until all implementation and static review are complete. Keep the one consolidated validation/build for the end.
+
+
+## Additional native implementation updates — 2026-12-15
+- Added public member profile pages, follow/friend/message/block/report actions, profile frame artwork, social statistics and profile rewards.
+- Added private voice-note file attachment and microphone recording with a LiveKit-active-room guard; room audio behavior itself is unchanged.
+- Added separate active-staff tools for room moderation and user bans; Super Admin has member directory, user moderation, room roster, granular staff assignment, moment/comment reports and catalog grants.
+- Production permission mismatch found: `has_staff_permission(text)` currently returns only `is_admin()`. A corrective migration is prepared in source at `supabase/migrations/20261215133000_hamsat_enforce_granular_staff_permissions.sql`, but has NOT been applied. Report/Moments/catalog-grant staff scopes must remain unavailable until the owner approves and the migration is safely applied.
+- No Flutter/Dart SDK is available in the current execution workspace. Delimiter-level source checks passed for the changed Dart files, but this is not a substitute for `flutter analyze`, tests or a device build. Do not build yet.
