@@ -626,13 +626,14 @@ class _RoomScreenState extends State<RoomScreen> {
       await _loadMembers();
     }
     try {
-      final gifts = await _client.from('gifts').select('id,name,price,image_url').eq('active', true).order('price');
+      final gifts = await _client.from('gifts').select('id,name,price,image_url,animation_url,category').eq('active', true).order('price');
       if (!mounted) return;
       if (_members.isEmpty || gifts.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا توجد هدايا أو أعضاء متاحون داخل الغرفة.')));
         return;
       }
       String recipientId = _members.first['user_id'].toString();
+      String category = gifts.first['category']?.toString() ?? 'app';
       String giftId = gifts.first['id'].toString();
       final selected = await showModalBottomSheet<Map<String, String>>(
         context: context,
@@ -642,7 +643,37 @@ class _RoomScreenState extends State<RoomScreen> {
           padding: EdgeInsets.fromLTRB(18, 20, 18, MediaQuery.of(context).viewInsets.bottom + 24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('إهداء داخل الغرفة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (final entry in const [
+                  ('app', 'هدايا ثابتة'),
+                  ('lucky', 'هدايا الحظ'),
+                  ('event', 'هدايا مخصصة'),
+                  ('special', 'هدايا فخمة'),
+                ])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: ChoiceChip(
+                      label: Text(entry.$2),
+                      selected: category == entry.$1,
+                      onSelected: (_) {
+                        final inCategory = gifts.where((g) => (g['category']?.toString() ?? 'app') == entry.$1).toList();
+                        setSheetState(() {
+                          category = entry.$1;
+                          giftId = inCategory.isEmpty ? '' : inCategory.first['id'].toString();
+                        });
+                      },
+                      selectedColor: HamsatApp.gold.withOpacity(0.18),
+                      labelStyle: TextStyle(color: category == entry.$1 ? HamsatApp.gold : Colors.white70, fontSize: 11),
+                      side: BorderSide(color: category == entry.$1 ? HamsatApp.gold : Colors.white12),
+                      showCheckmark: false,
+                    ),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: recipientId,
               decoration: const InputDecoration(labelText: 'المستلم'),
@@ -653,14 +684,25 @@ class _RoomScreenState extends State<RoomScreen> {
               onChanged: (v) => setSheetState(() => recipientId = v ?? recipientId),
             ),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              initialValue: giftId,
-              decoration: const InputDecoration(labelText: 'الهدية'),
-              items: gifts.map((g) => DropdownMenuItem(value: g['id'].toString(), child: Text('${g['name']} · ${g['price']} Coins'))).toList(),
-              onChanged: (v) => setSheetState(() => giftId = v ?? giftId),
-            ),
+            Builder(builder: (context) {
+              final visible = gifts.where((g) => (g['category']?.toString() ?? 'app') == category).toList();
+              return visible.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('لا توجد هدايا في هذا التصنيف حاليًا.', style: TextStyle(color: Colors.white60)),
+                    )
+                  : DropdownButtonFormField<String>(
+                      initialValue: visible.any((g) => g['id'].toString() == giftId) ? giftId : visible.first['id'].toString(),
+                      decoration: const InputDecoration(labelText: 'الهدية'),
+                      items: visible.map((g) => DropdownMenuItem(
+                        value: g['id'].toString(),
+                        child: Text('${g['name']} · ${g['price']} Coins'),
+                      )).toList(),
+                      onChanged: (v) => setSheetState(() => giftId = v ?? giftId),
+                    );
+            }),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => Navigator.pop(context, {'recipient': recipientId, 'gift': giftId}), child: const Text('متابعة')),
+            FilledButton(onPressed: giftId.isEmpty ? null : () => Navigator.pop(context, {'recipient': recipientId, 'gift': giftId}), child: const Text('متابعة')),
           ]),
         )),
       );
