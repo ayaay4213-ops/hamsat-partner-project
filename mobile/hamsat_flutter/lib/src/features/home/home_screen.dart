@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
@@ -29,11 +31,39 @@ class _HomeScreenState extends State<HomeScreen> {
   String _roomMode = 'active';
   String _country = 'all';
   int _selectedTab = 0;
+  Timer? _presenceTimer;
 
   @override
   void initState() {
     super.initState();
     _load = _repository.load();
+    _presenceTimer = Timer.periodic(const Duration(seconds: 15), (_) => _refreshPresence());
+  }
+
+  Future<void> _refreshPresence() async {
+    try {
+      final counts = await _repository.loadPresenceCounts();
+      final current = await _load;
+      final rooms = current.rooms.map((room) => {
+        ...room,
+        'member_count': counts[room['id'].toString()] ?? 0,
+      }).toList();
+      if (!mounted) return;
+      setState(() => _load = Future.value(HamsatHomeData(
+        profile: current.profile,
+        rooms: rooms,
+        walletBalance: current.walletBalance,
+        isAdmin: current.isAdmin,
+      )));
+    } catch (_) {
+      // Presence refresh is best-effort; keep the last known home state.
+    }
+  }
+
+  @override
+  void dispose() {
+    _presenceTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
