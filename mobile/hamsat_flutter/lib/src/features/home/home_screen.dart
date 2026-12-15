@@ -614,7 +614,8 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatar = profile['avatar_url']?.toString();
-    final name = profile['display_name']?.toString() ?? 'عضو';
+    final rawName = profile['display_name']?.toString().trim() ?? '';
+    final name = rawName.isEmpty ? 'عضو' : rawName;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -711,7 +712,8 @@ class _RoomTile extends StatelessWidget {
     final rawTitle = room['title']?.toString().trim() ?? '';
     final title = rawTitle.isEmpty ? 'غرفة همسات' : rawTitle;
     final roomId = room['public_room_id']?.toString();
-    final ownerName = room['owner_name']?.toString() ?? 'عضو';
+    final rawOwnerName = room['owner_name']?.toString().trim() ?? '';
+    final ownerName = rawOwnerName.isEmpty ? 'عضو' : rawOwnerName;
     return Material(
       color: HamsatApp.surface,
       borderRadius: BorderRadius.circular(17),
