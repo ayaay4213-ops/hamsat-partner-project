@@ -819,8 +819,7 @@ class _RoomScreenState extends State<RoomScreen> {
     child: Row(children: [
       const Icon(Icons.campaign_outlined, color: HamsatApp.gold, size: 18),
       const SizedBox(width: 8),
-      Expanded(child: Text(_roomTickerText, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: Colors.white70, fontSize: 12))),
+      Expanded(child: ClipRect(child: _RoomTickerMarquee(text: _roomTickerText))),
     ]),
   );
 
@@ -1527,3 +1526,32 @@ class _RoomGiftArtworkState extends State<_RoomGiftArtwork> {
     return const Center(child: Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold));
   }
 }
+
+class _RoomTickerMarquee extends StatefulWidget {
+  const _RoomTickerMarquee({required this.text});
+  final String text;
+
+  @override
+  State<_RoomTickerMarquee> createState() => _RoomTickerMarqueeState();
+}
+
+class _RoomTickerMarqueeState extends State<_RoomTickerMarquee> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 12),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SlideTransition(
+    position: Tween<Offset>(begin: const Offset(1, 0), end: const Offset(-1, 0)).animate(_controller),
+    child: Text(widget.text, maxLines: 1, softWrap: false,
+      style: const TextStyle(color: Colors.white70, fontSize: 12)),
+  );
+}
+
