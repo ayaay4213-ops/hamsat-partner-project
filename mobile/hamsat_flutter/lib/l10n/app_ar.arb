@@ -168,5 +168,7 @@
   "attachVoiceMessage": "إرفاق رسالة صوتية",
   "messagingBlockedHint": "المراسلة متوقفة بسبب الحظر",
   "writeMessage": "اكتبي رسالة",
-  "voiceMessagePlaybackFailed": "تعذر تشغيل الرسالة الصوتية."
+  "voiceMessagePlaybackFailed": "تعذر تشغيل الرسالة الصوتية.",
+  "imageMessagePreview": "📷 صورة",
+  "voiceMessagePreview": "🎙️ رسالة صوتية"
 }
