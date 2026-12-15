@@ -1038,7 +1038,7 @@ class _RoomScreenState extends State<RoomScreen> {
       final profiles = (results[1] as List).cast<Map<String, dynamic>>();
       final byId = {for (final profile in profiles) profile['id'].toString(): profile};
       if (!mounted) return;
-      _roomGiftQueue.add({
+      _roomEffectQueue.add({
         ...payload,
         'gift_name': payload['gift_name'] ?? gift?['name'] ?? 'هدية',
         'image_url': gift?['image_url'],
