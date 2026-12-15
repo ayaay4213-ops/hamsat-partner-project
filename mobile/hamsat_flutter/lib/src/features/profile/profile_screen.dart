@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
 import '../gifts/gifts_screen.dart';
@@ -10,6 +11,7 @@ import '../people/people_screen.dart';
 import '../agencies/agencies_screen.dart';
 import '../safety/safety_feedback_screen.dart';
 import '../wallet/store_screen.dart';
+import '../../services/hamsat_supabase.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -127,6 +129,8 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          _ProfileInsights(profileId: profile['id']?.toString()),
           const SizedBox(height: 14),
           _BalanceTile(balance: balance, onTap: () => _open(context, const WalletScreen())),
           const SizedBox(height: 20),
@@ -270,4 +274,113 @@ class _ProfileAction extends StatelessWidget {
       ),
     ),
   );
+}
+
+
+class _ProfileInsights extends StatefulWidget {
+  const _ProfileInsights({this.profileId});
+  final String? profileId;
+  @override
+  State<_ProfileInsights> createState() => _ProfileInsightsState();
+}
+
+class _ProfileInsightsState extends State<_ProfileInsights> {
+  late Future<Map<String,dynamic>> _load;
+
+  @override
+  void initState() { super.initState(); _load = _fetch(); }
+
+  Future<Map<String,dynamic>> _fetch() async {
+    final id = widget.profileId;
+    if (id == null || id.isEmpty) return {};
+    final client = HamsatSupabase.client;
+    final results = await Future.wait([
+      client.rpc('get_profile_stats', params: {'p_profile_id': id}),
+      client.from('user_progress').select('xp,level').eq('user_id', id).maybeSingle(),
+      client.from('user_badges').select('earned_at,badge:badge_catalog(id,name,description,icon,rarity)').eq('user_id', id).order('earned_at', ascending: false),
+      client.from('user_inventory').select('item_id,item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', id).order('purchased_at', ascending: false).limit(12),
+    ]);
+    final badges = (results[2] as List).map((row) => (row['badge'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
+    final items = (results[3] as List).map((row) => (row['item'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
+    return {
+      'stats': results[0] as Map<String,dynamic>? ?? {},
+      'progress': results[1] as Map<String,dynamic>? ?? {'xp': 0, 'level': 1},
+      'badges': badges,
+      'items': items,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String,dynamic>>(
+    future: _load,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Card(color: HamsatApp.surface, child: Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator(color: HamsatApp.gold)));
+      }
+      if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      final data = snapshot.data!;
+      final stats = data['stats'] as Map<String,dynamic>;
+      final progress = data['progress'] as Map<String,dynamic>;
+      final badges = (data['badges'] as List).cast<Map<String,dynamic>>();
+      final items = (data['items'] as List).cast<Map<String,dynamic>>();
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Card(color: HamsatApp.surface, child: Padding(padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8), child: Row(children: [
+          _SocialMetric(label: 'يتابع', value: stats['following'] ?? 0),
+          _SocialMetric(label: 'المتابعون', value: stats['followers'] ?? 0),
+          _SocialMetric(label: 'الأصدقاء', value: stats['friends'] ?? 0),
+          _SocialMetric(label: 'الزوار', value: stats['visitors'] ?? 0),
+        ]))),
+        const SizedBox(height: 10),
+        Card(color: HamsatApp.surface, child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.stars_rounded, color: HamsatApp.gold, size: 23),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('مستوى العضوية', style: TextStyle(fontWeight: FontWeight.bold))),
+            Text('LV.' + (progress['level'] ?? 1).toString(), style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold)),
+          ]),
+          const SizedBox(height: 6),
+          Text((progress['xp'] ?? 0).toString() + ' XP', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+          const SizedBox(height: 10),
+          if (badges.isNotEmpty) ...[
+            const Text('الشارات والإنجازات', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: badges.take(8).map((badge) => Chip(
+              avatar: Text(badge['icon']?.toString() ?? '✦'),
+              label: Text(badge['name']?.toString() ?? 'شارة'),
+              visualDensity: VisualDensity.compact,
+            )).toList()),
+          ],
+          if (items.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Text('أحدث المقتنيات', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            SizedBox(height: 82, child: ListView(scrollDirection: Axis.horizontal, children: items.map((item) => Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: SizedBox(width: 76, child: Column(children: [
+                CircleAvatar(radius: 24,
+                  backgroundImage: (item['image_url'] ?? '').toString().isNotEmpty ? NetworkImage(item['image_url'].toString()) : null,
+                  child: (item['image_url'] ?? '').toString().isEmpty ? const Icon(Icons.auto_awesome) : null),
+                const SizedBox(height: 4),
+                Text(item['name']?.toString() ?? 'عنصر', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10)),
+              ])),
+            )).toList())),
+          ],
+        ]))),
+      ]);
+    },
+  );
+}
+
+class _SocialMetric extends StatelessWidget {
+  const _SocialMetric({required this.label, required this.value});
+  final String label;
+  final dynamic value;
+  @override
+  Widget build(BuildContext context) => Expanded(child: Column(children: [
+    Text(value.toString(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: HamsatApp.gold)),
+    const SizedBox(height: 3),
+    Text(label, style: const TextStyle(fontSize: 10, color: Colors.white60)),
+  ]));
 }
