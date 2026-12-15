@@ -1,0 +1,47 @@
+# HAMSAT Flutter parity rebuild — no-build work plan
+
+Status: active inventory and parity audit. Do not start Android/Flutter builds until all planned implementation and local/static checks are complete.
+
+## Non-negotiable safeguards
+- Work only on `flutter/android-migration`.
+- Do not merge into or modify `hamsat-official` as part of this migration.
+- Keep the existing Supabase project, schema, user IDs, wallets, inventory, and auth accounts.
+- Preserve the current LiveKit integration and audio behavior; do not rewrite the audio service as part of UI work.
+- No production database migrations unless a concrete incompatibility is proven and separately approved.
+- Do not run GitHub Actions Android build workflows during implementation. One consolidated validation/build only after implementation is complete.
+- Account/profile icons: align and organize consistently; DO NOT reduce their size.
+
+## Source of truth
+The original HAMSAT web implementation on `hamsat-official` is the behavioral and visual reference. Flutter must be a native Flutter implementation, not a WebView wrapper. Reuse the existing Supabase backend and its established RPCs/storage/realtime contracts.
+
+## Inventory found in Flutter
+- App/auth: `lib/src/app.dart`, `features/auth/auth_screen.dart`, `features/auth/welcome_intro_screen.dart`
+- Home: `features/home/home_screen.dart`, `home_repository.dart`
+- Rooms/audio: `features/rooms/room_screen.dart`, `services/hamsat_livekit_audio.dart`
+- Moments, inbox, notifications, people, gifts, wallet/store, agencies, games, safety, admin each have a feature screen.
+- Existing assets include branding icon; audit must verify exact approved launcher image, splash and media handling.
+
+## Original web reference files
+- App shell/navigation: `index.html`, `app.js`, `css/styles.css`
+- Room and audio: `js/voice-room.js`, `js/livekit-room.js`, `css/hamsat-room-v3.css`
+- Admin: `admin.html`, `js/admin.js`, `css/admin-dashboard-polish.css`
+- User profile assets: `assets/me-page/`
+- Welcome video: `assets/خلفية الايميل/bayramovaraya56_pindown.io_1796927930.mp4`
+- Entrance and gift media: `assets/entrances/`, `assets/gifts/`, `assets/gifts/luxury/`
+
+## Implementation sequence and acceptance gates
+1. **Design system and app shell** — establish consistent colors, spacing, typography, safe areas, responsive layout, persistent bottom navigation, loading/empty/error states. Arabic RTL first, English and additional locale infrastructure. No split white pane.
+2. **First launch/auth** — brief animated HAMSAT wordmark splash; then the approved welcome video at natural aspect ratio with sound; then email/password sign-in and registration. Keep splash and welcome video distinct. Returning signed-in users go directly to the app. Password reset and old-account password setup supported.
+3. **Home and navigation** — rooms-first layout with All/Most active/Latest and country filters; consistent cards and profile icon alignment without shrinking account icons.
+4. **Rooms and audio** — compare every room action with web implementation: room header/ID/share, 12-seat visible design where configured, seat ownership, invitations, host/moderator actions, chat/realtime, mute/kick, background, gifts/games, bomb meter. Preserve LiveKit service; test reconnection and two-device audio.
+5. **Profile and inventory** — public/private profile data, public ID, frames, entrances, badges, levels, bag/equip/unequip and profile assets.
+6. **Gifts and wallet/store** — fixed/lucky/custom/luxury catalogs, previews/effects, recipient selection, idempotent send and exactly-once deduction, transaction history, coins/bonus/diamonds separation, shop purchase/equip.
+7. **Moments, messaging, people, notifications** — media upload/playback, comments/reports, private inbox, attachments/voice messages, friends/follows and realtime notifications.
+8. **Games and agencies** — synchronized room games and agency/agent recharge/commission flows.
+9. **Private admin console** — admin-only entry and server-side permission checks; dashboard sections for users, rooms, reports, staff permissions, gift/catalog grants, agencies, audit/activity. Ordinary users must never see admin controls.
+10. **Localization/accessibility/performance** — Arabic and English fully translated, locale selector and persistence, layout direction, readable tap targets, loading/performance/media size.
+11. **Parity and regression audit** — map every original web action to Flutter route/action/backend call; no placeholder buttons; check RLS/RPC names and error paths; preserve existing account/wallet/media data.
+12. **Single consolidated validation** — static analysis, unit/widget tests, then one Android CI build producing signed APK and AAB. Do not start earlier. After build, test on two real devices before release.
+
+## Current status
+Inventory is in progress. Presence of a Flutter screen or successful APK build is not accepted as feature completion. Each feature must pass its acceptance gate above. No new build should be triggered until the full migration and checks are complete.
