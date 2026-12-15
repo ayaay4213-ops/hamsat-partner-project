@@ -847,7 +847,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   onRefresh: _load,
                   child: _moments.isEmpty
                       ? ListView(
-                          children: const [
+                          children: [
                             SizedBox(height: 150),
                             Center(
                               child: Text(AppLocalizations.of(context)!.emptyMoments),
