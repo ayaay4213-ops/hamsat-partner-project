@@ -30,10 +30,10 @@ class AuthRepository {
   Future<void> sendPasswordReset(String email) async {
     final normalizedEmail = _normalizeEmail(email);
     _validateEmail(normalizedEmail);
-    await _client.auth.resetPasswordForEmail(normalizedEmail);
+    await _client.auth.resetPasswordForEmail(\n      normalizedEmail,\n      redirectTo: 'hamsat://auth-callback/',\n    );
   }
 
-  Future<void> signOut() => _client.auth.signOut();
+  Future<void> updatePassword(String password) async {\n    _validatePassword(password);\n    await _client.auth.updateUser(UserAttributes(password: password));\n  }\n\n  Future<void> signOut() => _client.auth.signOut();
 
   String _normalizeEmail(String email) => email.trim().toLowerCase();
 
