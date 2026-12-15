@@ -327,3 +327,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added an equipped-items section to the native profile. It resolves only the current user's equipped item IDs against `shop_items`, displays their artwork and labels, and previews equipped entrance MP4 artwork in a muted looping thumbnail when available. Missing animation media falls back safely to a neutral preview tile.
 - This is a read-only presentation increment: no equip RPC, inventory, wallet, purchase, LiveKit or production data changes. Existing store equip/unequip actions remain the authority.
 - Source commits are recorded in the GitHub history for `flutter/android-migration`; Dart formatting/analyze and device verification remain pending. No APK/AAB build was run.
+
+
+## Blocked-users management — 2026-12-15
+- Added a native blocked-users screen linked from the user's profile services. It loads only the signed-in user's `user_blocks` rows, resolves the blocked members' public profile details, and offers a confirmation-protected unblock action through the existing `unblock_user` RPC using the target public ID.
+- The screen is scoped to the authenticated user's own block list and displays public profile fields only; it does not request email or phone data.
+- Pending Flutter analysis and two-account/RLS verification. No build was run.
