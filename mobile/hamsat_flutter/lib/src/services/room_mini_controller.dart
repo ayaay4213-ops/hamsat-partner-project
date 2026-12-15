@@ -51,7 +51,7 @@ class RoomMiniBubbleOverlay extends StatelessWidget {
                 Flexible(child: Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
                 const SizedBox(width: 8),
-                const Icon(Icons.keyboard_arrow_up, color: HamsatApp.gold),
+                const Icon(Icons.keyboard_arrow_up, color: const Color(0xFFD4AF37)),
               ]),
             ),
           ),
