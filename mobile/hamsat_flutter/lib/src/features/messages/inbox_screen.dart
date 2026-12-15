@@ -342,11 +342,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   Future<void> _finishVoiceRecording() async {
     if (!_recording || _sending) return;
     setState(() { _recording = false; _sending = true; });
+    String? recordingPath;
     try {
       final path = await _recorder.stop();
       final duration = _recordingStartedAt == null ? 0 : DateTime.now().difference(_recordingStartedAt!).inMilliseconds;
       _recordingStartedAt = null;
       if (path == null) throw const AuthException('لم يتم حفظ التسجيل الصوتي.');
+      recordingPath = path;
       if (duration < 500 || duration > 180000) throw const AuthException('يجب أن تكون الرسالة الصوتية بين نصف ثانية و3 دقائق.');
       final file = File(path);
       final bytes = await file.readAsBytes();
@@ -362,11 +364,16 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         'body': 'رسالة صوتية', 'message_type': 'voice', 'media_path': storagePath,
         'media_type': 'audio/mp4', 'media_size': bytes.length, 'voice_duration_ms': duration,
       });
-      await file.delete();
       await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
+      if (recordingPath != null) {
+        try {
+          final tempFile = File(recordingPath!);
+          if (await tempFile.exists()) await tempFile.delete();
+        } catch (_) {}
+      }
       if (mounted) setState(() => _sending = false);
     }
   }
