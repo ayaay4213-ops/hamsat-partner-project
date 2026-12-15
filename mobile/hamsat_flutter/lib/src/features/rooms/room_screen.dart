@@ -54,6 +54,11 @@ class _RoomScreenState extends State<RoomScreen> {
   Timer? _refreshTimer;
   Timer? _giftOverlayTimer;
   Map<String, dynamic>? _roomGiftOverlay;
+  final List<Map<String, dynamic>> _roomGiftQueue = [];
+  Timer? _roomEntranceTimer;
+  Map<String, dynamic>? _roomEntranceOverlay;
+  Timer? _bombCelebrationTimer;
+  Map<String, dynamic>? _bombCelebration;
   String _roomTickerText = 'مرحباً بك في غرفة همسات';
   String? get _userId => _client.auth.currentUser?.id;
 
@@ -940,6 +945,21 @@ class _RoomScreenState extends State<RoomScreen> {
       };
       if (message != null) setState(() => _roomTickerText = message);
     }
+    if (eventType == 'bomb') {
+      _bombCelebrationTimer?.cancel();
+      if (mounted) setState(() => _bombCelebration = payload);
+      _bombCelebrationTimer = Timer(const Duration(seconds: 5), () { if (mounted) setState(() => _bombCelebration = null); });
+      return;
+    }
+    if (eventType == 'user_video_entrance') {
+      final videoUrl = payload['video_url']?.toString() ?? '';
+      if (videoUrl.startsWith('http')) {
+        _roomEntranceTimer?.cancel();
+        if (mounted) setState(() => _roomEntranceOverlay = payload);
+        _roomEntranceTimer = Timer(const Duration(seconds: 8), () { if (mounted) setState(() => _roomEntranceOverlay = null); });
+      }
+      return;
+    }
     if (eventType != 'gift') return;
     final giftId = payload['gift_id']?.toString();
     final actorId = event['actor_id']?.toString();
@@ -956,27 +976,36 @@ class _RoomScreenState extends State<RoomScreen> {
       final profiles = (results[1] as List).cast<Map<String, dynamic>>();
       final byId = {for (final profile in profiles) profile['id'].toString(): profile};
       if (!mounted) return;
-      _giftOverlayTimer?.cancel();
-      setState(() {
-        _roomGiftOverlay = {
-          ...payload,
-          'gift_name': payload['gift_name'] ?? gift?['name'] ?? 'هدية',
-          'image_url': gift?['image_url'],
-          'animation_url': gift?['animation_url'],
-          'category': payload['category'] ?? gift?['category'],
-          'sender_name': byId[actorId]?['display_name'] ?? 'عضو',
-          'sender_avatar': byId[actorId]?['avatar_url'],
-          'recipient_name': targetId == null ? 'كل الغرفة' : byId[targetId]?['display_name'] ?? 'عضو',
-          'preview_only': payload['preview_only'] == true,
-        };
+      _roomGiftQueue.add({
+        ...payload,
+        'gift_name': payload['gift_name'] ?? gift?['name'] ?? 'هدية',
+        'image_url': gift?['image_url'],
+        'animation_url': gift?['animation_url'],
+        'category': payload['category'] ?? gift?['category'],
+        'sender_name': byId[actorId]?['display_name'] ?? 'عضو',
+        'sender_avatar': byId[actorId]?['avatar_url'],
+        'recipient_name': targetId == null ? 'كل الغرفة' : byId[targetId]?['display_name'] ?? 'عضو',
+        'preview_only': payload['preview_only'] == true,
       });
-      _giftOverlayTimer = Timer(
-        Duration(seconds: payload['preview_only'] == true ? 8 : 7),
-        () { if (mounted) setState(() => _roomGiftOverlay = null); },
-      );
+      _showNextRoomGift();
     } catch (_) {
       // This visual layer must never interrupt room audio or gift sending.
     }
+  }
+
+  void _showNextRoomGift() {
+    if (!mounted || _roomGiftOverlay != null || _roomGiftQueue.isEmpty) return;
+    final next = _roomGiftQueue.removeAt(0);
+    setState(() => _roomGiftOverlay = next);
+    _giftOverlayTimer?.cancel();
+    _giftOverlayTimer = Timer(Duration(seconds: next['preview_only'] == true ? 8 : 7), _dismissCurrentRoomGift);
+  }
+
+  void _dismissCurrentRoomGift() {
+    _giftOverlayTimer?.cancel();
+    if (!mounted) return;
+    setState(() => _roomGiftOverlay = null);
+    _showNextRoomGift();
   }
 
   Widget _buildRoomGiftOverlay() {
@@ -985,50 +1014,92 @@ class _RoomScreenState extends State<RoomScreen> {
     final senderAvatar = gift['sender_avatar']?.toString();
     final multiplier = (gift['win_multiplier'] as num?)?.toInt() ?? 0;
     final winAmount = (gift['win_amount'] as num?)?.toInt() ?? 0;
-    return Positioned(
-      left: 18, right: 18, top: 12,
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.all(12),
+    return Positioned.fill(child: Material(
+      color: Colors.black.withOpacity(.88),
+      child: SafeArea(child: Center(child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 430), child: Container(
+          width: double.infinity, padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: HamsatApp.surface.withOpacity(.97),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: HamsatApp.gold.withOpacity(.65)),
-            boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, 8))],
+            gradient: const LinearGradient(colors: [Color(0xFF302313), Color(0xFF15120D)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+            borderRadius: BorderRadius.circular(24), border: Border.all(color: HamsatApp.gold, width: 1.5),
+            boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 28, spreadRadius: 4)],
           ),
-          child: Row(children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundImage: senderAvatar != null && senderAvatar.startsWith('http') ? NetworkImage(senderAvatar) : null,
-              child: senderAvatar == null ? const Icon(Icons.person, size: 18) : null,
-            ),
-            const SizedBox(width: 9),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${gift['sender_name']} أرسل ${gift['gift_name']}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: HamsatApp.gold)),
-                Text('إلى ${gift['recipient_name']} · ×${gift['quantity'] ?? 1}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                if (gift['preview_only'] == true)
-                  const Text('معاينة مجانية', style: TextStyle(color: HamsatApp.teal, fontSize: 10))
-                else if (multiplier > 0 && winAmount > 0)
-                  Text('ربح الحظ ×$multiplier · $winAmount Coins', style: const TextStyle(color: HamsatApp.teal, fontSize: 11)),
-              ],
-            )),
-            const SizedBox(width: 8),
-            SizedBox(width: 76, height: 76, child: _RoomGiftArtwork(
-              animationUrl: gift['animation_url']?.toString(),
-              imageUrl: gift['image_url']?.toString(),
-              showAudioToggle: true,
-            )),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              CircleAvatar(radius: 22, backgroundImage: senderAvatar != null && senderAvatar.startsWith('http') ? NetworkImage(senderAvatar) : null,
+                child: senderAvatar == null ? const Icon(Icons.person) : null),
+              const SizedBox(width: 10),
+              Expanded(child: Text('${gift['sender_name']} أرسل هدية', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 16))),
+              IconButton(tooltip: 'إغلاق التأثير', onPressed: _dismissCurrentRoomGift, icon: const Icon(Icons.close, color: Colors.white70)),
+            ]),
+            const SizedBox(height: 14),
+            SizedBox(height: 230, width: double.infinity, child: _RoomGiftArtwork(
+              animationUrl: gift['animation_url']?.toString(), imageUrl: gift['image_url']?.toString(), showAudioToggle: true)),
+            const SizedBox(height: 12),
+            Text(gift['gift_name']?.toString() ?? 'هدية', textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text('إلى ${gift['recipient_name']} · ×${gift['quantity'] ?? 1}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+            if (gift['preview_only'] == true)
+              const Padding(padding: EdgeInsets.only(top: 8), child: Text('معاينة مجانية', style: TextStyle(color: HamsatApp.teal)))
+            else if (multiplier > 0 && winAmount > 0)
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text('فوز ×$multiplier · +$winAmount Coins', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold))),
+            if (_roomGiftQueue.isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 10), child: Text('بعدها ${_roomGiftQueue.length} هدية في الانتظار', style: const TextStyle(color: Colors.white54, fontSize: 11))),
           ]),
-        ),
+        )),
+      ))),
+    ));
+  }
+
+  Widget _buildRoomEntranceOverlay() {
+    final entrance = _roomEntranceOverlay;
+    if (entrance == null) return const SizedBox.shrink();
+    final videoUrl = entrance['video_url']?.toString();
+    final avatar = entrance['user_avatar']?.toString();
+    return Positioned.fill(child: Material(color: Colors.black.withOpacity(.84),
+      child: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(22),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: HamsatApp.gold, width: 1.4)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              CircleAvatar(backgroundImage: avatar != null && avatar.startsWith('http') ? NetworkImage(avatar) : null,
+                child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
+              const SizedBox(width: 10),
+              Expanded(child: Text('${entrance['user_name'] ?? 'عضو'} دخل الغرفة', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 17))),
+              IconButton(onPressed: () { _roomEntranceTimer?.cancel(); setState(() => _roomEntranceOverlay = null); }, icon: const Icon(Icons.close)),
+            ]),
+            const SizedBox(height: 12),
+            SizedBox(height: 300, width: double.infinity, child: _RoomGiftArtwork(animationUrl: videoUrl, imageUrl: avatar)),
+            const SizedBox(height: 8),
+            Text(entrance['entrance_name']?.toString() ?? 'دخولية مميزة', style: const TextStyle(color: Colors.white70)),
+          ]),
+        )),
+      ))),
+    ));
+  }
+
+  Widget _buildBombCelebration() {
+    final bomb = _bombCelebration;
+    if (bomb == null) return const SizedBox.shrink();
+    final level = (bomb['level_completed'] as num?)?.toInt() ?? 1;
+    return Positioned.fill(child: IgnorePointer(child: Container(
+      color: Colors.black.withOpacity(.68), alignment: Alignment.center,
+      child: Container(margin: const EdgeInsets.all(28), padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+        decoration: BoxDecoration(color: const Color(0xFF21170D), borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: HamsatApp.gold, width: 2), boxShadow: const [BoxShadow(color: Colors.orangeAccent, blurRadius: 32, spreadRadius: 2)]),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.local_fire_department, color: Colors.orangeAccent, size: 96),
+          const SizedBox(height: 10),
+          Text('💥 انفجار القنبلة · LV$level', textAlign: TextAlign.center,
+            style: const TextStyle(color: HamsatApp.gold, fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text('اكتمل المستوى وتم توزيع الجوائز على أعضاء الغرفة', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+        ]),
       ),
-    );
+    )));
   }
 
   Future<void> _loadMessages() async {
@@ -1169,6 +1240,9 @@ class _RoomScreenState extends State<RoomScreen> {
   void dispose() {
     _refreshTimer?.cancel();
     _giftOverlayTimer?.cancel();
+    _roomEntranceTimer?.cancel();
+    _bombCelebrationTimer?.cancel();
+    _roomGiftQueue.clear();
     RoomMiniController.hide();
     _messageController.dispose();
     _scrollController.dispose();
@@ -1443,6 +1517,8 @@ class _RoomScreenState extends State<RoomScreen> {
               Container(width: double.infinity, padding: const EdgeInsets.all(10), color: HamsatApp.surface, child: Text(_audioConnected ? (_canPublish ? (_micMuted ? 'أنتِ متصلة كمستمعة. شغّلي المايك عند الحاجة.' : 'المايك يعمل') : 'أنتِ تستمعين. احجزي مقعدًا لتفعيل المايك.') : 'تعذّر بدء الصوت المباشر. تحققي من الاتصال ثم أعيدي المحاولة.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 11))),
             ]),
               _buildRoomGiftOverlay(),
+              _buildRoomEntranceOverlay(),
+              _buildBombCelebration(),
             ]),
     );
   }
