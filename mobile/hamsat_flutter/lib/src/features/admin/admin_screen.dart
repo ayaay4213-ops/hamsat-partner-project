@@ -22,6 +22,9 @@ class _AdminScreenState extends State<AdminScreen> {
   Map<String, int> _stats = {};
   List<Map<String, dynamic>> _reports = [];
   List<Map<String, dynamic>> _items = [];
+  List<Map<String, dynamic>> _users = [];
+  final _userSearch = TextEditingController();
+  bool _searchingUsers = false;
   final _publicId = TextEditingController();
   String? _selectedItem;
   bool _granting = false;
@@ -29,7 +32,7 @@ class _AdminScreenState extends State<AdminScreen> {
   @override
   void initState() { super.initState(); _boot(); }
   @override
-  void dispose() { _publicId.dispose(); super.dispose(); }
+  void dispose() { _publicId.dispose(); _userSearch.dispose(); super.dispose(); }
 
   String _uuid() {
     final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
@@ -115,6 +118,62 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  Future<void> _searchUsers() async {
+    if (!_authorized || _searchingUsers) return;
+    setState(() => _searchingUsers = true);
+    try {
+      final response = await _client.functions.invoke('admin-user-directory', body: {
+        'search': _userSearch.text.trim(), 'offset': 0, 'limit': 50,
+      });
+      final data = response.data;
+      if (data is! Map || data['users'] is! List) {
+        throw AuthException((data is Map ? data['error'] : null)?.toString() ?? 'تعذر تحميل دليل الأعضاء.');
+      }
+      if (mounted) setState(() => _users = (data['users'] as List).cast<Map<String,dynamic>>());
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _searchingUsers = false);
+    }
+  }
+
+  Future<void> _moderateUser(Map<String,dynamic> user, bool banned) async {
+    final reason = TextEditingController();
+    final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: Text(banned ? 'حظر العضو؟' : 'رفع الحظر؟'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text((user['display_name'] ?? user['handle'] ?? 'عضو').toString() + ' · HAMSAT-' + (user['public_id'] ?? '').toString().padLeft(6,'0')),
+        const SizedBox(height: 10),
+        TextField(controller: reason, maxLength: 300, decoration: const InputDecoration(labelText: 'سبب الإجراء')),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(banned ? 'تأكيد الحظر' : 'رفع الحظر')),
+      ],
+    ));
+    final reasonText = reason.text.trim();
+    reason.dispose();
+    if (confirmed != true) return;
+    try {
+      final response = await _client.functions.invoke('admin-user-moderate', body: {
+        'user_id': user['id'], 'banned': banned, 'reason': reasonText,
+      });
+      final data = response.data;
+      if (data is Map && data['success'] != true) {
+        throw AuthException(data['error']?.toString() ?? 'لم يؤكد الخادم الإجراء.');
+      }
+      final warning = data is Map ? data['warning']?.toString() : null;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+          (banned ? 'تم حظر العضو.' : 'تم رفع الحظر.') + ((warning ?? '').isNotEmpty ? ' تنبيه: ' + warning! : ''),
+        )));
+      }
+      await _searchUsers();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<void> _updateReport(Map<String, dynamic> report, String status) async {
     try {
       await _client.rpc('admin_update_user_report', params: {'p_report_id': report['id'], 'p_status': status});
@@ -153,6 +212,26 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
           const SizedBox(height: 10),
           FilledButton(onPressed: _granting || _items.isEmpty ? null : _grantItem, child: _granting ? const CircularProgressIndicator() : const Text('إهداء إلى الحقيبة')),
+          const SizedBox(height: 24),
+          const Text('دليل الأعضاء وإدارة الحظر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: TextField(controller: _userSearch, textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'الاسم أو HAMSAT ID', hintText: 'HAMSAT-000123'),
+              onSubmitted: (_) => _searchUsers())),
+            const SizedBox(width: 8),
+            IconButton.filled(onPressed: _searchingUsers ? null : _searchUsers,
+              icon: _searchingUsers ? const SizedBox(width: 18,height: 18,child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search)),
+          ]),
+          if (_users.isNotEmpty) ..._users.map((user) => Card(color: HamsatApp.surface, child: ListTile(
+            title: Text(user['display_name']?.toString() ?? user['handle']?.toString() ?? 'عضو'),
+            subtitle: Text('HAMSAT-' + (user['public_id'] ?? '').toString().padLeft(6,'0') + ' · ' + (user['is_banned'] == true ? 'محظور' : 'نشط')),
+            trailing: user['role'] == 'admin' ? const Text('ADMIN', style: TextStyle(color: HamsatApp.gold))
+              : IconButton(tooltip: user['is_banned'] == true ? 'رفع الحظر' : 'حظر العضو',
+                  onPressed: () => _moderateUser(user, user['is_banned'] != true),
+                  icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block,
+                    color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
+          ))),
           const SizedBox(height: 24),
           const Text('البلاغات المفتوحة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           if (_reports.isEmpty) const Padding(padding: EdgeInsets.all(18), child: Text('لا توجد بلاغات مفتوحة.'))
