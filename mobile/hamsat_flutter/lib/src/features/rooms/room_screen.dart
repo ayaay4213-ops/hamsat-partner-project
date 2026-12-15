@@ -751,6 +751,56 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+  Widget _buildSeatCard(int seatNo, {double width = 112, double height = 62}) {
+    final occupied = _seats.where(
+      (seat) => (seat['seat_no'] as num).toInt() == seatNo,
+    ).firstOrNull;
+    final member = occupied?['member'] as Map<String, dynamic>?;
+    final mine = occupied?['user_id'] == _userId;
+    return SizedBox(
+      width: width,
+      height: height,
+      child: InkWell(
+        onTap: occupied == null && (seatNo != 1 || _room?['owner_id'] == _userId)
+            ? () => _takeSeat(seatNo)
+            : occupied != null && _room?['owner_id'] == _userId && !mine
+                ? () => _openSeatMemberActions(occupied, member)
+                : null,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          decoration: BoxDecoration(
+            color: HamsatApp.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: mine ? HamsatApp.gold : Colors.white12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (member?['avatar_url']?.toString().startsWith('http') == true)
+                CircleAvatar(radius: height > 70 ? 20 : 16, backgroundImage: NetworkImage(member!['avatar_url'].toString()))
+              else
+                Icon(
+                  occupied == null ? Icons.add_circle_outline : Icons.person,
+                  color: occupied == null ? HamsatApp.teal : HamsatApp.gold,
+                  size: height > 70 ? 26 : 22,
+                ),
+              const SizedBox(height: 4),
+              Text(
+                member?['display_name']?.toString() ??
+                    (seatNo == 1 ? 'مقعد المضيفة' : 'مقعد $seatNo'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: height > 70 ? 12 : 11),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _refreshTimer?.cancel();
@@ -856,46 +906,58 @@ class _RoomScreenState extends State<RoomScreen> {
                   TextButton(onPressed: _leaveSeat, child: const Text('مغادرة المقعد')),
                 ]),
               ),
-              SizedBox(
-                height: 146,
-                child: GridView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  scrollDirection: Axis.horizontal,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: seatLayout == 'row' ? 1 : 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: seatLayout == 'row' ? 2.4 : 1.35),
-                  itemCount: ((room?['seat_limit'] as num?)?.toInt() ?? 12).clamp(1, 12).toInt(),
-                  itemBuilder: (context, index) {
-                    final seatNo = index + 1;
-                    final occupied = _seats.where((s) => (s['seat_no'] as num).toInt() == seatNo).firstOrNull;
-                    final member = occupied?['member'] as Map<String, dynamic>?;
-                    final mine = occupied?['user_id'] == _userId;
-                    return InkWell(
-                      onTap: occupied == null && (seatNo != 1 || room?['owner_id'] == _userId)
-                          ? () => _takeSeat(seatNo)
-                          : occupied != null && room?['owner_id'] == _userId && !mine
-                              ? () => _openSeatMemberActions(occupied, member)
-                              : null,
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: mine ? HamsatApp.gold : Colors.white12)),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          if (member?['avatar_url']?.toString().startsWith('http') == true)
-                            CircleAvatar(radius: 16, backgroundImage: NetworkImage(member!['avatar_url'].toString()))
-                          else
-                            Icon(occupied == null ? Icons.add_circle_outline : Icons.person, color: occupied == null ? HamsatApp.teal : HamsatApp.gold, size: 22),
-                          const SizedBox(height: 4),
-                          Text(
-                            member?['display_name']?.toString() ??
-                                (seatNo == 1 ? 'مقعد المضيفة' : 'مقعد $seatNo'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11),
+              Builder(builder: (context) {
+                final seatLimit = ((room?['seat_limit'] as num?)?.toInt() ?? 12).clamp(1, 12);
+                final topCount = seatLayout == 'one-top' ? 1 : seatLayout == 'two-top' ? 2 : 0;
+                if (topCount > 0) {
+                  final remaining = List<int>.generate(
+                    (seatLimit - topCount).clamp(0, 12),
+                    (index) => index + topCount + 1,
+                  );
+                  return Column(children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(topCount, (index) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: _buildSeatCard(index + 1, width: 132, height: 88),
+                      )),
+                    ),
+                    if (remaining.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 116,
+                        child: GridView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          scrollDirection: Axis.horizontal,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 1.12,
                           ),
-                        ]),
+                          itemCount: remaining.length,
+                          itemBuilder: (context, index) => _buildSeatCard(remaining[index]),
+                        ),
                       ),
-                    );
-                  },
-                ),
-              ),
+                    ],
+                  ]);
+                }
+                return SizedBox(
+                  height: 146,
+                  child: GridView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    scrollDirection: Axis.horizontal,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: seatLayout == 'row' ? 1 : 2,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: seatLayout == 'row' ? 2.4 : 1.35,
+                    ),
+                    itemCount: seatLimit,
+                    itemBuilder: (context, index) => _buildSeatCard(index + 1),
+                  ),
+                );
+              }),
               if (_members.isNotEmpty) Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: ExpansionTile(
