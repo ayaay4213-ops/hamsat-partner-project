@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 import '../../services/hamsat_livekit_audio.dart';
 
@@ -136,7 +137,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('الرسائل')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.messagesTitle)),
     body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : _error != null
@@ -156,9 +157,9 @@ class _InboxScreenState extends State<InboxScreen> {
             onRefresh: _load,
             child: _conversations.isEmpty
                 ? ListView(
-                    children: const [
-                      SizedBox(height: 180),
-                      Center(child: Text('لا توجد محادثات بعد.')),
+                    children: [
+                      const SizedBox(height: 180),
+                      Center(child: Text(AppLocalizations.of(context)!.noConversations)),
                     ],
                   )
                 : ListView.separated(
@@ -178,7 +179,7 @@ class _InboxScreenState extends State<InboxScreen> {
                               ? const Icon(Icons.person)
                               : null,
                         ),
-                        title: Text(other['display_name']?.toString() ?? 'عضو'),
+                        title: Text(other['display_name']?.toString() ?? AppLocalizations.of(context)!.defaultMember),
                         subtitle: Text(
                           row['last_message']?.toString() ?? '',
                           maxLines: 1,
@@ -224,22 +225,22 @@ class _InboxScreenState extends State<InboxScreen> {
         final value = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('بدء محادثة'),
+            title: Text(AppLocalizations.of(context)!.startConversation),
             content: TextField(
               controller: handle,
-              decoration: const InputDecoration(
-                labelText: 'اسم المستخدم أو HAMSAT ID',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.usernameOrHamsatId,
               ),
               textDirection: TextDirection.ltr,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('إلغاء'),
+                child: Text(AppLocalizations.of(context)!.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, handle.text.trim()),
-                child: const Text('متابعة'),
+                child: Text(AppLocalizations.of(context)!.continueAction),
               ),
             ],
           ),
@@ -422,11 +423,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(wasBlocked ? 'إلغاء الحظر؟' : 'حظر العضو؟'),
+          title: Text(wasBlocked ? AppLocalizations.of(context)!.unblockMemberTitle : AppLocalizations.of(context)!.blockMemberTitle),
           content: Text(
             wasBlocked
-                ? 'سيتمكن هذا العضو من التواصل معك وفق إعدادات الخصوصية.'
-                : 'لن يتمكن هذا العضو من مراسلتك وفق قواعد الحظر.',
+                ? AppLocalizations.of(context)!.unblockDescription
+                : AppLocalizations.of(context)!.blockDescription,
           ),
           actions: [
             TextButton(
@@ -435,7 +436,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(wasBlocked ? 'إلغاء الحظر' : 'حظر'),
+              child: Text(wasBlocked ? AppLocalizations.of(context)!.unblockMemberAction : AppLocalizations.of(context)!.blockMemberAction),
             ),
           ],
         ),
@@ -456,7 +457,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         setState(() => _blocked = !wasBlocked);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(!wasBlocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.'),
+            content: Text(!wasBlocked ? AppLocalizations.of(context)!.memberBlocked : AppLocalizations.of(context)!.memberUnblocked),
           ),
         );
       }
@@ -484,34 +485,34 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         context: context,
         builder: (dialog) => StatefulBuilder(
           builder: (context, refresh) => AlertDialog(
-            title: const Text('خصوصية الرسائل'),
+            title: Text(AppLocalizations.of(context)!.dmPrivacyTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   value: who,
-                  decoration: const InputDecoration(
-                    labelText: 'من يستطيع مراسلتي',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.whoCanMessage,
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'everyone', child: Text('الجميع')),
+                  items: [
+                    DropdownMenuItem(value: 'everyone', child: Text(AppLocalizations.of(context)!.everyone)),
                     DropdownMenuItem(
                       value: 'friends',
-                      child: Text('الأصدقاء فقط'),
+                      child: Text(AppLocalizations.of(context)!.friendsOnly),
                     ),
-                    DropdownMenuItem(value: 'nobody', child: Text('لا أحد')),
+                    DropdownMenuItem(value: 'nobody', child: Text(AppLocalizations.of(context)!.nobody)),
                   ],
                   onChanged: (v) => refresh(() => who = v ?? who),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('إظهار حالة الاتصال'),
+                  title: Text(AppLocalizations.of(context)!.showOnlineStatus),
                   value: online,
                   onChanged: (v) => refresh(() => online = v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('إيصالات القراءة'),
+                  title: Text(AppLocalizations.of(context)!.readReceipts),
                   value: receipts,
                   onChanged: (v) => refresh(() => receipts = v),
                 ),
@@ -528,7 +529,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                   'online': online,
                   'receipts': receipts,
                 }),
-                child: const Text('حفظ'),
+                child: Text(AppLocalizations.of(context)!.save),
               ),
             ],
           ),
@@ -545,7 +546,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم حفظ خصوصية الرسائل.')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.privacySaved)));
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -564,7 +565,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.delete_outline),
-              title: const Text('حذف لديّ فقط'),
+              title: Text(AppLocalizations.of(context)!.deleteForMe),
               onTap: () => Navigator.pop(context, 'delete_me'),
             ),
             if (mine)
@@ -573,13 +574,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                   Icons.delete_forever,
                   color: Colors.redAccent,
                 ),
-                title: const Text('حذف لدى الطرفين (خلال 5 دقائق)'),
+                title: Text(AppLocalizations.of(context)!.deleteForBoth),
                 onTap: () => Navigator.pop(context, 'delete_all'),
               ),
             if (!mine)
               ListTile(
                 leading: const Icon(Icons.flag_outlined),
-                title: const Text('الإبلاغ عن الرسالة'),
+                title: Text(AppLocalizations.of(context)!.reportMessage),
                 onTap: () => Navigator.pop(context, 'report'),
               ),
           ],
@@ -603,27 +604,27 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           context: context,
           builder: (dialog) => StatefulBuilder(
             builder: (context, refresh) => AlertDialog(
-              title: const Text('الإبلاغ عن رسالة'),
+              title: Text(AppLocalizations.of(context)!.reportMessageTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
                     value: reason,
-                    decoration: const InputDecoration(labelText: 'السبب'),
-                    items: const [
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context)!.reason),
+                    items: [
                       DropdownMenuItem(
                         value: 'spam',
-                        child: Text('رسائل مزعجة أو احتيال'),
+                        child: Text(AppLocalizations.of(context)!.spamOrFraud),
                       ),
                       DropdownMenuItem(
                         value: 'harassment',
-                        child: Text('إساءة أو مضايقة'),
+                        child: Text(AppLocalizations.of(context)!.abuseOrHarassment),
                       ),
                       DropdownMenuItem(
                         value: 'inappropriate',
-                        child: Text('محتوى غير مناسب'),
+                        child: Text(AppLocalizations.of(context)!.inappropriateContent),
                       ),
-                      DropdownMenuItem(value: 'other', child: Text('أخرى')),
+                      DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context)!.otherReason)),
                     ],
                     onChanged: (v) => refresh(() => reason = v ?? reason),
                   ),
@@ -631,8 +632,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     controller: details,
                     maxLength: 1000,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'تفاصيل إضافية',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.additionalDetails,
                     ),
                   ),
                 ],
@@ -647,7 +648,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     'reason': reason,
                     'details': details.text.trim(),
                   }),
-                  child: const Text('إرسال البلاغ'),
+                  child: Text(AppLocalizations.of(context)!.sendReport),
                 ),
               ],
             ),
@@ -684,8 +685,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (await image.length() > 5 * 1024 * 1024) {
         if (mounted)
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.imageTooLarge),
             ),
           );
         return;
@@ -708,9 +709,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     if (HamsatLiveKitAudio.hasActiveRoom) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'أغلقي الغرفة الصوتية أو صغّريها قبل تسجيل رسالة صوتية حتى لا يتأثر صوت الغرفة.',
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.closeRoomBeforeVoiceRecord),
             ),
           ),
         );
@@ -719,7 +719,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     try {
       if (!await _recorder.hasPermission())
         throw const AuthException(
-          'يجب السماح باستخدام المايك لتسجيل الرسالة الصوتية.',
+          AppLocalizations.of(context)!.microphonePermissionRequired,
         );
       final path =
           Directory.systemTemp.path +
@@ -1008,8 +1008,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             color: Colors.red.withValues(alpha: .12),
-            child: const Text(
-              'هذا العضو محظور من حسابك. ألغِ الحظر لاستئناف المراسلة.',
+            child: Text(
+              AppLocalizations.of(context)!.blockedBanner,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.redAccent, fontSize: 12),
             ),
@@ -1049,14 +1049,14 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: PopupMenuButton<String>(
-                                tooltip: 'خيارات الرسالة',
+                                tooltip: AppLocalizations.of(context)!.messageOptions,
                                 onSelected: (value) {
                                   if (value == 'options') _messageOptions(m);
                                 },
                                 itemBuilder: (_) => const [
                                   PopupMenuItem(
                                     value: 'options',
-                                    child: Text('خيارات الرسالة'),
+                                    child: Text(AppLocalizations.of(context)!.messageOptions),
                                   ),
                                 ],
                                 icon: const Icon(
@@ -1115,7 +1115,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'جارٍ تسجيل الرسالة الصوتية…',
+                    AppLocalizations.of(context)!.recordingVoiceMessage,
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ),
@@ -1179,8 +1179,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               children: [
                 IconButton(
                   tooltip: _recording
-                      ? 'إيقاف وإرسال التسجيل'
-                      : 'تسجيل رسالة صوتية',
+                      ? AppLocalizations.of(context)!.stopAndSendRecording
+                      : AppLocalizations.of(context)!.recordVoiceMessage,
                   onPressed: _sending || _blocked
                       ? null
                       : (_recording
@@ -1197,11 +1197,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     if (value == 'image') _pickImage();
                     if (value == 'voice') _pickVoice();
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'image', child: Text('إرفاق صورة')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'image', child: Text(AppLocalizations.of(context)!.attachImage)),
                     PopupMenuItem(
                       value: 'voice',
-                      child: Text('إرفاق رسالة صوتية'),
+                      child: Text(AppLocalizations.of(context)!.attachVoiceMessage),
                     ),
                   ],
                   icon: const Icon(Icons.attach_file, color: HamsatApp.gold),
@@ -1214,8 +1214,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: _blocked
-                          ? 'المراسلة متوقفة بسبب الحظر'
-                          : 'اكتبي رسالة',
+                          ? AppLocalizations.of(context)!.messagingBlockedHint
+                          : AppLocalizations.of(context)!.writeMessage,
                     ),
                   ),
                 ),
@@ -1281,7 +1281,7 @@ class _VoiceMessageState extends State<_VoiceMessage> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    if (_failed) return const Text('تعذر تشغيل الرسالة الصوتية.');
+    if (_failed) return Text(AppLocalizations.of(context)!.voiceMessagePlaybackFailed);
     if (controller == null)
       return const SizedBox(
         width: 170,
