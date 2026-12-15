@@ -37,6 +37,15 @@ class _MomentsScreenState extends State<MomentsScreen> {
       final user = _client.auth.currentUser;
       if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
       List<String>? followingIds;
+      List<String>? savedIds;
+      if (_tab == 'saved') {
+        final saved = await _client.from('moment_bookmarks').select('moment_id').eq('user_id', user.id);
+        savedIds = saved.map((row) => row['moment_id'].toString()).toList();
+        if (savedIds.isEmpty) {
+          if (mounted) setState(() { _moments = []; _loading = false; });
+          return;
+        }
+      }
       if (_tab == 'following') {
         final follows = await _client.from('user_follows').select('followed_id').eq('follower_id', user.id);
         followingIds = follows.map((row) => row['followed_id'].toString()).toList();
@@ -48,7 +57,11 @@ class _MomentsScreenState extends State<MomentsScreen> {
       dynamic query = _client.from('moments').select('*');
       if (_category != 'all') query = query.eq('category', _category);
       if (followingIds != null) query = query.inFilter('user_id', followingIds);
+      if (savedIds != null) query = query.inFilter('id', savedIds);
       final rows = await query.order('created_at', ascending: false).limit(60);
+      if (rows.isNotEmpty) {
+        try { await _client.rpc('record_moment_views', params: {'p_moment_ids': rows.map((row) => row['id']).take(50).toList()}); } catch (_) {}
+      }
       final mutedRows = await _client.from('moment_mutes').select('muted_user_id').eq('user_id', user.id);
       final mutedIds = mutedRows.map((row) => row['muted_user_id'].toString()).toSet();
       final visible = (rows as List).cast<Map<String, dynamic>>()
@@ -444,10 +457,30 @@ class _MomentsScreenState extends State<MomentsScreen> {
                       if (comments.isNotEmpty) ...[
                         const Divider(height: 8),
                         for (final comment in comments.take(3))
-                          Padding(padding: const EdgeInsets.symmetric(vertical: 3),
-                            child: Text(((comment['profile'] as Map<String, dynamic>)['display_name'] ?? 'عضو').toString() +
-                              ': ' + (comment['body'] ?? '').toString(),
-                              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70))),
+                          Row(children: [
+                            Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Text(((comment['profile'] as Map<String, dynamic>)['display_name'] ?? 'عضو').toString() +
+                                ': ' + (comment['body'] ?? '').toString(),
+                                maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70)))),
+                            if (comment['user_id'] != _client.auth.currentUser?.id)
+                              PopupMenuButton<String>(
+                                onSelected: (value) async {
+                                  if (value == 'report') {
+                                    try {
+                                      await _client.from('moment_comment_reports').insert({
+                                        'comment_id': comment['id'], 'reporter_id': _client.auth.currentUser?.id,
+                                        'reported_user_id': comment['user_id'], 'reason': 'other', 'details': 'بلاغ من تطبيق Flutter',
+                                      });
+                                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال بلاغ التعليق.')));
+                                    } catch (error) {
+                                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+                                    }
+                                  }
+                                },
+                                itemBuilder: (_) => const [PopupMenuItem(value: 'report', child: Text('الإبلاغ عن التعليق'))],
+                                icon: const Icon(Icons.more_horiz, size: 16, color: Colors.white54),
+                              ),
+                          ]),
                       ],
                     ])),
                   );
