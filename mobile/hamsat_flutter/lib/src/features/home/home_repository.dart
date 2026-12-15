@@ -49,7 +49,7 @@ class HomeRepository {
     Map<String, Map<String, dynamic>> owners = {};
     if (ownerIds.isNotEmpty) {
       final ownerRows = await _client.from('profiles').select(
-        'id,public_id,handle,display_name,color,avatar_url,vip_level',
+        'id,public_id,handle,display_name,color,avatar_url,vip_level,country',
       ).inFilter('id', ownerIds);
       owners = {
         for (final owner in ownerRows)
@@ -72,6 +72,7 @@ class HomeRepository {
         'owner_handle': _safeHandle(owner['handle'], owner['public_id']),
         'owner_avatar_url': owner['avatar_url'],
         'owner_vip_level': owner['vip_level'] ?? 0,
+        'owner_country': owner['country'] ?? '',
       };
     }).toList();
 
