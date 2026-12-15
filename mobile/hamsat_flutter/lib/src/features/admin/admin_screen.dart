@@ -24,6 +24,7 @@ class _AdminScreenState extends State<AdminScreen> {
   List<Map<String, dynamic>> _momentReports = [];
   List<Map<String, dynamic>> _momentCommentReports = [];
   List<Map<String, dynamic>> _rooms = [];
+  List<Map<String, dynamic>> _staff = [];
   Map<String,int> _roomPresence = {};
   final Set<String> _openRoomIds = {};
   final Map<String,List<Map<String,dynamic>>> _roomMembers = {};
@@ -71,6 +72,12 @@ class _AdminScreenState extends State<AdminScreen> {
         .inFilter('status', ['open','reviewing']).order('created_at', ascending: false).limit(50);
       final rooms = await _client.from('rooms').select('id,public_id,title,topic,owner_id,created_at')
         .order('created_at', ascending: false).limit(100);
+      final staff = await _client.from('staff_roles').select('user_id,permissions,allowed_catalog_items,active,updated_at').order('updated_at', ascending: false);
+      final staffIds = staff.map((row) => row['user_id'].toString()).toList();
+      final staffProfiles = staffIds.isEmpty ? <Map<String,dynamic>>[] :
+        (await _client.from('profiles').select('id,public_id,display_name,handle,avatar_url').inFilter('id', staffIds)).cast<Map<String,dynamic>>();
+      final staffById = {for (final row in staffProfiles) row['id'].toString(): row};
+      final staffRows = staff.map((row) => {...row, 'profile': staffById[row['user_id'].toString()]}).toList();
       List<Map<String,dynamic>> presence = [];
       try { presence = (await _client.rpc('get_public_room_presence') as List).cast<Map<String,dynamic>>(); } catch (_) {}
       final items = await _client.from('shop_items').select('id,name,item_type,duration_days,image_url,animation_url')
@@ -92,6 +99,7 @@ class _AdminScreenState extends State<AdminScreen> {
         };
         _reports = reports.map((r) => {...r, 'profile': byId[r['subject_user_id']?.toString()]}).toList();
         _rooms = rooms.cast<Map<String,dynamic>>();
+        _staff = staffRows;
         _roomPresence = {for (final row in presence) row['room_id'].toString(): (row['active_count'] as num?)?.toInt() ?? 0};
         _momentReports = momentReports.cast<Map<String,dynamic>>();
         _momentCommentReports = commentReports.cast<Map<String,dynamic>>();
@@ -187,6 +195,85 @@ class _AdminScreenState extends State<AdminScreen> {
         )));
       }
       await _searchUsers();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  static const _staffPermissions = <String,String>{
+    'room_moderation': 'إدارة الغرف والكتم والطرد',
+    'report_review': 'مراجعة البلاغات',
+    'catalog_grant': 'إهداء عناصر الكتالوج المحددة',
+    'user_ban': 'حظر ورفع حظر الأعضاء',
+    'moment_moderation': 'إدارة اللحظات والتعليقات',
+  };
+  static const _staffCatalog = <String,String>{
+    'profile_ref_01_royal_gold_crown': 'إطار التاج الذهبي',
+    'profile_orig_08_black_gold_royal': 'الإطار الملكي الأسود والذهبي',
+    'profile_ref_08_black_gold_rose': 'إطار الورود الذهبية',
+    'profile_ref_06_emerald_celestial_moon': 'إطار الزمرد والقمر',
+    'profile_orig_07_ice_snowflake': 'إطار الثلج',
+    'entrance_elegance': 'دخولية الأناقة',
+    'entrance_pride': 'دخولية الفخر',
+    'entrance_sparkling': 'دخولية البريق',
+    'entrance_warrior': 'دخولية المحارب',
+  };
+
+  Future<void> _editStaff([Map<String,dynamic>? existing]) async {
+    final idController = TextEditingController(text: (existing?['profile'] as Map<String,dynamic>?)?['public_id']?.toString() ?? '');
+    final selected = <String>{...(existing?['permissions'] as List? ?? const []).cast<String>()};
+    final catalog = <String>{...(existing?['allowed_catalog_items'] as List? ?? const []).cast<String>()};
+    var active = existing?['active'] != false;
+    final data = await showDialog<Map<String,dynamic>>(context: context, builder: (dialog) => StatefulBuilder(
+      builder: (context, refresh) => AlertDialog(
+        title: Text(existing == null ? 'إضافة مشرف' : 'تعديل صلاحيات المشرف'),
+        content: SizedBox(width: 420, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: idController, enabled: existing == null, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'HAMSAT ID للمشرف')),
+          const SizedBox(height: 10),
+          Align(alignment: AlignmentDirectional.centerStart, child: Text('الصلاحيات', style: Theme.of(context).textTheme.titleSmall)),
+          for (final entry in _staffPermissions.entries)
+            CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(entry.value),
+              value: selected.contains(entry.key), onChanged: (value) => refresh(() {
+                if (value == true) { selected.add(entry.key); }
+                else { selected.remove(entry.key); if (entry.key == 'catalog_grant') catalog.clear(); }
+              })),
+          if (selected.contains('catalog_grant')) ...[
+            const Divider(),
+            Align(alignment: AlignmentDirectional.centerStart, child: Text('العناصر المسموح بإهدائها', style: Theme.of(context).textTheme.titleSmall)),
+            for (final entry in _staffCatalog.entries)
+              CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(entry.value),
+                value: catalog.contains(entry.key), onChanged: (value) => refresh(() {
+                  if (value == true) { catalog.add(entry.key); } else { catalog.remove(entry.key); }
+                })),
+          ],
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('تفعيل حساب المشرف'), value: active,
+            onChanged: (value) => refresh(() => active = value)),
+        ]))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+          FilledButton(onPressed: () {
+            final id = int.tryParse(idController.text.trim());
+            if ((existing == null && (id == null || id <= 0)) || (selected.contains('catalog_grant') && catalog.isEmpty)) return;
+            Navigator.pop(dialog, {'public_id': idController.text.trim(), 'permissions': selected.toList(),
+              'catalog': catalog.toList(), 'active': active});
+          }, child: const Text('حفظ الصلاحيات')),
+        ],
+      )));
+    idController.dispose();
+    if (data == null) return;
+    try {
+      final publicId = int.tryParse(data['public_id'].toString());
+      final target = await _client.from('profiles').select('id,role').eq('public_id', publicId!).maybeSingle();
+      if (target == null) throw const AuthException('لم يتم العثور على حساب بهذا HAMSAT ID.');
+      if (target['role'] == 'admin') throw const AuthException('لا يمكن تعيين صلاحيات مشرف لحساب Super Admin.');
+      await _client.rpc('assign_staff_permissions_v2', params: {
+        'p_user_id': target['id'],
+        'p_permissions': data['permissions'],
+        'p_allowed_catalog_items': data['catalog'],
+        'p_active': data['active'],
+      });
+      await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
@@ -339,6 +426,28 @@ class _AdminScreenState extends State<AdminScreen> {
                   icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block,
                     color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
           ))),
+          const SizedBox(height: 24),
+          Row(children: [
+            const Expanded(child: Text('إدارة المشرفين والصلاحيات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+            TextButton.icon(onPressed: () => _editStaff(), icon: const Icon(Icons.person_add_alt_1), label: const Text('إضافة مشرف')),
+          ]),
+          if (_staff.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا يوجد مشرفون بصلاحيات محددة.'))
+          else ..._staff.map((staff) {
+            final profile = staff['profile'] as Map<String,dynamic>? ?? {};
+            final permissions = (staff['permissions'] as List? ?? const []).cast<String>();
+            final items = (staff['allowed_catalog_items'] as List? ?? const []).cast<String>();
+            return Card(color: HamsatApp.surface, child: ListTile(
+              leading: CircleAvatar(backgroundImage: (profile['avatar_url'] ?? '').toString().isNotEmpty ? NetworkImage(profile['avatar_url'].toString()) : null,
+                child: (profile['avatar_url'] ?? '').toString().isEmpty ? const Icon(Icons.shield_outlined) : null),
+              title: Text(profile['display_name']?.toString() ?? 'مشرف'),
+              subtitle: Text('HAMSAT-' + (profile['public_id'] ?? '').toString().padLeft(6,'0') +
+                ' · ' + (staff['active'] == true ? 'نشط' : 'معطل') +
+                ' · ' + permissions.map((key) => _staffPermissions[key] ?? key).join('، ') +
+                (items.isNotEmpty ? ' · عناصر: ' + items.length.toString() : ''),
+                maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: Colors.white60)),
+              trailing: IconButton(onPressed: () => _editStaff(staff), icon: const Icon(Icons.edit_outlined, color: HamsatApp.gold)),
+            ));
+          }),
           const SizedBox(height: 24),
           Row(children: [
             const Expanded(child: Text('إدارة الغرف والأعضاء المتصلين', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
