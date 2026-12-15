@@ -93,7 +93,7 @@ class _AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<_AuthGate> {
-  bool _loadingIntro = false;
+  bool _loadingIntro = true;
   bool _introSeen = false;
   bool _showBrandSplash = true;
 
