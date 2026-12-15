@@ -87,5 +87,40 @@
   "defaultRoom": "HAMSAT room",
   "voiceRoom": "Voice room",
   "noRoomsVisible": "No rooms are visible right now",
-  "homeLoadError": "Unable to load HAMSAT data"
+  "homeLoadError": "Unable to load HAMSAT data",
+  "walletTitle": "Wallet",
+  "dailyRewardClaimed": "Daily reward claimed.",
+  "walletLoadError": "Couldn't load wallet",
+  "coinsBalance": "Coins balance",
+  "claimDailyReward": "Claim daily reward",
+  "dailyRewardClaimedToday": "Today's reward claimed",
+  "latestTransactions": "Recent transactions",
+  "noTransactions": "No transactions yet.",
+  "walletTransactionFallback": "Wallet transaction",
+  "storeAndInventory": "Store & inventory",
+  "confirmPurchase": "Confirm purchase",
+  "purchasePrompt": "Purchase {itemName} for {price} Coins?",
+  "confirm": "Confirm",
+  "purchaseSuccess": "Purchase successful.",
+  "itemEquipped": "Item equipped.",
+  "itemUnequipped": "Item unequipped.",
+  "shopTab": "Store",
+  "inventoryTab": "My inventory",
+  "noAvailableItems": "No items are available right now.",
+  "itemFallback": "Item",
+  "owned": "Owned",
+  "buy": "Buy",
+  "noInventoryItems": "You haven't collected any items yet.",
+  "equip": "Equip",
+  "unequipTooltip": "Unequip item",
+  "@purchasePrompt": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }
