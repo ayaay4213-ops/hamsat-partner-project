@@ -150,7 +150,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           );
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(AppLocalizations.of(context)!.roomNotificationNotFound),
             ),
           );
@@ -214,8 +214,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             onRefresh: _load,
             child: _items.isEmpty
                 ? ListView(
-                    children: const [
-                      SizedBox(height: 180),
+                    children: [
+                      const SizedBox(height: 180),
                       Center(child: Text(AppLocalizations.of(context)!.noNotifications)),
                     ],
                   )
