@@ -727,10 +727,13 @@ class _StaffToolsShortcutState extends State<_StaffToolsShortcut> {
     try {
       final row = await HamsatSupabase.client
           .from('staff_roles')
-          .select('active')
+          .select('active,permissions')
           .eq('user_id', id)
           .maybeSingle();
-      return row?['active'] == true;
+      final permissions = row?['permissions'];
+      return row?['active'] == true &&
+          permissions is List &&
+          permissions.isNotEmpty;
     } catch (_) {
       return false;
     }
