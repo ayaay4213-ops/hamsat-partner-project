@@ -116,22 +116,22 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'إعداد الملف الشخصي',
+                  AppLocalizations.of(context)!.profileSettings,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: name,
-                  decoration: const InputDecoration(labelText: 'الاسم الظاهر'),
+                  decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.displayName),
                   validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'اكتبي اسمك الظاهر' : null,
+                      (v ?? '').trim().isEmpty ? AppLocalizations.of(context)!.enterDisplayName : null,
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: handle,
                   textDirection: TextDirection.ltr,
                   decoration: const InputDecoration(
-                    labelText: 'اسم المستخدم',
+                    labelText: AppLocalizations.of(context)!.username,
                     hintText: 'username',
                   ),
                   validator: (v) =>
@@ -143,12 +143,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 TextFormField(
                   controller: bio,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'نبذة عنك'),
+                  decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.bio),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: country,
-                  decoration: const InputDecoration(labelText: 'البلد'),
+                  decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.country),
                 ),
                 const SizedBox(height: 12),
                 StatefulBuilder(
@@ -167,8 +167,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: const Icon(Icons.account_circle_outlined),
                         label: Text(
                           avatarFile == null
-                              ? 'تغيير الصورة الشخصية'
-                              : 'تم اختيار صورة شخصية',
+                              ? AppLocalizations.of(context)!.changeAvatar
+                               : AppLocalizations.of(context)!.avatarSelected,
                         ),
                       ),
                       OutlinedButton.icon(
@@ -183,8 +183,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: const Icon(Icons.panorama_outlined),
                         label: Text(
                           coverFile == null
-                              ? 'تغيير غلاف الملف الشخصي'
-                              : 'تم اختيار صورة الغلاف',
+                              ? AppLocalizations.of(context)!.changeCover
+                               : AppLocalizations.of(context)!.coverSelected,
                         ),
                       ),
                     ],
@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                     }
                   },
-                  child: const Text('حفظ الملف الشخصي'),
+                  child: Text(AppLocalizations.of(context)!.saveProfile),
                 ),
               ],
             ),
@@ -246,20 +246,20 @@ class _HomeScreenState extends State<HomeScreen> {
     final title = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إنشاء غرفة صوتية'),
+        title: Text(AppLocalizations.of(context)!.createVoiceRoom),
         content: TextField(
           controller: controller,
           maxLength: 50,
-          decoration: const InputDecoration(labelText: 'اسم الغرفة'),
+          decoration: const InputDecoration(labelText: AppLocalizations.of(context)!.roomName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('إنشاء'),
+            child: Text(AppLocalizations.of(context)!.create),
           ),
         ],
       ),
@@ -351,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('HAMSAT', textDirection: TextDirection.ltr),
         actions: [
           IconButton(
-            tooltip: 'تحديث',
+            tooltip: l10n.refresh,
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
           ),
@@ -407,7 +407,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'الأعضاء',
+                      tooltip: l10n.membersTooltip,
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const PeopleScreen()),
@@ -415,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.people_alt_outlined),
                     ),
                     IconButton(
-                      tooltip: 'الإشعارات',
+                      tooltip: l10n.notificationsTooltip,
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -440,7 +440,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     const Expanded(
                       child: Text(
-                        'الغرف الصوتية',
+                        l10n.voiceRooms,
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.bold,
@@ -621,7 +621,7 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final avatar = profile['avatar_url']?.toString();
     final rawName = profile['display_name']?.toString().trim() ?? '';
-    final name = rawName.isEmpty ? 'عضو' : rawName;
+    final name = rawName.isEmpty ? AppLocalizations.of(context)!.defaultMember : rawName;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -689,7 +689,7 @@ class _ProfileCard extends StatelessWidget {
                 color: HamsatApp.gold,
               ),
               const SizedBox(width: 8),
-              const Expanded(child: Text('رصيد محفظتك')),
+              const Expanded(child: Text(AppLocalizations.of(context)!.walletBalance)),
               Text(
                 balance.toString(),
                 style: const TextStyle(
@@ -716,10 +716,10 @@ class _RoomTile extends StatelessWidget {
     final ownerAvatar = room['owner_avatar_url']?.toString();
     final count = (room['member_count'] as num?)?.toInt() ?? 0;
     final rawTitle = room['title']?.toString().trim() ?? '';
-    final title = rawTitle.isEmpty ? 'غرفة همسات' : rawTitle;
+    final title = rawTitle.isEmpty ? AppLocalizations.of(context)!.defaultRoom : rawTitle;
     final roomId = room['public_room_id']?.toString();
     final rawOwnerName = room['owner_name']?.toString().trim() ?? '';
-    final ownerName = rawOwnerName.isEmpty ? 'عضو' : rawOwnerName;
+    final ownerName = rawOwnerName.isEmpty ? AppLocalizations.of(context)!.defaultMember : rawOwnerName;
     return Material(
       color: HamsatApp.surface,
       borderRadius: BorderRadius.circular(17),
@@ -781,7 +781,7 @@ class _RoomTile extends StatelessWidget {
                   child: Text(
                     room['topic']?.toString().trim().isNotEmpty == true
                         ? room['topic'].toString()
-                        : 'غرفة صوتية',
+                        : AppLocalizations.of(context)!.voiceRoom,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 10, color: Colors.white),
@@ -897,7 +897,7 @@ class _EmptyRooms extends StatelessWidget {
       children: [
         Icon(Icons.graphic_eq, size: 42, color: HamsatApp.gold),
         SizedBox(height: 8),
-        Text('لا توجد غرف ظاهرة حاليًا'),
+        Text(AppLocalizations.of(context)!.noRoomsVisible),
       ],
     ),
   );
@@ -921,7 +921,7 @@ class _ErrorState extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'تعذر تحميل بيانات همسات',
+            AppLocalizations.of(context)!.homeLoadError,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           const SizedBox(height: 8),
@@ -933,7 +933,7 @@ class _ErrorState extends StatelessWidget {
             style: const TextStyle(color: Colors.white60, fontSize: 12),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
+          FilledButton(onPressed: onRetry, child: Text(AppLocalizations.of(context)!.retry)),
         ],
       ),
     ),
