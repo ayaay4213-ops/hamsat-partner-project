@@ -1,6 +1,5 @@
 name: HAMSAT Flutter Android Build
 
-# Build on an explicit request or when this dedicated Android workflow is updated.
 on:
   workflow_dispatch:
   push:
@@ -9,18 +8,12 @@ on:
     paths:
       - '.github/workflows/flutter-android.yml'
 
-concurrency:
-  group: hamsat-flutter-android-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_SIGNING_CONFIGURED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     defaults:
       run:
         working-directory: mobile/hamsat_flutter
@@ -34,15 +27,12 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Show Flutter version
-        run: flutter --version
-
-      - name: Generate Android platform files with fixed application ID
+      - name: Generate Android platform files without changing Dart package name
         run: |
           grep -q '^name: hamsat_flutter$' pubspec.yaml
           flutter create --platforms=android --org=com.hamsat --project-name=hamsat_flutter .
 
-      - name: Apply HAMSAT dark native launch surface across Android themes
+      - name: Apply HAMSAT dark Android launch theme
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -51,44 +41,39 @@ jobs:
           root = Path("android/app/src/main/res")
           background = "#120E0A"
 
-          # Flutter's generated launch drawable can contain a white layer-list
-          # background. Apply the brand surface to every generated variant.
           launch_files = list(root.glob("drawable*/launch_background.xml"))
           if not launch_files:
-              raise SystemExit("Flutter launch background was not generated; refusing to continue")
-          for drawable in launch_files:
-              content = drawable.read_text()
-              content = content.replace("@android:color/white", background)
-              content = re.sub(r"#(?:fff|ffffff)\b", background, content, flags=re.I)
-              drawable.write_text(content)
+              raise SystemExit("Generated Android launch drawable is missing")
+          for path in launch_files:
+              source = path.read_text()
+              source = source.replace("@android:color/white", background)
+              source = re.sub(r"#(?:fff|ffffff)\b", background, source, flags=re.I)
+              if re.search(r"@android:color/white|#(?:fff|ffffff)\b", source, flags=re.I):
+                  raise SystemExit(f"White launch surface remains in {path}")
+              path.write_text(source)
 
-          # Android 12+ uses values-v31 themes. Patch all generated values
-          # variants, not only values/ and values-night/, to avoid a white
-          # native splash or window surface before Flutter paints its first frame.
           theme_files = list(root.glob("values*/styles.xml"))
           if not theme_files:
-              raise SystemExit("Flutter Android theme files were not generated")
-          for theme_file in theme_files:
-              content = theme_file.read_text()
+              raise SystemExit("Generated Android theme resources are missing")
+          for path in theme_files:
+              source = path.read_text()
+              qualifier = path.parent.name
+              api_match = re.fullmatch(r"values-v(\d+)", qualifier)
+              api_level = int(api_match.group(1)) if api_match else 0
               for theme_name in ("LaunchTheme", "NormalTheme"):
                   pattern = rf'(<style name="{theme_name}"[^>]*>)(.*?)(</style>)'
-                  match = re.search(pattern, content, flags=re.S)
+                  match = re.search(pattern, source, flags=re.S)
                   if not match:
                       continue
                   body = match.group(2)
-                  # windowSplashScreenBackground is Android 12+ only.
-                  # Never inject it into base values/ resources.
-                  item_names = [
+                  items = [
                       "android:windowBackground",
                       "android:statusBarColor",
                       "android:navigationBarColor",
                   ]
-                  qualifier = theme_file.parent.name
-                  api_match = re.fullmatch(r"values-v(\d+)", qualifier)
-                  if api_match and int(api_match.group(1)) >= 31:
-                      item_names.append("android:windowSplashScreenBackground")
-
-                  for item_name in item_names:
+                  if api_level >= 31:
+                      items.append("android:windowSplashScreenBackground")
+                  for item_name in items:
                       item = rf'<item name="{re.escape(item_name)}">.*?</item>'
                       value = f'<item name="{item_name}">{background}</item>'
                       if re.search(item, body, flags=re.S):
@@ -103,17 +88,22 @@ jobs:
                       '<item name="android:windowLightNavigationBar">true</item>',
                       '<item name="android:windowLightNavigationBar">false</item>',
                   )
-                  content = content[:match.start(2)] + body + content[match.end(2):]
-              theme_file.write_text(content)
-          print(f"Applied HAMSAT dark launch/window surfaces to {len(launch_files)} drawable and {len(theme_files)} theme files.")
+                  source = source[:match.start(2)] + body + source[match.end(2):]
+              if api_level < 31 and "android:windowSplashScreenBackground" in source:
+                  raise SystemExit(f"Android 12 splash attribute leaked into {path}")
+              path.write_text(source)
+
+          print(f"Patched {len(launch_files)} launch drawables and {len(theme_files)} theme resources.")
           PY
 
-      - name: Add native voice permissions
+      - name: Add voice permissions, auth callback and HAMSAT label
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
+          import re
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          source = path.read_text()
           permissions = [
               '    <uses-permission android:name="android.permission.INTERNET" />',
               '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
@@ -121,9 +111,14 @@ jobs:
               '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
               '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
           ]
-          missing = [line for line in permissions if line not in s]
+          missing = [item for item in permissions if item not in source]
           if missing:
-              s = s.replace('    <application', '\n'.join(missing) + '\n    <application', 1)
+              source = source.replace(
+                  "    <application",
+                  "\n".join(missing) + "\n    <application",
+                  1,
+              )
+
           callback = """            <intent-filter>
                           <action android:name="android.intent.action.VIEW" />
                           <category android:name="android.intent.category.DEFAULT" />
@@ -131,330 +126,49 @@ jobs:
                           <data android:scheme="hamsat" android:host="auth-callback" />
                       </intent-filter>
           """
-          if 'android:scheme="hamsat"' not in s:
-              s = s.replace('        </activity>', callback + '\n        </activity>', 1)
-          import re
-          s, label_count = re.subn(
+          if 'android:scheme="hamsat"' not in source:
+              if "        </activity>" not in source:
+                  raise SystemExit("MainActivity closing tag is missing")
+              source = source.replace("        </activity>", callback + "\n        </activity>", 1)
+
+          source, count = re.subn(
               r'(<application\b[^>]*\bandroid:label=")[^"]*(")',
               r'\1HAMSAT\2',
-              s,
+              source,
               count=1,
               flags=re.S,
           )
-          if label_count != 1:
-              raise SystemExit("Could not set the generated Android application label to HAMSAT")
-          p.write_text(s)
+          if count != 1:
+              raise SystemExit("Could not set Android application label to HAMSAT")
+          path.write_text(source)
           PY
 
-      - name: Set monotonically increasing Android version
+      - name: Resolve packages and generate launcher icon
         run: |
-          sed -i "s/^version:.*/version: 1.0.${GITHUB_RUN_NUMBER}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
-          grep '^version:' pubspec.yaml
+          flutter pub get
+          dart run flutter_launcher_icons
 
-      - name: Configure stable release signing
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Validate Flutter source and tests
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/hamsat-upload-key.jks
-          cat > android/key.properties <<EOF
-          storePassword=$ANDROID_KEYSTORE_PASSWORD
-          keyPassword=$ANDROID_KEY_PASSWORD
-          keyAlias=$ANDROID_KEY_ALIAS
-          storeFile=hamsat-upload-key.jks
-          EOF
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/build.gradle.kts")
-          s = p.read_text()
-          marker = "android {"
-          signing = """android {
-              signingConfigs {
-                  create("release") {
-                      val props = Properties()
-                      val propsFile = rootProject.file("key.properties")
-                      props.load(propsFile.inputStream())
-                      keyAlias = props.getProperty("keyAlias")
-                      keyPassword = props.getProperty("keyPassword")
-                      storeFile = file(props.getProperty("storeFile"))
-                      storePassword = props.getProperty("storePassword")
-                  }
-              }
-          """
-          if s.count(marker) != 1:
-              raise SystemExit("Expected exactly one Android DSL block; refusing to patch")
-          s = "import java.util.Properties\n\n" + s
-          s = s.replace(marker, signing, 1)
-          old = 'signingConfig = signingConfigs.getByName("debug")'
-          if old not in s:
-              raise SystemExit("Expected Flutter release signing line not found; refusing to patch")
-          s = s.replace(old, 'signingConfig = signingConfigs.getByName("release")', 1)
-          p.write_text(s)
-          PY
+          flutter gen-l10n
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze --no-fatal-infos
+          flutter test --reporter expanded
 
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/hamsat_flutter/android/**/*.gradle*', 'mobile/hamsat_flutter/android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Get packages
-        run: flutter pub get
-
-      - name: Generate approved HAMSAT launcher icon
-        run: dart run flutter_launcher_icons
-
-      - name: Analyze Flutter project
-        run: flutter analyze --no-fatal-infos
-
-      - name: Run Flutter widget tests
-        run: flutter test
-
-      - name: Build signed, phone-optimized arm64 release APK
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        run: flutter build apk --release --target-platform android-arm64
-
-      - name: Build debug APK until release signing is configured
-        if: env.ANDROID_SIGNING_CONFIGURED != 'true'
+      - name: Build installable Android debug APK
         run: flutter build apk --debug
 
       - name: Verify APK output
         run: |
-          if [ "${ANDROID_SIGNING_CONFIGURED}" = "true" ]; then
-            APK="build/app/outputs/flutter-apk/app-release.apk"
-          else
-            APK="build/app/outputs/flutter-apk/app-debug.apk"
-          fi
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
           test -s "$APK"
           ls -lh "$APK"
           sha256sum "$APK"
 
-      - name: Upload signed Android release artifacts
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
+      - name: Upload HAMSAT Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: hamsat-android-release-arm64-apk
-          path: mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload debug Android artifacts
-        if: env.ANDROID_SIGNING_CONFIGURED != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: hamsat-flutter-debug-apk
+          name: hamsat-flutter-android-debug-apk
           path: mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
- pubspec.yaml
-          flutter create --platforms=android --org=com.hamsat --project-name=hamsat_flutter .
-
-      - name: Apply HAMSAT dark native launch surface across Android themes
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          root = Path("android/app/src/main/res")
-          background = "#120E0A"
-
-          # Flutter's generated launch drawable can contain a white layer-list
-          # background. Apply the brand surface to every generated variant.
-          launch_files = list(root.glob("drawable*/launch_background.xml"))
-          if not launch_files:
-              raise SystemExit("Flutter launch background was not generated; refusing to continue")
-          for drawable in launch_files:
-              content = drawable.read_text()
-              content = content.replace("@android:color/white", background)
-              content = re.sub(r"#(?:fff|ffffff)\b", background, content, flags=re.I)
-              drawable.write_text(content)
-
-          # Android 12+ uses values-v31 themes. Patch all generated values
-          # variants, not only values/ and values-night/, to avoid a white
-          # native splash or window surface before Flutter paints its first frame.
-          theme_files = list(root.glob("values*/styles.xml"))
-          if not theme_files:
-              raise SystemExit("Flutter Android theme files were not generated")
-          for theme_file in theme_files:
-              content = theme_file.read_text()
-              for theme_name in ("LaunchTheme", "NormalTheme"):
-                  pattern = rf'(<style name="{theme_name}"[^>]*>)(.*?)(</style>)'
-                  match = re.search(pattern, content, flags=re.S)
-                  if not match:
-                      continue
-                  body = match.group(2)
-                  # windowSplashScreenBackground is Android 12+ only.
-                  # Never inject it into base values/ resources.
-                  item_names = [
-                      "android:windowBackground",
-                      "android:statusBarColor",
-                      "android:navigationBarColor",
-                  ]
-                  qualifier = theme_file.parent.name
-                  api_match = re.fullmatch(r"values-v(\\d+)", qualifier)
-                  if api_match and int(api_match.group(1)) >= 31:
-                      item_names.append("android:windowSplashScreenBackground")
-
-                  for item_name in item_names:
-                      item = rf'<item name="{re.escape(item_name)}">.*?</item>'
-                      value = f'<item name="{item_name}">{background}</item>'
-                      if re.search(item, body, flags=re.S):
-                          body = re.sub(item, value, body, flags=re.S)
-                      else:
-                          body += f"\\n        {value}"
-                  body = body.replace(
-                      '<item name="android:windowLightStatusBar">true</item>',
-                      '<item name="android:windowLightStatusBar">false</item>',
-                  )
-                  body = body.replace(
-                      '<item name="android:windowLightNavigationBar">true</item>',
-                      '<item name="android:windowLightNavigationBar">false</item>',
-                  )
-                  content = content[:match.start(2)] + body + content[match.end(2):]
-              theme_file.write_text(content)
-          print(f"Applied HAMSAT dark launch/window surfaces to {len(launch_files)} drawable and {len(theme_files)} theme files.")
-          PY
-
-      - name: Add native voice permissions
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          permissions = [
-              '    <uses-permission android:name="android.permission.INTERNET" />',
-              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
-              '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
-          ]
-          missing = [line for line in permissions if line not in s]
-          if missing:
-              s = s.replace('    <application', '\n'.join(missing) + '\n    <application', 1)
-          callback = """            <intent-filter>
-                          <action android:name="android.intent.action.VIEW" />
-                          <category android:name="android.intent.category.DEFAULT" />
-                          <category android:name="android.intent.category.BROWSABLE" />
-                          <data android:scheme="hamsat" android:host="auth-callback" />
-                      </intent-filter>
-          """
-          if 'android:scheme="hamsat"' not in s:
-              s = s.replace('        </activity>', callback + '\n        </activity>', 1)
-          p.write_text(s)
-          PY
-
-      - name: Set monotonically increasing Android version
-        run: |
-          sed -i "s/^version:.*/version: 1.0.${GITHUB_RUN_NUMBER}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
-          grep '^version:' pubspec.yaml
-
-      - name: Configure stable release signing
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/hamsat-upload-key.jks
-          cat > android/key.properties <<EOF
-          storePassword=$ANDROID_KEYSTORE_PASSWORD
-          keyPassword=$ANDROID_KEY_PASSWORD
-          keyAlias=$ANDROID_KEY_ALIAS
-          storeFile=hamsat-upload-key.jks
-          EOF
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/build.gradle.kts")
-          s = p.read_text()
-          marker = "android {"
-          signing = """android {
-              signingConfigs {
-                  create("release") {
-                      val props = Properties()
-                      val propsFile = rootProject.file("key.properties")
-                      props.load(propsFile.inputStream())
-                      keyAlias = props.getProperty("keyAlias")
-                      keyPassword = props.getProperty("keyPassword")
-                      storeFile = file(props.getProperty("storeFile"))
-                      storePassword = props.getProperty("storePassword")
-                  }
-              }
-          """
-          if s.count(marker) != 1:
-              raise SystemExit("Expected exactly one Android DSL block; refusing to patch")
-          s = "import java.util.Properties\n\n" + s
-          s = s.replace(marker, signing, 1)
-          old = 'signingConfig = signingConfigs.getByName("debug")'
-          if old not in s:
-              raise SystemExit("Expected Flutter release signing line not found; refusing to patch")
-          s = s.replace(old, 'signingConfig = signingConfigs.getByName("release")', 1)
-          p.write_text(s)
-          PY
-
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/hamsat_flutter/android/**/*.gradle*', 'mobile/hamsat_flutter/android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Get packages
-        run: flutter pub get
-
-      - name: Generate approved HAMSAT launcher icon
-        run: dart run flutter_launcher_icons
-
-      - name: Analyze Flutter project
-        run: flutter analyze --no-fatal-infos
-
-      - name: Run Flutter widget tests
-        run: flutter test
-
-      - name: Build signed, phone-optimized arm64 release APK
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        run: flutter build apk --release --target-platform android-arm64
-
-      - name: Build signed Android App Bundle
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        run: flutter build appbundle --release
-
-      - name: Build debug APK until release signing is configured
-        if: env.ANDROID_SIGNING_CONFIGURED != 'true'
-        run: flutter build apk --debug
-
-      - name: Build debug Android App Bundle until release signing is configured
-        if: env.ANDROID_SIGNING_CONFIGURED != 'true'
-        run: flutter build appbundle --debug
-
-      - name: Upload signed Android release artifacts
-        if: env.ANDROID_SIGNING_CONFIGURED == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: hamsat-android-release-arm64-apk-and-aab
-          path: |
-            mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-release.apk
-            mobile/hamsat_flutter/build/app/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload debug Android artifacts
-        if: env.ANDROID_SIGNING_CONFIGURED != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: hamsat-flutter-debug-apk-and-aab
-          path: |
-            mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-debug.apk
-            mobile/hamsat_flutter/build/app/outputs/bundle/debug/app-debug.aab
-          if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
