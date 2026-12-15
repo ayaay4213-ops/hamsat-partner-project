@@ -1,5 +1,5 @@
 -- HAMSAT: enforce the granular staff permission assignments already stored in staff_roles.
--- Source-only on flutter/android-migration until the owner separately approves production rollout.
+-- Applied to the connected Hamsat production project on 2026-12-15 after explicit owner approval.
 -- No wallet, inventory, LiveKit, or account data changes.
 
 create or replace function public.has_staff_permission(p_permission text)
