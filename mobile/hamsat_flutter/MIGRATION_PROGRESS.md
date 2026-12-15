@@ -367,3 +367,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Localized the native sign-in/sign-up and password-recovery labels, validation text, common Supabase auth errors, reset-link feedback and success states in Arabic and English ARB resources. The public email remains a private sign-in identifier and is not exposed as the profile display name.
 - Updated the sign-in widget test to assert the Arabic email label and removed a duplicate assertion. Generated localization accessors are produced by Flutter's gen-l10n during package resolution/build.
 - This is a focused auth localization increment, not a claim that the whole app is fully translated. Other feature screens still require a full Arabic/English string audit. No Android build was run.
+
+
+## First CI validation findings and remediation — 2026-12-15
+- The first validation-only CI run resolved Flutter dependencies successfully, then failed at Dart formatting before analyzer/tests. It identified a Dart parser error in the two profile-image upload ternaries in `home_screen.dart`; both were rewritten as explicit nullable initializations and guarded async uploads.
+- Updated the validation workflow to run `dart format` across `lib` and `test`, verify the result, then run `flutter analyze` and `flutter test`. If all checks pass, it commits only the formatter changes to the Flutter branch. This workflow still does not build APK/AAB.
+- The initial failure has not yet been followed by a confirmed successful validation run. No analyzer/test pass is claimed; the next CI result remains a release gate.
