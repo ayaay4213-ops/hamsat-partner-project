@@ -749,17 +749,45 @@ class _RoomScreenState extends State<RoomScreen> {
       appBar: AppBar(
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          IconButton(tooltip: 'تصغير الغرفة مع استمرار الصوت', onPressed: _minimizeRoom, icon: const Icon(Icons.picture_in_picture_alt_outlined)),
           IconButton(
-            tooltip: 'نسخ رقم الغرفة',
-            onPressed: _room == null ? null : _copyRoomId,
-            icon: const Icon(Icons.copy_outlined),
+            tooltip: 'تصغير الغرفة مع استمرار الصوت',
+            onPressed: _minimizeRoom,
+            icon: const Icon(Icons.picture_in_picture_alt_outlined),
           ),
-          if (_room?['owner_id'] == _userId) IconButton(tooltip: 'خلفية الغرفة', onPressed: _openBackgroundPicker, icon: const Icon(Icons.wallpaper_outlined)),
-          if (_room?['owner_id'] == _userId) IconButton(tooltip: 'إعدادات الغرفة', onPressed: _editRoomSettings, icon: const Icon(Icons.settings_outlined)),
-          IconButton(tooltip: 'إهداء داخل الغرفة', onPressed: _room == null ? null : _openRoomGiftSheet, icon: const Icon(Icons.card_giftcard)),
-          IconButton(tooltip: 'ألعاب الغرفة', onPressed: _room == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomGamesScreen(roomId: widget.roomId, isHost: _room?['owner_id'] == _userId))), icon: const Icon(Icons.sports_esports_outlined)),
-          IconButton(tooltip: 'تحديث', onPressed: _loadRoomContent, icon: const Icon(Icons.refresh)),
+          PopupMenuButton<String>(
+            tooltip: 'خيارات الغرفة',
+            onSelected: (value) {
+              switch (value) {
+                case 'copy':
+                  _copyRoomId();
+                case 'background':
+                  _openBackgroundPicker();
+                case 'settings':
+                  _editRoomSettings();
+                case 'gift':
+                  _openRoomGiftSheet();
+                case 'games':
+                  Navigator.push(context, MaterialPageRoute(
+                    builder: (_) => RoomGamesScreen(
+                      roomId: widget.roomId,
+                      isHost: _room?['owner_id'] == _userId,
+                    ),
+                  ));
+                case 'refresh':
+                  _loadRoomContent();
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy_outlined), title: Text('نسخ رقم الغرفة'))),
+              if (_room?['owner_id'] == _userId)
+                const PopupMenuItem(value: 'background', child: ListTile(leading: Icon(Icons.wallpaper_outlined), title: Text('خلفية الغرفة'))),
+              if (_room?['owner_id'] == _userId)
+                const PopupMenuItem(value: 'settings', child: ListTile(leading: Icon(Icons.settings_outlined), title: Text('إعدادات الغرفة'))),
+              const PopupMenuItem(value: 'gift', child: ListTile(leading: Icon(Icons.card_giftcard), title: Text('إهداء داخل الغرفة'))),
+              const PopupMenuItem(value: 'games', child: ListTile(leading: Icon(Icons.sports_esports_outlined), title: Text('ألعاب الغرفة'))),
+              const PopupMenuItem(value: 'refresh', child: ListTile(leading: Icon(Icons.refresh), title: Text('تحديث'))),
+            ],
+          ),
         ],
       ),
       body: _loading
