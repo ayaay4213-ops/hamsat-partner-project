@@ -95,18 +95,27 @@ class _InboxScreenState extends State<InboxScreen> {
         final id = row['conversation_id'].toString();
         unreadCounts[id] = (unreadCounts[id] ?? 0) + 1;
       }
+      final latestMessages = conversationIds.isEmpty
+          ? <Map<String, dynamic>>[]
+          : (await _client
+                    .from('dm_messages')
+                    .select('conversation_id,body,message_type,created_at')
+                    .inFilter('conversation_id', conversationIds)
+                    .order('created_at', ascending: false))
+                .cast<Map<String, dynamic>>();
+      final latestByConversation = <String, Map<String, dynamic>>{};
+      for (final message in latestMessages) {
+        latestByConversation.putIfAbsent(
+          message['conversation_id'].toString(),
+          () => message,
+        );
+      }
       final mapped = <Map<String, dynamic>>[];
       for (final row in rows) {
         final otherId = row['user_a'] == user.id
             ? row['user_b'].toString()
             : row['user_a'].toString();
-        final last = await _client
-            .from('dm_messages')
-            .select('body,message_type,created_at')
-            .eq('conversation_id', row['id'])
-            .order('created_at', ascending: false)
-            .limit(1)
-            .maybeSingle();
+        final last = latestByConversation[row['id'].toString()];
         final preview = last?['message_type'] == 'image'
             ? '📷 صورة'
             : last?['message_type'] == 'voice'
