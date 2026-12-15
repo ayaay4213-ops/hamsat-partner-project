@@ -49,6 +49,7 @@ class _RoomScreenState extends State<RoomScreen> {
   Timer? _refreshTimer;
   Timer? _giftOverlayTimer;
   Map<String, dynamic>? _roomGiftOverlay;
+  String _roomTickerText = 'مرحباً بك في غرفة همسات';
   String? get _userId => _client.auth.currentUser?.id;
 
   @override
@@ -771,11 +772,75 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
 
+  Future<void> _publishRoomAnnouncement() async {
+    if (_room?['owner_id'] != _userId || _userId == null) return;
+    final controller = TextEditingController();
+    final message = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إعلان الغرفة'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 160,
+          maxLines: 3,
+          decoration: const InputDecoration(hintText: 'اكتبي إعلانًا قصيرًا للأعضاء'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('نشر')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (message == null || message.isEmpty || !mounted) return;
+    try {
+      await _client.from('room_activity_events').insert({
+        'room_id': widget.roomId,
+        'actor_id': _userId,
+        'event_type': 'system',
+        'payload': {'message': message},
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر إعلان الغرفة.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Widget _buildRoomTicker() => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+    decoration: BoxDecoration(
+      color: HamsatApp.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: HamsatApp.gold.withOpacity(.22)),
+    ),
+    child: Row(children: [
+      const Icon(Icons.campaign_outlined, color: HamsatApp.gold, size: 18),
+      const SizedBox(width: 8),
+      Expanded(child: Text(_roomTickerText, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Colors.white70, fontSize: 12))),
+    ]),
+  );
+
   Future<void> _handleRoomActivity(Map<String, dynamic> event) async {
-    if (event['event_type']?.toString() != 'gift') return;
+    final eventType = event['event_type']?.toString() ?? '';
     final payload = event['payload'] is Map
         ? Map<String, dynamic>.from(event['payload'] as Map)
         : <String, dynamic>{};
+    if (mounted) {
+      final message = switch (eventType) {
+        'system' => payload['message']?.toString() ?? 'إعلان من إدارة الغرفة',
+        'gift' => '${payload['gift_name'] ?? 'هدية'} وصلت إلى أحد أعضاء الغرفة',
+        'game' => payload['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة',
+        'bomb' => '💣 انفجرت قنبلة الغرفة وتم توزيع الجوائز',
+        'user_video_entrance' => '✨ انضم ${payload['user_name'] ?? 'عضو'} إلى الغرفة',
+        _ => null,
+      };
+      if (message != null) setState(() => _roomTickerText = message);
+    }
+    if (eventType != 'gift') return;
     final giftId = payload['gift_id']?.toString();
     final actorId = event['actor_id']?.toString();
     final targetId = event['target_user_id']?.toString();
@@ -1039,6 +1104,9 @@ class _RoomScreenState extends State<RoomScreen> {
                 case 'settings':
                   _editRoomSettings();
                   break;
+                case 'announcement':
+                  _publishRoomAnnouncement();
+                  break;
                 case 'gift':
                   _openRoomGiftSheet();
                   break;
@@ -1061,6 +1129,8 @@ class _RoomScreenState extends State<RoomScreen> {
                 const PopupMenuItem(value: 'background', child: ListTile(leading: Icon(Icons.wallpaper_outlined), title: Text('خلفية الغرفة'))),
               if (_room?['owner_id'] == _userId)
                 const PopupMenuItem(value: 'settings', child: ListTile(leading: Icon(Icons.settings_outlined), title: Text('إعدادات الغرفة'))),
+              if (_room?['owner_id'] == _userId)
+                const PopupMenuItem(value: 'announcement', child: ListTile(leading: Icon(Icons.campaign_outlined), title: Text('إعلان الغرفة'))),
               const PopupMenuItem(value: 'gift', child: ListTile(leading: Icon(Icons.card_giftcard), title: Text('إهداء داخل الغرفة'))),
               const PopupMenuItem(value: 'games', child: ListTile(leading: Icon(Icons.sports_esports_outlined), title: Text('ألعاب الغرفة'))),
               const PopupMenuItem(value: 'refresh', child: ListTile(leading: Icon(Icons.refresh), title: Text('تحديث'))),
@@ -1082,6 +1152,7 @@ class _RoomScreenState extends State<RoomScreen> {
           : Stack(children: [
               Column(children: [
               _RoomInfo(room: room ?? {}, seats: _seats.length, backgroundUrl: _roomBackgroundUrl),
+              _buildRoomTicker(),
               if (_pendingInvitations.isNotEmpty) _SeatInvitationCard(
                 invitation: _pendingInvitations.first,
                 onAccept: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), true),
