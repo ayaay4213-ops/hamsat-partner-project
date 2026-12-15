@@ -506,4 +506,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceMessagePreview => '🎙️ رسالة صوتية';
+
+  @override
+  String get momentsTitle => 'اللحظات';
+
+  @override
+  String get loadMore => 'تحميل المزيد';
+
+  @override
+  String get categoryAll => 'الكل';
+
+  @override
+  String get categoryEntertainment => 'الترفيه';
+
+  @override
+  String get categoryDaily => 'الحياة اليومية';
+
+  @override
+  String get categoryTravel => 'السفر';
+
+  @override
+  String get categoryMusic => 'الموسيقى';
+
+  @override
+  String get categoryLove => 'الحب';
+
+  @override
+  String get categoryHumor => 'الفكاهة';
+
+  @override
+  String get categoryGaming => 'الألعاب';
+
+  @override
+  String get categoryOther => 'أخرى';
+
+  @override
+  String get tabTrending => 'رائج';
+
+  @override
+  String get tabLatest => 'الأحدث';
+
+  @override
+  String get tabFollowing => 'متابعة';
+
+  @override
+  String get tabSaved => 'المحفوظة';
+
+  @override
+  String get viewsLabel => 'مشاهدات';
+
+  @override
+  String get editedLabel => ' · معدّل';
+
+  @override
+  String get saveMoment => 'حفظ اللحظة';
+
+  @override
+  String get removeSavedMoment => 'إزالة من المحفوظات';
+
+  @override
+  String get newMoment => 'لحظة جديدة';
+
+  @override
+  String get momentBodyHint => 'اكتبي ما تريدين مشاركته... #هاشتاغ';
+
+  @override
+  String get optionalLocation => 'المكان (اختياري)';
+
+  @override
+  String get supportedMediaFormats =>
+      'الصيغ المدعومة JPG وPNG وWEBP وMP4 وWEBM وMOV.';
+
+  @override
+  String get videoTooLarge => 'حجم الفيديو يجب ألا يتجاوز 50 ميغابايت.';
+
+  @override
+  String get addPhotoOrVideo => 'إضافة صورة أو فيديو';
+
+  @override
+  String get selectedMediaPrefix => 'تم اختيار ';
+
+  @override
+  String get whoCanView => 'من يستطيع المشاهدة';
+
+  @override
+  String get audienceEveryone => 'الجميع';
+
+  @override
+  String get audienceFollowers => 'المتابعون';
+
+  @override
+  String get audienceFriends => 'الأصدقاء';
+
+  @override
+  String get audiencePrivate => 'أنا فقط';
+
+  @override
+  String get commentsLabel => 'التعليقات';
+
+  @override
+  String get commentsDisabled => 'إيقاف التعليقات';
+
+  @override
+  String get addTextOrMedia => 'أضيفي نصًا أو صورة أو فيديو قبل النشر.';
+
+  @override
+  String get continuePublishing => 'متابعة النشر';
+
+  @override
+  String get unsupportedFileFormat => 'صيغة الملف غير مدعومة.';
+
+  @override
+  String get momentPublished => 'تم نشر اللحظة.';
+
+  @override
+  String get addComment => 'إضافة تعليق';
+
+  @override
+  String get writeComment => 'اكتبي تعليقك';
+
+  @override
+  String get commentsUnavailable => 'التعليقات غير متاحة على هذه اللحظة.';
+
+  @override
+  String get editText => 'تعديل النص';
+
+  @override
+  String get deleteMoment => 'حذف اللحظة';
+
+  @override
+  String get hideMemberMoments => 'إخفاء منشورات هذا العضو';
+
+  @override
+  String get reportMoment => 'الإبلاغ عن اللحظة';
+
+  @override
+  String get deleteMomentConfirm => 'حذف اللحظة؟';
+
+  @override
+  String get deleteMomentBody => 'سيتم حذف المنشور من همسات.';
+
+  @override
+  String get editMoment => 'تعديل اللحظة';
+
+  @override
+  String get emptyMoments => 'لا توجد لحظات في هذا القسم بعد.';
+
+  @override
+  String get reportComment => 'الإبلاغ عن التعليق';
+
+  @override
+  String get commentReportSent => 'تم إرسال بلاغ التعليق.';
+
+  @override
+  String get reportFlutterDetails => 'بلاغ من تطبيق Flutter';
+
+  @override
+  String get signInRequired => 'يرجى تسجيل الدخول أولًا.';
 }

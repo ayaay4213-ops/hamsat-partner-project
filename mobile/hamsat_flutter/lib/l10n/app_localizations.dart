@@ -974,7 +974,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'Image size must not exceed 5 MB.'**
+  /// **'Image must be no larger than 5 MB.'**
   String get imageTooLarge;
 
   /// No description provided for @closeRoomBeforeVoiceRecord.
@@ -1060,6 +1060,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'🎙️ Voice message'**
   String get voiceMessagePreview;
+
+  /// No description provided for @momentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moments'**
+  String get momentsTitle;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get categoryAll;
+
+  /// No description provided for @categoryEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get categoryEntertainment;
+
+  /// No description provided for @categoryDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily life'**
+  String get categoryDaily;
+
+  /// No description provided for @categoryTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get categoryTravel;
+
+  /// No description provided for @categoryMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get categoryMusic;
+
+  /// No description provided for @categoryLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Love'**
+  String get categoryLove;
+
+  /// No description provided for @categoryHumor.
+  ///
+  /// In en, this message translates to:
+  /// **'Humor'**
+  String get categoryHumor;
+
+  /// No description provided for @categoryGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get categoryGaming;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @tabTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get tabTrending;
+
+  /// No description provided for @tabLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get tabLatest;
+
+  /// No description provided for @tabFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get tabFollowing;
+
+  /// No description provided for @tabSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get tabSaved;
+
+  /// No description provided for @viewsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get viewsLabel;
+
+  /// No description provided for @editedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **' · Edited'**
+  String get editedLabel;
+
+  /// No description provided for @saveMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save moment'**
+  String get saveMoment;
+
+  /// No description provided for @removeSavedMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get removeSavedMoment;
+
+  /// No description provided for @newMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'New moment'**
+  String get newMoment;
+
+  /// No description provided for @momentBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you want to share... #hashtag'**
+  String get momentBodyHint;
+
+  /// No description provided for @optionalLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (optional)'**
+  String get optionalLocation;
+
+  /// No description provided for @supportedMediaFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported formats: JPG, PNG, WEBP, MP4, WEBM, MOV.'**
+  String get supportedMediaFormats;
+
+  /// No description provided for @videoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be no larger than 50 MB.'**
+  String get videoTooLarge;
+
+  /// No description provided for @addPhotoOrVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo or video'**
+  String get addPhotoOrVideo;
+
+  /// No description provided for @selectedMediaPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: '**
+  String get selectedMediaPrefix;
+
+  /// No description provided for @whoCanView.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can view'**
+  String get whoCanView;
+
+  /// No description provided for @audienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get audienceEveryone;
+
+  /// No description provided for @audienceFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get audienceFollowers;
+
+  /// No description provided for @audienceFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get audienceFriends;
+
+  /// No description provided for @audiencePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get audiencePrivate;
+
+  /// No description provided for @commentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get commentsLabel;
+
+  /// No description provided for @commentsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off comments'**
+  String get commentsDisabled;
+
+  /// No description provided for @addTextOrMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text, a photo, or a video before publishing.'**
+  String get addTextOrMedia;
+
+  /// No description provided for @continuePublishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continuePublishing;
+
+  /// No description provided for @unsupportedFileFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file format.'**
+  String get unsupportedFileFormat;
+
+  /// No description provided for @momentPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Moment published.'**
+  String get momentPublished;
+
+  /// No description provided for @addComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add comment'**
+  String get addComment;
+
+  /// No description provided for @writeComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment'**
+  String get writeComment;
+
+  /// No description provided for @commentsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments are unavailable on this moment.'**
+  String get commentsUnavailable;
+
+  /// No description provided for @editText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get editText;
+
+  /// No description provided for @deleteMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete moment'**
+  String get deleteMoment;
+
+  /// No description provided for @hideMemberMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this member\'s posts'**
+  String get hideMemberMoments;
+
+  /// No description provided for @reportMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Report moment'**
+  String get reportMoment;
+
+  /// No description provided for @deleteMomentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete moment?'**
+  String get deleteMomentConfirm;
+
+  /// No description provided for @deleteMomentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This post will be deleted from HAMSAT.'**
+  String get deleteMomentBody;
+
+  /// No description provided for @editMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit moment'**
+  String get editMoment;
+
+  /// No description provided for @emptyMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no moments in this section yet.'**
+  String get emptyMoments;
+
+  /// No description provided for @reportComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Report comment'**
+  String get reportComment;
+
+  /// No description provided for @commentReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment report sent.'**
+  String get commentReportSent;
+
+  /// No description provided for @reportFlutterDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Report from the Flutter app'**
+  String get reportFlutterDetails;
+
+  /// No description provided for @signInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first.'**
+  String get signInRequired;
 }
 
 class _AppLocalizationsDelegate

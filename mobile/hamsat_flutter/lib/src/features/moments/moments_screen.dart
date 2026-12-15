@@ -18,12 +18,29 @@ class _MomentsScreenState extends State<MomentsScreen> {
   final _picker = ImagePicker();
   Map<String, String> get _categories {
     final l = AppLocalizations.of(context)!;
-    return {'all': l.categoryAll, 'entertainment': l.categoryEntertainment, 'daily': l.categoryDaily, 'travel': l.categoryTravel, 'music': l.categoryMusic, 'love': l.categoryLove, 'humor': l.categoryHumor, 'gaming': l.categoryGaming, 'other': l.categoryOther};
+    return {
+      'all': l.categoryAll,
+      'entertainment': l.categoryEntertainment,
+      'daily': l.categoryDaily,
+      'travel': l.categoryTravel,
+      'music': l.categoryMusic,
+      'love': l.categoryLove,
+      'humor': l.categoryHumor,
+      'gaming': l.categoryGaming,
+      'other': l.categoryOther,
+    };
   }
+
   Map<String, String> get _tabs {
     final l = AppLocalizations.of(context)!;
-    return {'trending': l.tabTrending, 'latest': l.tabLatest, 'following': l.tabFollowing, 'saved': l.tabSaved};
+    return {
+      'trending': l.tabTrending,
+      'latest': l.tabLatest,
+      'following': l.tabFollowing,
+      'saved': l.tabSaved,
+    };
   }
+
   String _tab = 'trending';
   String _category = 'all';
   List<Map<String, dynamic>> _moments = [];
@@ -291,9 +308,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   controller: body,
                   maxLength: 500,
                   maxLines: 4,
-                  decoration: InputDecoration(
-                    hintText: l.momentBodyHint,
-                  ),
+                  decoration: InputDecoration(hintText: l.momentBodyHint),
                 ),
                 TextField(
                   controller: location,
@@ -315,11 +330,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                     if (!valid) {
                       if (sheetContext.mounted)
                         ScaffoldMessenger.of(sheetContext).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              l.supportedMediaFormats,
-                            ),
-                          ),
+                          SnackBar(content: Text(l.supportedMediaFormats)),
                         );
                       return;
                     }
@@ -329,9 +340,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                         ScaffoldMessenger.of(sheetContext).showSnackBar(
                           SnackBar(
                             content: Text(
-                              isVideo
-                                  ? l.videoTooLarge
-                                  : l.imageTooLarge,
+                              isVideo ? l.videoTooLarge : l.imageTooLarge,
                             ),
                           ),
                         );
@@ -349,17 +358,24 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: visibility,
-                  decoration: InputDecoration(
-                    labelText: l.whoCanView,
-                  ),
+                  decoration: InputDecoration(labelText: l.whoCanView),
                   items: [
-                    DropdownMenuItem(value: 'everyone', child: Text(l.audienceEveryone)),
+                    DropdownMenuItem(
+                      value: 'everyone',
+                      child: Text(l.audienceEveryone),
+                    ),
                     DropdownMenuItem(
                       value: 'followers',
                       child: Text(l.audienceFollowers),
                     ),
-                    DropdownMenuItem(value: 'friends', child: Text(l.audienceFriends)),
-                    DropdownMenuItem(value: 'private', child: Text(l.audiencePrivate)),
+                    DropdownMenuItem(
+                      value: 'friends',
+                      child: Text(l.audienceFriends),
+                    ),
+                    DropdownMenuItem(
+                      value: 'private',
+                      child: Text(l.audiencePrivate),
+                    ),
                   ],
                   onChanged: (value) =>
                       refresh(() => visibility = value ?? 'everyone'),
@@ -369,12 +385,18 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   value: commentPolicy,
                   decoration: InputDecoration(labelText: l.commentsLabel),
                   items: [
-                    DropdownMenuItem(value: 'everyone', child: Text(l.audienceEveryone)),
+                    DropdownMenuItem(
+                      value: 'everyone',
+                      child: Text(l.audienceEveryone),
+                    ),
                     DropdownMenuItem(
                       value: 'followers',
                       child: Text(l.audienceFollowers),
                     ),
-                    DropdownMenuItem(value: 'friends', child: Text(l.audienceFriends)),
+                    DropdownMenuItem(
+                      value: 'friends',
+                      child: Text(l.audienceFriends),
+                    ),
                     DropdownMenuItem(
                       value: 'disabled',
                       child: Text(l.commentsDisabled),
@@ -402,13 +424,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 FilledButton.icon(
                   onPressed: () {
                     if (body.text.trim().isEmpty && media == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            l.addTextOrMedia,
-                          ),
-                        ),
-                      );
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(l.addTextOrMedia)));
                       return;
                     }
                     Navigator.pop(context, {
@@ -594,8 +612,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           'p_user_id': _client.auth.currentUser?.id,
         },
       );
-      if (allowed != true)
-        throw AuthException(l.commentsUnavailable);
+      if (allowed != true) throw AuthException(l.commentsUnavailable);
       await _client.from('moment_comments').insert({
         'moment_id': moment['id'],
         'user_id': _client.auth.currentUser?.id,
@@ -850,7 +867,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                           children: [
                             SizedBox(height: 150),
                             Center(
-                              child: Text(AppLocalizations.of(context)!.emptyMoments),
+                              child: Text(
+                                AppLocalizations.of(context)!.emptyMoments,
+                              ),
                             ),
                           ],
                         )
@@ -871,7 +890,11 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                       : OutlinedButton.icon(
                                           onPressed: () => _load(append: true),
                                           icon: const Icon(Icons.expand_more),
-                                          label: Text(AppLocalizations.of(context)!.loadMore),
+                                          label: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.loadMore,
+                                          ),
                                         ),
                                 ),
                               );
@@ -922,7 +945,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                               Text(
                                                 profile['display_name']
                                                         ?.toString() ??
-                                                    AppLocalizations.of(context)!.defaultMember,
+                                                    AppLocalizations.of(
+                                                      context,
+                                                    )!.defaultMember,
                                                 style: const TextStyle(
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -1020,7 +1045,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         Text(
                                           _categories[moment['category']
                                                   ?.toString()] ??
-                                              AppLocalizations.of(context)!.categoryAll,
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.categoryAll,
                                           style: const TextStyle(
                                             color: HamsatApp.teal,
                                             fontSize: 11,
@@ -1028,7 +1055,10 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         ),
                                         const Spacer(),
                                         Text(
-                                          AppLocalizations.of(context)!.viewsLabel + ' ' +
+                                          AppLocalizations.of(
+                                                context,
+                                              )!.viewsLabel +
+                                              ' ' +
                                               (moment['view_count'] ?? 0)
                                                   .toString(),
                                           style: const TextStyle(
@@ -1038,7 +1068,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         ),
                                         if (moment['is_edited'] == true)
                                           Text(
-                                            AppLocalizations.of(context)!.editedLabel,
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.editedLabel,
                                             style: TextStyle(
                                               color: Colors.white38,
                                               fontSize: 11,
@@ -1080,8 +1112,12 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                         IconButton(
                                           tooltip:
                                               moment['bookmarked_by_me'] == true
-                                              ? AppLocalizations.of(context)!.removeSavedMoment
-                                              : AppLocalizations.of(context)!.saveMoment,
+                                              ? AppLocalizations.of(
+                                                  context,
+                                                )!.removeSavedMoment
+                                              : AppLocalizations.of(
+                                                  context,
+                                                )!.saveMoment,
                                           onPressed: () => _bookmark(moment),
                                           icon: Icon(
                                             moment['bookmarked_by_me'] == true
@@ -1146,7 +1182,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                                 comment['user_id'],
                                                             'reason': 'other',
                                                             'details':
-                                                                AppLocalizations.of(context)!.reportFlutterDetails,
+                                                                AppLocalizations.of(
+                                                                  context,
+                                                                )!.reportFlutterDetails,
                                                           });
                                                       if (mounted)
                                                         ScaffoldMessenger.of(
@@ -1154,7 +1192,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                         ).showSnackBar(
                                                           SnackBar(
                                                             content: Text(
-                                                              AppLocalizations.of(context)!.commentReportSent,
+                                                              AppLocalizations.of(
+                                                                context,
+                                                              )!.commentReportSent,
                                                             ),
                                                           ),
                                                         );

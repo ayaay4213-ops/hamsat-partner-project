@@ -465,7 +465,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendReport => 'Submit report';
 
   @override
-  String get imageTooLarge => 'Image size must not exceed 5 MB.';
+  String get imageTooLarge => 'Image must be no larger than 5 MB.';
 
   @override
   String get closeRoomBeforeVoiceRecord =>
@@ -512,4 +512,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceMessagePreview => '🎙️ Voice message';
+
+  @override
+  String get momentsTitle => 'Moments';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get categoryAll => 'All';
+
+  @override
+  String get categoryEntertainment => 'Entertainment';
+
+  @override
+  String get categoryDaily => 'Daily life';
+
+  @override
+  String get categoryTravel => 'Travel';
+
+  @override
+  String get categoryMusic => 'Music';
+
+  @override
+  String get categoryLove => 'Love';
+
+  @override
+  String get categoryHumor => 'Humor';
+
+  @override
+  String get categoryGaming => 'Gaming';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get tabTrending => 'Trending';
+
+  @override
+  String get tabLatest => 'Latest';
+
+  @override
+  String get tabFollowing => 'Following';
+
+  @override
+  String get tabSaved => 'Saved';
+
+  @override
+  String get viewsLabel => 'Views';
+
+  @override
+  String get editedLabel => ' · Edited';
+
+  @override
+  String get saveMoment => 'Save moment';
+
+  @override
+  String get removeSavedMoment => 'Remove from saved';
+
+  @override
+  String get newMoment => 'New moment';
+
+  @override
+  String get momentBodyHint => 'Write what you want to share... #hashtag';
+
+  @override
+  String get optionalLocation => 'Location (optional)';
+
+  @override
+  String get supportedMediaFormats =>
+      'Supported formats: JPG, PNG, WEBP, MP4, WEBM, MOV.';
+
+  @override
+  String get videoTooLarge => 'Video must be no larger than 50 MB.';
+
+  @override
+  String get addPhotoOrVideo => 'Add photo or video';
+
+  @override
+  String get selectedMediaPrefix => 'Selected: ';
+
+  @override
+  String get whoCanView => 'Who can view';
+
+  @override
+  String get audienceEveryone => 'Everyone';
+
+  @override
+  String get audienceFollowers => 'Followers';
+
+  @override
+  String get audienceFriends => 'Friends';
+
+  @override
+  String get audiencePrivate => 'Only me';
+
+  @override
+  String get commentsLabel => 'Comments';
+
+  @override
+  String get commentsDisabled => 'Turn off comments';
+
+  @override
+  String get addTextOrMedia =>
+      'Add text, a photo, or a video before publishing.';
+
+  @override
+  String get continuePublishing => 'Continue';
+
+  @override
+  String get unsupportedFileFormat => 'Unsupported file format.';
+
+  @override
+  String get momentPublished => 'Moment published.';
+
+  @override
+  String get addComment => 'Add comment';
+
+  @override
+  String get writeComment => 'Write a comment';
+
+  @override
+  String get commentsUnavailable => 'Comments are unavailable on this moment.';
+
+  @override
+  String get editText => 'Edit text';
+
+  @override
+  String get deleteMoment => 'Delete moment';
+
+  @override
+  String get hideMemberMoments => 'Hide this member\'s posts';
+
+  @override
+  String get reportMoment => 'Report moment';
+
+  @override
+  String get deleteMomentConfirm => 'Delete moment?';
+
+  @override
+  String get deleteMomentBody => 'This post will be deleted from HAMSAT.';
+
+  @override
+  String get editMoment => 'Edit moment';
+
+  @override
+  String get emptyMoments => 'There are no moments in this section yet.';
+
+  @override
+  String get reportComment => 'Report comment';
+
+  @override
+  String get commentReportSent => 'Comment report sent.';
+
+  @override
+  String get reportFlutterDetails => 'Report from the Flutter app';
+
+  @override
+  String get signInRequired => 'Please sign in first.';
 }
