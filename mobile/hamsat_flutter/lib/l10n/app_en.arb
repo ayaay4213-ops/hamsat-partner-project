@@ -54,5 +54,13 @@
   "passwordMismatch": "The passwords do not match.",
   "passwordSaved": "Your password is saved. You can now sign in with your email and password.",
   "passwordSaveFailed": "Unable to save your password. Please try again.",
-  "savePasswordAction": "Save password"
+  "savePasswordAction": "Save password",
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all as read",
+  "retry": "Try again",
+  "noNotifications": "No notifications yet.",
+  "notificationRead": "Notification marked as read.",
+  "roomNotificationFallback": "HAMSAT room",
+  "roomNotificationNotFound": "We couldn't find the room linked to this notification.",
+  "loginRequired": "Please sign in first."
 }
