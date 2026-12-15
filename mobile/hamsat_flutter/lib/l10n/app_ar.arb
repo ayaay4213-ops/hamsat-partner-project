@@ -87,5 +87,40 @@
   "defaultRoom": "غرفة همسات",
   "voiceRoom": "غرفة صوتية",
   "noRoomsVisible": "لا توجد غرف ظاهرة حاليًا",
-  "homeLoadError": "تعذر تحميل بيانات همسات"
+  "homeLoadError": "تعذر تحميل بيانات همسات",
+  "walletTitle": "المحفظة",
+  "dailyRewardClaimed": "تم استلام المكافأة اليومية.",
+  "walletLoadError": "تعذّر تحميل المحفظة",
+  "coinsBalance": "رصيد Coins",
+  "claimDailyReward": "استلام المكافأة اليومية",
+  "dailyRewardClaimedToday": "تم استلام مكافأة اليوم",
+  "latestTransactions": "آخر الحركات",
+  "noTransactions": "لا توجد حركات بعد.",
+  "walletTransactionFallback": "حركة محفظة",
+  "storeAndInventory": "المتجر والمقتنيات",
+  "confirmPurchase": "تأكيد الشراء",
+  "purchasePrompt": "شراء {itemName} مقابل {price} Coins؟",
+  "confirm": "تأكيد",
+  "purchaseSuccess": "تم الشراء بنجاح.",
+  "itemEquipped": "تم تجهيز العنصر.",
+  "itemUnequipped": "تمت إزالة تجهيز العنصر.",
+  "shopTab": "المتجر",
+  "inventoryTab": "مقتنياتي",
+  "noAvailableItems": "لا توجد عناصر متاحة حاليًا.",
+  "itemFallback": "عنصر",
+  "owned": "مملوك",
+  "buy": "شراء",
+  "noInventoryItems": "لم تقتني عناصر بعد.",
+  "equip": "تجهيز",
+  "unequipTooltip": "إزالة التجهيز",
+  "@purchasePrompt": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }
