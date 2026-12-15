@@ -303,7 +303,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.')));
         return;
       }
-      if (mounted) setState(() => _selectedImage = image);
+      if (mounted) setState(() { _selectedImage = image; _selectedVoice = null; });
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
