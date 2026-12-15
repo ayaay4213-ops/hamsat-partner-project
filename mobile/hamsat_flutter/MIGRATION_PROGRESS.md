@@ -219,3 +219,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Live moderation deployments confirmed: `livekit-moderate` v2 and `livekit-kick` v2 are ACTIVE with JWT verification enabled. The room daily reward migration is recorded in Supabase as `20261215122300 / hamsat_room_daily_rewards`; read-only SQL confirmed both RPCs exist, the default amount is 10, the reward is active, and the wallet transaction constraint includes all previous types plus `room_daily_reward`.
 
 - Shared effect queue reference cleanup: corrected the gift-event enqueue path to use the unified gift/entrance queue (not the removed gift-only queue). Verified no stale references remain to the old queue or entrance timer. Commit: `9526a90ac029e951de301056a81b47eeb4dc6042`.
+
+- Gift visual follow-up: added an animated gold/teal radial sparkle and expanding halo around the gift artwork as it enters the shared effect stage. Existing video/audio toggle, sender/recipient text, lucky win data and sequential playback remain intact. Commit: `79068e6403ff92d1f9b544e808a90c08180cbb7f`.
