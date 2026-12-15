@@ -18,16 +18,16 @@ Last updated: 2026-12-14 (room reliability and status audit)
 | Email + password account creation | Implemented in current Flutter code, CI verification pending | Uses Supabase signUp with password; verify first-time confirmation policy and session behavior |
 | Password reset | Implemented, CI/device verification pending | Sends reset link through the app callback and exposes password recovery screen |
 | Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
-| Home/profile | In progress | Added a dedicated native profile page and routed the خاصتي tab to it; public ID, bio, country, levels, wallet shortcut and account-service shortcuts are shown. Full profile customization, bag/equipment parity and persistent app-wide navigation remain pending |
+| Home/profile | Native pass 1 implemented; verification pending | Web-aligned ranked room grid, active-first/country filters, 15-second presence refresh, expanded profile services, level cards, copy ID, sign-out, direct store/inventory tabs. Profile cover/frame/badges/customization and persistent app-wide nav still need parity work |
 | Rooms/presence/seats/chat | Partially implemented, CI/device verification pending | Added cleanup for late room joins, made optional bomb failures non-blocking, refreshes LiveKit publish permissions after leaving a seat, and restricts seat 1 to the room owner. Still needs verified `leave_room_seat` backend availability, invitation flow, host moderation controls and two-device tests |
 | LiveKit native audio | Partially implemented, CI and device verification pending | Calls existing livekit-token function; permission refresh is wired to seat leave/join. Requires microphone permission, reconnect, mute/unmute and two-device network tests |
 | Gifts | Implemented, CI verification pending | Catalog and explicit-confirm send via existing send_gift RPC |
 | Wallet | Implemented, CI verification pending | Balance, transaction list, daily claim |
 | Store/inventory | Implemented, CI verification pending | Catalogue, purchase confirmation, equip |
 | People/following | Implemented, CI verification pending | Search by handle or public ID and follow/unfollow |
-| Messages | Implemented, CI verification pending | Inbox, conversation creation, text chat; private media and voice notes pending |
-| Notifications | Implemented, CI verification pending | Read list, mark read/all read |
-| Moments | Partially implemented, CI verification pending | Text feed, create, like, comment permission check; media upload/video playback pending |
+| Messages | Native pass 2 implemented; verification pending | Realtime inbox, unread badges, text chat and private image upload/signed playback. Voice-note recording/playback, message report/delete/block and DM privacy settings remain |
+| Notifications | Native pass 2 implemented; verification pending | Recipient-scoped reads, mark one/all read, realtime subscription and polling fallback |
+| Moments | Native pass 2 implemented; verification pending | Trending/latest/following, categories, image/video upload, visibility/comment policies, likes, comments, bookmarks, mute/report, owner edit/delete, manual video playback. View tracking, pagination, autoplay, comment reports and saved-moments screen remain |
 | Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs; needs multi-device playtest |
 | Agencies | Partially implemented, CI verification pending | Member dashboard, balances, member list, recharge history; agent operations pending |
 | Safety/reporting | Implemented, CI verification pending | Member, room reports and user feedback via existing RPCs |
