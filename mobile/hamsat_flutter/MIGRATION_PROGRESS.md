@@ -320,3 +320,10 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Verified the live function definition and grants after application: `authenticated` can execute; `anon` cannot. The `staff_roles.permissions` column is `text[]`, matching the migration contract.
 - No wallet, Coins, inventory, user/account, LiveKit or web-branch data/settings were changed. No Android/Flutter build was run.
 - Current production inspection found zero active `staff_roles` rows, so staff-only permission behavior still requires assigning a test moderator and validating each permission end-to-end. Security advisor results also show pre-existing warnings on other SECURITY DEFINER functions; this migration did not alter them.
+
+
+## Profile equipment and entrance preview — 2026-12-15
+- Extended the native signed-in profile query to include the web client's equipped cosmetic slots: profile frame, frame, entrance, emoji pack, bubble, special item, sound frame and voice wave.
+- Added an equipped-items section to the native profile. It resolves only the current user's equipped item IDs against `shop_items`, displays their artwork and labels, and previews equipped entrance MP4 artwork in a muted looping thumbnail when available. Missing animation media falls back safely to a neutral preview tile.
+- This is a read-only presentation increment: no equip RPC, inventory, wallet, purchase, LiveKit or production data changes. Existing store equip/unequip actions remain the authority.
+- Source commits are recorded in the GitHub history for `flutter/android-migration`; Dart formatting/analyze and device verification remain pending. No APK/AAB build was run.
