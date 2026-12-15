@@ -187,6 +187,23 @@ class _StoreScreenState extends State<StoreScreen> {
     }
   }
 
+  Future<void> _unequip(Map<String,dynamic> item) async {
+    final type = item['item_type']?.toString();
+    if (type == null || type.isEmpty) return;
+    final id = item['id']?.toString() ?? type;
+    if (_busy.contains(id)) return;
+    setState(() => _busy = {..._busy, id});
+    try {
+      await _client.rpc('unequip_shop_item', params: {'p_item_type': type});
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت إزالة تجهيز العنصر.')));
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _busy = {..._busy}..remove(id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('المتجر والمقتنيات')),
@@ -202,7 +219,11 @@ class _StoreScreenState extends State<StoreScreen> {
                   final owned = _inventory.any((row) => row['item_id'].toString() == item['id'].toString());
                   final busy = _busy.contains(item['id'].toString());
                   return Card(color: HamsatApp.surface, child: ListTile(
-                    leading: const CircleAvatar(backgroundColor: Color(0x223D9B8E), child: Icon(Icons.auto_awesome, color: HamsatApp.gold)),
+                    leading: CircleAvatar(
+                      backgroundColor: const Color(0x223D9B8E),
+                      backgroundImage: (item['image_url'] ?? '').toString().isNotEmpty ? NetworkImage(item['image_url'].toString()) : null,
+                      child: (item['image_url'] ?? '').toString().isEmpty ? const Icon(Icons.auto_awesome, color: HamsatApp.gold) : null,
+                    ),
                     title: Text(item['name']?.toString() ?? 'عنصر'),
                     subtitle: Text('${item['item_type'] ?? 'عنصر'} · ${item['price'] ?? 0} Coins'),
                     trailing: owned ? const Text('مملوك', style: TextStyle(color: HamsatApp.teal)) : FilledButton(
@@ -218,10 +239,16 @@ class _StoreScreenState extends State<StoreScreen> {
                   final item = row['shop_items'] as Map<String, dynamic>?;
                   if (item == null) return const SizedBox.shrink();
                   return Card(color: HamsatApp.surface, child: ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.inventory_2_outlined)),
+                    leading: CircleAvatar(
+                      backgroundImage: (item['image_url'] ?? '').toString().isNotEmpty ? NetworkImage(item['image_url'].toString()) : null,
+                      child: (item['image_url'] ?? '').toString().isEmpty ? const Icon(Icons.inventory_2_outlined) : null,
+                    ),
                     title: Text(item['name']?.toString() ?? 'عنصر'),
                     subtitle: Text(item['item_type']?.toString() ?? ''),
-                    trailing: TextButton(onPressed: () => _equip(item), child: const Text('تجهيز')),
+                    trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                      TextButton(onPressed: () => _equip(item), child: const Text('تجهيز')),
+                      IconButton(tooltip: 'إزالة التجهيز', onPressed: () => _unequip(item), icon: const Icon(Icons.remove_circle_outline, color: Colors.white60)),
+                    ]),
                   ));
                 })),
           ])),
