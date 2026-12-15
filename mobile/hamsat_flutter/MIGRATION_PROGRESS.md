@@ -230,3 +230,12 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Source contracts reviewed on read-only hamsat-official: moments, moment_likes, moment_comments, moment_bookmarks, moment_mutes, moment_reports, hamsat_can_comment_on_moment, hamsat-media bucket upload path and the advanced Moments migration. No web branch changes and no database migrations were applied.
 - Commits: home cards and sort 65b49a6d2a76aa779267ecd3f6d0f912ddf79526; presence refresh b8c68563af1cddf5e7007a2d88cf73c96473a1d8; profile services 3669c7883f5e26824e99c6b505fc8e5744133123; store tab routing 5749b8adf3ec44ecb4e2fb122ff2bf80e6055612; profile sign-out cde35c509f4ebf7d438bc210037b8feb2a987445; Moments media dependency d5a066293ae4fba518f8dda005ee0eab1743d6f3; Moments implementation accefe09416d6bc59c928f7337b8db1d96efefd4; home cleanup 80511e729ccb6b027f61630ff972ead3a6d7df0d.
 - Not yet verified: package resolution, Dart format/analyze, image/video storage policy on device, media upload, playback, visibility RLS and real two-account Moments flows. No build or tests run.
+
+
+## Native private messaging follow-up — 2026-12-15
+- Inbox now subscribes to realtime message/conversation changes and polls as a mobile-network fallback every 15 seconds. It computes unread incoming message counts per conversation and displays unread badges. Preview text distinguishes image and voice messages.
+- Direct chat now uploads image attachments to the existing private storage bucket hamsat-private-dm, stores only the private media path/type/size on the message row, and creates time-limited signed URLs for authorized conversation participants. Image messages render inline; image uploads are limited to JPG/PNG/WEBP and 5 MB.
+- Text messages continue using the existing dm_conversations/dm_messages schema, and conversation creation still uses get_or_create_conversation. Existing account privacy and read receipt updates are retained.
+- Source contract reviewed from hamsat-official: private DM upload validates conversation membership, uses hamsat-private-dm, and the web supports image and voice message metadata. Flutter voice-note recording/playback, delete/report message actions, block control, and full DM privacy settings remain to be ported.
+- Commits: realtime/unread inbox f4aaf690eead809a0a05cf6b81e9d9c58850d36e; private image upload a4c1ff37e07b6c8e833dcc64ad4f4d9a7acd3077; signed URL return correction 503d69576cf6bd5f3a3d09afb16037df759ba87e.
+- No database changes, no LiveKit changes, no build or tests run.
