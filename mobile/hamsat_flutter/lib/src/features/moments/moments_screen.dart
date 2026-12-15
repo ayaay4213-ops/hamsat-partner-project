@@ -20,7 +20,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
     'travel': 'السفر', 'music': 'الموسيقى', 'love': 'الحب',
     'humor': 'الفكاهة', 'gaming': 'الألعاب', 'other': 'أخرى',
   };
-  static const _tabs = {'trending': 'رائج', 'latest': 'الأحدث', 'following': 'متابعة'};
+  static const _tabs = {'trending': 'رائج', 'latest': 'الأحدث', 'following': 'متابعة', 'saved': 'المحفوظة'};
   String _tab = 'trending';
   String _category = 'all';
   List<Map<String, dynamic>> _moments = [];
