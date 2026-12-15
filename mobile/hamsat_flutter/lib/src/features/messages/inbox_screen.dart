@@ -160,7 +160,11 @@ class _InboxScreenState extends State<InboxScreen> {
                 ? ListView(
                     children: [
                       const SizedBox(height: 180),
-                      Center(child: Text(AppLocalizations.of(context)!.noConversations)),
+                      Center(
+                        child: Text(
+                          AppLocalizations.of(context)!.noConversations,
+                        ),
+                      ),
                     ],
                   )
                 : ListView.separated(
@@ -180,7 +184,10 @@ class _InboxScreenState extends State<InboxScreen> {
                               ? const Icon(Icons.person)
                               : null,
                         ),
-                        title: Text(other['display_name']?.toString() ?? AppLocalizations.of(context)!.defaultMember),
+                        title: Text(
+                          other['display_name']?.toString() ??
+                              AppLocalizations.of(context)!.defaultMember,
+                        ),
                         subtitle: Text(
                           row['last_message']?.toString() ?? '',
                           maxLines: 1,
@@ -207,7 +214,8 @@ class _InboxScreenState extends State<InboxScreen> {
                               builder: (_) => DirectChatScreen(
                                 conversationId: row['id'].toString(),
                                 otherName:
-                                    other['display_name']?.toString() ?? AppLocalizations.of(context)!.defaultMember,
+                                    other['display_name']?.toString() ??
+                                    AppLocalizations.of(context)!.defaultMember,
                                 otherUserId: other['id']?.toString(),
                               ),
                             ),
@@ -424,7 +432,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(wasBlocked ? AppLocalizations.of(context)!.unblockMemberTitle : AppLocalizations.of(context)!.blockMemberTitle),
+          title: Text(
+            wasBlocked
+                ? AppLocalizations.of(context)!.unblockMemberTitle
+                : AppLocalizations.of(context)!.blockMemberTitle,
+          ),
           content: Text(
             wasBlocked
                 ? AppLocalizations.of(context)!.unblockDescription
@@ -437,7 +449,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(wasBlocked ? AppLocalizations.of(context)!.unblockMemberAction : AppLocalizations.of(context)!.blockMemberAction),
+              child: Text(
+                wasBlocked
+                    ? AppLocalizations.of(context)!.unblockMemberAction
+                    : AppLocalizations.of(context)!.blockMemberAction,
+              ),
             ),
           ],
         ),
@@ -458,7 +474,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         setState(() => _blocked = !wasBlocked);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(!wasBlocked ? AppLocalizations.of(context)!.memberBlocked : AppLocalizations.of(context)!.memberUnblocked),
+            content: Text(
+              !wasBlocked
+                  ? AppLocalizations.of(context)!.memberBlocked
+                  : AppLocalizations.of(context)!.memberUnblocked,
+            ),
           ),
         );
       }
@@ -496,12 +516,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     labelText: AppLocalizations.of(context)!.whoCanMessage,
                   ),
                   items: [
-                    DropdownMenuItem(value: 'everyone', child: Text(AppLocalizations.of(context)!.everyone)),
+                    DropdownMenuItem(
+                      value: 'everyone',
+                      child: Text(AppLocalizations.of(context)!.everyone),
+                    ),
                     DropdownMenuItem(
                       value: 'friends',
                       child: Text(AppLocalizations.of(context)!.friendsOnly),
                     ),
-                    DropdownMenuItem(value: 'nobody', child: Text(AppLocalizations.of(context)!.nobody)),
+                    DropdownMenuItem(
+                      value: 'nobody',
+                      child: Text(AppLocalizations.of(context)!.nobody),
+                    ),
                   ],
                   onChanged: (v) => refresh(() => who = v ?? who),
                 ),
@@ -545,9 +571,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }, onConflict: 'user_id');
       if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.privacySaved)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.privacySaved)),
+        );
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -611,7 +637,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 children: [
                   DropdownButtonFormField<String>(
                     value: reason,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context)!.reason),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.reason,
+                    ),
                     items: [
                       DropdownMenuItem(
                         value: 'spam',
@@ -619,13 +647,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                       ),
                       DropdownMenuItem(
                         value: 'harassment',
-                        child: Text(AppLocalizations.of(context)!.abuseOrHarassment),
+                        child: Text(
+                          AppLocalizations.of(context)!.abuseOrHarassment,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'inappropriate',
-                        child: Text(AppLocalizations.of(context)!.inappropriateContent),
+                        child: Text(
+                          AppLocalizations.of(context)!.inappropriateContent,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context)!.otherReason)),
+                      DropdownMenuItem(
+                        value: 'other',
+                        child: Text(AppLocalizations.of(context)!.otherReason),
+                      ),
                     ],
                     onChanged: (v) => refresh(() => reason = v ?? reason),
                   ),
@@ -634,7 +669,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     maxLength: 1000,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.additionalDetails,
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.additionalDetails,
                     ),
                   ),
                 ],
@@ -711,7 +748,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.closeRoomBeforeVoiceRecord),
+            content: Text(
+              AppLocalizations.of(context)!.closeRoomBeforeVoiceRecord,
+            ),
           ),
         );
       return;
@@ -994,7 +1033,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             if (widget.otherUserId != null)
               PopupMenuItem(
                 value: 'block',
-                child: Text(_blocked ? AppLocalizations.of(context)!.unblockMemberAction : AppLocalizations.of(context)!.blockMemberAction),
+                child: Text(
+                  _blocked
+                      ? AppLocalizations.of(context)!.unblockMemberAction
+                      : AppLocalizations.of(context)!.blockMemberAction,
+                ),
               ),
           ],
           icon: const Icon(Icons.more_vert),
@@ -1049,14 +1092,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: PopupMenuButton<String>(
-                                tooltip: AppLocalizations.of(context)!.messageOptions,
+                                tooltip: AppLocalizations.of(
+                                  context,
+                                )!.messageOptions,
                                 onSelected: (value) {
                                   if (value == 'options') _messageOptions(m);
                                 },
                                 itemBuilder: (_) => [
                                   PopupMenuItem(
                                     value: 'options',
-                                    child: Text(AppLocalizations.of(context)!.messageOptions),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.messageOptions,
+                                    ),
                                   ),
                                 ],
                                 icon: const Icon(
@@ -1198,10 +1247,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     if (value == 'voice') _pickVoice();
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'image', child: Text(AppLocalizations.of(context)!.attachImage)),
+                    PopupMenuItem(
+                      value: 'image',
+                      child: Text(AppLocalizations.of(context)!.attachImage),
+                    ),
                     PopupMenuItem(
                       value: 'voice',
-                      child: Text(AppLocalizations.of(context)!.attachVoiceMessage),
+                      child: Text(
+                        AppLocalizations.of(context)!.attachVoiceMessage,
+                      ),
                     ),
                   ],
                   icon: const Icon(Icons.attach_file, color: HamsatApp.gold),
@@ -1281,7 +1335,8 @@ class _VoiceMessageState extends State<_VoiceMessage> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    if (_failed) return Text(AppLocalizations.of(context)!.voiceMessagePlaybackFailed);
+    if (_failed)
+      return Text(AppLocalizations.of(context)!.voiceMessagePlaybackFailed);
     if (controller == null)
       return const SizedBox(
         width: 170,

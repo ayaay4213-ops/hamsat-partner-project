@@ -362,4 +362,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unequipTooltip => 'Unequip item';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get noConversations => 'No conversations yet.';
+
+  @override
+  String get startConversation => 'Start a conversation';
+
+  @override
+  String get usernameOrHamsatId => 'Username or HAMSAT ID';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get blockMemberTitle => 'Block this member?';
+
+  @override
+  String get unblockMemberTitle => 'Unblock this member?';
+
+  @override
+  String get blockDescription =>
+      'This member won\'t be able to message you while blocked.';
+
+  @override
+  String get unblockDescription =>
+      'This member will be able to contact you according to your privacy settings.';
+
+  @override
+  String get blockMemberAction => 'Block';
+
+  @override
+  String get unblockMemberAction => 'Unblock member';
+
+  @override
+  String get memberBlocked => 'Member blocked.';
+
+  @override
+  String get memberUnblocked => 'Member unblocked.';
+
+  @override
+  String get dmPrivacyTitle => 'Message privacy';
+
+  @override
+  String get whoCanMessage => 'Who can message me';
+
+  @override
+  String get everyone => 'Everyone';
+
+  @override
+  String get friendsOnly => 'Friends only';
+
+  @override
+  String get nobody => 'Nobody';
+
+  @override
+  String get showOnlineStatus => 'Show online status';
+
+  @override
+  String get readReceipts => 'Read receipts';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get privacySaved => 'Message privacy saved.';
+
+  @override
+  String get deleteForMe => 'Delete for me';
+
+  @override
+  String get deleteForBoth => 'Delete for everyone (within 5 minutes)';
+
+  @override
+  String get reportMessage => 'Report message';
+
+  @override
+  String get reportMessageTitle => 'Report a message';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get spamOrFraud => 'Spam or fraud';
+
+  @override
+  String get abuseOrHarassment => 'Abuse or harassment';
+
+  @override
+  String get inappropriateContent => 'Inappropriate content';
+
+  @override
+  String get otherReason => 'Other';
+
+  @override
+  String get additionalDetails => 'Additional details';
+
+  @override
+  String get sendReport => 'Submit report';
+
+  @override
+  String get imageTooLarge => 'Image size must not exceed 5 MB.';
+
+  @override
+  String get closeRoomBeforeVoiceRecord =>
+      'Close or minimize the voice room before recording a voice message so room audio isn\'t affected.';
+
+  @override
+  String get microphonePermissionRequired =>
+      'Microphone permission is required to record a voice message.';
+
+  @override
+  String get blockedBanner =>
+      'This member is blocked. Unblock them to resume messaging.';
+
+  @override
+  String get messageOptions => 'Message options';
+
+  @override
+  String get recordingVoiceMessage => 'Recording voice message…';
+
+  @override
+  String get stopAndSendRecording => 'Stop and send recording';
+
+  @override
+  String get recordVoiceMessage => 'Record a voice message';
+
+  @override
+  String get attachImage => 'Attach image';
+
+  @override
+  String get attachVoiceMessage => 'Attach voice message';
+
+  @override
+  String get messagingBlockedHint =>
+      'Messaging is disabled because of the block';
+
+  @override
+  String get writeMessage => 'Write a message';
+
+  @override
+  String get voiceMessagePlaybackFailed => 'Couldn\'t play the voice message.';
+
+  @override
+  String get imageMessagePreview => '📷 Image';
+
+  @override
+  String get voiceMessagePreview => '🎙️ Voice message';
 }

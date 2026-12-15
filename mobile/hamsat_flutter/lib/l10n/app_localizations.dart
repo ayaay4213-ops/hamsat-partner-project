@@ -772,6 +772,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unequip item'**
   String get unequipTooltip;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @noConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet.'**
+  String get noConversations;
+
+  /// No description provided for @startConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a conversation'**
+  String get startConversation;
+
+  /// No description provided for @usernameOrHamsatId.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or HAMSAT ID'**
+  String get usernameOrHamsatId;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @blockMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this member?'**
+  String get blockMemberTitle;
+
+  /// No description provided for @unblockMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock this member?'**
+  String get unblockMemberTitle;
+
+  /// No description provided for @blockDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This member won\'t be able to message you while blocked.'**
+  String get blockDescription;
+
+  /// No description provided for @unblockDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This member will be able to contact you according to your privacy settings.'**
+  String get unblockDescription;
+
+  /// No description provided for @blockMemberAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockMemberAction;
+
+  /// No description provided for @unblockMemberAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock member'**
+  String get unblockMemberAction;
+
+  /// No description provided for @memberBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Member blocked.'**
+  String get memberBlocked;
+
+  /// No description provided for @memberUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Member unblocked.'**
+  String get memberUnblocked;
+
+  /// No description provided for @dmPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message privacy'**
+  String get dmPrivacyTitle;
+
+  /// No description provided for @whoCanMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can message me'**
+  String get whoCanMessage;
+
+  /// No description provided for @everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get everyone;
+
+  /// No description provided for @friendsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends only'**
+  String get friendsOnly;
+
+  /// No description provided for @nobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get nobody;
+
+  /// No description provided for @showOnlineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Show online status'**
+  String get showOnlineStatus;
+
+  /// No description provided for @readReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Read receipts'**
+  String get readReceipts;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @privacySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Message privacy saved.'**
+  String get privacySaved;
+
+  /// No description provided for @deleteForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for me'**
+  String get deleteForMe;
+
+  /// No description provided for @deleteForBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone (within 5 minutes)'**
+  String get deleteForBoth;
+
+  /// No description provided for @reportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get reportMessage;
+
+  /// No description provided for @reportMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a message'**
+  String get reportMessageTitle;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @spamOrFraud.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or fraud'**
+  String get spamOrFraud;
+
+  /// No description provided for @abuseOrHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Abuse or harassment'**
+  String get abuseOrHarassment;
+
+  /// No description provided for @inappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get inappropriateContent;
+
+  /// No description provided for @otherReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherReason;
+
+  /// No description provided for @additionalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details'**
+  String get additionalDetails;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get sendReport;
+
+  /// No description provided for @imageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Image size must not exceed 5 MB.'**
+  String get imageTooLarge;
+
+  /// No description provided for @closeRoomBeforeVoiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Close or minimize the voice room before recording a voice message so room audio isn\'t affected.'**
+  String get closeRoomBeforeVoiceRecord;
+
+  /// No description provided for @microphonePermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is required to record a voice message.'**
+  String get microphonePermissionRequired;
+
+  /// No description provided for @blockedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This member is blocked. Unblock them to resume messaging.'**
+  String get blockedBanner;
+
+  /// No description provided for @messageOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Message options'**
+  String get messageOptions;
+
+  /// No description provided for @recordingVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording voice message…'**
+  String get recordingVoiceMessage;
+
+  /// No description provided for @stopAndSendRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and send recording'**
+  String get stopAndSendRecording;
+
+  /// No description provided for @recordVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get recordVoiceMessage;
+
+  /// No description provided for @attachImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach image'**
+  String get attachImage;
+
+  /// No description provided for @attachVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach voice message'**
+  String get attachVoiceMessage;
+
+  /// No description provided for @messagingBlockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is disabled because of the block'**
+  String get messagingBlockedHint;
+
+  /// No description provided for @writeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get writeMessage;
+
+  /// No description provided for @voiceMessagePlaybackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play the voice message.'**
+  String get voiceMessagePlaybackFailed;
+
+  /// No description provided for @imageMessagePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'📷 Image'**
+  String get imageMessagePreview;
+
+  /// No description provided for @voiceMessagePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'🎙️ Voice message'**
+  String get voiceMessagePreview;
 }
 
 class _AppLocalizationsDelegate

@@ -357,4 +357,153 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unequipTooltip => 'إزالة التجهيز';
+
+  @override
+  String get messagesTitle => 'الرسائل';
+
+  @override
+  String get noConversations => 'لا توجد محادثات بعد.';
+
+  @override
+  String get startConversation => 'بدء محادثة';
+
+  @override
+  String get usernameOrHamsatId => 'اسم المستخدم أو HAMSAT ID';
+
+  @override
+  String get continueAction => 'متابعة';
+
+  @override
+  String get blockMemberTitle => 'حظر العضو؟';
+
+  @override
+  String get unblockMemberTitle => 'إلغاء الحظر؟';
+
+  @override
+  String get blockDescription =>
+      'لن يتمكن هذا العضو من مراسلتك وفق قواعد الحظر.';
+
+  @override
+  String get unblockDescription =>
+      'سيتمكن هذا العضو من التواصل معك وفق إعدادات الخصوصية.';
+
+  @override
+  String get blockMemberAction => 'حظر';
+
+  @override
+  String get unblockMemberAction => 'إلغاء حظر العضو';
+
+  @override
+  String get memberBlocked => 'تم حظر العضو.';
+
+  @override
+  String get memberUnblocked => 'تم إلغاء الحظر.';
+
+  @override
+  String get dmPrivacyTitle => 'خصوصية الرسائل';
+
+  @override
+  String get whoCanMessage => 'من يستطيع مراسلتي';
+
+  @override
+  String get everyone => 'الجميع';
+
+  @override
+  String get friendsOnly => 'الأصدقاء فقط';
+
+  @override
+  String get nobody => 'لا أحد';
+
+  @override
+  String get showOnlineStatus => 'إظهار حالة الاتصال';
+
+  @override
+  String get readReceipts => 'إيصالات القراءة';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get privacySaved => 'تم حفظ خصوصية الرسائل.';
+
+  @override
+  String get deleteForMe => 'حذف لديّ فقط';
+
+  @override
+  String get deleteForBoth => 'حذف لدى الطرفين (خلال 5 دقائق)';
+
+  @override
+  String get reportMessage => 'الإبلاغ عن الرسالة';
+
+  @override
+  String get reportMessageTitle => 'الإبلاغ عن رسالة';
+
+  @override
+  String get reason => 'السبب';
+
+  @override
+  String get spamOrFraud => 'رسائل مزعجة أو احتيال';
+
+  @override
+  String get abuseOrHarassment => 'إساءة أو مضايقة';
+
+  @override
+  String get inappropriateContent => 'محتوى غير مناسب';
+
+  @override
+  String get otherReason => 'أخرى';
+
+  @override
+  String get additionalDetails => 'تفاصيل إضافية';
+
+  @override
+  String get sendReport => 'إرسال البلاغ';
+
+  @override
+  String get imageTooLarge => 'حجم الصورة يجب ألا يتجاوز 5 ميغابايت.';
+
+  @override
+  String get closeRoomBeforeVoiceRecord =>
+      'أغلقي الغرفة الصوتية أو صغّريها قبل تسجيل رسالة صوتية حتى لا يتأثر صوت الغرفة.';
+
+  @override
+  String get microphonePermissionRequired =>
+      'يجب السماح باستخدام المايك لتسجيل الرسالة الصوتية.';
+
+  @override
+  String get blockedBanner =>
+      'هذا العضو محظور من حسابك. ألغِ الحظر لاستئناف المراسلة.';
+
+  @override
+  String get messageOptions => 'خيارات الرسالة';
+
+  @override
+  String get recordingVoiceMessage => 'جارٍ تسجيل الرسالة الصوتية…';
+
+  @override
+  String get stopAndSendRecording => 'إيقاف وإرسال التسجيل';
+
+  @override
+  String get recordVoiceMessage => 'تسجيل رسالة صوتية';
+
+  @override
+  String get attachImage => 'إرفاق صورة';
+
+  @override
+  String get attachVoiceMessage => 'إرفاق رسالة صوتية';
+
+  @override
+  String get messagingBlockedHint => 'المراسلة متوقفة بسبب الحظر';
+
+  @override
+  String get writeMessage => 'اكتبي رسالة';
+
+  @override
+  String get voiceMessagePlaybackFailed => 'تعذر تشغيل الرسالة الصوتية.';
+
+  @override
+  String get imageMessagePreview => '📷 صورة';
+
+  @override
+  String get voiceMessagePreview => '🎙️ رسالة صوتية';
 }
