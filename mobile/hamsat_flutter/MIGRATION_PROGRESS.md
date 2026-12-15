@@ -387,3 +387,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Validation-only CI was triggered by the source change and is currently running. No Android build was run. Remaining home acceptance includes real-device layout review, locale completeness, room discovery ordering/filter parity and live data/RLS verification.
 
 - Follow-up profile fix: when editing the profile from the My Profile route, a successful save now refreshes home data, closes the stale profile route, and reopens it with fresh profile/balance data. Cancelled edits leave the profile route open. Commit `79cd8636371c49bb78e196b96c629173f801d18d`. Validation is queued; no Android build.
+
+- My Profile follow-up: successful edits from the profile route now refresh repository data and reopen the route with fresh values; cancelled edits stay on the page. Staff shortcut now requires both `active = true` and a non-empty `permissions` list, so active-but-unprivileged rows do not display the staff entry. Commits: `79cd8636371c49bb78e196b96c629173f801d18d`, `9b94f1ea19c08df840452d842abd7625e7ef821c`. Latest CI for the permissions change is pending. No Android build.
