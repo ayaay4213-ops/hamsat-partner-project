@@ -373,3 +373,8 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - The first validation-only CI run resolved Flutter dependencies successfully, then failed at Dart formatting before analyzer/tests. It identified a Dart parser error in the two profile-image upload ternaries in `home_screen.dart`; both were rewritten as explicit nullable initializations and guarded async uploads.
 - Updated the validation workflow to run `dart format` across `lib` and `test`, verify the result, then run `flutter analyze` and `flutter test`. If all checks pass, it commits only the formatter changes to the Flutter branch. This workflow still does not build APK/AAB.
 - The initial failure has not yet been followed by a confirmed successful validation run. No analyzer/test pass is claimed; the next CI result remains a release gate.
+
+
+## Validation follow-up — 2026-12-15
+- Corrected the nullable voice-recording start timestamp in `inbox_screen.dart` by capturing the nullable field in a local value before calculating elapsed time. This resolves the analyzer's `DateTime?` argument mismatch without changing recording format, upload behavior, or LiveKit integration.
+- The prior validation run had formatting success but failed analysis on this type error; widget/unit tests were skipped. A fresh validation run is required for the new commit. No APK/AAB build was run.
