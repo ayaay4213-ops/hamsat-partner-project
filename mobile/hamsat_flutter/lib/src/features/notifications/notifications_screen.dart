@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
@@ -14,14 +16,41 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   List<Map<String, dynamic>> _items = [];
   bool _loading = true;
   String? _error;
+  RealtimeChannel? _channel;
+  Timer? _poll;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    final userId = _client.auth.currentUser?.id;
+    if (userId != null) {
+      _channel = _client.channel('flutter-notifications-' + userId)
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'notifications',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'recipient_id', value: userId),
+          callback: (_) => _load(),
+        )
+        ..subscribe();
+    }
+    _poll = Timer.periodic(const Duration(seconds: 20), (_) => _load());
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    final channel = _channel;
+    if (channel != null) _client.removeChannel(channel);
+    super.dispose();
+  }
 
   Future<void> _load() async {
     try {
+      final userId = _client.auth.currentUser?.id;
+      if (userId == null) throw Exception('يرجى تسجيل الدخول أولًا.');
       final rows = await _client.from('notifications')
         .select('id,type,title,body,actor_id,target_url,created_at,read_at')
+        .eq('recipient_id', userId)
         .order('created_at', ascending: false).limit(60);
       if (mounted) setState(() { _items = rows.cast<Map<String, dynamic>>(); _loading = false; _error = null; });
     } catch (error) {
@@ -32,7 +61,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _markRead(Map<String, dynamic> item) async {
     if (item['read_at'] != null) return;
     try {
-      await _client.from('notifications').update({'read_at': DateTime.now().toUtc().toIso8601String()}).eq('id', item['id']);
+      await _client.from('notifications').update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('id', item['id']).eq('recipient_id', _client.auth.currentUser?.id ?? '');
       await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -41,7 +71,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _markAll() async {
     try {
-      await _client.from('notifications').update({'read_at': DateTime.now().toUtc().toIso8601String()}).isFilter('read_at', null);
+      await _client.from('notifications').update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('recipient_id', _client.auth.currentUser?.id ?? '').isFilter('read_at', null);
       await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
