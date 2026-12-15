@@ -125,6 +125,23 @@ class _HomeScreenState extends State<HomeScreen> {
     await HamsatSupabase.client.auth.signOut();
   }
 
+  void _openMainTab(int index) {
+    if (index == 0) return;
+    if (index == 1) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MomentsScreen()));
+      return;
+    }
+    if (index == 2) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InboxScreen()));
+      return;
+    }
+    _repository.load().then((data) {
+      if (mounted) _editProfile(data.profile);
+    }).catchError((error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -215,6 +232,16 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           },
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: 0,
+          onDestinationSelected: _openMainTab,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'الغرف'),
+            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'لحظات'),
+            NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'الرسائل'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'خاصتي'),
+          ],
         ),
       );
 }
