@@ -53,7 +53,7 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Added public member profile pages, follow/friend/message/block/report actions, profile frame artwork, social statistics and profile rewards.
 - Added private voice-note file attachment and microphone recording with a LiveKit-active-room guard; room audio behavior itself is unchanged.
 - Added separate active-staff tools for room moderation and user bans; Super Admin has member directory, user moderation, room roster, granular staff assignment, moment/comment reports and catalog grants.
-- Production permission mismatch found: `has_staff_permission(text)` currently returns only `is_admin()`. A corrective migration is prepared in source at `supabase/migrations/20261215133000_hamsat_enforce_granular_staff_permissions.sql`, but has NOT been applied. Report/Moments/catalog-grant staff scopes must remain unavailable until the owner approves and the migration is safely applied.
+- Historical note: the production permission helper correction was applied and verified on 2026-12-15 after explicit owner approval. It checks Super Admin OR an active staff role with the requested permission. There are currently zero active staff-role rows, so actual staff end-to-end tests still require an approved test account.
 - No Flutter/Dart SDK is available in the current execution workspace. Delimiter-level source checks passed for the changed Dart files, but this is not a substitute for `flutter analyze`, tests or a device build. Do not build yet.
 
 
@@ -87,3 +87,11 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Existing view tracking stays capped at 50 IDs per batch. Analyze and device testing remain pending; no build was run.
 
 - Follow-up: added the saved moments feed to the visible tab selector so users can actually reach their bookmarked moments.
+
+
+## Latest parity increments — 2026-12-15
+- Staff moment and comment moderation now exposes review status, hide/restore, and comment removal through the existing RPCs, all guarded by the server's `moment_moderation` permission.
+- Staff catalog grants now load only the staff role's `allowed_catalog_items` and call `admin_grant_shop_item`; the production function enforces the allowlist and restricts non-admin staff to supported cosmetic item types.
+- Agency recharge history now shows the web contract's total, agent and agency commission amounts. No withdrawal flow was found in the web source, so none was fabricated.
+- Profile equipment previews, blocked-user management, direct-chat block controls, Moments saved tab/pagination and visibility contract corrections are recorded in the progress log.
+- Still release-blocking: Flutter SDK analysis/format/tests and build, the user's previously reported split white/HAMSAT screen (must be visually reproduced and fixed), and real two-device acceptance for audio, gifts/effects, rooms, messages and staff permissions. No build has been run.
