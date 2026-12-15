@@ -21,6 +21,8 @@ class _AdminScreenState extends State<AdminScreen> {
   String? _error;
   Map<String, int> _stats = {};
   List<Map<String, dynamic>> _reports = [];
+  List<Map<String, dynamic>> _momentReports = [];
+  List<Map<String, dynamic>> _momentCommentReports = [];
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _users = [];
   final _userSearch = TextEditingController();
@@ -65,6 +67,10 @@ class _AdminScreenState extends State<AdminScreen> {
         .inFilter('status', ['open','reviewing']).order('created_at', ascending: false).limit(50);
       final items = await _client.from('shop_items').select('id,name,item_type,duration_days,image_url,animation_url')
         .eq('active', true).order('item_type').order('name');
+      final momentReports = await _client.from('moment_reports').select('*')
+        .order('created_at', ascending: false).limit(100);
+      final commentReports = await _client.from('moment_comment_reports').select('*')
+        .order('created_at', ascending: false).limit(100);
       final ids = reports.map((r) => r['subject_user_id']).whereType<String>().toSet().toList();
       final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : await _client.from('profiles')
         .select('id,public_id,display_name,handle').inFilter('id', ids);
@@ -77,6 +83,8 @@ class _AdminScreenState extends State<AdminScreen> {
           'items': counts[3].length,
         };
         _reports = reports.map((r) => {...r, 'profile': byId[r['subject_user_id']?.toString()]}).toList();
+        _momentReports = momentReports.cast<Map<String,dynamic>>();
+        _momentCommentReports = commentReports.cast<Map<String,dynamic>>();
         _items = items.cast<Map<String, dynamic>>();
         _selectedItem = _items.isEmpty ? null : _items.first['id'].toString();
         _loading = false;
@@ -174,6 +182,52 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  Future<void> _updateMomentReport(Map<String,dynamic> report, String status) async {
+    try {
+      await _client.rpc('staff_update_moment_report', params: {'p_report_id': report['id'], 'p_status': status});
+      await _load();
+    } catch (error) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString()))); }
+  }
+
+  Future<void> _setMomentVisibility(Map<String,dynamic> report, bool hidden) async {
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: Text(hidden ? 'إخفاء اللحظة؟' : 'إظهار اللحظة؟'),
+      content: Text(hidden ? 'لن تظهر هذه اللحظة للأعضاء بعد الإخفاء.' : 'ستعود اللحظة للظهور للأعضاء.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد')),
+      ],
+    ));
+    if (yes != true) return;
+    try {
+      await _client.rpc('staff_set_moment_visibility', params: {'p_moment_id': report['moment_id'], 'p_hidden': hidden});
+      await _load();
+    } catch (error) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString()))); }
+  }
+
+  Future<void> _updateMomentCommentReport(Map<String,dynamic> report, String status) async {
+    try {
+      await _client.rpc('staff_update_moment_comment_report', params: {'p_report_id': report['id'], 'p_status': status});
+      await _load();
+    } catch (error) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString()))); }
+  }
+
+  Future<void> _deleteMomentComment(Map<String,dynamic> report) async {
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: const Text('حذف التعليق؟'),
+      content: const Text('سيتم حذف التعليق المخالف.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+      ],
+    ));
+    if (yes != true) return;
+    try {
+      await _client.rpc('staff_delete_moment_comment', params: {'p_comment_id': report['comment_id']});
+      await _load();
+    } catch (error) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString()))); }
+  }
+
   Future<void> _updateReport(Map<String, dynamic> report, String status) async {
     try {
       await _client.rpc('admin_update_user_report', params: {'p_report_id': report['id'], 'p_status': status});
@@ -231,6 +285,42 @@ class _AdminScreenState extends State<AdminScreen> {
                   onPressed: () => _moderateUser(user, user['is_banned'] != true),
                   icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block,
                     color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
+          ))),
+          const SizedBox(height: 24),
+          const Text('بلاغات اللحظات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          if (_momentReports.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد بلاغات لحظات.'))
+          else ..._momentReports.map((report) => Card(color: HamsatApp.surface, child: Padding(
+            padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('بلاغ لحظة #' + report['id'].toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('المنشور: ' + report['moment_id'].toString() + ' · صاحب المنشور: ' + (report['reported_user_id'] ?? '').toString()),
+              Text((report['reason'] ?? '').toString(), style: const TextStyle(color: HamsatApp.gold)),
+              Text((report['details'] ?? '').toString(), style: const TextStyle(color: Colors.white60)),
+              Text('الحالة: ' + (report['status'] ?? '').toString(), style: const TextStyle(fontSize: 11, color: Colors.white54)),
+              Wrap(children: [
+                TextButton(onPressed: () => _updateMomentReport(report, 'reviewing'), child: const Text('قيد المراجعة')),
+                TextButton(onPressed: () => _updateMomentReport(report, 'resolved'), child: const Text('تم الحل')),
+                TextButton(onPressed: () => _updateMomentReport(report, 'dismissed'), child: const Text('إغلاق')),
+                TextButton(onPressed: () => _setMomentVisibility(report, true), child: const Text('إخفاء المنشور')),
+                TextButton(onPressed: () => _setMomentVisibility(report, false), child: const Text('إظهار المنشور')),
+              ]),
+            ]),
+          ))),
+          const SizedBox(height: 18),
+          const Text('بلاغات تعليقات اللحظات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          if (_momentCommentReports.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد بلاغات تعليقات.'))
+          else ..._momentCommentReports.map((report) => Card(color: HamsatApp.surface, child: Padding(
+            padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('بلاغ تعليق #' + report['id'].toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('صاحب التعليق: ' + (report['reported_user_id'] ?? '').toString() + ' · التعليق: ' + (report['comment_id'] ?? '').toString()),
+              Text((report['reason'] ?? '').toString(), style: const TextStyle(color: HamsatApp.gold)),
+              Text((report['details'] ?? '').toString(), style: const TextStyle(color: Colors.white60)),
+              Wrap(children: [
+                TextButton(onPressed: () => _updateMomentCommentReport(report, 'reviewing'), child: const Text('قيد المراجعة')),
+                TextButton(onPressed: () => _updateMomentCommentReport(report, 'resolved'), child: const Text('تم الحل')),
+                TextButton(onPressed: () => _updateMomentCommentReport(report, 'dismissed'), child: const Text('إغلاق')),
+                TextButton(onPressed: () => _deleteMomentComment(report), child: const Text('حذف التعليق')),
+              ]),
+            ]),
           ))),
           const SizedBox(height: 24),
           const Text('البلاغات المفتوحة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
