@@ -222,5 +222,7 @@
   "reportComment": "Report comment",
   "commentReportSent": "Comment report sent.",
   "reportFlutterDetails": "Report from the Flutter app",
-  "signInRequired": "Please sign in first."
+  "signInRequired": "Please sign in first.",
+  "categoryLabel": "Category",
+  "sendAction": "Send"
 }

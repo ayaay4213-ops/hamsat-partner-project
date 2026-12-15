@@ -222,5 +222,7 @@
   "reportComment": "الإبلاغ عن التعليق",
   "commentReportSent": "تم إرسال بلاغ التعليق.",
   "reportFlutterDetails": "بلاغ من تطبيق Flutter",
-  "signInRequired": "يرجى تسجيل الدخول أولًا."
+  "signInRequired": "يرجى تسجيل الدخول أولًا.",
+  "categoryLabel": "التصنيف",
+  "sendAction": "إرسال"
 }

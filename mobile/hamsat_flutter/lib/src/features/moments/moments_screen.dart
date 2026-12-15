@@ -408,7 +408,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: category,
-                  decoration: InputDecoration(labelText: 'التصنيف'),
+                  decoration: InputDecoration(labelText: l.categoryLabel),
                   items: _categories.entries
                       .map(
                         (entry) => DropdownMenuItem(
@@ -593,11 +593,11 @@ class _MomentsScreenState extends State<MomentsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('إرسال'),
+            child: Text(AppLocalizations.of(context)!.sendAction),
           ),
         ],
       ),
@@ -1145,7 +1145,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                                     String,
                                                                     dynamic
                                                                   >)['display_name'] ??
-                                                              'عضو')
+                                                              AppLocalizations.of(context)!.defaultMember)
                                                           .toString() +
                                                       ': ' +
                                                       (comment['body'] ?? '')
@@ -1212,11 +1212,11 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                     }
                                                   }
                                                 },
-                                                itemBuilder: (_) => const [
+                                                itemBuilder: (_) => [
                                                   PopupMenuItem(
                                                     value: 'report',
                                                     child: Text(
-                                                      'الإبلاغ عن التعليق',
+                                                      AppLocalizations.of(context)!.reportComment,
                                                     ),
                                                   ),
                                                 ],
