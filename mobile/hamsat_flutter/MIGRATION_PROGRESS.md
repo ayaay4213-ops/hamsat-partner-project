@@ -145,3 +145,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - No Dart format/analyze, device tests, APK/AAB build, or workflow dispatch was run. Keep the single-build-at-the-end rule.
 
 - Follow-up: the in-room video celebration now exposes an explicit speaker toggle so members can enable/disable the original gift-video audio after it appears; catalogue previews remain muted. Commit: `6508aebd10213204405a1dba68d8f63916c2d11a`.
+
+- Follow-up: on room entry, Flutter now reads the latest permitted room activity event to initialize the ticker immediately, without replaying old gift animations. Commit: `51436f5a51f2f30f06a8acdc582efe9e78fc5ef9`.
