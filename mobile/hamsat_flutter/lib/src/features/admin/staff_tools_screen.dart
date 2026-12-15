@@ -15,6 +15,8 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
   final _search = TextEditingController();
   List<Map<String,dynamic>> _rooms = [];
   List<Map<String,dynamic>> _users = [];
+  List<Map<String,dynamic>> _momentReports = [];
+  List<Map<String,dynamic>> _commentReports = [];
   final Map<String,List<Map<String,dynamic>>> _rosters = {};
   Set<String> _permissions = {};
   bool _active = false;
@@ -34,13 +36,26 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
       final role = await _client.from('staff_roles').select('permissions,active').eq('user_id', userId).maybeSingle();
       if (role == null || role['active'] != true) throw const AuthException('لا توجد صلاحيات مشرف مفعّلة لهذا الحساب.');
       final permissions = (role['permissions'] as List? ?? const []).cast<String>().toSet();
-      final rooms = permissions.contains('room_moderation')
-        ? await _client.from('rooms').select('id,public_id,title,topic').order('created_at', ascending: false).limit(100)
-        : <Map<String,dynamic>>[];
+      final results = await Future.wait([
+        permissions.contains('room_moderation')
+          ? _client.from('rooms').select('id,public_id,title,topic').order('created_at', ascending: false).limit(100)
+          : Future.value(<Map<String,dynamic>>[]),
+        permissions.contains('moment_moderation')
+          ? _client.from('moment_reports').select('*').order('created_at', ascending: false).limit(100)
+          : Future.value(<Map<String,dynamic>>[]),
+        permissions.contains('moment_moderation')
+          ? _client.from('moment_comment_reports').select('*').order('created_at', ascending: false).limit(100)
+          : Future.value(<Map<String,dynamic>>[]),
+      ]);
+      final rooms = results[0] as List;
+      final momentReports = results[1] as List;
+      final commentReports = results[2] as List;
       if (mounted) setState(() {
         _permissions = permissions;
         _active = true;
         _rooms = rooms.cast<Map<String,dynamic>>();
+        _momentReports = momentReports.cast<Map<String,dynamic>>();
+        _commentReports = commentReports.cast<Map<String,dynamic>>();
         _loading = false;
         _error = null;
       });
@@ -87,6 +102,84 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _updateMomentReport(Map<String,dynamic> report, String status) async {
+    if (_busy || !_permissions.contains('moment_moderation')) return;
+    setState(() => _busy = true);
+    try {
+      await _client.rpc('staff_update_moment_report', params: {
+        'p_report_id': report['id'], 'p_status': status,
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _setMomentVisibility(Map<String,dynamic> report, bool hidden) async {
+    if (_busy || !_permissions.contains('moment_moderation')) return;
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: Text(hidden ? 'إخفاء اللحظة؟' : 'إظهار اللحظة؟'),
+      content: Text(hidden ? 'لن تظهر هذه اللحظة للأعضاء بعد الإخفاء.' : 'ستعود اللحظة للظهور للأعضاء.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد')),
+      ],
+    ));
+    if (yes != true) return;
+    setState(() => _busy = true);
+    try {
+      await _client.rpc('staff_set_moment_visibility', params: {
+        'p_moment_id': report['moment_id'], 'p_hidden': hidden,
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _updateCommentReport(Map<String,dynamic> report, String status) async {
+    if (_busy || !_permissions.contains('moment_moderation')) return;
+    setState(() => _busy = true);
+    try {
+      await _client.rpc('staff_update_moment_comment_report', params: {
+        'p_report_id': report['id'], 'p_status': status,
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _deleteMomentComment(Map<String,dynamic> report) async {
+    if (_busy || !_permissions.contains('moment_moderation')) return;
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: const Text('حذف التعليق؟'),
+      content: const Text('سيتم حذف التعليق المخالف.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+      ],
+    ));
+    if (yes != true) return;
+    setState(() => _busy = true);
+    try {
+      await _client.rpc('staff_delete_moment_comment', params: {
+        'p_comment_id': report['comment_id'],
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _searchUsers() async {
@@ -180,6 +273,50 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
               ]));
             }),
           ],
+          if (_permissions.contains('moment_moderation')) ...[
+            const SizedBox(height: 18),
+            const Text('مراجعة بلاغات اللحظات', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            if (_momentReports.isEmpty)
+              const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد بلاغات لحظات.'))
+            else
+              ..._momentReports.map((report) => Card(color: HamsatApp.surface, child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('بلاغ لحظة #${report['id']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('المنشور: ${report['moment_id']}'),
+                  Text((report['reason'] ?? '').toString(), style: const TextStyle(color: HamsatApp.gold)),
+                  Text((report['details'] ?? '').toString(), style: const TextStyle(color: Colors.white60)),
+                  Text('الحالة: ${report['status']}', style: const TextStyle(fontSize: 11, color: Colors.white54)),
+                  Wrap(children: [
+                    TextButton(onPressed: _busy ? null : () => _updateMomentReport(report, 'reviewing'), child: const Text('قيد المراجعة')),
+                    TextButton(onPressed: _busy ? null : () => _updateMomentReport(report, 'resolved'), child: const Text('تم الحل')),
+                    TextButton(onPressed: _busy ? null : () => _updateMomentReport(report, 'dismissed'), child: const Text('إغلاق')),
+                    TextButton(onPressed: _busy ? null : () => _setMomentVisibility(report, true), child: const Text('إخفاء المنشور')),
+                    TextButton(onPressed: _busy ? null : () => _setMomentVisibility(report, false), child: const Text('إظهار المنشور')),
+                  ]),
+                ]),
+              ))),
+            const SizedBox(height: 12),
+            const Text('بلاغات التعليقات', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            if (_commentReports.isEmpty)
+              const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد بلاغات تعليقات.'))
+            else
+              ..._commentReports.map((report) => Card(color: HamsatApp.surface, child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('بلاغ تعليق #${report['id']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('صاحب التعليق: ${report['reported_user_id'] ?? ''} · التعليق: ${report['comment_id'] ?? ''}'),
+                  Text((report['reason'] ?? '').toString(), style: const TextStyle(color: HamsatApp.gold)),
+                  Text((report['details'] ?? '').toString(), style: const TextStyle(color: Colors.white60)),
+                  Wrap(children: [
+                    TextButton(onPressed: _busy ? null : () => _updateCommentReport(report, 'reviewing'), child: const Text('قيد المراجعة')),
+                    TextButton(onPressed: _busy ? null : () => _updateCommentReport(report, 'resolved'), child: const Text('تم الحل')),
+                    TextButton(onPressed: _busy ? null : () => _updateCommentReport(report, 'dismissed'), child: const Text('إغلاق')),
+                    TextButton(onPressed: _busy ? null : () => _deleteMomentComment(report), child: const Text('حذف التعليق')),
+                  ]),
+                ]),
+              ))),
+          ],
           if (_permissions.contains('user_ban')) ...[
             const SizedBox(height: 18),
             const Text('حظر الأعضاء', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
@@ -195,10 +332,10 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
                 icon: Icon(user['is_banned'] == true ? Icons.lock_open : Icons.block, color: user['is_banned'] == true ? Colors.greenAccent : Colors.redAccent)),
             )),
           ],
-          if (_permissions.any((p) => ['report_review','moment_moderation','catalog_grant'].contains(p))) ...[
+          if (_permissions.contains('report_review') || _permissions.contains('catalog_grant')) ...[
             const SizedBox(height: 18),
             Card(color: HamsatApp.surface, child: const Padding(padding: EdgeInsets.all(14), child: Text(
-              'بعض صلاحيات المراجعة وإهداء الكتالوج تنتظر تفعيل تصحيح التحقق الخلفي بعد موافقة مالكة المشروع. لن نعرض أزرارًا قد تفشل أو تتجاوز الصلاحيات.',
+              'صلاحية مراجعة البلاغات العامة وإهداء عناصر الكتالوج غير متاحة في أدوات المشرف حتى تكتمل مراجعة عقود الخادم وتُختبر بقيود كل دور. تبقى هذه الإجراءات ضمن لوحة Super Admin.',
               style: TextStyle(color: Colors.white60, fontSize: 12),
             ))),
           ],
