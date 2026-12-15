@@ -47,6 +47,8 @@ class _RoomScreenState extends State<RoomScreen> {
   String? _error;
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
+  Timer? _giftOverlayTimer;
+  Map<String, dynamic>? _roomGiftOverlay;
   String? get _userId => _client.auth.currentUser?.id;
 
   @override
@@ -95,7 +97,10 @@ class _RoomScreenState extends State<RoomScreen> {
           schema: 'public',
           table: 'room_activity_events',
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
-          callback: (_) => _loadBomb(),
+          callback: (payload) {
+            _handleRoomActivity(payload.newRecord);
+            _loadBomb();
+          },
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.all,
@@ -765,6 +770,101 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+
+  Future<void> _handleRoomActivity(Map<String, dynamic> event) async {
+    if (event['event_type']?.toString() != 'gift') return;
+    final payload = event['payload'] is Map
+        ? Map<String, dynamic>.from(event['payload'] as Map)
+        : <String, dynamic>{};
+    final giftId = payload['gift_id']?.toString();
+    final actorId = event['actor_id']?.toString();
+    final targetId = event['target_user_id']?.toString();
+    if (giftId == null || giftId.isEmpty || actorId == null) return;
+    try {
+      final results = await Future.wait([
+        _client.from('gifts').select('id,name,image_url,animation_url,category').eq('id', giftId).maybeSingle(),
+        _client.from('profiles').select('id,display_name,avatar_url').inFilter(
+          'id', [actorId, if (targetId != null) targetId],
+        ),
+      ]);
+      final gift = results[0] as Map<String, dynamic>?;
+      final profiles = (results[1] as List).cast<Map<String, dynamic>>();
+      final byId = {for (final profile in profiles) profile['id'].toString(): profile};
+      if (!mounted) return;
+      _giftOverlayTimer?.cancel();
+      setState(() {
+        _roomGiftOverlay = {
+          ...payload,
+          'gift_name': payload['gift_name'] ?? gift?['name'] ?? 'هدية',
+          'image_url': gift?['image_url'],
+          'animation_url': gift?['animation_url'],
+          'category': payload['category'] ?? gift?['category'],
+          'sender_name': byId[actorId]?['display_name'] ?? 'عضو',
+          'sender_avatar': byId[actorId]?['avatar_url'],
+          'recipient_name': targetId == null ? 'كل الغرفة' : byId[targetId]?['display_name'] ?? 'عضو',
+          'preview_only': payload['preview_only'] == true,
+        };
+      });
+      _giftOverlayTimer = Timer(
+        Duration(seconds: payload['preview_only'] == true ? 8 : 7),
+        () { if (mounted) setState(() => _roomGiftOverlay = null); },
+      );
+    } catch (_) {
+      // This visual layer must never interrupt room audio or gift sending.
+    }
+  }
+
+  Widget _buildRoomGiftOverlay() {
+    final gift = _roomGiftOverlay;
+    if (gift == null) return const SizedBox.shrink();
+    final senderAvatar = gift['sender_avatar']?.toString();
+    final multiplier = (gift['win_multiplier'] as num?)?.toInt() ?? 0;
+    final winAmount = (gift['win_amount'] as num?)?.toInt() ?? 0;
+    return Positioned(
+      left: 18, right: 18, top: 12,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: HamsatApp.surface.withOpacity(.97),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: HamsatApp.gold.withOpacity(.65)),
+            boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, 8))],
+          ),
+          child: Row(children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundImage: senderAvatar != null && senderAvatar.startsWith('http') ? NetworkImage(senderAvatar) : null,
+              child: senderAvatar == null ? const Icon(Icons.person, size: 18) : null,
+            ),
+            const SizedBox(width: 9),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('\${gift['sender_name']} أرسل \${gift['gift_name']}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: HamsatApp.gold)),
+                Text('إلى \${gift['recipient_name']} · ×\${gift['quantity'] ?? 1}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                if (gift['preview_only'] == true)
+                  const Text('معاينة مجانية', style: TextStyle(color: HamsatApp.teal, fontSize: 10))
+                else if (multiplier > 0 && winAmount > 0)
+                  Text('ربح الحظ ×$multiplier · $winAmount Coins', style: const TextStyle(color: HamsatApp.teal, fontSize: 11)),
+              ],
+            )),
+            const SizedBox(width: 8),
+            SizedBox(width: 76, height: 76, child: _RoomGiftArtwork(
+              animationUrl: gift['animation_url']?.toString(),
+              imageUrl: gift['image_url']?.toString(),
+            )),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Future<void> _loadMessages() async {
     final rows = await _client.from('room_messages')
       .select('id,user_id,body,created_at')
@@ -902,6 +1002,7 @@ class _RoomScreenState extends State<RoomScreen> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _giftOverlayTimer?.cancel();
     RoomMiniController.hide();
     _messageController.dispose();
     _scrollController.dispose();
@@ -978,7 +1079,8 @@ class _RoomScreenState extends State<RoomScreen> {
               const SizedBox(height: 12),
               FilledButton(onPressed: () { setState(() { _loading = true; _error = null; }); _enterRoom(); }, child: const Text('إعادة المحاولة')),
             ])))
-          : Column(children: [
+          : Stack(children: [
+              Column(children: [
               _RoomInfo(room: room ?? {}, seats: _seats.length, backgroundUrl: _roomBackgroundUrl),
               if (_pendingInvitations.isNotEmpty) _SeatInvitationCard(
                 invitation: _pendingInvitations.first,
@@ -1166,6 +1268,8 @@ class _RoomScreenState extends State<RoomScreen> {
                 ),
               ),
               Container(width: double.infinity, padding: const EdgeInsets.all(10), color: HamsatApp.surface, child: Text(_audioConnected ? (_canPublish ? (_micMuted ? 'أنتِ متصلة كمستمعة. شغّلي المايك عند الحاجة.' : 'المايك يعمل') : 'أنتِ تستمعين. احجزي مقعدًا لتفعيل المايك.') : 'تعذّر بدء الصوت المباشر. تحققي من الاتصال ثم أعيدي المحاولة.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 11))),
+            ]),
+              _buildRoomGiftOverlay(),
             ]),
     );
   }
