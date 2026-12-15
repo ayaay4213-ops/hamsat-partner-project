@@ -30,9 +30,9 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
     final l = AppLocalizations.of(context)!;
     final details = _details.text.trim();
     if (details.length < 5) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.safetyDetailsRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.safetyDetailsRequired)));
       return;
     }
     setState(() => _busy = true);
@@ -89,14 +89,14 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
       if (!mounted) return;
       _target.clear();
       _details.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.safetySubmitted)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.safetySubmitted)));
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -160,18 +160,12 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
             initialValue: _reason,
             decoration: InputDecoration(labelText: l.categoryLabel),
             items: [
-              DropdownMenuItem(
-                value: 'other',
-                child: Text(l.otherReason),
-              ),
+              DropdownMenuItem(value: 'other', child: Text(l.otherReason)),
               DropdownMenuItem(
                 value: 'harassment',
                 child: Text(l.abuseOrHarassment),
               ),
-              DropdownMenuItem(
-                value: 'spam',
-                child: Text(l.spamOrFraud),
-              ),
+              DropdownMenuItem(value: 'spam', child: Text(l.spamOrFraud)),
               DropdownMenuItem(
                 value: 'inappropriate',
                 child: Text(l.inappropriateContent),
@@ -189,7 +183,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
                 ? null
                 : (v) => setState(() => _reason = v ?? 'other'),
           ),
-          const SizedBox(height:  12),
+          const SizedBox(height: 12),
           TextField(
             controller: _details,
             maxLines: 5,

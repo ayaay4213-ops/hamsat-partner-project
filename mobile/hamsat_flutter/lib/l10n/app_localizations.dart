@@ -1534,6 +1534,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get blockedRetry;
+
+  /// No description provided for @safetyDetailsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the request details first.'**
+  String get safetyDetailsRequired;
+
+  /// No description provided for @safetyInvalidMemberId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HAMSAT member ID.'**
+  String get safetyInvalidMemberId;
+
+  /// No description provided for @safetyInvalidRoomId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the room number, e.g. ROOM-000123.'**
+  String get safetyInvalidRoomId;
+
+  /// No description provided for @safetyRoomNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find this room.'**
+  String get safetyRoomNotFound;
+
+  /// No description provided for @safetySubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was sent to the HAMSAT team. Thank you for helping us.'**
+  String get safetySubmitted;
+
+  /// No description provided for @safetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Safety'**
+  String get safetyTitle;
+
+  /// No description provided for @safetyHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re here to help'**
+  String get safetyHeading;
+
+  /// No description provided for @safetyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a report or feedback. It will be sent to our review system.'**
+  String get safetyIntro;
+
+  /// No description provided for @safetyRequestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Request type'**
+  String get safetyRequestType;
+
+  /// No description provided for @safetyFeedbackOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback or suggestion'**
+  String get safetyFeedbackOption;
+
+  /// No description provided for @safetyMemberReportOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a member'**
+  String get safetyMemberReportOption;
+
+  /// No description provided for @safetyRoomReportOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a room'**
+  String get safetyRoomReportOption;
+
+  /// No description provided for @safetyMemberId.
+  ///
+  /// In en, this message translates to:
+  /// **'Member HAMSAT ID'**
+  String get safetyMemberId;
+
+  /// No description provided for @safetyRoomNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Room number'**
+  String get safetyRoomNumber;
+
+  /// No description provided for @safetyTechnicalIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical issue'**
+  String get safetyTechnicalIssue;
+
+  /// No description provided for @safetySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Improvement suggestion'**
+  String get safetySuggestion;
+
+  /// No description provided for @safetyDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened or share your suggestion...'**
+  String get safetyDetailsHint;
 }
 
 class _AppLocalizationsDelegate

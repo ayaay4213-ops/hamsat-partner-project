@@ -755,4 +755,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockedRetry => 'Retry';
+
+  @override
+  String get safetyDetailsRequired => 'Please enter the request details first.';
+
+  @override
+  String get safetyInvalidMemberId => 'Enter a valid HAMSAT member ID.';
+
+  @override
+  String get safetyInvalidRoomId => 'Enter the room number, e.g. ROOM-000123.';
+
+  @override
+  String get safetyRoomNotFound => 'We couldn\'t find this room.';
+
+  @override
+  String get safetySubmitted =>
+      'Your request was sent to the HAMSAT team. Thank you for helping us.';
+
+  @override
+  String get safetyTitle => 'Help & Safety';
+
+  @override
+  String get safetyHeading => 'We\'re here to help';
+
+  @override
+  String get safetyIntro =>
+      'Send a report or feedback. It will be sent to our review system.';
+
+  @override
+  String get safetyRequestType => 'Request type';
+
+  @override
+  String get safetyFeedbackOption => 'Feedback or suggestion';
+
+  @override
+  String get safetyMemberReportOption => 'Report a member';
+
+  @override
+  String get safetyRoomReportOption => 'Report a room';
+
+  @override
+  String get safetyMemberId => 'Member HAMSAT ID';
+
+  @override
+  String get safetyRoomNumber => 'Room number';
+
+  @override
+  String get safetyTechnicalIssue => 'Technical issue';
+
+  @override
+  String get safetySuggestion => 'Improvement suggestion';
+
+  @override
+  String get safetyDetailsHint =>
+      'Describe what happened or share your suggestion...';
 }

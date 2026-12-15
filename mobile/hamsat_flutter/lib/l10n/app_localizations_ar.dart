@@ -748,4 +748,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get blockedRetry => 'إعادة المحاولة';
+
+  @override
+  String get safetyDetailsRequired => 'اكتبي تفاصيل الطلب أولًا.';
+
+  @override
+  String get safetyInvalidMemberId => 'أدخلي رقم HAMSAT صحيحًا للمستخدم.';
+
+  @override
+  String get safetyInvalidRoomId => 'أدخلي رقم الغرفة مثل ROOM-000123.';
+
+  @override
+  String get safetyRoomNotFound => 'لم نعثر على هذه الغرفة.';
+
+  @override
+  String get safetySubmitted => 'وصل طلبك إلى فريق همسات. شكرًا لمساعدتنا.';
+
+  @override
+  String get safetyTitle => 'المساعدة والأمان';
+
+  @override
+  String get safetyHeading => 'نحن هنا للمساعدة';
+
+  @override
+  String get safetyIntro =>
+      'يمكنك إرسال بلاغ أو ملاحظة. ستصل إلى النظام المخصص للمراجعة.';
+
+  @override
+  String get safetyRequestType => 'نوع الطلب';
+
+  @override
+  String get safetyFeedbackOption => 'ملاحظة أو اقتراح';
+
+  @override
+  String get safetyMemberReportOption => 'بلاغ عن عضو';
+
+  @override
+  String get safetyRoomReportOption => 'بلاغ عن غرفة';
+
+  @override
+  String get safetyMemberId => 'HAMSAT ID للعضو';
+
+  @override
+  String get safetyRoomNumber => 'رقم الغرفة';
+
+  @override
+  String get safetyTechnicalIssue => 'مشكلة تقنية';
+
+  @override
+  String get safetySuggestion => 'اقتراح تطوير';
+
+  @override
+  String get safetyDetailsHint => 'اكتبي ما حدث أو ما تقترحينه...';
 }
