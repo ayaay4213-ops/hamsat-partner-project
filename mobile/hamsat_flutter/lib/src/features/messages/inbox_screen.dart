@@ -178,9 +178,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         final message = Map<String, dynamic>.from(raw);
         if (message['message_type'] == 'image' && message['media_path'] != null && message['is_deleted'] != true) {
           try {
-            final signed = await _client.storage.from('hamsat-private-dm')
+            message['media_url'] = await _client.storage.from('hamsat-private-dm')
               .createSignedUrl(message['media_path'].toString(), 3600);
-            message['media_url'] = signed.signedUrl;
           } catch (_) {}
         }
         hydrated.add(message);
