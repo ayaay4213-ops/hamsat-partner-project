@@ -92,6 +92,14 @@ class HomeRepository {
     );
   }
 
+  Future<Map<String, int>> loadPresenceCounts() async {
+    final rows = await _client.rpc('get_public_room_presence') as List;
+    return {
+      for (final row in rows.cast<Map<String, dynamic>>())
+        row['room_id'].toString(): (row['active_count'] as num?)?.toInt() ?? 0,
+    };
+  }
+
   Future<void> saveMyProfile({
     required String handle,
     required String displayName,
