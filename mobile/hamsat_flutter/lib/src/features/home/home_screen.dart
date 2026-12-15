@@ -26,7 +26,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _repository = HomeRepository();
   late Future<HamsatHomeData> _load;
-  String _roomMode = 'all';
+  String _roomMode = 'active';
   String _country = 'all';
   int _selectedTab = 0;
 
@@ -256,7 +256,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (rooms.isEmpty) const _EmptyRooms()
-                        else ...rooms.map((room) => _RoomTile(room: room)),
+                        else GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: rooms.length,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: 1.12,
+                          ),
+                          itemBuilder: (context, index) => _RoomTile(room: rooms[index], rank: index + 1),
+                        ),
                         if (data.isAdmin) ...[
                           const SizedBox(height: 12),
                           _QuickLink(icon: Icons.admin_panel_settings_outlined, label: 'Super Admin', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminScreen()))),
@@ -264,25 +275,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     );
                   }),
-                  const SizedBox(height: 20),
-                  Text(l10n.discoverHamsat, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  GridView.count(
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 9,
-                    crossAxisSpacing: 9,
-                    childAspectRatio: 1.12,
-                    children: [
-                      _FeatureTile(icon: Icons.card_giftcard, label: l10n.gifts, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsScreen()))),
-                      _FeatureTile(icon: Icons.account_balance_wallet_outlined, label: l10n.wallet, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()))),
-                      _FeatureTile(icon: Icons.storefront_outlined, label: l10n.store, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()))),
-                      _FeatureTile(icon: Icons.people_outline, label: l10n.members, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PeopleScreen()))),
-                      _FeatureTile(icon: Icons.business_outlined, label: l10n.agencies, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgenciesScreen()))),
-                      _FeatureTile(icon: Icons.shield_outlined, label: l10n.safety, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyFeedbackScreen()))),
-                    ],
-                  ),
                 ],
               ),
             );
@@ -378,27 +370,99 @@ class _ProfileCard extends StatelessWidget {
 }
 
 class _RoomTile extends StatelessWidget {
-  const _RoomTile({required this.room});
+  const _RoomTile({required this.room, required this.rank});
   final Map<String, dynamic> room;
+  final int rank;
 
   @override
   Widget build(BuildContext context) {
     final cover = room['cover_url']?.toString();
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: HamsatApp.teal.withValues(alpha: .2),
-          backgroundImage: cover != null && cover.isNotEmpty ? NetworkImage(cover) : null,
-          child: cover == null || cover.isEmpty ? Text(room['room_emoji']?.toString() ?? '🎙️') : null,
-        ),
-        title: Text(room['title']?.toString() ?? 'غرفة همسات', maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${room['topic'] ?? 'عام'} · ${room['owner_name']} · ${room['member_count']} متصل'),
-        trailing: const Icon(Icons.chevron_left, color: HamsatApp.gold),
+    final ownerAvatar = room['owner_avatar_url']?.toString();
+    final count = (room['member_count'] as num?)?.toInt() ?? 0;
+    final rawTitle = room['title']?.toString().trim() ?? '';
+    final title = rawTitle.isEmpty ? 'غرفة همسات' : rawTitle;
+    final roomId = room['public_room_id']?.toString();
+    final ownerName = room['owner_name']?.toString() ?? 'عضو';
+    return Material(
+      color: HamsatApp.surface,
+      borderRadius: BorderRadius.circular(17),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => RoomScreen(roomId: room['id'].toString(), roomTitle: room['title']?.toString() ?? 'غرفة همسات'),
+          builder: (_) => RoomScreen(roomId: room['id'].toString(), roomTitle: title),
         )),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            image: cover != null && cover.isNotEmpty
+                ? DecorationImage(
+                    image: NetworkImage(cover),
+                    fit: BoxFit.cover,
+                    colorFilter: const ColorFilter.mode(Color(0x66000000), BlendMode.darken),
+                  )
+                : null,
+            gradient: cover == null || cover.isEmpty
+                ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                    colors: [Color(0xFF244C45), Color(0xFF17130D)])
+                : null,
+            border: Border.all(color: HamsatApp.gold.withValues(alpha: .20)),
+          ),
+          child: Stack(fit: StackFit.expand, children: [
+            if (cover != null && cover.isNotEmpty)
+              const DecoratedBox(decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: [Color(0x22000000), Color(0xCC000000)]),
+              )),
+            PositionedDirectional(
+              top: 9, start: 9,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(20)),
+                child: Text(room['topic']?.toString().trim().isNotEmpty == true ? room['topic'].toString() : 'غرفة صوتية',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10, color: Colors.white)),
+              ),
+            ),
+            if (rank <= 3)
+              PositionedDirectional(
+                top: 9, end: 9,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                  decoration: BoxDecoration(color: HamsatApp.gold, borderRadius: BorderRadius.circular(20)),
+                  child: Text('♛ $rank', style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            PositionedDirectional(
+              bottom: 10, start: 10, end: 10,
+              child: Row(children: [
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: HamsatApp.teal,
+                  backgroundImage: ownerAvatar != null && ownerAvatar.isNotEmpty ? NetworkImage(ownerAvatar) : null,
+                  child: ownerAvatar == null || ownerAvatar.isEmpty
+                      ? Text(ownerName.characters.first, style: const TextStyle(fontSize: 13))
+                      : null,
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white)),
+                    if (roomId != null) Text(roomId, textDirection: TextDirection.ltr,
+                      style: const TextStyle(color: Colors.white60, fontSize: 9)),
+                  ],
+                )),
+                const SizedBox(width: 4),
+                Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.people_alt_outlined, size: 15, color: HamsatApp.teal),
+                  Text('$count', style: const TextStyle(fontSize: 10, color: Colors.white)),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
       ),
     );
   }
