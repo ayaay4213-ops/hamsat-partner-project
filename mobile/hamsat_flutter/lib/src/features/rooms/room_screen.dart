@@ -10,6 +10,7 @@ import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
 import '../../services/hamsat_livekit_audio.dart';
 import '../games/room_games_screen.dart';
+import '../home/home_screen.dart';
 
 class RoomScreen extends StatefulWidget {
   const RoomScreen({super.key, required this.roomId, required this.roomTitle});
@@ -43,6 +44,7 @@ class _RoomScreenState extends State<RoomScreen> {
   String? _error;
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
+  OverlayEntry? _miniBubbleEntry;
   String? get _userId => _client.auth.currentUser?.id;
 
   @override
@@ -125,6 +127,61 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+
+
+  Future<void> _minimizeRoom() async {
+    final roomRoute = ModalRoute.of(context);
+    final navigator = Navigator.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
+    _miniBubbleEntry?.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(builder: (overlayContext) => Positioned(
+      right: 16,
+      bottom: MediaQuery.of(overlayContext).padding.bottom + 84,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: () {
+            entry.remove();
+            if (identical(_miniBubbleEntry, entry)) _miniBubbleEntry = null;
+            if (roomRoute != null) {
+              navigator.popUntil((route) => identical(route, roomRoute));
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            decoration: BoxDecoration(
+              color: HamsatApp.surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: HamsatApp.gold, width: 1.3),
+              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 14, offset: Offset(0, 5))],
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.graphic_eq, color: HamsatApp.teal, size: 20),
+              const SizedBox(width: 8),
+              Text(widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              const Icon(Icons.keyboard_arrow_up, color: HamsatApp.gold),
+            ]),
+          ),
+        ),
+      ),
+    ));
+    _miniBubbleEntry = entry;
+    overlay.insert(entry);
+    try {
+      await navigator.push(MaterialPageRoute<void>(
+        builder: (_) => const HomeScreen(),
+      ));
+    } finally {
+      if (identical(_miniBubbleEntry, entry)) {
+        entry.remove();
+        _miniBubbleEntry = null;
+      }
+    }
+  }
 
   Future<void> _editRoomSettings() async {
     final room = _room;
@@ -703,6 +760,8 @@ class _RoomScreenState extends State<RoomScreen> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _miniBubbleEntry?.remove();
+    _miniBubbleEntry = null;
     _messageController.dispose();
     _scrollController.dispose();
     final channel = _channel;
@@ -719,6 +778,7 @@ class _RoomScreenState extends State<RoomScreen> {
       appBar: AppBar(
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(tooltip: 'تصغير الغرفة مع استمرار الصوت', onPressed: _minimizeRoom, icon: const Icon(Icons.picture_in_picture_alt_outlined)),
           IconButton(
             tooltip: 'نسخ رقم الغرفة',
             onPressed: _room == null ? null : _copyRoomId,
