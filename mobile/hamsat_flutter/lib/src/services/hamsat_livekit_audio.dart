@@ -22,10 +22,13 @@ class HamsatLiveKitAudio {
       body: {'room_id': roomId},
     );
     final data = response.data;
-    if (data is! Map) throw const AuthException('خادم الصوت لم يُرجع بيانات اتصال صالحة.');
+    if (data is! Map)
+      throw const AuthException('خادم الصوت لم يُرجع بيانات اتصال صالحة.');
     final result = Map<String, dynamic>.from(data);
     if (result['url'] == null || result['token'] == null) {
-      throw AuthException(result['error']?.toString() ?? 'تعذّر الحصول على رمز الاتصال الصوتي.');
+      throw AuthException(
+        result['error']?.toString() ?? 'تعذّر الحصول على رمز الاتصال الصوتي.',
+      );
     }
     return result;
   }
@@ -56,7 +59,9 @@ class HamsatLiveKitAudio {
   Future<void> connect(String roomId) async {
     if (connected) return;
     final credentials = await _credentials(roomId);
-    final room = Room(roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
+    final room = Room(
+      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+    );
     try {
       await room.connect(
         credentials['url'].toString(),
@@ -82,7 +87,9 @@ class HamsatLiveKitAudio {
     if (nextCanPublish == _canPublish) return;
     final wasMuted = _muted;
     await disconnect();
-    final room = Room(roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
+    final room = Room(
+      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+    );
     try {
       await room.connect(
         credentials['url'].toString(),
@@ -96,7 +103,8 @@ class HamsatLiveKitAudio {
       await _applyRoomAudioMute(room);
       if (_canPublish && !wasMuted) {
         final participant = room.localParticipant;
-        if (participant == null) throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
+        if (participant == null)
+          throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
         await participant.setMicrophoneEnabled(true);
         _muted = false;
       }
@@ -115,7 +123,8 @@ class HamsatLiveKitAudio {
 
   Future<void> setMuted(bool muted) async {
     final room = _room;
-    if (room == null || !connected) throw const AuthException('الصوت غير متصل.');
+    if (room == null || !connected)
+      throw const AuthException('الصوت غير متصل.');
     if (!muted && !_canPublish) {
       throw const AuthException('احجزي مقعدًا أولًا لتفعيل المايك.');
     }
@@ -124,7 +133,8 @@ class HamsatLiveKitAudio {
       return;
     }
     final participant = room.localParticipant;
-    if (participant == null) throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
+    if (participant == null)
+      throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
     await participant.setMicrophoneEnabled(!muted);
     _muted = muted;
   }

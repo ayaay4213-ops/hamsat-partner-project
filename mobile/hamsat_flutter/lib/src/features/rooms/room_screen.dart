@@ -77,25 +77,46 @@ class _RoomScreenState extends State<RoomScreen> {
   Future<void> _enterRoom() async {
     var joinedPresence = false;
     try {
-      final result = await _client.from('rooms').select(
-        'id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout',
-      ).eq('id', widget.roomId).single();
+      final result = await _client
+          .from('rooms')
+          .select(
+            'id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout',
+          )
+          .eq('id', widget.roomId)
+          .single();
       _room = result;
       _canModerateRoom = result['owner_id'] == _userId;
       if (!_canModerateRoom) {
-        try { _canModerateRoom = await _client.rpc('has_staff_permission', params: {'p_permission': 'room_moderation'}) == true; }
-        catch (_) { _canModerateRoom = false; }
+        try {
+          _canModerateRoom =
+              await _client.rpc(
+                'has_staff_permission',
+                params: {'p_permission': 'room_moderation'},
+              ) ==
+              true;
+        } catch (_) {
+          _canModerateRoom = false;
+        }
       }
-      await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+      await _client.rpc(
+        'join_room_presence',
+        params: {'p_room_id': widget.roomId},
+      );
       joinedPresence = true;
       // If the screen was closed while the join request was in flight, undo
       // the late join instead of leaving an invisible member in the room.
       if (!mounted) {
-        await _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+        await _client.rpc(
+          'leave_room_presence',
+          params: {'p_room_id': widget.roomId},
+        );
         return;
       }
       // Match the web client's stale-presence cleanup before rendering the member list.
-      await _client.rpc('cleanup_stale_room_presence', params: {'p_room_id': widget.roomId});
+      await _client.rpc(
+        'cleanup_stale_room_presence',
+        params: {'p_room_id': widget.roomId},
+      );
       await _loadRoomContent();
       await _loadRoomBackground();
       await _loadRoomTicker();
@@ -105,21 +126,33 @@ class _RoomScreenState extends State<RoomScreen> {
           event: PostgresChangeEvent.all,
           schema: 'public',
           table: 'room_seats',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
           callback: (_) => _onSeatsChanged(),
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
           table: 'room_seat_invitations',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
           callback: (_) => _loadPendingInvitations(),
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
           schema: 'public',
           table: 'room_activity_events',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
           callback: (payload) {
             _handleRoomActivity(payload.newRecord);
             _loadBomb();
@@ -129,21 +162,33 @@ class _RoomScreenState extends State<RoomScreen> {
           event: PostgresChangeEvent.all,
           schema: 'public',
           table: 'room_backgrounds',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
           callback: (_) => _loadRoomBackground(),
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
           table: 'room_members',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
           callback: (_) => _loadMembers(),
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
           schema: 'public',
           table: 'room_messages',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
           callback: (_) => _loadMessages(),
         )
         ..subscribe();
@@ -154,12 +199,16 @@ class _RoomScreenState extends State<RoomScreen> {
           'publish_user_video_entrance',
           params: {'p_room_id': widget.roomId},
         );
-        if (entranceResult is Map && entranceResult['published'] == true && entranceResult['event'] is Map) {
+        if (entranceResult is Map &&
+            entranceResult['published'] == true &&
+            entranceResult['event'] is Map) {
           await _handleRoomActivity({
             'event_type': 'user_video_entrance',
             'actor_id': _userId,
             'target_user_id': _userId,
-            'payload': Map<String, dynamic>.from(entranceResult['event'] as Map),
+            'payload': Map<String, dynamic>.from(
+              entranceResult['event'] as Map,
+            ),
           });
         }
       } catch (_) {
@@ -168,21 +217,33 @@ class _RoomScreenState extends State<RoomScreen> {
       await _loadPendingInvitations();
       _refreshTimer = Timer.periodic(const Duration(seconds: 25), (_) async {
         try {
-          await _client.rpc('heartbeat_room_presence', params: {'p_room_id': widget.roomId});
+          await _client.rpc(
+            'heartbeat_room_presence',
+            params: {'p_room_id': widget.roomId},
+          );
         } catch (_) {}
       });
-      if (mounted) setState(() { _loading = false; _error = null; });
+      if (mounted)
+        setState(() {
+          _loading = false;
+          _error = null;
+        });
     } catch (error) {
       if (joinedPresence) {
         try {
-          await _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+          await _client.rpc(
+            'leave_room_presence',
+            params: {'p_room_id': widget.roomId},
+          );
         } catch (_) {}
       }
-      if (mounted) setState(() { _loading = false; _error = error.toString(); });
+      if (mounted)
+        setState(() {
+          _loading = false;
+          _error = error.toString();
+        });
     }
   }
-
-
 
   Future<void> _minimizeRoom() async {
     final roomRoute = ModalRoute.of(context);
@@ -194,9 +255,9 @@ class _RoomScreenState extends State<RoomScreen> {
       }
     });
     try {
-      await navigator.push(MaterialPageRoute<void>(
-        builder: (_) => const HomeScreen(),
-      ));
+      await navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+      );
     } finally {
       RoomMiniController.hide();
     }
@@ -206,61 +267,129 @@ class _RoomScreenState extends State<RoomScreen> {
     final room = _room;
     if (room == null || room['owner_id'] != _userId) return;
     final title = TextEditingController(text: room['title']?.toString() ?? '');
-    final topic = TextEditingController(text: room['topic']?.toString() ?? 'عام');
-    final description = TextEditingController(text: room['description']?.toString() ?? '');
-    final seats = TextEditingController(text: ((room['seat_limit'] as num?)?.toInt() ?? 12).toString());
+    final topic = TextEditingController(
+      text: room['topic']?.toString() ?? 'عام',
+    );
+    final description = TextEditingController(
+      text: room['description']?.toString() ?? '',
+    );
+    final seats = TextEditingController(
+      text: ((room['seat_limit'] as num?)?.toInt() ?? 12).toString(),
+    );
     String layout = room['seat_layout']?.toString() ?? 'grid';
-    final saved = await showDialog<bool>(context: context, builder: (context) => StatefulBuilder(
-      builder: (context, setDialogState) => AlertDialog(
-        title: const Text('إعدادات الغرفة'),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: title, maxLength: 50, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
-          TextField(controller: topic, maxLength: 20, decoration: const InputDecoration(labelText: 'التصنيف')),
-          TextField(controller: description, maxLength: 160, maxLines: 2, decoration: const InputDecoration(labelText: 'الوصف')),
-          TextField(controller: seats, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد المقاعد (1–12)')),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            initialValue: layout,
-            decoration: const InputDecoration(labelText: 'توزيع المقاعد'),
-            items: const [
-              DropdownMenuItem(value: 'grid', child: Text('شبكة')),
-              DropdownMenuItem(value: 'one-top', child: Text('مقعد علوي واحد')),
-              DropdownMenuItem(value: 'two-top', child: Text('مقعدان علويان')),
-              DropdownMenuItem(value: 'row', child: Text('صف')),
-            ],
-            onChanged: (value) => setDialogState(() => layout = value ?? 'grid'),
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('إعدادات الغرفة'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: title,
+                  maxLength: 50,
+                  decoration: const InputDecoration(labelText: 'اسم الغرفة'),
+                ),
+                TextField(
+                  controller: topic,
+                  maxLength: 20,
+                  decoration: const InputDecoration(labelText: 'التصنيف'),
+                ),
+                TextField(
+                  controller: description,
+                  maxLength: 160,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'الوصف'),
+                ),
+                TextField(
+                  controller: seats,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'عدد المقاعد (1–12)',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: layout,
+                  decoration: const InputDecoration(labelText: 'توزيع المقاعد'),
+                  items: const [
+                    DropdownMenuItem(value: 'grid', child: Text('شبكة')),
+                    DropdownMenuItem(
+                      value: 'one-top',
+                      child: Text('مقعد علوي واحد'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'two-top',
+                      child: Text('مقعدان علويان'),
+                    ),
+                    DropdownMenuItem(value: 'row', child: Text('صف')),
+                  ],
+                  onChanged: (value) =>
+                      setDialogState(() => layout = value ?? 'grid'),
+                ),
+              ],
+            ),
           ),
-        ])),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () async {
-            final seatLimit = int.tryParse(seats.text);
-            if (title.text.trim().isEmpty || seatLimit == null || seatLimit < 1 || seatLimit > 12) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تحققي من الاسم وعدد المقاعد.')));
-              return;
-            }
-            try {
-              await _client.from('rooms').update({
-                'title': title.text.trim(),
-                'topic': topic.text.trim().isEmpty ? 'عام' : topic.text.trim(),
-                'description': description.text.trim(),
-                'seat_limit': seatLimit,
-                'seat_layout': layout,
-              }).eq('id', widget.roomId).eq('owner_id', _userId ?? '');
-              if (context.mounted) Navigator.pop(context, true);
-            } catch (error) {
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
-            }
-          }, child: const Text('حفظ')),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final seatLimit = int.tryParse(seats.text);
+                if (title.text.trim().isEmpty ||
+                    seatLimit == null ||
+                    seatLimit < 1 ||
+                    seatLimit > 12) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('تحققي من الاسم وعدد المقاعد.'),
+                    ),
+                  );
+                  return;
+                }
+                try {
+                  await _client
+                      .from('rooms')
+                      .update({
+                        'title': title.text.trim(),
+                        'topic': topic.text.trim().isEmpty
+                            ? 'عام'
+                            : topic.text.trim(),
+                        'description': description.text.trim(),
+                        'seat_limit': seatLimit,
+                        'seat_layout': layout,
+                      })
+                      .eq('id', widget.roomId)
+                      .eq('owner_id', _userId ?? '');
+                  if (context.mounted) Navigator.pop(context, true);
+                } catch (error) {
+                  if (context.mounted)
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(error.toString())));
+                }
+              },
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
     title.dispose();
     topic.dispose();
     description.dispose();
     seats.dispose();
     if (saved == true) {
-      final fresh = await _client.from('rooms').select('id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout').eq('id', widget.roomId).single();
+      final fresh = await _client
+          .from('rooms')
+          .select(
+            'id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout',
+          )
+          .eq('id', widget.roomId)
+          .single();
       if (mounted) setState(() => _room = fresh);
     }
   }
@@ -271,20 +400,34 @@ class _RoomScreenState extends State<RoomScreen> {
     final roomCode = 'ROOM-${publicId.toString().padLeft(6, '0')}';
     await Clipboard.setData(ClipboardData(text: roomCode));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم نسخ رقم الغرفة: $roomCode')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('تم نسخ رقم الغرفة: $roomCode')));
     }
   }
 
   Future<void> _connectAudio() async {
     if (_audioLoading || _audioConnected) return;
-    if (mounted) setState(() { _audioLoading = true; _audioError = null; });
+    if (mounted)
+      setState(() {
+        _audioLoading = true;
+        _audioError = null;
+      });
     try {
       await _audio.connect(widget.roomId);
-      if (mounted) setState(() { _audioConnected = _audio.connected; _canPublish = _audio.canPublish; _micMuted = _audio.muted; _audioError = null; });
+      if (mounted)
+        setState(() {
+          _audioConnected = _audio.connected;
+          _canPublish = _audio.canPublish;
+          _micMuted = _audio.muted;
+          _audioError = null;
+        });
     } catch (error) {
-      if (mounted) setState(() { _audioConnected = false; _audioError = error.toString(); });
+      if (mounted)
+        setState(() {
+          _audioConnected = false;
+          _audioError = error.toString();
+        });
     } finally {
       if (mounted) setState(() => _audioLoading = false);
     }
@@ -296,7 +439,10 @@ class _RoomScreenState extends State<RoomScreen> {
       await _audio.setRoomAudioMuted(next);
       if (mounted) setState(() => _roomAudioMuted = next);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -305,16 +451,28 @@ class _RoomScreenState extends State<RoomScreen> {
       await _audio.setMuted(!_micMuted);
       if (mounted) setState(() => _micMuted = _audio.muted);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
   Future<void> _refreshAudioPermissions() async {
     try {
       await _audio.refreshPermissions(widget.roomId);
-      if (mounted) setState(() { _audioConnected = _audio.connected; _canPublish = _audio.canPublish; _micMuted = _audio.muted; });
+      if (mounted)
+        setState(() {
+          _audioConnected = _audio.connected;
+          _canPublish = _audio.canPublish;
+          _micMuted = _audio.muted;
+        });
     } catch (error) {
-      if (mounted) setState(() { _audioConnected = _audio.connected; _audioError = error.toString(); });
+      if (mounted)
+        setState(() {
+          _audioConnected = _audio.connected;
+          _audioError = error.toString();
+        });
     }
   }
 
@@ -325,46 +483,66 @@ class _RoomScreenState extends State<RoomScreen> {
     try {
       await _loadBomb();
     } catch (_) {
-      if (mounted) setState(() {
-        _bomb = null;
-        _bombLevels = [];
-      });
+      if (mounted)
+        setState(() {
+          _bomb = null;
+          _bombLevels = [];
+        });
     }
     await _loadRoomDailyReward();
   }
 
   Future<void> _loadRoomDailyReward() async {
     try {
-      final result = await _client.rpc('get_room_daily_reward_status', params: {'p_room_id': widget.roomId});
+      final result = await _client.rpc(
+        'get_room_daily_reward_status',
+        params: {'p_room_id': widget.roomId},
+      );
       final status = Map<String, dynamic>.from(result as Map);
-      if (mounted) setState(() {
-        _roomDailyRewardAmount = (status['amount'] as num?)?.toInt() ?? 10;
-        _roomDailyRewardClaimed = status['claimed'] == true;
-        _roomDailyRewardActive = status['active'] != false;
-        _roomDailyRewardLoading = false;
-      });
+      if (mounted)
+        setState(() {
+          _roomDailyRewardAmount = (status['amount'] as num?)?.toInt() ?? 10;
+          _roomDailyRewardClaimed = status['claimed'] == true;
+          _roomDailyRewardActive = status['active'] != false;
+          _roomDailyRewardLoading = false;
+        });
     } catch (_) {
       // Optional reward support must never prevent the room itself from opening.
-      if (mounted) setState(() {
-        _roomDailyRewardLoading = false;
-        _roomDailyRewardActive = false;
-      });
+      if (mounted)
+        setState(() {
+          _roomDailyRewardLoading = false;
+          _roomDailyRewardActive = false;
+        });
     }
   }
 
   Future<void> _claimRoomDailyReward() async {
-    if (_roomDailyRewardClaiming || _roomDailyRewardClaimed || _roomDailyRewardLoading || !_roomDailyRewardActive) return;
+    if (_roomDailyRewardClaiming ||
+        _roomDailyRewardClaimed ||
+        _roomDailyRewardLoading ||
+        !_roomDailyRewardActive)
+      return;
     setState(() => _roomDailyRewardClaiming = true);
     try {
-      final result = await _client.rpc('claim_room_daily_reward', params: {'p_room_id': widget.roomId});
-      final receipt = Map<String, dynamic>.from(result as Map);
-      final amount = (receipt['amount'] as num?)?.toInt() ?? _roomDailyRewardAmount;
-      await _loadRoomDailyReward();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم استلام $amount Coins من مكافأة هذه الغرفة.')),
+      final result = await _client.rpc(
+        'claim_room_daily_reward',
+        params: {'p_room_id': widget.roomId},
       );
+      final receipt = Map<String, dynamic>.from(result as Map);
+      final amount =
+          (receipt['amount'] as num?)?.toInt() ?? _roomDailyRewardAmount;
+      await _loadRoomDailyReward();
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم استلام $amount Coins من مكافأة هذه الغرفة.'),
+          ),
+        );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
       await _loadRoomDailyReward();
     } finally {
       if (mounted) setState(() => _roomDailyRewardClaiming = false);
@@ -379,44 +557,88 @@ class _RoomScreenState extends State<RoomScreen> {
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HamsatApp.gold.withValues(alpha: .35)),
     ),
-    child: Row(children: [
-      const Icon(Icons.card_giftcard, color: HamsatApp.gold, size: 27),
-      const SizedBox(width: 10),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('مكافأة الغرفة اليومية', style: TextStyle(fontWeight: FontWeight.bold)),
-        Text(
-          _roomDailyRewardLoading ? 'جارٍ التحقق من مكافأتك...' : '$_roomDailyRewardAmount Coins · مستقلة عن مكافأة الحساب',
-          style: const TextStyle(color: Colors.white60, fontSize: 11),
+    child: Row(
+      children: [
+        const Icon(Icons.card_giftcard, color: HamsatApp.gold, size: 27),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'مكافأة الغرفة اليومية',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                _roomDailyRewardLoading
+                    ? 'جارٍ التحقق من مكافأتك...'
+                    : '$_roomDailyRewardAmount Coins · مستقلة عن مكافأة الحساب',
+                style: const TextStyle(color: Colors.white60, fontSize: 11),
+              ),
+            ],
+          ),
         ),
-      ])),
-      const SizedBox(width: 8),
-      FilledButton.icon(
-        onPressed: _roomDailyRewardLoading || _roomDailyRewardClaiming || _roomDailyRewardClaimed || !_roomDailyRewardActive
-            ? null : _claimRoomDailyReward,
-        icon: _roomDailyRewardClaiming
-            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-            : Icon(_roomDailyRewardClaimed ? Icons.check_circle_outline : Icons.redeem, size: 17),
-        label: Text(_roomDailyRewardLoading ? '...' : _roomDailyRewardClaimed ? 'تم الاستلام' : 'استلام'),
-      ),
-    ]),
+        const SizedBox(width: 8),
+        FilledButton.icon(
+          onPressed:
+              _roomDailyRewardLoading ||
+                  _roomDailyRewardClaiming ||
+                  _roomDailyRewardClaimed ||
+                  !_roomDailyRewardActive
+              ? null
+              : _claimRoomDailyReward,
+          icon: _roomDailyRewardClaiming
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(
+                  _roomDailyRewardClaimed
+                      ? Icons.check_circle_outline
+                      : Icons.redeem,
+                  size: 17,
+                ),
+          label: Text(
+            _roomDailyRewardLoading
+                ? '...'
+                : _roomDailyRewardClaimed
+                ? 'تم الاستلام'
+                : 'استلام',
+          ),
+        ),
+      ],
+    ),
   );
 
   Future<void> _loadBomb() async {
     try {
-      await _client.rpc('refresh_room_bomb', params: {'p_room_id': widget.roomId});
-      final bomb = await _client.from('room_bombs').select('*').eq('room_id', widget.roomId).maybeSingle();
-      final levels = await _client.from('room_bomb_levels').select('level,threshold,reward_min,reward_max,active').order('level');
-      if (mounted) setState(() {
-        _bomb = bomb;
-        _bombLevels = levels.cast<Map<String, dynamic>>();
-      });
+      await _client.rpc(
+        'refresh_room_bomb',
+        params: {'p_room_id': widget.roomId},
+      );
+      final bomb = await _client
+          .from('room_bombs')
+          .select('*')
+          .eq('room_id', widget.roomId)
+          .maybeSingle();
+      final levels = await _client
+          .from('room_bomb_levels')
+          .select('level,threshold,reward_min,reward_max,active')
+          .order('level');
+      if (mounted)
+        setState(() {
+          _bomb = bomb;
+          _bombLevels = levels.cast<Map<String, dynamic>>();
+        });
     } catch (_) {
       // The bomb is an optional room feature. A missing/temporarily unavailable
       // bomb RPC must not block room entry or make a successful gift look failed.
-      if (mounted) setState(() {
-        _bomb = null;
-        _bombLevels = [];
-      });
+      if (mounted)
+        setState(() {
+          _bomb = null;
+          _bombLevels = [];
+        });
     }
   }
 
@@ -426,27 +648,36 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _loadSeats() async {
-    final rows = await _client.from('room_seats')
-      .select('seat_no,user_id,seated_at')
-      .eq('room_id', widget.roomId)
-      .order('seat_no');
+    final rows = await _client
+        .from('room_seats')
+        .select('seat_no,user_id,seated_at')
+        .eq('room_id', widget.roomId)
+        .order('seat_no');
     final ids = rows.map((r) => r['user_id'].toString()).toSet().toList();
-    final profiles = ids.isEmpty ? <Map<String, dynamic>>[] :
-      await _client.from('profiles').select('id,handle,display_name,avatar_url,vip_level,color').inFilter('id', ids);
+    final profiles = ids.isEmpty
+        ? <Map<String, dynamic>>[]
+        : await _client
+              .from('profiles')
+              .select('id,handle,display_name,avatar_url,vip_level,color')
+              .inFilter('id', ids);
     final byId = {for (final p in profiles) p['id'].toString(): p};
-    if (mounted) setState(() => _seats = rows.map((r) => {
-      ...r,
-      'member': byId[r['user_id'].toString()],
-    }).toList());
+    if (mounted)
+      setState(
+        () => _seats = rows
+            .map((r) => {...r, 'member': byId[r['user_id'].toString()]})
+            .toList(),
+      );
   }
-
-
 
   Future<void> _loadRoomBackground() async {
     try {
-      final row = await _client.from('room_backgrounds')
-          .select('image_url').eq('room_id', widget.roomId).maybeSingle();
-      if (mounted) setState(() => _roomBackgroundUrl = row?['image_url']?.toString());
+      final row = await _client
+          .from('room_backgrounds')
+          .select('image_url')
+          .eq('room_id', widget.roomId)
+          .maybeSingle();
+      if (mounted)
+        setState(() => _roomBackgroundUrl = row?['image_url']?.toString());
     } catch (_) {
       // Keep the room usable when optional shared-background support is absent.
     }
@@ -455,11 +686,16 @@ class _RoomScreenState extends State<RoomScreen> {
   Future<void> _openBackgroundPicker() async {
     if (_room?['owner_id'] != _userId) return;
     try {
-      final items = await _client.from('shop_items')
+      final items = await _client
+          .from('shop_items')
           .select('id,name,price,duration_days,image_url,active')
-          .eq('item_type', 'room_background').eq('active', true).order('price');
-      final inventory = await _client.from('user_inventory')
-          .select('item_id,expires_at').eq('user_id', _userId!);
+          .eq('item_type', 'room_background')
+          .eq('active', true)
+          .order('price');
+      final inventory = await _client
+          .from('user_inventory')
+          .select('item_id,expires_at')
+          .eq('user_id', _userId!);
       final now = DateTime.now().toUtc();
       final owned = <String>{};
       for (final entry in inventory) {
@@ -479,56 +715,112 @@ class _RoomScreenState extends State<RoomScreen> {
         builder: (sheetContext) => SafeArea(
           child: SizedBox(
             height: MediaQuery.of(sheetContext).size.height * .65,
-            child: Column(children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('خلفية الغرفة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-              Expanded(child: eligible.isEmpty
-                ? const Center(child: Text('لا توجد خلفيات مجانية أو مملوكة لهذا الحساب.'))
-                : GridView.builder(
-                    padding: const EdgeInsets.all(12),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10,
-                      childAspectRatio: .95,
-                    ),
-                    itemCount: eligible.length,
-                    itemBuilder: (context, index) {
-                      final item = eligible[index];
-                      final image = item['image_url']?.toString();
-                      return InkWell(
-                        onTap: () => Navigator.pop(sheetContext, item),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.black26,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: HamsatApp.gold.withValues(alpha: .3)),
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'خلفية الغرفة',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Expanded(
+                  child: eligible.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'لا توجد خلفيات مجانية أو مملوكة لهذا الحساب.',
                           ),
-                          child: Column(children: [
-                            Expanded(child: image != null && image.startsWith('http')
-                              ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(image, fit: BoxFit.cover, width: double.infinity,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, color: HamsatApp.gold)))
-                              : const Icon(Icons.wallpaper, color: HamsatApp.gold, size: 42)),
-                            const SizedBox(height: 6),
-                            Text(item['name']?.toString() ?? 'خلفية', maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text(
-                              (item['price'] as num? ?? 0) == 0 || owned.contains(item['id'].toString())
-                                  ? 'متاحة للاستخدام'
-                                  : 'شراء · ${item['price']} Coins',
-                              style: TextStyle(
-                                color: (item['price'] as num? ?? 0) == 0 || owned.contains(item['id'].toString()) ? HamsatApp.teal : HamsatApp.gold,
-                                fontSize: 11,
+                        )
+                      : GridView.builder(
+                          padding: const EdgeInsets.all(12),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                                childAspectRatio: .95,
                               ),
-                            ),
-                          ]),
+                          itemCount: eligible.length,
+                          itemBuilder: (context, index) {
+                            final item = eligible[index];
+                            final image = item['image_url']?.toString();
+                            return InkWell(
+                              onTap: () => Navigator.pop(sheetContext, item),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.black26,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: HamsatApp.gold.withValues(alpha: .3),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child:
+                                          image != null &&
+                                              image.startsWith('http')
+                                          ? ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              child: Image.network(
+                                                image,
+                                                fit: BoxFit.cover,
+                                                width: double.infinity,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Icon(
+                                                      Icons.image_not_supported,
+                                                      color: HamsatApp.gold,
+                                                    ),
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.wallpaper,
+                                              color: HamsatApp.gold,
+                                              size: 42,
+                                            ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      item['name']?.toString() ?? 'خلفية',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      (item['price'] as num? ?? 0) == 0 ||
+                                              owned.contains(
+                                                item['id'].toString(),
+                                              )
+                                          ? 'متاحة للاستخدام'
+                                          : 'شراء · ${item['price']} Coins',
+                                      style: TextStyle(
+                                        color:
+                                            (item['price'] as num? ?? 0) == 0 ||
+                                                owned.contains(
+                                                  item['id'].toString(),
+                                                )
+                                            ? HamsatApp.teal
+                                            : HamsatApp.gold,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  )),
-              TextButton(onPressed: () => Navigator.pop(sheetContext, <String, dynamic>{'reset': true}),
-                child: const Text('إزالة الخلفية الحالية')),
-            ]),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(
+                    sheetContext,
+                    <String, dynamic>{'reset': true},
+                  ),
+                  child: const Text('إزالة الخلفية الحالية'),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -538,29 +830,48 @@ class _RoomScreenState extends State<RoomScreen> {
         final price = (selected['price'] as num?)?.toInt() ?? 0;
         final isOwned = price == 0 || owned.contains(selected['id'].toString());
         if (!isOwned) {
-          final confirmPurchase = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-            title: const Text('شراء خلفية الغرفة'),
-            content: Text('شراء هذه الخلفية مقابل $price Coins؟'),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('شراء')),
-            ],
-          ));
+          final confirmPurchase = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('شراء خلفية الغرفة'),
+              content: Text('شراء هذه الخلفية مقابل $price Coins؟'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('إلغاء'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('شراء'),
+                ),
+              ],
+            ),
+          );
           if (confirmPurchase != true) return;
-          await _client.rpc('purchase_shop_item', params: {'p_item_id': selected['id']});
+          await _client.rpc(
+            'purchase_shop_item',
+            params: {'p_item_id': selected['id']},
+          );
         }
       }
-      await _client.rpc('save_room_background', params: {
-        'p_room_id': widget.roomId,
-        'p_image_url': reset ? null : selected['image_url'],
-        'p_background_item_id': reset ? null : selected['id'],
-      });
-      await _loadRoomBackground();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث خلفية الغرفة للجميع.')),
+      await _client.rpc(
+        'save_room_background',
+        params: {
+          'p_room_id': widget.roomId,
+          'p_image_url': reset ? null : selected['image_url'],
+          'p_background_item_id': reset ? null : selected['id'],
+        },
       );
+      await _loadRoomBackground();
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم تحديث خلفية الغرفة للجميع.')),
+        );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -568,13 +879,17 @@ class _RoomScreenState extends State<RoomScreen> {
     final userId = _userId;
     if (userId == null) return;
     try {
-      final rows = await _client.from('room_seat_invitations')
+      final rows = await _client
+          .from('room_seat_invitations')
           .select('id,room_id,inviter_id,invitee_id,seat_no,expires_at')
-          .eq('room_id', widget.roomId).eq('invitee_id', userId)
+          .eq('room_id', widget.roomId)
+          .eq('invitee_id', userId)
           .eq('status', 'pending')
           .gt('expires_at', DateTime.now().toUtc().toIso8601String())
-          .order('created_at', ascending: false).limit(3);
-      if (mounted) setState(() => _pendingInvitations = rows.cast<Map<String, dynamic>>());
+          .order('created_at', ascending: false)
+          .limit(3);
+      if (mounted)
+        setState(() => _pendingInvitations = rows.cast<Map<String, dynamic>>());
     } catch (_) {
       // Older deployed schemas may not yet expose seat invitations.
     }
@@ -586,7 +901,11 @@ class _RoomScreenState extends State<RoomScreen> {
     final candidates = _members.where((m) => m['user_id'] != _userId).toList();
     if (!mounted) return;
     if (candidates.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا يوجد أعضاء آخرون داخل الغرفة لدعوتهم.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('لا يوجد أعضاء آخرون داخل الغرفة لدعوتهم.'),
+        ),
+      );
       return;
     }
     String targetId = candidates.first['user_id'].toString();
@@ -597,154 +916,286 @@ class _RoomScreenState extends State<RoomScreen> {
         builder: (context, setSheetState) => SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(18),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('دعوة عضو إلى المايك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                initialValue: targetId,
-                decoration: const InputDecoration(labelText: 'العضو'),
-                items: candidates.map((member) {
-                  final profile = member['profile'] as Map<String, dynamic>? ?? {};
-                  return DropdownMenuItem(value: member['user_id'].toString(),
-                    child: Text(profile['display_name']?.toString() ?? profile['handle']?.toString() ?? 'عضو'));
-                }).toList(),
-                onChanged: (value) => setSheetState(() => targetId = value ?? targetId),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(width: double.infinity, child: FilledButton(
-                onPressed: () => Navigator.pop(sheetContext, targetId),
-                child: const Text('إرسال الدعوة'),
-              )),
-              const SizedBox(height: 8),
-              const Text('ستنتهي الدعوة تلقائيًا بعد 30 ثانية.', style: TextStyle(color: Colors.white54, fontSize: 11)),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'دعوة عضو إلى المايك',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 14),
+                DropdownButtonFormField<String>(
+                  initialValue: targetId,
+                  decoration: const InputDecoration(labelText: 'العضو'),
+                  items: candidates.map((member) {
+                    final profile =
+                        member['profile'] as Map<String, dynamic>? ?? {};
+                    return DropdownMenuItem(
+                      value: member['user_id'].toString(),
+                      child: Text(
+                        profile['display_name']?.toString() ??
+                            profile['handle']?.toString() ??
+                            'عضو',
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) =>
+                      setSheetState(() => targetId = value ?? targetId),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(sheetContext, targetId),
+                    child: const Text('إرسال الدعوة'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'ستنتهي الدعوة تلقائيًا بعد 30 ثانية.',
+                  style: TextStyle(color: Colors.white54, fontSize: 11),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
     if (selected == null) return;
     try {
-      final result = await _client.rpc('invite_room_member_to_seat', params: {
-        'p_room_id': widget.roomId, 'p_target_user': selected,
-      });
+      final result = await _client.rpc(
+        'invite_room_member_to_seat',
+        params: {'p_room_id': widget.roomId, 'p_target_user': selected},
+      );
       if (!mounted) return;
       final seatNo = result is Map ? result['seat_no'] : null;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(seatNo == null ? 'تم إرسال دعوة المايك.' : 'تم إرسال الدعوة للمقعد $seatNo.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            seatNo == null
+                ? 'تم إرسال دعوة المايك.'
+                : 'تم إرسال الدعوة للمقعد $seatNo.',
+          ),
+        ),
+      );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
-  Future<void> _respondToSeatInvitation(String invitationId, bool accept) async {
+  Future<void> _respondToSeatInvitation(
+    String invitationId,
+    bool accept,
+  ) async {
     try {
-      await _client.rpc('respond_room_seat_invitation', params: {
-        'p_invitation_id': invitationId, 'p_accept': accept,
-      });
+      await _client.rpc(
+        'respond_room_seat_invitation',
+        params: {'p_invitation_id': invitationId, 'p_accept': accept},
+      );
       await _loadPendingInvitations();
       await _loadSeats();
       await _refreshAudioPermissions();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(accept ? 'تم قبول الدعوة والصعود إلى المايك.' : 'تم رفض الدعوة.')),
-      );
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              accept ? 'تم قبول الدعوة والصعود إلى المايك.' : 'تم رفض الدعوة.',
+            ),
+          ),
+        );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
-  Future<void> _openSeatMemberActions(Map<String, dynamic> seat, Map<String, dynamic>? profile) async {
+  Future<void> _openSeatMemberActions(
+    Map<String, dynamic> seat,
+    Map<String, dynamic>? profile,
+  ) async {
     if (!_canModerateRoom || seat['user_id'] == _userId) return;
     final targetId = seat['user_id'].toString();
     final displayName = profile?['display_name']?.toString() ?? 'العضو';
     var currentlyMuted = false;
     try {
-      final muteRow = await _client.from('room_participant_mutes').select('user_id')
-          .eq('room_id', widget.roomId).eq('user_id', targetId).eq('muted', true).maybeSingle();
+      final muteRow = await _client
+          .from('room_participant_mutes')
+          .select('user_id')
+          .eq('room_id', widget.roomId)
+          .eq('user_id', targetId)
+          .eq('muted', true)
+          .maybeSingle();
       currentlyMuted = muteRow != null;
     } catch (_) {}
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: HamsatApp.surface,
-      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text(seat['seat_no'] == null ? 'عضو في الغرفة' : 'المقعد ${seat['seat_no']}')),
-        if (_room?['owner_id'] == _userId && seat['seat_no'] != null) ListTile(leading: const Icon(Icons.mic_off_outlined), title: const Text('إنزال من المايك'),
-          onTap: () => Navigator.pop(sheetContext, 'remove_seat')),
-        ListTile(leading: Icon(currentlyMuted ? Icons.volume_up_outlined : Icons.volume_off_outlined),
-          title: Text(currentlyMuted ? 'إلغاء كتم العضو' : 'كتم العضو في الغرفة'),
-          onTap: () => Navigator.pop(sheetContext, 'toggle_mute')),
-        ListTile(leading: const Icon(Icons.logout, color: Colors.redAccent),
-          title: const Text('طرد من الغرفة', style: TextStyle(color: Colors.redAccent)),
-          onTap: () => Navigator.pop(sheetContext, 'kick')),
-        const SizedBox(height: 8),
-      ])),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                displayName,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                seat['seat_no'] == null
+                    ? 'عضو في الغرفة'
+                    : 'المقعد ${seat['seat_no']}',
+              ),
+            ),
+            if (_room?['owner_id'] == _userId && seat['seat_no'] != null)
+              ListTile(
+                leading: const Icon(Icons.mic_off_outlined),
+                title: const Text('إنزال من المايك'),
+                onTap: () => Navigator.pop(sheetContext, 'remove_seat'),
+              ),
+            ListTile(
+              leading: Icon(
+                currentlyMuted
+                    ? Icons.volume_up_outlined
+                    : Icons.volume_off_outlined,
+              ),
+              title: Text(
+                currentlyMuted ? 'إلغاء كتم العضو' : 'كتم العضو في الغرفة',
+              ),
+              onTap: () => Navigator.pop(sheetContext, 'toggle_mute'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.redAccent),
+              title: const Text(
+                'طرد من الغرفة',
+                style: TextStyle(color: Colors.redAccent),
+              ),
+              onTap: () => Navigator.pop(sheetContext, 'kick'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
     );
     if (action == null) return;
     try {
       if (action == 'remove_seat') {
-        await _client.rpc('host_remove_room_seat', params: {
-          'p_room_id': widget.roomId, 'p_target_user': targetId,
-        });
+        await _client.rpc(
+          'host_remove_room_seat',
+          params: {'p_room_id': widget.roomId, 'p_target_user': targetId},
+        );
         await _refreshAudioPermissions();
       } else if (action == 'toggle_mute') {
         final nextMuted = !currentlyMuted;
-        final response = await _client.functions.invoke('livekit-moderate', body: {
-          'room_id': widget.roomId, 'participant_id': targetId, 'muted': nextMuted,
-        });
+        final response = await _client.functions.invoke(
+          'livekit-moderate',
+          body: {
+            'room_id': widget.roomId,
+            'participant_id': targetId,
+            'muted': nextMuted,
+          },
+        );
         if (response.data is Map && response.data['error'] != null) {
           throw Exception(response.data['error'].toString());
         }
         if (nextMuted) {
           await _client.from('room_participant_mutes').upsert({
-            'room_id': widget.roomId, 'user_id': targetId, 'muted': true,
+            'room_id': widget.roomId,
+            'user_id': targetId,
+            'muted': true,
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           }, onConflict: 'room_id,user_id');
         } else {
-          await _client.from('room_participant_mutes').delete()
-              .eq('room_id', widget.roomId).eq('user_id', targetId);
+          await _client
+              .from('room_participant_mutes')
+              .delete()
+              .eq('room_id', widget.roomId)
+              .eq('user_id', targetId);
         }
       } else if (action == 'kick') {
-        final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-          title: const Text('تأكيد الطرد'),
-          content: Text('سيتم إخراج $displayName من الغرفة وإنهاء اتصاله الصوتي.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('طرد')),
-          ],
-        ));
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('تأكيد الطرد'),
+            content: Text(
+              'سيتم إخراج $displayName من الغرفة وإنهاء اتصاله الصوتي.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('طرد'),
+              ),
+            ],
+          ),
+        );
         if (confirm != true) return;
-        final response = await _client.functions.invoke('livekit-kick', body: {
-          'room_id': widget.roomId, 'participant_id': targetId,
-        });
+        final response = await _client.functions.invoke(
+          'livekit-kick',
+          body: {'room_id': widget.roomId, 'participant_id': targetId},
+        );
         if (response.data is Map && response.data['error'] != null) {
           throw Exception(response.data['error'].toString());
         }
       }
       await _loadSeats();
       await _loadMembers();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(action == 'kick' ? 'تم طرد العضو.' : action == 'toggle_mute' ? (currentlyMuted ? 'تم إلغاء كتم العضو.' : 'تم كتم العضو.') : 'تم إنزال العضو من المايك.'),
-      ));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              action == 'kick'
+                  ? 'تم طرد العضو.'
+                  : action == 'toggle_mute'
+                  ? (currentlyMuted ? 'تم إلغاء كتم العضو.' : 'تم كتم العضو.')
+                  : 'تم إنزال العضو من المايك.',
+            ),
+          ),
+        );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
   Future<void> _loadMembers() async {
-    final rows = await _client.from('room_members').select('user_id,joined_at').eq('room_id', widget.roomId).order('joined_at');
+    final rows = await _client
+        .from('room_members')
+        .select('user_id,joined_at')
+        .eq('room_id', widget.roomId)
+        .order('joined_at');
     final ids = rows.map((r) => r['user_id'].toString()).toList();
-    final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : await _client.from('profiles').select('id,display_name,handle,avatar_url').inFilter('id', ids);
+    final profiles = ids.isEmpty
+        ? <Map<String, dynamic>>[]
+        : await _client
+              .from('profiles')
+              .select('id,display_name,handle,avatar_url')
+              .inFilter('id', ids);
     final byId = {for (final p in profiles) p['id'].toString(): p};
-    if (mounted) setState(() => _members = rows.map((r) => {...r, 'profile': byId[r['user_id'].toString()]}).toList());
+    if (mounted)
+      setState(
+        () => _members = rows
+            .map((r) => {...r, 'profile': byId[r['user_id'].toString()]})
+            .toList(),
+      );
   }
 
   String _requestUuid() {
     final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = Uint8List.fromList(bytes).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-    return '${hex.substring(0,8)}-${hex.substring(8,12)}-${hex.substring(12,16)}-${hex.substring(16,20)}-${hex.substring(20)}';
+    final hex = Uint8List.fromList(
+      bytes,
+    ).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }
 
   Future<void> _openRoomGiftSheet() async {
@@ -752,10 +1203,18 @@ class _RoomScreenState extends State<RoomScreen> {
       await _loadMembers();
     }
     try {
-      final gifts = await _client.from('gifts').select('id,name,price,image_url,animation_url,category').eq('active', true).order('price');
+      final gifts = await _client
+          .from('gifts')
+          .select('id,name,price,image_url,animation_url,category')
+          .eq('active', true)
+          .order('price');
       if (!mounted) return;
       if (_members.isEmpty || gifts.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا توجد هدايا أو أعضاء متاحون داخل الغرفة.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('لا توجد هدايا أو أعضاء متاحون داخل الغرفة.'),
+          ),
+        );
         return;
       }
       String recipientId = _members.first['user_id'].toString();
@@ -765,131 +1224,256 @@ class _RoomScreenState extends State<RoomScreen> {
         context: context,
         isScrollControlled: true,
         backgroundColor: HamsatApp.surface,
-        builder: (_) => StatefulBuilder(builder: (context, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(18, 20, 18, MediaQuery.of(context).viewInsets.bottom + 24),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('إهداء داخل الغرفة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final entry in const [
-                  ('app', 'هدايا ثابتة'),
-                  ('lucky', 'هدايا الحظ'),
-                  ('event', 'هدايا مخصصة'),
-                  ('special', 'هدايا فخمة'),
-                ])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: ChoiceChip(
-                      label: Text(entry.$2),
-                      selected: category == entry.$1,
-                      onSelected: (_) {
-                        final inCategory = gifts.where((g) => (g['category']?.toString() ?? 'app') == entry.$1).toList();
-                        setSheetState(() {
-                          category = entry.$1;
-                          giftId = inCategory.isEmpty ? '' : inCategory.first['id'].toString();
-                        });
-                      },
-                      selectedColor: HamsatApp.gold.withOpacity(0.18),
-                      labelStyle: TextStyle(color: category == entry.$1 ? HamsatApp.gold : Colors.white70, fontSize: 11),
-                      side: BorderSide(color: category == entry.$1 ? HamsatApp.gold : Colors.white12),
-                      showCheckmark: false,
-                    ),
-                  ),
-              ]),
+        builder: (_) => StatefulBuilder(
+          builder: (context, setSheetState) => Padding(
+            padding: EdgeInsets.fromLTRB(
+              18,
+              20,
+              18,
+              MediaQuery.of(context).viewInsets.bottom + 24,
             ),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              initialValue: recipientId,
-              decoration: const InputDecoration(labelText: 'المستلم'),
-              items: _members.map((m) {
-                final profile = m['profile'] as Map<String, dynamic>? ?? {};
-                return DropdownMenuItem(value: m['user_id'].toString(), child: Text(profile['display_name']?.toString() ?? 'عضو'));
-              }).toList(),
-              onChanged: (v) => setSheetState(() => recipientId = v ?? recipientId),
-            ),
-            const SizedBox(height: 10),
-            Builder(builder: (context) {
-              final visible = gifts.where((g) => (g['category']?.toString() ?? 'app') == category).toList();
-              return visible.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Text('لا توجد هدايا في هذا التصنيف حاليًا.', style: TextStyle(color: Colors.white60)),
-                    )
-                  : DropdownButtonFormField<String>(
-                      initialValue: visible.any((g) => g['id'].toString() == giftId) ? giftId : visible.first['id'].toString(),
-                      decoration: const InputDecoration(labelText: 'الهدية'),
-                      items: visible.map((g) => DropdownMenuItem(
-                        value: g['id'].toString(),
-                        child: Text('${g['name']} · ${g['price']} Coins'),
-                      )).toList(),
-                      onChanged: (v) => setSheetState(() => giftId = v ?? giftId),
-                    );
-            }),
-            const SizedBox(height: 12),
-            Builder(builder: (context) {
-              final previewGift = gifts.where((g) => g['id'].toString() == giftId).firstOrNull;
-              if (previewGift == null) return const SizedBox.shrink();
-              return Container(
-                height: 132,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: HamsatApp.background,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: HamsatApp.gold.withOpacity(.22)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'إهداء داخل الغرفة',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                child: Row(children: [
-                  SizedBox(width: 112, child: _RoomGiftArtwork(
-                    animationUrl: previewGift['animation_url']?.toString(),
-                    imageUrl: previewGift['image_url']?.toString(),
-                  )),
-                  const SizedBox(width: 12),
-                  Expanded(child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                     children: [
-                      Text(previewGift['name']?.toString() ?? 'هدية', maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 5),
-                      Text('${previewGift['price'] ?? 0} Coins',
-                        style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      const Text('معاينة الهدية', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                      for (final entry in const [
+                        ('app', 'هدايا ثابتة'),
+                        ('lucky', 'هدايا الحظ'),
+                        ('event', 'هدايا مخصصة'),
+                        ('special', 'هدايا فخمة'),
+                      ])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 6),
+                          child: ChoiceChip(
+                            label: Text(entry.$2),
+                            selected: category == entry.$1,
+                            onSelected: (_) {
+                              final inCategory = gifts
+                                  .where(
+                                    (g) =>
+                                        (g['category']?.toString() ?? 'app') ==
+                                        entry.$1,
+                                  )
+                                  .toList();
+                              setSheetState(() {
+                                category = entry.$1;
+                                giftId = inCategory.isEmpty
+                                    ? ''
+                                    : inCategory.first['id'].toString();
+                              });
+                            },
+                            selectedColor: HamsatApp.gold.withOpacity(0.18),
+                            labelStyle: TextStyle(
+                              color: category == entry.$1
+                                  ? HamsatApp.gold
+                                  : Colors.white70,
+                              fontSize: 11,
+                            ),
+                            side: BorderSide(
+                              color: category == entry.$1
+                                  ? HamsatApp.gold
+                                  : Colors.white12,
+                            ),
+                            showCheckmark: false,
+                          ),
+                        ),
                     ],
-                  )),
-                ]),
-              );
-            }),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: giftId.isEmpty ? null : () => Navigator.pop(context, {'recipient': recipientId, 'gift': giftId}), child: const Text('متابعة')),
-          ]),
-        )),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: recipientId,
+                  decoration: const InputDecoration(labelText: 'المستلم'),
+                  items: _members.map((m) {
+                    final profile = m['profile'] as Map<String, dynamic>? ?? {};
+                    return DropdownMenuItem(
+                      value: m['user_id'].toString(),
+                      child: Text(profile['display_name']?.toString() ?? 'عضو'),
+                    );
+                  }).toList(),
+                  onChanged: (v) =>
+                      setSheetState(() => recipientId = v ?? recipientId),
+                ),
+                const SizedBox(height: 10),
+                Builder(
+                  builder: (context) {
+                    final visible = gifts
+                        .where(
+                          (g) =>
+                              (g['category']?.toString() ?? 'app') == category,
+                        )
+                        .toList();
+                    return visible.isEmpty
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              'لا توجد هدايا في هذا التصنيف حاليًا.',
+                              style: TextStyle(color: Colors.white60),
+                            ),
+                          )
+                        : DropdownButtonFormField<String>(
+                            initialValue:
+                                visible.any((g) => g['id'].toString() == giftId)
+                                ? giftId
+                                : visible.first['id'].toString(),
+                            decoration: const InputDecoration(
+                              labelText: 'الهدية',
+                            ),
+                            items: visible
+                                .map(
+                                  (g) => DropdownMenuItem(
+                                    value: g['id'].toString(),
+                                    child: Text(
+                                      '${g['name']} · ${g['price']} Coins',
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) =>
+                                setSheetState(() => giftId = v ?? giftId),
+                          );
+                  },
+                ),
+                const SizedBox(height: 12),
+                Builder(
+                  builder: (context) {
+                    final previewGift = gifts
+                        .where((g) => g['id'].toString() == giftId)
+                        .firstOrNull;
+                    if (previewGift == null) return const SizedBox.shrink();
+                    return Container(
+                      height: 132,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: HamsatApp.background,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: HamsatApp.gold.withOpacity(.22),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 112,
+                            child: _RoomGiftArtwork(
+                              animationUrl: previewGift['animation_url']
+                                  ?.toString(),
+                              imageUrl: previewGift['image_url']?.toString(),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  previewGift['name']?.toString() ?? 'هدية',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  '${previewGift['price'] ?? 0} Coins',
+                                  style: const TextStyle(
+                                    color: HamsatApp.gold,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'معاينة الهدية',
+                                  style: TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: giftId.isEmpty
+                      ? null
+                      : () => Navigator.pop(context, {
+                          'recipient': recipientId,
+                          'gift': giftId,
+                        }),
+                  child: const Text('متابعة'),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
       if (selected == null || !mounted) return;
-      final gift = gifts.firstWhere((g) => g['id'].toString() == selected['gift']);
-      final member = _members.firstWhere((m) => m['user_id'].toString() == selected['recipient']);
+      final gift = gifts.firstWhere(
+        (g) => g['id'].toString() == selected['gift'],
+      );
+      final member = _members.firstWhere(
+        (m) => m['user_id'].toString() == selected['recipient'],
+      );
       final profile = member['profile'] as Map<String, dynamic>? ?? {};
-      final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-        title: const Text('تأكيد إرسال الهدية'),
-        content: Text('إرسال ${gift['name']} إلى ${profile['display_name'] ?? 'عضو'} مقابل ${gift['price']} Coins؟'),
-        actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد'))],
-      ));
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('تأكيد إرسال الهدية'),
+          content: Text(
+            'إرسال ${gift['name']} إلى ${profile['display_name'] ?? 'عضو'} مقابل ${gift['price']} Coins؟',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('تأكيد'),
+            ),
+          ],
+        ),
+      );
       if (confirm != true) return;
-      await _client.rpc('send_room_gift', params: {
-        'p_room_id': widget.roomId,
-        'p_recipient': selected['recipient'],
-        'p_gift_id': selected['gift'],
-        'p_quantity': 1,
-        'p_request_id': _requestUuid(),
-      });
+      await _client.rpc(
+        'send_room_gift',
+        params: {
+          'p_room_id': widget.roomId,
+          'p_recipient': selected['recipient'],
+          'p_gift_id': selected['gift'],
+          'p_quantity': 1,
+          'p_request_id': _requestUuid(),
+        },
+      );
       _startRoomGiftCannon();
       await _loadBomb();
-      if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('تم إرسال الهدية داخل الغرفة.')));
+      if (mounted)
+        ScaffoldMessenger.of(this.context).showSnackBar(
+          const SnackBar(content: Text('تم إرسال الهدية داخل الغرفة.')),
+        );
     } catch (error) {
       _giftCannonTimer?.cancel();
       if (mounted) setState(() => _giftCannonVisible = false);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -903,15 +1487,23 @@ class _RoomScreenState extends State<RoomScreen> {
 
   Widget _buildRoomGiftCannon() {
     if (!_giftCannonVisible) return const SizedBox.shrink();
-    return Positioned(bottom: 92, left: 0, right: 0, child: IgnorePointer(child: SizedBox(
-      height: 150,
-      child: const Center(child: _RoomGiftCannonAnimation()),
-    )));
+    return Positioned(
+      bottom: 92,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        child: SizedBox(
+          height: 150,
+          child: const Center(child: _RoomGiftCannonAnimation()),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadRoomTicker() async {
     try {
-      final event = await _client.from('room_activity_events')
+      final event = await _client
+          .from('room_activity_events')
           .select('event_type,payload')
           .eq('room_id', widget.roomId)
           .order('created_at', ascending: false)
@@ -926,7 +1518,8 @@ class _RoomScreenState extends State<RoomScreen> {
         'gift' => '${payload['gift_name'] ?? 'هدية'} أُرسلت داخل الغرفة',
         'game' => payload['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة',
         'bomb' => '💣 انفجرت قنبلة الغرفة وتم توزيع الجوائز',
-        'user_video_entrance' => '✨ انضم ${payload['user_name'] ?? 'عضو'} إلى الغرفة',
+        'user_video_entrance' =>
+          '✨ انضم ${payload['user_name'] ?? 'عضو'} إلى الغرفة',
         _ => 'مرحباً بك في غرفة همسات',
       };
       setState(() => _roomTickerText = message);
@@ -947,11 +1540,20 @@ class _RoomScreenState extends State<RoomScreen> {
           autofocus: true,
           maxLength: 160,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'اكتبي إعلانًا قصيرًا للأعضاء'),
+          decoration: const InputDecoration(
+            hintText: 'اكتبي إعلانًا قصيرًا للأعضاء',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('نشر')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('نشر'),
+          ),
         ],
       ),
     );
@@ -964,9 +1566,15 @@ class _RoomScreenState extends State<RoomScreen> {
         'event_type': 'system',
         'payload': {'message': message},
       });
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر إعلان الغرفة.')));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم نشر إعلان الغرفة.')));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -979,11 +1587,15 @@ class _RoomScreenState extends State<RoomScreen> {
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: HamsatApp.gold.withOpacity(.22)),
     ),
-    child: Row(children: [
-      const Icon(Icons.campaign_outlined, color: HamsatApp.gold, size: 18),
-      const SizedBox(width: 8),
-      Expanded(child: ClipRect(child: _RoomTickerMarquee(text: _roomTickerText))),
-    ]),
+    child: Row(
+      children: [
+        const Icon(Icons.campaign_outlined, color: HamsatApp.gold, size: 18),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ClipRect(child: _RoomTickerMarquee(text: _roomTickerText)),
+        ),
+      ],
+    ),
   );
 
   Future<void> _handleRoomActivity(Map<String, dynamic> event) async {
@@ -997,7 +1609,8 @@ class _RoomScreenState extends State<RoomScreen> {
         'gift' => '${payload['gift_name'] ?? 'هدية'} وصلت إلى أحد أعضاء الغرفة',
         'game' => payload['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة',
         'bomb' => '💣 انفجرت قنبلة الغرفة وتم توزيع الجوائز',
-        'user_video_entrance' => '✨ انضم ${payload['user_name'] ?? 'عضو'} إلى الغرفة',
+        'user_video_entrance' =>
+          '✨ انضم ${payload['user_name'] ?? 'عضو'} إلى الغرفة',
         _ => null,
       };
       if (message != null) setState(() => _roomTickerText = message);
@@ -1005,13 +1618,17 @@ class _RoomScreenState extends State<RoomScreen> {
     if (eventType == 'bomb') {
       _bombCelebrationTimer?.cancel();
       if (mounted) setState(() => _bombCelebration = payload);
-      _bombCelebrationTimer = Timer(const Duration(seconds: 5), () { if (mounted) setState(() => _bombCelebration = null); });
+      _bombCelebrationTimer = Timer(const Duration(seconds: 5), () {
+        if (mounted) setState(() => _bombCelebration = null);
+      });
       return;
     }
     if (eventType == 'game') {
       _gameActivityTimer?.cancel();
       if (mounted) setState(() => _gameActivity = payload);
-      _gameActivityTimer = Timer(const Duration(seconds: 4), () { if (mounted) setState(() => _gameActivity = null); });
+      _gameActivityTimer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _gameActivity = null);
+      });
       return;
     }
     if (eventType == 'user_video_entrance') {
@@ -1029,14 +1646,23 @@ class _RoomScreenState extends State<RoomScreen> {
     if (giftId == null || giftId.isEmpty || actorId == null) return;
     try {
       final results = await Future.wait<dynamic>([
-        _client.from('gifts').select('id,name,image_url,animation_url,category').eq('id', giftId).maybeSingle().then((value) => value),
-        _client.from('profiles').select('id,display_name,avatar_url').inFilter(
-          'id', [actorId, if (targetId != null) targetId],
-        ).then((value) => value),
+        _client
+            .from('gifts')
+            .select('id,name,image_url,animation_url,category')
+            .eq('id', giftId)
+            .maybeSingle()
+            .then((value) => value),
+        _client
+            .from('profiles')
+            .select('id,display_name,avatar_url')
+            .inFilter('id', [actorId, if (targetId != null) targetId])
+            .then((value) => value),
       ]);
       final gift = results[0] as Map<String, dynamic>?;
       final profiles = (results[1] as List).cast<Map<String, dynamic>>();
-      final byId = {for (final profile in profiles) profile['id'].toString(): profile};
+      final byId = {
+        for (final profile in profiles) profile['id'].toString(): profile,
+      };
       if (!mounted) return;
       _roomEffectQueue.add({
         ...payload,
@@ -1046,7 +1672,9 @@ class _RoomScreenState extends State<RoomScreen> {
         'category': payload['category'] ?? gift?['category'],
         'sender_name': byId[actorId]?['display_name'] ?? 'عضو',
         'sender_avatar': byId[actorId]?['avatar_url'],
-        'recipient_name': targetId == null ? 'كل الغرفة' : byId[targetId]?['display_name'] ?? 'عضو',
+        'recipient_name': targetId == null
+            ? 'كل الغرفة'
+            : byId[targetId]?['display_name'] ?? 'عضو',
         'preview_only': payload['preview_only'] == true,
         '_effect_type': 'gift',
       });
@@ -1057,7 +1685,11 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   void _showNextRoomEffect() {
-    if (!mounted || _roomGiftOverlay != null || _roomEntranceOverlay != null || _roomEffectQueue.isEmpty) return;
+    if (!mounted ||
+        _roomGiftOverlay != null ||
+        _roomEntranceOverlay != null ||
+        _roomEffectQueue.isEmpty)
+      return;
     final next = _roomEffectQueue.removeAt(0);
     final isEntrance = next['_effect_type'] == 'entrance';
     setState(() {
@@ -1066,7 +1698,9 @@ class _RoomScreenState extends State<RoomScreen> {
     });
     _giftOverlayTimer?.cancel();
     _giftOverlayTimer = Timer(
-      Duration(seconds: isEntrance ? 8 : (next['preview_only'] == true ? 8 : 7)),
+      Duration(
+        seconds: isEntrance ? 8 : (next['preview_only'] == true ? 8 : 7),
+      ),
       _dismissCurrentRoomEffect,
     );
   }
@@ -1087,58 +1721,150 @@ class _RoomScreenState extends State<RoomScreen> {
     final senderAvatar = gift['sender_avatar']?.toString();
     final multiplier = (gift['win_multiplier'] as num?)?.toInt() ?? 0;
     final winAmount = (gift['win_amount'] as num?)?.toInt() ?? 0;
-    return Positioned.fill(child: Material(
-      color: Colors.black.withOpacity(.88),
-      child: SafeArea(child: Center(child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 430), child: Container(
-          width: double.infinity, padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF302313), Color(0xFF15120D)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-            borderRadius: BorderRadius.circular(24), border: Border.all(color: HamsatApp.gold, width: 1.5),
-            boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 28, spreadRadius: 4)],
-          ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              CircleAvatar(radius: 22, backgroundImage: senderAvatar != null && senderAvatar.startsWith('http') ? NetworkImage(senderAvatar) : null,
-                child: senderAvatar == null ? const Icon(Icons.person) : null),
-              const SizedBox(width: 10),
-              Expanded(child: Text('${gift['sender_name']} أرسل هدية', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 16))),
-              IconButton(tooltip: 'إغلاق التأثير', onPressed: _dismissCurrentRoomEffect, icon: const Icon(Icons.close, color: Colors.white70)),
-            ]),
-            const SizedBox(height: 14),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: .12, end: 1),
-              duration: const Duration(milliseconds: 760),
-              curve: Curves.easeOutBack,
-              builder: (context, progress, child) => SizedBox(
-                height: 230, width: double.infinity,
-                child: CustomPaint(
-                  painter: _GiftSparklePainter(progress),
-                  child: Center(child: Transform.scale(scale: .72 + progress * .28, child: child)),
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withOpacity(.88),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 430),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF302313), Color(0xFF15120D)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: HamsatApp.gold, width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black87,
+                        blurRadius: 28,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 22,
+                            backgroundImage:
+                                senderAvatar != null &&
+                                    senderAvatar.startsWith('http')
+                                ? NetworkImage(senderAvatar)
+                                : null,
+                            child: senderAvatar == null
+                                ? const Icon(Icons.person)
+                                : null,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${gift['sender_name']} أرسل هدية',
+                              style: const TextStyle(
+                                color: HamsatApp.gold,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'إغلاق التأثير',
+                            onPressed: _dismissCurrentRoomEffect,
+                            icon: const Icon(
+                              Icons.close,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: .12, end: 1),
+                        duration: const Duration(milliseconds: 760),
+                        curve: Curves.easeOutBack,
+                        builder: (context, progress, child) => SizedBox(
+                          height: 230,
+                          width: double.infinity,
+                          child: CustomPaint(
+                            painter: _GiftSparklePainter(progress),
+                            child: Center(
+                              child: Transform.scale(
+                                scale: .72 + progress * .28,
+                                child: child,
+                              ),
+                            ),
+                          ),
+                        ),
+                        child: _RoomGiftArtwork(
+                          animationUrl: gift['animation_url']?.toString(),
+                          imageUrl: gift['image_url']?.toString(),
+                          showAudioToggle: true,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        gift['gift_name']?.toString() ?? 'هدية',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'إلى ${gift['recipient_name']} · ×${gift['quantity'] ?? 1}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                      if (gift['preview_only'] == true)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: Text(
+                            'معاينة مجانية',
+                            style: TextStyle(color: HamsatApp.teal),
+                          ),
+                        )
+                      else if (multiplier > 0 && winAmount > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'فوز ×$multiplier · +$winAmount Coins',
+                            style: const TextStyle(
+                              color: HamsatApp.gold,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      if (_roomEffectQueue.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Text(
+                            'بعدها ${_roomEffectQueue.length} تأثير في الانتظار',
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              child: _RoomGiftArtwork(
-                animationUrl: gift['animation_url']?.toString(),
-                imageUrl: gift['image_url']?.toString(),
-                showAudioToggle: true,
-              ),
             ),
-            const SizedBox(height: 12),
-            Text(gift['gift_name']?.toString() ?? 'هدية', textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
-            Text('إلى ${gift['recipient_name']} · ×${gift['quantity'] ?? 1}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
-            if (gift['preview_only'] == true)
-              const Padding(padding: EdgeInsets.only(top: 8), child: Text('معاينة مجانية', style: TextStyle(color: HamsatApp.teal)))
-            else if (multiplier > 0 && winAmount > 0)
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text('فوز ×$multiplier · +$winAmount Coins', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold))),
-            if (_roomEffectQueue.isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 10), child: Text('بعدها ${_roomEffectQueue.length} تأثير في الانتظار', style: const TextStyle(color: Colors.white54, fontSize: 11))),
-          ]),
-        )),
-      ))),
-    ));
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildRoomEntranceOverlay() {
@@ -1146,129 +1872,269 @@ class _RoomScreenState extends State<RoomScreen> {
     if (entrance == null) return const SizedBox.shrink();
     final videoUrl = entrance['video_url']?.toString();
     final avatar = entrance['user_avatar']?.toString();
-    return Positioned.fill(child: Material(color: Colors.black.withOpacity(.84),
-      child: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(22),
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: HamsatApp.gold, width: 1.4)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              CircleAvatar(backgroundImage: avatar != null && avatar.startsWith('http') ? NetworkImage(avatar) : null,
-                child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
-              const SizedBox(width: 10),
-              Expanded(child: Text('${entrance['user_name'] ?? 'عضو'} دخل الغرفة', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 17))),
-              IconButton(onPressed: _dismissCurrentRoomEffect, icon: const Icon(Icons.close)),
-            ]),
-            const SizedBox(height: 12),
-            SizedBox(height: 300, width: double.infinity, child: _RoomGiftArtwork(animationUrl: videoUrl, imageUrl: avatar)),
-            const SizedBox(height: 8),
-            Text(entrance['entrance_name']?.toString() ?? 'دخولية مميزة', style: const TextStyle(color: Colors.white70)),
-          ]),
-        )),
-      ))),
-    ));
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withOpacity(.84),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: HamsatApp.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: HamsatApp.gold, width: 1.4),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundImage:
+                                avatar != null && avatar.startsWith('http')
+                                ? NetworkImage(avatar)
+                                : null,
+                            child: avatar == null || avatar.isEmpty
+                                ? const Icon(Icons.person)
+                                : null,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${entrance['user_name'] ?? 'عضو'} دخل الغرفة',
+                              style: const TextStyle(
+                                color: HamsatApp.gold,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 17,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: _dismissCurrentRoomEffect,
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 300,
+                        width: double.infinity,
+                        child: _RoomGiftArtwork(
+                          animationUrl: videoUrl,
+                          imageUrl: avatar,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        entrance['entrance_name']?.toString() ?? 'دخولية مميزة',
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildGameActivityOverlay() {
     final activity = _gameActivity;
     if (activity == null) return const SizedBox.shrink();
-    final message = activity['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة';
-    return Positioned(top: 24, left: 20, right: 20, child: IgnorePointer(child: Material(
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: HamsatApp.surface.withOpacity(.98), borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: HamsatApp.teal, width: 1.3), boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 20)]),
-        child: Row(children: [
-          const Icon(Icons.emoji_events, color: HamsatApp.gold, size: 34),
-          const SizedBox(width: 12),
-          Expanded(child: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-        ]),
+    final message =
+        activity['message']?.toString() ?? 'بدأ نشاط جديد في الغرفة';
+    return Positioned(
+      top: 24,
+      left: 20,
+      right: 20,
+      child: IgnorePointer(
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: HamsatApp.surface.withOpacity(.98),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: HamsatApp.teal, width: 1.3),
+              boxShadow: const [
+                BoxShadow(color: Colors.black54, blurRadius: 20),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.emoji_events, color: HamsatApp.gold, size: 34),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    message,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-    )));
+    );
   }
 
   Widget _buildBombCelebration() {
     final bomb = _bombCelebration;
     if (bomb == null) return const SizedBox.shrink();
     final level = (bomb['level_completed'] as num?)?.toInt() ?? 1;
-    return Positioned.fill(child: IgnorePointer(child: Container(
-      color: Colors.black.withOpacity(.68), alignment: Alignment.center,
-      child: Container(margin: const EdgeInsets.all(28), padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
-        decoration: BoxDecoration(color: const Color(0xFF21170D), borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: HamsatApp.gold, width: 2), boxShadow: const [BoxShadow(color: Colors.orangeAccent, blurRadius: 32, spreadRadius: 2)]),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: .05, end: 1),
-            duration: const Duration(milliseconds: 850),
-            curve: Curves.easeOutBack,
-            builder: (context, progress, child) => SizedBox(
-              width: 220, height: 170,
-              child: CustomPaint(
-                painter: _BombBurstPainter(progress),
-                child: Center(child: Transform.scale(
-                  scale: .55 + progress * .55,
-                  child: Transform.rotate(
-                    angle: (1 - progress) * -.28,
-                    child: const Icon(Icons.local_fire_department, color: Colors.orangeAccent, size: 96),
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Container(
+          color: Colors.black.withOpacity(.68),
+          alignment: Alignment.center,
+          child: Container(
+            margin: const EdgeInsets.all(28),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+            decoration: BoxDecoration(
+              color: const Color(0xFF21170D),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: HamsatApp.gold, width: 2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.orangeAccent,
+                  blurRadius: 32,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: .05, end: 1),
+                  duration: const Duration(milliseconds: 850),
+                  curve: Curves.easeOutBack,
+                  builder: (context, progress, child) => SizedBox(
+                    width: 220,
+                    height: 170,
+                    child: CustomPaint(
+                      painter: _BombBurstPainter(progress),
+                      child: Center(
+                        child: Transform.scale(
+                          scale: .55 + progress * .55,
+                          child: Transform.rotate(
+                            angle: (1 - progress) * -.28,
+                            child: const Icon(
+                              Icons.local_fire_department,
+                              color: Colors.orangeAccent,
+                              size: 96,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                )),
-              ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '💥 انفجار القنبلة · LV$level',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: HamsatApp.gold,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'اكتمل المستوى وتم توزيع الجوائز على أعضاء الغرفة',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text('💥 انفجار القنبلة · LV$level', textAlign: TextAlign.center,
-            style: const TextStyle(color: HamsatApp.gold, fontSize: 22, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          const Text('اكتمل المستوى وتم توزيع الجوائز على أعضاء الغرفة', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
-        ]),
+        ),
       ),
-    )));
+    );
   }
 
   Future<void> _loadMessages() async {
-    final rows = await _client.from('room_messages')
-      .select('id,user_id,body,created_at')
-      .eq('room_id', widget.roomId)
-      .order('created_at')
-      .limit(100);
+    final rows = await _client
+        .from('room_messages')
+        .select('id,user_id,body,created_at')
+        .eq('room_id', widget.roomId)
+        .order('created_at')
+        .limit(100);
     final ids = rows.map((r) => r['user_id'].toString()).toSet().toList();
-    final profiles = ids.isEmpty ? <Map<String, dynamic>>[] :
-      await _client.from('profiles').select('id,display_name,color').inFilter('id', ids);
+    final profiles = ids.isEmpty
+        ? <Map<String, dynamic>>[]
+        : await _client
+              .from('profiles')
+              .select('id,display_name,color')
+              .inFilter('id', ids);
     final byId = {for (final p in profiles) p['id'].toString(): p};
-    if (mounted) setState(() => _messages = rows.map((r) => {
-      ...r,
-      'display_name': byId[r['user_id'].toString()]?['display_name'] ?? 'عضو',
-      'color': byId[r['user_id'].toString()]?['color'] ?? '#6B4B2E',
-    }).toList());
+    if (mounted)
+      setState(
+        () => _messages = rows
+            .map(
+              (r) => {
+                ...r,
+                'display_name':
+                    byId[r['user_id'].toString()]?['display_name'] ?? 'عضو',
+                'color': byId[r['user_id'].toString()]?['color'] ?? '#6B4B2E',
+              },
+            )
+            .toList(),
+      );
   }
 
   Future<void> _takeSeat(int seatNo) async {
     try {
-      await _client.rpc('request_room_seat', params: {'p_room_id': widget.roomId, 'p_seat_no': seatNo});
+      await _client.rpc(
+        'request_room_seat',
+        params: {'p_room_id': widget.roomId, 'p_seat_no': seatNo},
+      );
       await _loadSeats();
       await _refreshAudioPermissions();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حجز المقعد.')));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم حجز المقعد.')));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
   Future<void> _leaveSeat() async {
     try {
-      await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId});
+      await _client.rpc(
+        'leave_room_seat',
+        params: {'p_room_id': widget.roomId},
+      );
       await _loadSeats();
       // Refresh the LiveKit token immediately so a former seat holder loses
       // publish permission without waiting for the next realtime event.
       await _refreshAudioPermissions();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تمت مغادرة المقعد.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تمت مغادرة المقعد.')));
       }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -1285,7 +2151,10 @@ class _RoomScreenState extends State<RoomScreen> {
       _messageController.clear();
       await _loadMessages();
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -1312,20 +2181,21 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Widget _buildSeatCard(int seatNo, {double width = 112, double height = 62}) {
-    final occupied = _seats.where(
-      (seat) => (seat['seat_no'] as num).toInt() == seatNo,
-    ).firstOrNull;
+    final occupied = _seats
+        .where((seat) => (seat['seat_no'] as num).toInt() == seatNo)
+        .firstOrNull;
     final member = occupied?['member'] as Map<String, dynamic>?;
     final mine = occupied?['user_id'] == _userId;
     return SizedBox(
       width: width,
       height: height,
       child: InkWell(
-        onTap: occupied == null && (seatNo != 1 || _room?['owner_id'] == _userId)
+        onTap:
+            occupied == null && (seatNo != 1 || _room?['owner_id'] == _userId)
             ? () => _takeSeat(seatNo)
             : occupied != null && _canModerateRoom && !mine
-                ? () => _openSeatMemberActions(occupied, member)
-                : null,
+            ? () => _openSeatMemberActions(occupied, member)
+            : null,
         borderRadius: BorderRadius.circular(12),
         child: Container(
           decoration: BoxDecoration(
@@ -1338,7 +2208,12 @@ class _RoomScreenState extends State<RoomScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (member?['avatar_url']?.toString().startsWith('http') == true)
-                CircleAvatar(radius: height > 70 ? 20 : 16, backgroundImage: NetworkImage(member!['avatar_url'].toString()))
+                CircleAvatar(
+                  radius: height > 70 ? 20 : 16,
+                  backgroundImage: NetworkImage(
+                    member!['avatar_url'].toString(),
+                  ),
+                )
               else
                 Icon(
                   occupied == null ? Icons.add_circle_outline : Icons.person,
@@ -1375,7 +2250,9 @@ class _RoomScreenState extends State<RoomScreen> {
     final channel = _channel;
     if (channel != null) _client.removeChannel(channel);
     _audio.disconnect();
-    _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId}).ignore();
+    _client
+        .rpc('leave_room_presence', params: {'p_room_id': widget.roomId})
+        .ignore();
     super.dispose();
   }
 
@@ -1385,7 +2262,11 @@ class _RoomScreenState extends State<RoomScreen> {
     final seatLayout = room?['seat_layout']?.toString() ?? 'grid';
     return Scaffold(
       appBar: AppBar(
-        title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          room?['title']?.toString() ?? widget.roomTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           IconButton(
             tooltip: 'تصغير الغرفة مع استمرار الصوت',
@@ -1412,12 +2293,15 @@ class _RoomScreenState extends State<RoomScreen> {
                   _openRoomGiftSheet();
                   break;
                 case 'games':
-                  Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => RoomGamesScreen(
-                      roomId: widget.roomId,
-                      isHost: _room?['owner_id'] == _userId,
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => RoomGamesScreen(
+                        roomId: widget.roomId,
+                        isHost: _room?['owner_id'] == _userId,
+                      ),
                     ),
-                  ));
+                  );
                   break;
                 case 'refresh':
                   _loadRoomContent();
@@ -1425,241 +2309,528 @@ class _RoomScreenState extends State<RoomScreen> {
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy_outlined), title: Text('نسخ رقم الغرفة'))),
+              const PopupMenuItem(
+                value: 'copy',
+                child: ListTile(
+                  leading: Icon(Icons.copy_outlined),
+                  title: Text('نسخ رقم الغرفة'),
+                ),
+              ),
               if (_room?['owner_id'] == _userId)
-                const PopupMenuItem(value: 'background', child: ListTile(leading: Icon(Icons.wallpaper_outlined), title: Text('خلفية الغرفة'))),
+                const PopupMenuItem(
+                  value: 'background',
+                  child: ListTile(
+                    leading: Icon(Icons.wallpaper_outlined),
+                    title: Text('خلفية الغرفة'),
+                  ),
+                ),
               if (_room?['owner_id'] == _userId)
-                const PopupMenuItem(value: 'settings', child: ListTile(leading: Icon(Icons.settings_outlined), title: Text('إعدادات الغرفة'))),
+                const PopupMenuItem(
+                  value: 'settings',
+                  child: ListTile(
+                    leading: Icon(Icons.settings_outlined),
+                    title: Text('إعدادات الغرفة'),
+                  ),
+                ),
               if (_room?['owner_id'] == _userId)
-                const PopupMenuItem(value: 'announcement', child: ListTile(leading: Icon(Icons.campaign_outlined), title: Text('إعلان الغرفة'))),
-              const PopupMenuItem(value: 'gift', child: ListTile(leading: Icon(Icons.card_giftcard), title: Text('إهداء داخل الغرفة'))),
-              const PopupMenuItem(value: 'games', child: ListTile(leading: Icon(Icons.sports_esports_outlined), title: Text('ألعاب الغرفة'))),
-              const PopupMenuItem(value: 'refresh', child: ListTile(leading: Icon(Icons.refresh), title: Text('تحديث'))),
+                const PopupMenuItem(
+                  value: 'announcement',
+                  child: ListTile(
+                    leading: Icon(Icons.campaign_outlined),
+                    title: Text('إعلان الغرفة'),
+                  ),
+                ),
+              const PopupMenuItem(
+                value: 'gift',
+                child: ListTile(
+                  leading: Icon(Icons.card_giftcard),
+                  title: Text('إهداء داخل الغرفة'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'games',
+                child: ListTile(
+                  leading: Icon(Icons.sports_esports_outlined),
+                  title: Text('ألعاب الغرفة'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'refresh',
+                child: ListTile(
+                  leading: Icon(Icons.refresh),
+                  title: Text('تحديث'),
+                ),
+              ),
             ],
           ),
         ],
       ),
       body: _loading
-        ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
-        : _error != null
-          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.error_outline, color: Colors.orangeAccent, size: 42),
-              const SizedBox(height: 12),
-              const Text('تعذّر دخول الغرفة'),
-              Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
-              const SizedBox(height: 12),
-              FilledButton(onPressed: () { setState(() { _loading = true; _error = null; }); _enterRoom(); }, child: const Text('إعادة المحاولة')),
-            ])))
-          : Stack(children: [
-              Column(children: [
-              _RoomInfo(room: room ?? {}, seats: _seats.length, backgroundUrl: _roomBackgroundUrl),
-              _buildRoomTicker(),
-              if (_roomDailyRewardActive) _buildRoomDailyRewardCard(),
-              if (_pendingInvitations.isNotEmpty) _SeatInvitationCard(
-                invitation: _pendingInvitations.first,
-                onAccept: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), true),
-                onDecline: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), false),
-              ),
-              if (_bomb != null) _RoomBombCard(bomb: _bomb!, levels: _bombLevels),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: Row(children: [
-                  Expanded(child: Text(_audioError ?? (_audioLoading ? 'جارٍ الاتصال بالصوت...' : (_audioConnected ? 'الصوت المباشر متصل' : 'الصوت غير متصل')), style: TextStyle(color: _audioConnected ? HamsatApp.teal : Colors.white54, fontSize: 12))),
-                  if (_audioConnected)
-                    IconButton.filledTonal(
-                      onPressed: _toggleRoomAudio,
-                      icon: Icon(_roomAudioMuted ? Icons.volume_off : Icons.volume_up),
-                      tooltip: _roomAudioMuted ? 'تشغيل صوت الأعضاء على جهازي' : 'كتم صوت الأعضاء على جهازي',
+          ? const Center(
+              child: CircularProgressIndicator(color: HamsatApp.gold),
+            )
+          : _error != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.orangeAccent,
+                      size: 42,
                     ),
-                  if (_audioConnected && _canPublish)
-                    IconButton.filledTonal(onPressed: _toggleMic, icon: Icon(_micMuted ? Icons.mic_off : Icons.mic), tooltip: _micMuted ? 'تشغيل المايك' : 'كتم المايك')
-                  else if (!_audioConnected)
-                    IconButton(onPressed: _audioLoading ? null : _connectAudio, icon: const Icon(Icons.refresh), tooltip: 'إعادة الاتصال بالصوت'),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: Row(children: [
-                  const Expanded(child: Text('مقاعد الغرفة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
-                  if (room?['owner_id'] == _userId) IconButton(tooltip: 'دعوة عضو للمايك', onPressed: _inviteMemberToSeat, icon: const Icon(Icons.person_add_alt_1, color: HamsatApp.gold)),
-                  TextButton(onPressed: _leaveSeat, child: const Text('مغادرة المقعد')),
-                ]),
-              ),
-              Builder(builder: (context) {
-                final seatLimit = ((room?['seat_limit'] as num?)?.toInt() ?? 12).clamp(1, 12);
-                final configuredTopCount = seatLayout == 'one-top' ? 1 : seatLayout == 'two-top' ? 2 : 0;
-                final topCount = configuredTopCount.clamp(0, seatLimit).toInt();
-                if (topCount > 0) {
-                  final remaining = List<int>.generate(
-                    (seatLimit - topCount).clamp(0, 12).toInt(),
-                    (index) => index + topCount + 1,
-                  );
-                  return Column(children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(topCount, (index) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: _buildSeatCard(index + 1, width: 132, height: 88),
-                      )),
+                    const SizedBox(height: 12),
+                    const Text('تعذّر دخول الغرفة'),
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
                     ),
-                    if (remaining.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 116,
-                        child: GridView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          scrollDirection: Axis.horizontal,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 1.12,
-                          ),
-                          itemCount: remaining.length,
-                          itemBuilder: (context, index) => _buildSeatCard(remaining[index]),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () {
+                        setState(() {
+                          _loading = true;
+                          _error = null;
+                        });
+                        _enterRoom();
+                      },
+                      child: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : Stack(
+              children: [
+                Column(
+                  children: [
+                    _RoomInfo(
+                      room: room ?? {},
+                      seats: _seats.length,
+                      backgroundUrl: _roomBackgroundUrl,
+                    ),
+                    _buildRoomTicker(),
+                    if (_roomDailyRewardActive) _buildRoomDailyRewardCard(),
+                    if (_pendingInvitations.isNotEmpty)
+                      _SeatInvitationCard(
+                        invitation: _pendingInvitations.first,
+                        onAccept: () => _respondToSeatInvitation(
+                          _pendingInvitations.first['id'].toString(),
+                          true,
+                        ),
+                        onDecline: () => _respondToSeatInvitation(
+                          _pendingInvitations.first['id'].toString(),
+                          false,
                         ),
                       ),
-                    ],
-                  ]);
-                }
-                return SizedBox(
-                  height: 146,
-                  child: GridView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    scrollDirection: Axis.horizontal,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: seatLayout == 'row' ? 1 : 2,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: seatLayout == 'row' ? 2.4 : 1.35,
+                    if (_bomb != null)
+                      _RoomBombCard(bomb: _bomb!, levels: _bombLevels),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _audioError ??
+                                  (_audioLoading
+                                      ? 'جارٍ الاتصال بالصوت...'
+                                      : (_audioConnected
+                                            ? 'الصوت المباشر متصل'
+                                            : 'الصوت غير متصل')),
+                              style: TextStyle(
+                                color: _audioConnected
+                                    ? HamsatApp.teal
+                                    : Colors.white54,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          if (_audioConnected)
+                            IconButton.filledTonal(
+                              onPressed: _toggleRoomAudio,
+                              icon: Icon(
+                                _roomAudioMuted
+                                    ? Icons.volume_off
+                                    : Icons.volume_up,
+                              ),
+                              tooltip: _roomAudioMuted
+                                  ? 'تشغيل صوت الأعضاء على جهازي'
+                                  : 'كتم صوت الأعضاء على جهازي',
+                            ),
+                          if (_audioConnected && _canPublish)
+                            IconButton.filledTonal(
+                              onPressed: _toggleMic,
+                              icon: Icon(_micMuted ? Icons.mic_off : Icons.mic),
+                              tooltip: _micMuted
+                                  ? 'تشغيل المايك'
+                                  : 'كتم المايك',
+                            )
+                          else if (!_audioConnected)
+                            IconButton(
+                              onPressed: _audioLoading ? null : _connectAudio,
+                              icon: const Icon(Icons.refresh),
+                              tooltip: 'إعادة الاتصال بالصوت',
+                            ),
+                        ],
+                      ),
                     ),
-                    itemCount: seatLimit,
-                    itemBuilder: (context, index) => _buildSeatCard(index + 1),
-                  ),
-                );
-              }),
-              if (_members.isNotEmpty) Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  title: Text('أعضاء الغرفة (${_members.length})', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  children: _members.map((member) {
-                    final profile = member['profile'] as Map<String, dynamic>? ?? {};
-                    final memberId = member['user_id'].toString();
-                    final seat = _seats.where((item) => item['user_id'].toString() == memberId).firstOrNull;
-                    return ListTile(
-                      dense: true,
-                      leading: CircleAvatar(
-                        radius: 17,
-                        backgroundImage: (profile['avatar_url']?.toString().startsWith('http') ?? false)
-                            ? NetworkImage(profile['avatar_url'].toString()) : null,
-                        child: profile['avatar_url'] == null ? const Icon(Icons.person, size: 18) : null,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                      child: Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'مقاعد الغرفة',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 17,
+                              ),
+                            ),
+                          ),
+                          if (room?['owner_id'] == _userId)
+                            IconButton(
+                              tooltip: 'دعوة عضو للمايك',
+                              onPressed: _inviteMemberToSeat,
+                              icon: const Icon(
+                                Icons.person_add_alt_1,
+                                color: HamsatApp.gold,
+                              ),
+                            ),
+                          TextButton(
+                            onPressed: _leaveSeat,
+                            child: const Text('مغادرة المقعد'),
+                          ),
+                        ],
                       ),
-                      title: Text(profile['display_name']?.toString() ?? 'عضو'),
-                      subtitle: Text(seat == null ? 'مستمع' : 'على المايك · مقعد ${seat['seat_no']}'),
-                      trailing: _canModerateRoom && memberId != _userId
-                          ? IconButton(icon: const Icon(Icons.more_horiz), onPressed: () =>
-                              _openSeatMemberActions(seat ?? {'user_id': memberId}, profile))
-                          : null,
-                    );
-                  }).toList(),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
-                child: Row(children: [
-                  _roomActionTab('الكل', 'all', () => setState(() => _roomTab = 'all')),
-                  const SizedBox(width: 8),
-                  _roomActionTab('الدردشة', 'chat', () => setState(() => _roomTab = 'chat')),
-                  const SizedBox(width: 8),
-                  _roomActionTab('الهدايا', 'gifts', () {
-                    setState(() => _roomTab = 'gifts');
-                    _openRoomGiftSheet().whenComplete(() {
-                      if (mounted) setState(() => _roomTab = 'all');
-                    });
-                  }),
-                  const SizedBox(width: 8),
-                  _roomActionTab('الألعاب', 'games', () {
-                    setState(() => _roomTab = 'games');
-                    Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => RoomGamesScreen(
-                        roomId: widget.roomId,
-                        isHost: _room?['owner_id'] == _userId,
-                      ),
-                    )).then((_) {
-                      if (mounted) setState(() => _roomTab = 'all');
-                    });
-                  }),
-                ]),
-              ),
-              const Divider(height: 20),
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Align(alignment: Alignment.centerRight, child: Text('دردشة الغرفة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)))),
-              Expanded(
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.all(12),
-                  itemCount: _messages.length,
-                  itemBuilder: (context, index) {
-                    final message = _messages[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: RichText(text: TextSpan(children: [
-                        TextSpan(text: '${message['display_name']}: ', style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold)),
-                        TextSpan(text: message['body']?.toString() ?? '', style: const TextStyle(color: Colors.white)),
-                      ])),
-                    );
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: ['😀', '❤️', '🔥', '👏', '🎉', '😂'].map((emoji) =>
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'إضافة $emoji للدردشة',
-                      onPressed: () {
-                        final controller = _messageController;
-                        final selection = controller.selection;
-                        final text = controller.text;
-                        final start = selection.isValid ? selection.start : text.length;
-                        final end = selection.isValid ? selection.end : text.length;
-                        controller.value = controller.value.copyWith(
-                          text: text.replaceRange(start, end, emoji),
-                          selection: TextSelection.collapsed(offset: start + emoji.length),
-                          composing: TextRange.empty,
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final seatLimit =
+                            ((room?['seat_limit'] as num?)?.toInt() ?? 12)
+                                .clamp(1, 12);
+                        final configuredTopCount = seatLayout == 'one-top'
+                            ? 1
+                            : seatLayout == 'two-top'
+                            ? 2
+                            : 0;
+                        final topCount = configuredTopCount
+                            .clamp(0, seatLimit)
+                            .toInt();
+                        if (topCount > 0) {
+                          final remaining = List<int>.generate(
+                            (seatLimit - topCount).clamp(0, 12).toInt(),
+                            (index) => index + topCount + 1,
+                          );
+                          return Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(
+                                  topCount,
+                                  (index) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                    ),
+                                    child: _buildSeatCard(
+                                      index + 1,
+                                      width: 132,
+                                      height: 88,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (remaining.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 116,
+                                  child: GridView.builder(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    scrollDirection: Axis.horizontal,
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 2,
+                                          mainAxisSpacing: 8,
+                                          crossAxisSpacing: 8,
+                                          childAspectRatio: 1.12,
+                                        ),
+                                    itemCount: remaining.length,
+                                    itemBuilder: (context, index) =>
+                                        _buildSeatCard(remaining[index]),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          );
+                        }
+                        return SizedBox(
+                          height: 146,
+                          child: GridView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            scrollDirection: Axis.horizontal,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: seatLayout == 'row' ? 1 : 2,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                  childAspectRatio: seatLayout == 'row'
+                                      ? 2.4
+                                      : 1.35,
+                                ),
+                            itemCount: seatLimit,
+                            itemBuilder: (context, index) =>
+                                _buildSeatCard(index + 1),
+                          ),
                         );
                       },
-                      icon: Text(emoji, style: const TextStyle(fontSize: 21)),
                     ),
-                  ).toList(),
+                    if (_members.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(
+                            'أعضاء الغرفة (${_members.length})',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          children: _members.map((member) {
+                            final profile =
+                                member['profile'] as Map<String, dynamic>? ??
+                                {};
+                            final memberId = member['user_id'].toString();
+                            final seat = _seats
+                                .where(
+                                  (item) =>
+                                      item['user_id'].toString() == memberId,
+                                )
+                                .firstOrNull;
+                            return ListTile(
+                              dense: true,
+                              leading: CircleAvatar(
+                                radius: 17,
+                                backgroundImage:
+                                    (profile['avatar_url']
+                                            ?.toString()
+                                            .startsWith('http') ??
+                                        false)
+                                    ? NetworkImage(
+                                        profile['avatar_url'].toString(),
+                                      )
+                                    : null,
+                                child: profile['avatar_url'] == null
+                                    ? const Icon(Icons.person, size: 18)
+                                    : null,
+                              ),
+                              title: Text(
+                                profile['display_name']?.toString() ?? 'عضو',
+                              ),
+                              subtitle: Text(
+                                seat == null
+                                    ? 'مستمع'
+                                    : 'على المايك · مقعد ${seat['seat_no']}',
+                              ),
+                              trailing: _canModerateRoom && memberId != _userId
+                                  ? IconButton(
+                                      icon: const Icon(Icons.more_horiz),
+                                      onPressed: () => _openSeatMemberActions(
+                                        seat ?? {'user_id': memberId},
+                                        profile,
+                                      ),
+                                    )
+                                  : null,
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+                      child: Row(
+                        children: [
+                          _roomActionTab(
+                            'الكل',
+                            'all',
+                            () => setState(() => _roomTab = 'all'),
+                          ),
+                          const SizedBox(width: 8),
+                          _roomActionTab(
+                            'الدردشة',
+                            'chat',
+                            () => setState(() => _roomTab = 'chat'),
+                          ),
+                          const SizedBox(width: 8),
+                          _roomActionTab('الهدايا', 'gifts', () {
+                            setState(() => _roomTab = 'gifts');
+                            _openRoomGiftSheet().whenComplete(() {
+                              if (mounted) setState(() => _roomTab = 'all');
+                            });
+                          }),
+                          const SizedBox(width: 8),
+                          _roomActionTab('الألعاب', 'games', () {
+                            setState(() => _roomTab = 'games');
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => RoomGamesScreen(
+                                  roomId: widget.roomId,
+                                  isHost: _room?['owner_id'] == _userId,
+                                ),
+                              ),
+                            ).then((_) {
+                              if (mounted) setState(() => _roomTab = 'all');
+                            });
+                          }),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 20),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'دردشة الغرفة',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.all(12),
+                        itemCount: _messages.length,
+                        itemBuilder: (context, index) {
+                          final message = _messages[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${message['display_name']}: ',
+                                    style: const TextStyle(
+                                      color: HamsatApp.gold,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: message['body']?.toString() ?? '',
+                                    style: const TextStyle(color: Colors.white),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: ['😀', '❤️', '🔥', '👏', '🎉', '😂']
+                            .map(
+                              (emoji) => IconButton(
+                                visualDensity: VisualDensity.compact,
+                                tooltip: 'إضافة $emoji للدردشة',
+                                onPressed: () {
+                                  final controller = _messageController;
+                                  final selection = controller.selection;
+                                  final text = controller.text;
+                                  final start = selection.isValid
+                                      ? selection.start
+                                      : text.length;
+                                  final end = selection.isValid
+                                      ? selection.end
+                                      : text.length;
+                                  controller.value = controller.value.copyWith(
+                                    text: text.replaceRange(start, end, emoji),
+                                    selection: TextSelection.collapsed(
+                                      offset: start + emoji.length,
+                                    ),
+                                    composing: TextRange.empty,
+                                  );
+                                },
+                                icon: Text(
+                                  emoji,
+                                  style: const TextStyle(fontSize: 21),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                    SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _messageController,
+                                maxLength: 1000,
+                                decoration: const InputDecoration(
+                                  counterText: '',
+                                  hintText: 'اكتبي رسالة للغرفة',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton.filled(
+                              onPressed: _sending ? null : _sendMessage,
+                              icon: const Icon(Icons.send),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      color: HamsatApp.surface,
+                      child: Text(
+                        _audioConnected
+                            ? (_canPublish
+                                  ? (_micMuted
+                                        ? 'أنتِ متصلة كمستمعة. شغّلي المايك عند الحاجة.'
+                                        : 'المايك يعمل')
+                                  : 'أنتِ تستمعين. احجزي مقعدًا لتفعيل المايك.')
+                            : 'تعذّر بدء الصوت المباشر. تحققي من الاتصال ثم أعيدي المحاولة.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
-                  child: Row(children: [
-                    Expanded(child: TextField(controller: _messageController, maxLength: 1000, decoration: const InputDecoration(counterText: '', hintText: 'اكتبي رسالة للغرفة'))),
-                    const SizedBox(width: 8),
-                    IconButton.filled(onPressed: _sending ? null : _sendMessage, icon: const Icon(Icons.send)),
-                  ]),
-                ),
-              ),
-              Container(width: double.infinity, padding: const EdgeInsets.all(10), color: HamsatApp.surface, child: Text(_audioConnected ? (_canPublish ? (_micMuted ? 'أنتِ متصلة كمستمعة. شغّلي المايك عند الحاجة.' : 'المايك يعمل') : 'أنتِ تستمعين. احجزي مقعدًا لتفعيل المايك.') : 'تعذّر بدء الصوت المباشر. تحققي من الاتصال ثم أعيدي المحاولة.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 11))),
-            ]),
-              _buildRoomGiftOverlay(),
-              _buildRoomEntranceOverlay(),
-              _buildBombCelebration(),
-              _buildGameActivityOverlay(),
-              _buildRoomGiftCannon(),
-            ]),
+                _buildRoomGiftOverlay(),
+                _buildRoomEntranceOverlay(),
+                _buildBombCelebration(),
+                _buildGameActivityOverlay(),
+                _buildRoomGiftCannon(),
+              ],
+            ),
     );
   }
 }
 
 class _RoomInfo extends StatelessWidget {
-  const _RoomInfo({required this.room, required this.seats, this.backgroundUrl});
+  const _RoomInfo({
+    required this.room,
+    required this.seats,
+    this.backgroundUrl,
+  });
   final Map<String, dynamic> room;
   final int seats;
   final String? backgroundUrl;
@@ -1670,18 +2841,37 @@ class _RoomInfo extends StatelessWidget {
     decoration: BoxDecoration(
       color: HamsatApp.surface,
       image: backgroundUrl != null && backgroundUrl!.startsWith('http')
-          ? DecorationImage(image: NetworkImage(backgroundUrl!), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .58), BlendMode.darken))
+          ? DecorationImage(
+              image: NetworkImage(backgroundUrl!),
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(
+                Colors.black.withValues(alpha: .58),
+                BlendMode.darken,
+              ),
+            )
           : null,
     ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(room['title']?.toString() ?? 'غرفة همسات', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 4),
-      Text('${room['topic'] ?? 'عام'} · ROOM-${(room['public_id'] ?? '').toString().padLeft(6, '0')} · $seats مقعد مشغول', style: const TextStyle(color: Colors.white60, fontSize: 12)),
-      if ((room['description'] ?? '').toString().isNotEmpty) ...[
-        const SizedBox(height: 8),
-        Text(room['description'].toString(), style: const TextStyle(color: Colors.white70)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          room['title']?.toString() ?? 'غرفة همسات',
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${room['topic'] ?? 'عام'} · ROOM-${(room['public_id'] ?? '').toString().padLeft(6, '0')} · $seats مقعد مشغول',
+          style: const TextStyle(color: Colors.white60, fontSize: 12),
+        ),
+        if ((room['description'] ?? '').toString().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            room['description'].toString(),
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ],
       ],
-    ]),
+    ),
   );
 }
 
@@ -1693,57 +2883,109 @@ class _RoomBombCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = (bomb['level'] as num?)?.toInt() ?? 1;
     final progress = (bomb['progress'] as num?)?.toDouble() ?? 0;
-    final config = levels.where((x) => (x['level'] as num?)?.toInt() == level).firstOrNull;
+    final config = levels
+        .where((x) => (x['level'] as num?)?.toInt() == level)
+        .firstOrNull;
     final threshold = (config?['threshold'] as num?)?.toDouble() ?? 1;
     final fraction = (progress / threshold).clamp(0.0, 1.0).toDouble();
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: HamsatApp.gold.withValues(alpha: .25))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.bolt, color: HamsatApp.gold),
-          const SizedBox(width: 8),
-          Expanded(child: Text('قنبلة الغرفة · LV$level', style: const TextStyle(fontWeight: FontWeight.bold))),
-          Text('${progress.toInt()} / ${threshold.toInt()}', style: const TextStyle(color: HamsatApp.gold, fontSize: 12)),
-        ]),
-        const SizedBox(height: 8),
-        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: fraction, minHeight: 8, backgroundColor: Colors.white12, color: HamsatApp.gold)),
-        const SizedBox(height: 9),
-        Row(
-          children: List.generate(5, (index) {
-            final step = index + 1;
-            final reached = step < level;
-            final current = step == level;
-            final color = reached ? HamsatApp.teal : current ? HamsatApp.gold : Colors.white24;
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(end: index == 4 ? 0 : 5),
-                child: Column(children: [
-                  Container(
-                    height: 4,
-                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
-                  ),
-                  const SizedBox(height: 4),
-                  Text('LV$step', style: TextStyle(
-                    fontSize: 9,
-                    color: current ? HamsatApp.gold : reached ? HamsatApp.teal : Colors.white38,
-                    fontWeight: current ? FontWeight.bold : FontWeight.normal,
-                  )),
-                ]),
+      decoration: BoxDecoration(
+        color: HamsatApp.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: HamsatApp.gold.withValues(alpha: .25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.bolt, color: HamsatApp.gold),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'قنبلة الغرفة · LV$level',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
-            );
-          }),
-        ),
-        const SizedBox(height: 5),
-        const Text('تتقدم القنبلة مع الهدايا المرسلة داخل الغرفة.', style: TextStyle(color: Colors.white54, fontSize: 10)),
-      ]),
+              Text(
+                '${progress.toInt()} / ${threshold.toInt()}',
+                style: const TextStyle(color: HamsatApp.gold, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: fraction,
+              minHeight: 8,
+              backgroundColor: Colors.white12,
+              color: HamsatApp.gold,
+            ),
+          ),
+          const SizedBox(height: 9),
+          Row(
+            children: List.generate(5, (index) {
+              final step = index + 1;
+              final reached = step < level;
+              final current = step == level;
+              final color = reached
+                  ? HamsatApp.teal
+                  : current
+                  ? HamsatApp.gold
+                  : Colors.white24;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(end: index == 4 ? 0 : 5),
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'LV$step',
+                        style: TextStyle(
+                          fontSize: 9,
+                          color: current
+                              ? HamsatApp.gold
+                              : reached
+                              ? HamsatApp.teal
+                              : Colors.white38,
+                          fontWeight: current
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'تتقدم القنبلة مع الهدايا المرسلة داخل الغرفة.',
+            style: TextStyle(color: Colors.white54, fontSize: 10),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _SeatInvitationCard extends StatelessWidget {
-  const _SeatInvitationCard({required this.invitation, required this.onAccept, required this.onDecline});
+  const _SeatInvitationCard({
+    required this.invitation,
+    required this.onAccept,
+    required this.onDecline,
+  });
   final Map<String, dynamic> invitation;
   final VoidCallback onAccept;
   final VoidCallback onDecline;
@@ -1757,27 +2999,55 @@ class _SeatInvitationCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HamsatApp.gold.withValues(alpha: .5)),
     ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Row(children: [
-        Icon(Icons.mic_external_on, color: HamsatApp.gold),
-        SizedBox(width: 8),
-        Expanded(child: Text('دعوة للصعود إلى المايك', style: TextStyle(fontWeight: FontWeight.bold))),
-      ]),
-      const SizedBox(height: 4),
-      Text('المضيفة تدعوك للمقعد ${invitation['seat_no']}. الدعوة مؤقتة.',
-        style: const TextStyle(color: Colors.white70, fontSize: 12)),
-      const SizedBox(height: 8),
-      Row(children: [
-        Expanded(child: FilledButton(onPressed: onAccept, child: const Text('قبول والصعود'))),
-        const SizedBox(width: 8),
-        Expanded(child: OutlinedButton(onPressed: onDecline, child: const Text('رفض'))),
-      ]),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.mic_external_on, color: HamsatApp.gold),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'دعوة للصعود إلى المايك',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'المضيفة تدعوك للمقعد ${invitation['seat_no']}. الدعوة مؤقتة.',
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: onAccept,
+                child: const Text('قبول والصعود'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: onDecline,
+                child: const Text('رفض'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
   );
 }
 
 class _RoomGiftArtwork extends StatefulWidget {
-  const _RoomGiftArtwork({required this.animationUrl, required this.imageUrl, this.showAudioToggle = false});
+  const _RoomGiftArtwork({
+    required this.animationUrl,
+    required this.imageUrl,
+    this.showAudioToggle = false,
+  });
   final String? animationUrl;
   final String? imageUrl;
   final bool showAudioToggle;
@@ -1827,40 +3097,56 @@ class _RoomGiftArtworkState extends State<_RoomGiftArtwork> {
     if (!_failed && controller != null && controller.value.isInitialized) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(10),
-        child: Stack(fit: StackFit.expand, children: [
-          Center(child: AspectRatio(
-            aspectRatio: controller.value.aspectRatio,
-            child: VideoPlayer(controller),
-          )),
-          if (widget.showAudioToggle)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Material(
-                color: Colors.black54,
-                shape: const CircleBorder(),
-                child: IconButton(
-                  visualDensity: VisualDensity.compact,
-                  iconSize: 16,
-                  tooltip: _audioEnabled ? 'كتم صوت الهدية' : 'تشغيل صوت الهدية',
-                  onPressed: () async {
-                    final next = !_audioEnabled;
-                    await controller.setVolume(next ? 1 : 0);
-                    if (mounted) setState(() => _audioEnabled = next);
-                  },
-                  icon: Icon(_audioEnabled ? Icons.volume_up : Icons.volume_off, color: Colors.white),
-                ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: AspectRatio(
+                aspectRatio: controller.value.aspectRatio,
+                child: VideoPlayer(controller),
               ),
             ),
-        ]),
+            if (widget.showAudioToggle)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Material(
+                  color: Colors.black54,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 16,
+                    tooltip: _audioEnabled
+                        ? 'كتم صوت الهدية'
+                        : 'تشغيل صوت الهدية',
+                    onPressed: () async {
+                      final next = !_audioEnabled;
+                      await controller.setVolume(next ? 1 : 0);
+                      if (mounted) setState(() => _audioEnabled = next);
+                    },
+                    icon: Icon(
+                      _audioEnabled ? Icons.volume_up : Icons.volume_off,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       );
     }
     final image = widget.imageUrl;
     if (image != null && image.startsWith('http')) {
-      return Image.network(image, fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => const Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold));
+      return Image.network(
+        image,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) =>
+            const Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold),
+      );
     }
-    return const Center(child: Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold));
+    return const Center(
+      child: Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold),
+    );
   }
 }
 
@@ -1872,7 +3158,8 @@ class _RoomTickerMarquee extends StatefulWidget {
   State<_RoomTickerMarquee> createState() => _RoomTickerMarqueeState();
 }
 
-class _RoomTickerMarqueeState extends State<_RoomTickerMarquee> with SingleTickerProviderStateMixin {
+class _RoomTickerMarqueeState extends State<_RoomTickerMarquee>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 12),
@@ -1886,9 +3173,16 @@ class _RoomTickerMarqueeState extends State<_RoomTickerMarquee> with SingleTicke
 
   @override
   Widget build(BuildContext context) => SlideTransition(
-    position: Tween<Offset>(begin: const Offset(1, 0), end: const Offset(-1, 0)).animate(_controller),
-    child: Text(widget.text, maxLines: 1, softWrap: false,
-      style: const TextStyle(color: Colors.white70, fontSize: 12)),
+    position: Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: const Offset(-1, 0),
+    ).animate(_controller),
+    child: Text(
+      widget.text,
+      maxLines: 1,
+      softWrap: false,
+      style: const TextStyle(color: Colors.white70, fontSize: 12),
+    ),
   );
 }
 
@@ -1896,7 +3190,8 @@ class _RoomGiftCannonAnimation extends StatefulWidget {
   const _RoomGiftCannonAnimation();
 
   @override
-  State<_RoomGiftCannonAnimation> createState() => _RoomGiftCannonAnimationState();
+  State<_RoomGiftCannonAnimation> createState() =>
+      _RoomGiftCannonAnimationState();
 }
 
 class _RoomGiftCannonAnimationState extends State<_RoomGiftCannonAnimation>
@@ -1917,8 +3212,13 @@ class _RoomGiftCannonAnimationState extends State<_RoomGiftCannonAnimation>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
-    child: const SizedBox(width: 150, height: 120, child: CustomPaint(painter: _HamsatCannonPainter())),
-    builder: (context, child) => Transform.rotate(angle: _controller.value, child: child),
+    child: const SizedBox(
+      width: 150,
+      height: 120,
+      child: CustomPaint(painter: _HamsatCannonPainter()),
+    ),
+    builder: (context, child) =>
+        Transform.rotate(angle: _controller.value, child: child),
   );
 }
 
@@ -1939,20 +3239,28 @@ class _GiftSparklePainter extends CustomPainter {
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round
       ..color = const Color(0xFF65D8C7).withOpacity(1 - progress * .7);
-    final sparkle = Paint()..color = const Color(0xFFFFE8B0).withOpacity(1 - progress * .6);
+    final sparkle = Paint()
+      ..color = const Color(0xFFFFE8B0).withOpacity(1 - progress * .6);
     for (var i = 0; i < 24; i++) {
       final angle = i * math.pi * 2 / 24;
       final inner = 30 + progress * 12;
       final outer = 46 + progress * 82;
-      final start = Offset(center.dx + math.cos(angle) * inner, center.dy + math.sin(angle) * inner);
-      final end = Offset(center.dx + math.cos(angle) * outer, center.dy + math.sin(angle) * outer);
+      final start = Offset(
+        center.dx + math.cos(angle) * inner,
+        center.dy + math.sin(angle) * inner,
+      );
+      final end = Offset(
+        center.dx + math.cos(angle) * outer,
+        center.dy + math.sin(angle) * outer,
+      );
       canvas.drawLine(start, end, ray);
       canvas.drawCircle(end, 1.8 + progress * 2, sparkle);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _GiftSparklePainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(covariant _GiftSparklePainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _BombBurstPainter extends CustomPainter {
@@ -1967,13 +3275,20 @@ class _BombBurstPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 3.5
       ..color = const Color(0xFFFFC65A).withOpacity(1 - progress * .55);
-    final sparkPaint = Paint()..color = const Color(0xFFFFE3A0).withOpacity(1 - progress * .65);
+    final sparkPaint = Paint()
+      ..color = const Color(0xFFFFE3A0).withOpacity(1 - progress * .65);
     for (var i = 0; i < 20; i++) {
       final angle = i * math.pi * 2 / 20;
       final inner = 18 + progress * 10;
       final outer = 36 + progress * 58;
-      final start = Offset(center.dx + math.cos(angle) * inner, center.dy + math.sin(angle) * inner);
-      final end = Offset(center.dx + math.cos(angle) * outer, center.dy + math.sin(angle) * outer);
+      final start = Offset(
+        center.dx + math.cos(angle) * inner,
+        center.dy + math.sin(angle) * inner,
+      );
+      final end = Offset(
+        center.dx + math.cos(angle) * outer,
+        center.dy + math.sin(angle) * outer,
+      );
       canvas.drawLine(start, end, rayPaint);
       canvas.drawCircle(end, 2.2 + progress * 1.8, sparkPaint);
     }
@@ -1985,20 +3300,26 @@ class _BombBurstPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BombBurstPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(covariant _BombBurstPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _HamsatCannonPainter extends CustomPainter {
   const _HamsatCannonPainter();
   @override
   void paint(Canvas canvas, Size size) {
-    final gold = Paint()..shader = const LinearGradient(
-      colors: [Color(0xFFFFE89A), Color(0xFFC88722), Color(0xFFFFD66B)],
-      begin: Alignment.topCenter, end: Alignment.bottomCenter,
-    ).createShader(Offset.zero & size);
+    final gold = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFFE89A), Color(0xFFC88722), Color(0xFFFFD66B)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Offset.zero & size);
     final teal = Paint()..color = const Color(0xFF075A59);
     final dark = Paint()..color = const Color(0xFF10201D);
-    final outline = Paint()..color = const Color(0xFFE6B84D)..style = PaintingStyle.stroke..strokeWidth = 4;
+    final outline = Paint()
+      ..color = const Color(0xFFE6B84D)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4;
     final center = Offset(size.width / 2, size.height / 2);
     canvas.save();
     canvas.translate(center.dx, center.dy);
@@ -2009,14 +3330,20 @@ class _HamsatCannonPainter extends CustomPainter {
     );
     canvas.drawRRect(barrel, teal);
     canvas.drawRRect(barrel, outline);
-    canvas.drawRRect(RRect.fromRectAndRadius(
-      Rect.fromCenter(center: const Offset(-48, -17), width: 17, height: 47),
-      const Radius.circular(5),
-    ), gold);
-    canvas.drawRRect(RRect.fromRectAndRadius(
-      Rect.fromCenter(center: const Offset(0, 14), width: 118, height: 13),
-      const Radius.circular(5),
-    ), gold);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: const Offset(-48, -17), width: 17, height: 47),
+        const Radius.circular(5),
+      ),
+      gold,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: const Offset(0, 14), width: 118, height: 13),
+        const Radius.circular(5),
+      ),
+      gold,
+    );
     for (final x in [-38.0, 38.0]) {
       canvas.drawCircle(Offset(x, 39), 23, teal);
       canvas.drawCircle(Offset(x, 39), 23, outline);
@@ -2025,9 +3352,20 @@ class _HamsatCannonPainter extends CustomPainter {
     canvas.drawCircle(const Offset(0, -17), 13, dark);
     canvas.drawCircle(const Offset(0, -17), 13, outline);
     canvas.restore();
-    final spark = Paint()..color = const Color(0xFFFFD76A)..strokeWidth = 3..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(size.width * .18, size.height * .08), Offset(size.width * .25, size.height * .02), spark);
-    canvas.drawLine(Offset(size.width * .82, size.height * .12), Offset(size.width * .9, size.height * .05), spark);
+    final spark = Paint()
+      ..color = const Color(0xFFFFD76A)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(size.width * .18, size.height * .08),
+      Offset(size.width * .25, size.height * .02),
+      spark,
+    );
+    canvas.drawLine(
+      Offset(size.width * .82, size.height * .12),
+      Offset(size.width * .9, size.height * .05),
+      spark,
+    );
   }
 
   @override

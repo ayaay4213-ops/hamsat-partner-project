@@ -68,7 +68,10 @@ class ProfileScreen extends StatelessWidget {
                   ? DecorationImage(
                       image: NetworkImage(cover),
                       fit: BoxFit.cover,
-                      colorFilter: const ColorFilter.mode(Color(0x99000000), BlendMode.darken),
+                      colorFilter: const ColorFilter.mode(
+                        Color(0x99000000),
+                        BlendMode.darken,
+                      ),
                     )
                   : null,
             ),
@@ -78,34 +81,74 @@ class ProfileScreen extends StatelessWidget {
                 CircleAvatar(
                   radius: 42,
                   backgroundColor: HamsatApp.teal,
-                  backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null,
+                  backgroundImage: avatar != null && avatar.isNotEmpty
+                      ? NetworkImage(avatar)
+                      : null,
                   child: avatar == null || avatar.isEmpty
-                      ? Text(name.characters.first, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold))
+                      ? Text(
+                          name.characters.first,
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
                       : null,
                 ),
                 const SizedBox(height: 12),
-                Text(name, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text('@$handle', textDirection: TextDirection.ltr,
-                    style: const TextStyle(color: HamsatApp.teal, fontSize: 13)),
+                Text(
+                  '@$handle',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(color: HamsatApp.teal, fontSize: 13),
+                ),
                 if (publicId != null) ...[
                   const SizedBox(height: 5),
                   InkWell(
                     borderRadius: BorderRadius.circular(18),
                     onTap: () async {
-                      await Clipboard.setData(ClipboardData(text: publicId.toString()));
-                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ HAMSAT ID')));
+                      await Clipboard.setData(
+                        ClipboardData(text: publicId.toString()),
+                      );
+                      if (context.mounted)
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('تم نسخ HAMSAT ID')),
+                        );
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .22), borderRadius: BorderRadius.circular(18)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.copy, size: 13, color: HamsatApp.gold),
-                        const SizedBox(width: 6),
-                        Text('HAMSAT-${publicId.toString().padLeft(6, '0')}',
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                      ]),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: .22),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.copy,
+                            size: 13,
+                            color: HamsatApp.gold,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'HAMSAT-${publicId.toString().padLeft(6, '0')}',
+                            textDirection: TextDirection.ltr,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -113,9 +156,15 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(profile['bio'].toString(), textAlign: TextAlign.center),
                 ],
-                if ((profile['country'] ?? '').toString().trim().isNotEmpty) ...[
+                if ((profile['country'] ?? '')
+                    .toString()
+                    .trim()
+                    .isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Text(profile['country'].toString(), style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                  Text(
+                    profile['country'].toString(),
+                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                  ),
                 ],
                 const SizedBox(height: 16),
                 Wrap(
@@ -136,19 +185,48 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 14),
           _EquippedCosmetics(profile: profile),
           const SizedBox(height: 14),
-          _BalanceTile(balance: balance, onTap: () => _open(context, const WalletScreen())),
+          _BalanceTile(
+            balance: balance,
+            onTap: () => _open(context, const WalletScreen()),
+          ),
           const SizedBox(height: 20),
-          const Text('مستويات همسات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'مستويات همسات',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: _LevelCard(label: 'الكاريزما', value: charisma, icon: Icons.auto_awesome)),
-            const SizedBox(width: 8),
-            Expanded(child: _LevelCard(label: 'الثروة', value: wealth, icon: Icons.diamond_outlined)),
-            const SizedBox(width: 8),
-            Expanded(child: _LevelCard(label: 'VIP', value: vip, icon: Icons.workspace_premium_outlined)),
-          ]),
+          Row(
+            children: [
+              Expanded(
+                child: _LevelCard(
+                  label: 'الكاريزما',
+                  value: charisma,
+                  icon: Icons.auto_awesome,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _LevelCard(
+                  label: 'الثروة',
+                  value: wealth,
+                  icon: Icons.diamond_outlined,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _LevelCard(
+                  label: 'VIP',
+                  value: vip,
+                  icon: Icons.workspace_premium_outlined,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 20),
-          const Text('الخدمات والأدوات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'الخدمات والأدوات',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: 3,
@@ -158,16 +236,56 @@ class ProfileScreen extends StatelessWidget {
             mainAxisSpacing: 10,
             childAspectRatio: 1.02,
             children: [
-              _ProfileAction(icon: Icons.business_outlined, label: 'الوكالة', onTap: () => _open(context, const AgenciesScreen())),
-              _ProfileAction(icon: Icons.person_add_alt_1, label: 'دعوة مستخدم', onTap: () => _open(context, const PeopleScreen())),
-              _ProfileAction(icon: Icons.storefront_outlined, label: 'المتجر', onTap: () => _open(context, const StoreScreen(initialTab: 0))),
-              _ProfileAction(icon: Icons.backpack_outlined, label: 'الحقيبة', onTap: () => _open(context, const StoreScreen(initialTab: 1))),
-              _ProfileAction(icon: Icons.card_giftcard, label: 'الهدايا', onTap: () => _open(context, const GiftsScreen())),
-              _ProfileAction(icon: Icons.auto_awesome_outlined, label: 'لحظاتي', onTap: () => _open(context, const MomentsScreen())),
-              _ProfileAction(icon: Icons.chat_bubble_outline, label: 'الرسائل', onTap: () => _open(context, const InboxScreen())),
-              _ProfileAction(icon: Icons.notifications_none, label: 'الإشعارات', onTap: () => _open(context, const NotificationsScreen())),
-              _ProfileAction(icon: Icons.shield_outlined, label: 'الأمان والدعم', onTap: () => _open(context, const SafetyFeedbackScreen())),
-              _ProfileAction(icon: Icons.block_outlined, label: 'المحظورون', onTap: () => _open(context, const BlockedUsersScreen())),
+              _ProfileAction(
+                icon: Icons.business_outlined,
+                label: 'الوكالة',
+                onTap: () => _open(context, const AgenciesScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.person_add_alt_1,
+                label: 'دعوة مستخدم',
+                onTap: () => _open(context, const PeopleScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.storefront_outlined,
+                label: 'المتجر',
+                onTap: () => _open(context, const StoreScreen(initialTab: 0)),
+              ),
+              _ProfileAction(
+                icon: Icons.backpack_outlined,
+                label: 'الحقيبة',
+                onTap: () => _open(context, const StoreScreen(initialTab: 1)),
+              ),
+              _ProfileAction(
+                icon: Icons.card_giftcard,
+                label: 'الهدايا',
+                onTap: () => _open(context, const GiftsScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.auto_awesome_outlined,
+                label: 'لحظاتي',
+                onTap: () => _open(context, const MomentsScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.chat_bubble_outline,
+                label: 'الرسائل',
+                onTap: () => _open(context, const InboxScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.notifications_none,
+                label: 'الإشعارات',
+                onTap: () => _open(context, const NotificationsScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.shield_outlined,
+                label: 'الأمان والدعم',
+                onTap: () => _open(context, const SafetyFeedbackScreen()),
+              ),
+              _ProfileAction(
+                icon: Icons.block_outlined,
+                label: 'المحظورون',
+                onTap: () => _open(context, const BlockedUsersScreen()),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -177,7 +295,10 @@ class ProfileScreen extends StatelessWidget {
             onPressed: onSignOut,
             icon: const Icon(Icons.logout),
             label: const Text('تسجيل الخروج'),
-            style: OutlinedButton.styleFrom(foregroundColor: Colors.white70, side: const BorderSide(color: Colors.white24)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white70,
+              side: const BorderSide(color: Colors.white24),
+            ),
           ),
         ],
       ),
@@ -186,7 +307,11 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _LevelCard extends StatelessWidget {
-  const _LevelCard({required this.label, required this.value, required this.icon});
+  const _LevelCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
   final String label;
   final int value;
   final IconData icon;
@@ -199,12 +324,24 @@ class _LevelCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: HamsatApp.gold.withValues(alpha: .18)),
     ),
-    child: Column(children: [
-      Icon(icon, color: HamsatApp.gold, size: 25),
-      const SizedBox(height: 7),
-      Text('$value', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: HamsatApp.gold)),
-      Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-    ]),
+    child: Column(
+      children: [
+        Icon(icon, color: HamsatApp.gold, size: 25),
+        const SizedBox(height: 7),
+        Text(
+          '$value',
+          style: const TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            color: HamsatApp.gold,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: Colors.white70),
+        ),
+      ],
+    ),
   );
 }
 
@@ -221,7 +358,14 @@ class _LevelChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: HamsatApp.teal.withValues(alpha: .4)),
     ),
-    child: Text('$label $value', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+    child: Text(
+      '$label $value',
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
   );
 }
 
@@ -241,10 +385,21 @@ class _BalanceTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         child: Row(
           children: [
-            const Icon(Icons.account_balance_wallet_outlined, color: HamsatApp.gold, size: 27),
+            const Icon(
+              Icons.account_balance_wallet_outlined,
+              color: HamsatApp.gold,
+              size: 27,
+            ),
             const SizedBox(width: 12),
             const Expanded(child: Text('محفظتي')),
-            Text(balance.toString(), style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(
+              balance.toString(),
+              style: const TextStyle(
+                color: HamsatApp.gold,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
             const SizedBox(width: 8),
             const Icon(Icons.chevron_left, color: Colors.white54, size: 26),
           ],
@@ -255,7 +410,11 @@ class _BalanceTile extends StatelessWidget {
 }
 
 class _ProfileAction extends StatelessWidget {
-  const _ProfileAction({required this.icon, required this.label, required this.onTap});
+  const _ProfileAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -274,15 +433,18 @@ class _ProfileAction extends StatelessWidget {
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
     ),
   );
 }
-
 
 class _ProfileInsights extends StatefulWidget {
   const _ProfileInsights({this.profileId});
@@ -292,90 +454,228 @@ class _ProfileInsights extends StatefulWidget {
 }
 
 class _ProfileInsightsState extends State<_ProfileInsights> {
-  late Future<Map<String,dynamic>> _load;
+  late Future<Map<String, dynamic>> _load;
 
   @override
-  void initState() { super.initState(); _load = _fetch(); }
+  void initState() {
+    super.initState();
+    _load = _fetch();
+  }
 
-  Future<Map<String,dynamic>> _fetch() async {
+  Future<Map<String, dynamic>> _fetch() async {
     final id = widget.profileId;
     if (id == null || id.isEmpty) return {};
     final client = HamsatSupabase.client;
     final results = await Future.wait<dynamic>([
-      client.rpc('get_profile_stats', params: {'p_profile_id': id}).then((value) => value),
-      client.from('user_progress').select('xp,level').eq('user_id', id).maybeSingle().then((value) => value),
-      client.from('user_badges').select('earned_at,badge:badge_catalog(id,name,description,icon,rarity)').eq('user_id', id).order('earned_at', ascending: false).then((value) => value),
-      client.from('user_inventory').select('item_id,item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', id).order('purchased_at', ascending: false).limit(12).then((value) => value),
+      client
+          .rpc('get_profile_stats', params: {'p_profile_id': id})
+          .then((value) => value),
+      client
+          .from('user_progress')
+          .select('xp,level')
+          .eq('user_id', id)
+          .maybeSingle()
+          .then((value) => value),
+      client
+          .from('user_badges')
+          .select(
+            'earned_at,badge:badge_catalog(id,name,description,icon,rarity)',
+          )
+          .eq('user_id', id)
+          .order('earned_at', ascending: false)
+          .then((value) => value),
+      client
+          .from('user_inventory')
+          .select('item_id,item:shop_items(id,name,item_type,rarity,image_url)')
+          .eq('user_id', id)
+          .order('purchased_at', ascending: false)
+          .limit(12)
+          .then((value) => value),
     ]);
-    final badges = (results[2] as List).map((row) => (row['badge'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
-    final items = (results[3] as List).map((row) => (row['item'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
+    final badges = (results[2] as List)
+        .map(
+          (row) =>
+              (row['badge'] as Map<String, dynamic>?) ?? <String, dynamic>{},
+        )
+        .where((row) => row['id'] != null)
+        .toList();
+    final items = (results[3] as List)
+        .map(
+          (row) =>
+              (row['item'] as Map<String, dynamic>?) ?? <String, dynamic>{},
+        )
+        .where((row) => row['id'] != null)
+        .toList();
     return {
-      'stats': results[0] as Map<String,dynamic>? ?? {},
-      'progress': results[1] as Map<String,dynamic>? ?? {'xp': 0, 'level': 1},
+      'stats': results[0] as Map<String, dynamic>? ?? {},
+      'progress': results[1] as Map<String, dynamic>? ?? {'xp': 0, 'level': 1},
       'badges': badges,
       'items': items,
     };
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Map<String,dynamic>>(
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
     future: _load,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Card(color: HamsatApp.surface, child: Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator(color: HamsatApp.gold)));
+        return const Card(
+          color: HamsatApp.surface,
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: LinearProgressIndicator(color: HamsatApp.gold),
+          ),
+        );
       }
       if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
         return const SizedBox.shrink();
       }
       final data = snapshot.data!;
-      final stats = data['stats'] as Map<String,dynamic>;
-      final progress = data['progress'] as Map<String,dynamic>;
-      final badges = (data['badges'] as List).cast<Map<String,dynamic>>();
-      final items = (data['items'] as List).cast<Map<String,dynamic>>();
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Card(color: HamsatApp.surface, child: Padding(padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8), child: Row(children: [
-          _SocialMetric(label: 'يتابع', value: stats['following'] ?? 0),
-          _SocialMetric(label: 'المتابعون', value: stats['followers'] ?? 0),
-          _SocialMetric(label: 'الأصدقاء', value: stats['friends'] ?? 0),
-          _SocialMetric(label: 'الزوار', value: stats['visitors'] ?? 0),
-        ]))),
-        const SizedBox(height: 10),
-        Card(color: HamsatApp.surface, child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.stars_rounded, color: HamsatApp.gold, size: 23),
-            const SizedBox(width: 8),
-            const Expanded(child: Text('مستوى العضوية', style: TextStyle(fontWeight: FontWeight.bold))),
-            Text('LV.' + (progress['level'] ?? 1).toString(), style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.bold)),
-          ]),
-          const SizedBox(height: 6),
-          Text((progress['xp'] ?? 0).toString() + ' XP', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+      final stats = data['stats'] as Map<String, dynamic>;
+      final progress = data['progress'] as Map<String, dynamic>;
+      final badges = (data['badges'] as List).cast<Map<String, dynamic>>();
+      final items = (data['items'] as List).cast<Map<String, dynamic>>();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Card(
+            color: HamsatApp.surface,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+              child: Row(
+                children: [
+                  _SocialMetric(label: 'يتابع', value: stats['following'] ?? 0),
+                  _SocialMetric(
+                    label: 'المتابعون',
+                    value: stats['followers'] ?? 0,
+                  ),
+                  _SocialMetric(
+                    label: 'الأصدقاء',
+                    value: stats['friends'] ?? 0,
+                  ),
+                  _SocialMetric(label: 'الزوار', value: stats['visitors'] ?? 0),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
-          if (badges.isNotEmpty) ...[
-            const Text('الشارات والإنجازات', style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: badges.take(8).map((badge) => Chip(
-              avatar: Text(badge['icon']?.toString() ?? '✦'),
-              label: Text(badge['name']?.toString() ?? 'شارة'),
-              visualDensity: VisualDensity.compact,
-            )).toList()),
-          ],
-          if (items.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            const Text('أحدث المقتنيات', style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            SizedBox(height: 82, child: ListView(scrollDirection: Axis.horizontal, children: items.map((item) => Padding(
-              padding: const EdgeInsetsDirectional.only(end: 10),
-              child: SizedBox(width: 76, child: Column(children: [
-                CircleAvatar(radius: 24,
-                  backgroundImage: (item['image_url'] ?? '').toString().isNotEmpty ? NetworkImage(item['image_url'].toString()) : null,
-                  child: (item['image_url'] ?? '').toString().isEmpty ? const Icon(Icons.auto_awesome) : null),
-                const SizedBox(height: 4),
-                Text(item['name']?.toString() ?? 'عنصر', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10)),
-              ])),
-            )).toList())),
-          ],
-        ]))),
-      ]);
+          Card(
+            color: HamsatApp.surface,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.stars_rounded,
+                        color: HamsatApp.gold,
+                        size: 23,
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'مستوى العضوية',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Text(
+                        'LV.' + (progress['level'] ?? 1).toString(),
+                        style: const TextStyle(
+                          color: HamsatApp.gold,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    (progress['xp'] ?? 0).toString() + ' XP',
+                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                  ),
+                  const SizedBox(height: 10),
+                  if (badges.isNotEmpty) ...[
+                    const Text(
+                      'الشارات والإنجازات',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: badges
+                          .take(8)
+                          .map(
+                            (badge) => Chip(
+                              avatar: Text(badge['icon']?.toString() ?? '✦'),
+                              label: Text(badge['name']?.toString() ?? 'شارة'),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ],
+                  if (items.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    const Text(
+                      'أحدث المقتنيات',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 82,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: items
+                            .map(
+                              (item) => Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 10,
+                                ),
+                                child: SizedBox(
+                                  width: 76,
+                                  child: Column(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 24,
+                                        backgroundImage:
+                                            (item['image_url'] ?? '')
+                                                .toString()
+                                                .isNotEmpty
+                                            ? NetworkImage(
+                                                item['image_url'].toString(),
+                                              )
+                                            : null,
+                                        child:
+                                            (item['image_url'] ?? '')
+                                                .toString()
+                                                .isEmpty
+                                            ? const Icon(Icons.auto_awesome)
+                                            : null,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        item['name']?.toString() ?? 'عنصر',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 10),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     },
   );
 }
@@ -385,13 +685,26 @@ class _SocialMetric extends StatelessWidget {
   final String label;
   final dynamic value;
   @override
-  Widget build(BuildContext context) => Expanded(child: Column(children: [
-    Text(value.toString(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: HamsatApp.gold)),
-    const SizedBox(height: 3),
-    Text(label, style: const TextStyle(fontSize: 10, color: Colors.white60)),
-  ]));
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          value.toString(),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: HamsatApp.gold,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 10, color: Colors.white60),
+        ),
+      ],
+    ),
+  );
 }
-
 
 class _StaffToolsShortcut extends StatefulWidget {
   const _StaffToolsShortcut();
@@ -403,16 +716,24 @@ class _StaffToolsShortcutState extends State<_StaffToolsShortcut> {
   late Future<bool> _available;
 
   @override
-  void initState() { super.initState(); _available = _check(); }
+  void initState() {
+    super.initState();
+    _available = _check();
+  }
 
   Future<bool> _check() async {
     final id = HamsatSupabase.client.auth.currentUser?.id;
     if (id == null) return false;
     try {
-      final row = await HamsatSupabase.client.from('staff_roles')
-        .select('active').eq('user_id', id).maybeSingle();
+      final row = await HamsatSupabase.client
+          .from('staff_roles')
+          .select('active')
+          .eq('user_id', id)
+          .maybeSingle();
       return row?['active'] == true;
-    } catch (_) { return false; }
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -421,15 +742,23 @@ class _StaffToolsShortcutState extends State<_StaffToolsShortcut> {
     builder: (context, snapshot) {
       if (snapshot.data != true) return const SizedBox.shrink();
       return OutlinedButton.icon(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffToolsScreen())),
-        icon: const Icon(Icons.admin_panel_settings_outlined, color: HamsatApp.gold),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StaffToolsScreen()),
+        ),
+        icon: const Icon(
+          Icons.admin_panel_settings_outlined,
+          color: HamsatApp.gold,
+        ),
         label: const Text('أدوات المشرف'),
-        style: OutlinedButton.styleFrom(foregroundColor: HamsatApp.gold, side: BorderSide(color: HamsatApp.gold.withValues(alpha: .35))),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: HamsatApp.gold,
+          side: BorderSide(color: HamsatApp.gold.withValues(alpha: .35)),
+        ),
       );
     },
   );
 }
-
 
 class _EquippedCosmetics extends StatefulWidget {
   const _EquippedCosmetics({required this.profile});
@@ -470,75 +799,137 @@ class _EquippedCosmeticsState extends State<_EquippedCosmetics> {
         .from('shop_items')
         .select('id,name,item_type,image_url,animation_url,rarity')
         .inFilter('id', ids.keys.toList());
-    return (rows as List).cast<Map<String, dynamic>>().map((item) => {
-      ...item,
-      'slot_label': ids[item['id'].toString()] ?? item['item_type']?.toString() ?? 'عنصر',
-    }).toList();
+    return (rows as List)
+        .cast<Map<String, dynamic>>()
+        .map(
+          (item) => {
+            ...item,
+            'slot_label':
+                ids[item['id'].toString()] ??
+                item['item_type']?.toString() ??
+                'عنصر',
+          },
+        )
+        .toList();
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
-    future: _items,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Card(color: HamsatApp.surface, child: Padding(
-          padding: EdgeInsets.all(14),
-          child: LinearProgressIndicator(color: HamsatApp.gold),
-        ));
-      }
-      final items = snapshot.data ?? const <Map<String, dynamic>>[];
-      return Card(
-        color: HamsatApp.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(17),
-          side: BorderSide(color: HamsatApp.gold.withValues(alpha: .18)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Row(children: [
-              Icon(Icons.checkroom_outlined, color: HamsatApp.gold),
-              SizedBox(width: 8),
-              Text('العناصر المجهزة', style: TextStyle(fontWeight: FontWeight.bold)),
-            ]),
-            const SizedBox(height: 10),
-            if (items.isEmpty)
-              const Text('لا توجد إطارات أو دخوليات مجهزة حاليًا.',
-                style: TextStyle(color: Colors.white54, fontSize: 12))
-            else
-              Wrap(spacing: 9, runSpacing: 9, children: items.map((item) {
-                final image = item['image_url']?.toString() ?? '';
-                final animation = item['animation_url']?.toString() ?? '';
-                final isEntrance = item['item_type']?.toString() == 'entrance';
-                return SizedBox(
-                  width: 132,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (isEntrance && animation.isNotEmpty)
-                      _CosmeticAnimationPreview(url: animation)
-                    else
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
-                        child: image.isEmpty
-                            ? Container(height: 76, color: Colors.black26,
-                                child: const Center(child: Icon(Icons.auto_awesome, color: HamsatApp.gold)))
-                            : Image.network(image, height: 76, width: 132, fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const SizedBox(height: 76,
-                                  child: Center(child: Icon(Icons.broken_image_outlined)))),
+  Widget build(BuildContext context) =>
+      FutureBuilder<List<Map<String, dynamic>>>(
+        future: _items,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Card(
+              color: HamsatApp.surface,
+              child: Padding(
+                padding: EdgeInsets.all(14),
+                child: LinearProgressIndicator(color: HamsatApp.gold),
+              ),
+            );
+          }
+          final items = snapshot.data ?? const <Map<String, dynamic>>[];
+          return Card(
+            color: HamsatApp.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(17),
+              side: BorderSide(color: HamsatApp.gold.withValues(alpha: .18)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.checkroom_outlined, color: HamsatApp.gold),
+                      SizedBox(width: 8),
+                      Text(
+                        'العناصر المجهزة',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                    const SizedBox(height: 5),
-                    Text(item['name']?.toString() ?? 'عنصر',
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                    Text(item['slot_label']?.toString() ?? '',
-                      style: const TextStyle(fontSize: 10, color: HamsatApp.teal)),
-                  ]),
-                );
-              }).toList()),
-          ]),
-        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (items.isEmpty)
+                    const Text(
+                      'لا توجد إطارات أو دخوليات مجهزة حاليًا.',
+                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    )
+                  else
+                    Wrap(
+                      spacing: 9,
+                      runSpacing: 9,
+                      children: items.map((item) {
+                        final image = item['image_url']?.toString() ?? '';
+                        final animation =
+                            item['animation_url']?.toString() ?? '';
+                        final isEntrance =
+                            item['item_type']?.toString() == 'entrance';
+                        return SizedBox(
+                          width: 132,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (isEntrance && animation.isNotEmpty)
+                                _CosmeticAnimationPreview(url: animation)
+                              else
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(11),
+                                  child: image.isEmpty
+                                      ? Container(
+                                          height: 76,
+                                          color: Colors.black26,
+                                          child: const Center(
+                                            child: Icon(
+                                              Icons.auto_awesome,
+                                              color: HamsatApp.gold,
+                                            ),
+                                          ),
+                                        )
+                                      : Image.network(
+                                          image,
+                                          height: 76,
+                                          width: 132,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (_, __, ___) =>
+                                              const SizedBox(
+                                                height: 76,
+                                                child: Center(
+                                                  child: Icon(
+                                                    Icons.broken_image_outlined,
+                                                  ),
+                                                ),
+                                              ),
+                                        ),
+                                ),
+                              const SizedBox(height: 5),
+                              Text(
+                                item['name']?.toString() ?? 'عنصر',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                item['slot_label']?.toString() ?? '',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: HamsatApp.teal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
       );
-    },
-  );
 }
 
 class _CosmeticAnimationPreview extends StatefulWidget {
@@ -546,7 +937,8 @@ class _CosmeticAnimationPreview extends StatefulWidget {
   final String url;
 
   @override
-  State<_CosmeticAnimationPreview> createState() => _CosmeticAnimationPreviewState();
+  State<_CosmeticAnimationPreview> createState() =>
+      _CosmeticAnimationPreviewState();
 }
 
 class _CosmeticAnimationPreviewState extends State<_CosmeticAnimationPreview> {
@@ -561,7 +953,9 @@ class _CosmeticAnimationPreviewState extends State<_CosmeticAnimationPreview> {
 
   Future<void> _initialize() async {
     try {
-      final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(widget.url),
+      );
       await controller.initialize();
       await controller.setLooping(true);
       await controller.setVolume(0);
@@ -586,9 +980,17 @@ class _CosmeticAnimationPreviewState extends State<_CosmeticAnimationPreview> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (_failed || controller == null) {
-      return Container(height: 76, width: 132, decoration: BoxDecoration(
-        color: Colors.black26, borderRadius: BorderRadius.circular(11)),
-        child: const Center(child: Icon(Icons.movie_outlined, color: HamsatApp.gold)));
+      return Container(
+        height: 76,
+        width: 132,
+        decoration: BoxDecoration(
+          color: Colors.black26,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: const Center(
+          child: Icon(Icons.movie_outlined, color: HamsatApp.gold),
+        ),
+      );
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(11),

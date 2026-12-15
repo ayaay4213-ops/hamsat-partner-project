@@ -7,7 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Privileged operations must remain behind secured database functions.
 abstract final class HamsatSupabase {
   static const projectUrl = 'https://httanutoeoowexejhiqc.supabase.co';
-  static const publishableKey = 'sb_publishable_XXjaOyedSM5K_iS3qJG_gw_mtdfFF8Q';
+  static const publishableKey =
+      'sb_publishable_XXjaOyedSM5K_iS3qJG_gw_mtdfFF8Q';
 
   static SupabaseClient get client => Supabase.instance.client;
 

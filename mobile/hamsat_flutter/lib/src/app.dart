@@ -13,7 +13,9 @@ import 'services/room_mini_controller.dart';
 class HamsatApp extends StatelessWidget {
   const HamsatApp({super.key});
 
-  static final ValueNotifier<Locale> localeNotifier = ValueNotifier(const Locale('ar'));
+  static final ValueNotifier<Locale> localeNotifier = ValueNotifier(
+    const Locale('ar'),
+  );
 
   static Future<void> loadSavedLocale() async {
     try {
@@ -24,7 +26,9 @@ class HamsatApp extends StatelessWidget {
   }
 
   static Future<void> setLocale(Locale locale) async {
-    final supported = locale.languageCode == 'en' ? const Locale('en') : const Locale('ar');
+    final supported = locale.languageCode == 'en'
+        ? const Locale('en')
+        : const Locale('ar');
     localeNotifier.value = supported;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('hamsat_locale', supported.languageCode);
@@ -37,56 +41,61 @@ class HamsatApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
-        valueListenable: localeNotifier,
-        builder: (context, locale, _) => MaterialApp(
-        title: 'HAMSAT',
-        locale: locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: background,
-          colorScheme: const ColorScheme.dark(
-            primary: gold,
-            secondary: teal,
-            surface: surface,
-          ),
-          inputDecorationTheme: InputDecorationTheme(
-            filled: true,
-            fillColor: surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: .10)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: gold),
-            ),
-          ),
-          useMaterial3: true,
+    valueListenable: localeNotifier,
+    builder: (context, locale, _) => MaterialApp(
+      title: 'HAMSAT',
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: background,
+        colorScheme: const ColorScheme.dark(
+          primary: gold,
+          secondary: teal,
+          surface: surface,
         ),
-        builder: (context, child) => ColoredBox(
-          color: background,
-          child: Directionality(
-            textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-            child: Stack(children: [
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: surface,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.white.withValues(alpha: .10)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: gold),
+          ),
+        ),
+        useMaterial3: true,
+      ),
+      builder: (context, child) => ColoredBox(
+        color: background,
+        child: Directionality(
+          textDirection: locale.languageCode == 'ar'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: Stack(
+            children: [
               Positioned.fill(child: child ?? const SizedBox.expand()),
               const RoomMiniBubbleOverlay(),
-            ]),
+            ],
           ),
         ),
-        home: const _AuthGate(),
-      ));
+      ),
+      home: const _AuthGate(),
+    ),
+  );
 }
 
 class _AuthGate extends StatefulWidget {
@@ -128,9 +137,11 @@ class _AuthGateState extends State<_AuthGate> {
   @override
   Widget build(BuildContext context) {
     if (_showBrandSplash) {
-      return _BrandSplashScreen(onComplete: () {
-        if (mounted) setState(() => _showBrandSplash = false);
-      });
+      return _BrandSplashScreen(
+        onComplete: () {
+          if (mounted) setState(() => _showBrandSplash = false);
+        },
+      );
     }
     if (_loadingIntro) {
       return const Scaffold(
@@ -162,7 +173,6 @@ class _AuthGateState extends State<_AuthGate> {
   }
 }
 
-
 class _BrandSplashScreen extends StatefulWidget {
   const _BrandSplashScreen({required this.onComplete});
   final VoidCallback onComplete;
@@ -185,9 +195,10 @@ class _BrandSplashScreenState extends State<_BrandSplashScreen>
       duration: const Duration(milliseconds: 1100),
     );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
-    _scale = Tween<double>(begin: .94, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _scale = Tween<double>(
+      begin: .94,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _controller.forward();
     Future<void>.delayed(const Duration(milliseconds: 1750), () {
       if (mounted) widget.onComplete();
@@ -202,46 +213,46 @@ class _BrandSplashScreenState extends State<_BrandSplashScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: HamsatApp.background,
-        body: Center(
-          child: FadeTransition(
-            opacity: _fade,
-            child: ScaleTransition(
-              scale: _scale,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    'assets/branding/hamsat_icon.png',
-                    width: 104,
-                    height: 104,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'همسات',
-                    style: TextStyle(
-                      color: HamsatApp.gold,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'H A M S A T',
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      letterSpacing: 4,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+    backgroundColor: HamsatApp.background,
+    body: Center(
+      child: FadeTransition(
+        opacity: _fade,
+        child: ScaleTransition(
+          scale: _scale,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/branding/hamsat_icon.png',
+                width: 104,
+                height: 104,
+                fit: BoxFit.contain,
               ),
-            ),
+              const SizedBox(height: 18),
+              const Text(
+                'همسات',
+                style: TextStyle(
+                  color: HamsatApp.gold,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'H A M S A T',
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  letterSpacing: 4,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

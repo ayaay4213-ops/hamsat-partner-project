@@ -19,10 +19,7 @@ class AuthRepository {
     final normalizedEmail = _normalizeEmail(email);
     _validateEmail(normalizedEmail);
     _validatePassword(password);
-    return _client.auth.signUp(
-      email: normalizedEmail,
-      password: password,
-    );
+    return _client.auth.signUp(email: normalizedEmail, password: password);
   }
 
   Future<void> sendPasswordReset(String email) async {

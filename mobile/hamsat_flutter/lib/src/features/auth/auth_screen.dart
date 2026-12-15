@@ -119,7 +119,8 @@ class _AuthScreenState extends State<AuthScreen> {
     if (value.contains('rate limit')) {
       return AppLocalizations.of(context)!.rateLimit;
     }
-    if (value.contains('invalid email')) return AppLocalizations.of(context)!.emailInvalid;
+    if (value.contains('invalid email'))
+      return AppLocalizations.of(context)!.emailInvalid;
     return message;
   }
 
@@ -127,150 +128,180 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-        backgroundColor: HamsatApp.background,
-        body: ColoredBox(
-          color: HamsatApp.background,
-          child: SizedBox.expand(
-            child: SafeArea(
-              child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: 18),
-                      const Icon(Icons.graphic_eq_rounded,
-                          color: HamsatApp.gold, size: 66),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'HAMSAT',
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
+      backgroundColor: HamsatApp.background,
+      body: ColoredBox(
+        color: HamsatApp.background,
+        child: SizedBox.expand(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 18),
+                        const Icon(
+                          Icons.graphic_eq_rounded,
                           color: HamsatApp.gold,
-                          fontSize: 34,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 4,
+                          size: 66,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'مساحة من الألفة والجمال',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 28),
-                      SegmentedButton<bool>(
-                        segments: [
-                          ButtonSegment(value: false, label: Text(l10n.signIn)),
-                          ButtonSegment(value: true, label: Text(l10n.createAccount)),
-                        ],
-                        selected: {_isSignUp},
-                        onSelectionChanged: _busy
-                            ? null
-                            : (selection) => setState(() {
+                        const SizedBox(height: 12),
+                        const Text(
+                          'HAMSAT',
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: HamsatApp.gold,
+                            fontSize: 34,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 4,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'مساحة من الألفة والجمال',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        SegmentedButton<bool>(
+                          segments: [
+                            ButtonSegment(
+                              value: false,
+                              label: Text(l10n.signIn),
+                            ),
+                            ButtonSegment(
+                              value: true,
+                              label: Text(l10n.createAccount),
+                            ),
+                          ],
+                          selected: {_isSignUp},
+                          onSelectionChanged: _busy
+                              ? null
+                              : (selection) => setState(() {
                                   _isSignUp = selection.first;
                                   _message = null;
                                 }),
-                      ),
-                      const SizedBox(height: 20),
-                      TextFormField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.left,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: InputDecoration(
-                          labelText: l10n.email,
-                          prefixIcon: Icon(Icons.mail_outline),
-                          hintText: l10n.emailHint,
                         ),
-                        validator: (value) =>
-                            RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                                    .hasMatch((value ?? '').trim())
-                                ? null
-                                : l10n.emailInvalid,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _password,
-                        obscureText: _hidePassword,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.left,
-                        autofillHints: _isSignUp
-                            ? const [AutofillHints.newPassword]
-                            : const [AutofillHints.password],
-                        decoration: InputDecoration(
-                          labelText: l10n.password,
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            onPressed: () => setState(
-                                () => _hidePassword = !_hidePassword),
-                            icon: Icon(_hidePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.left,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: InputDecoration(
+                            labelText: l10n.email,
+                            prefixIcon: Icon(Icons.mail_outline),
+                            hintText: l10n.emailHint,
                           ),
+                          validator: (value) =>
+                              RegExp(
+                                r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                              ).hasMatch((value ?? '').trim())
+                              ? null
+                              : l10n.emailInvalid,
                         ),
-                        validator: (value) => (value ?? '').length >= 8
-                            ? null
-                            : l10n.passwordMinLength,
-                      ),
-                      if (!_isSignUp)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: _busy ? null : _forgotPassword,
-                            child: Text(l10n.forgotPassword),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _password,
+                          obscureText: _hidePassword,
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.left,
+                          autofillHints: _isSignUp
+                              ? const [AutofillHints.newPassword]
+                              : const [AutofillHints.password],
+                          decoration: InputDecoration(
+                            labelText: l10n.password,
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(
+                                () => _hidePassword = !_hidePassword,
+                              ),
+                              icon: Icon(
+                                _hidePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
                           ),
+                          validator: (value) => (value ?? '').length >= 8
+                              ? null
+                              : l10n.passwordMinLength,
                         ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.authDescription,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.white60, height: 1.6, fontSize: 12),
-                      ),
-                      if (_message != null) ...[
-                        const SizedBox(height: 14),
+                        if (!_isSignUp)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: _busy ? null : _forgotPassword,
+                              child: Text(l10n.forgotPassword),
+                            ),
+                          ),
+                        const SizedBox(height: 8),
                         Text(
-                          _message!,
+                          l10n.authDescription,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: _isError ? Colors.redAccent : HamsatApp.teal,
-                            height: 1.5,
+                            color: Colors.white60,
+                            height: 1.6,
+                            fontSize: 12,
                           ),
                         ),
-                      ],
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        onPressed: _busy ? null : _submit,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: HamsatApp.gold,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        if (_message != null) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            _message!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _isError
+                                  ? Colors.redAccent
+                                  : HamsatApp.teal,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
+                        FilledButton(
+                          onPressed: _busy ? null : _submit,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: HamsatApp.gold,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          child: _busy
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  _isSignUp
+                                      ? l10n.createAccountAction
+                                      : l10n.signInToHamsat,
+                                ),
                         ),
-                        child: _busy
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(_isSignUp ? l10n.createAccountAction : l10n.signInToHamsat),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-              ),
-            ),
           ),
         ),
-      );
+      ),
+    );
   }
 }
 
@@ -297,12 +328,17 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
 
   Future<void> _save() async {
     if (_password.text.length < 8 || _password.text != _confirm.text) {
-      setState(() => _message = _password.text.length < 8
-          ? AppLocalizations.of(context)!.passwordMinLength
-          : AppLocalizations.of(context)!.passwordMismatch);
+      setState(
+        () => _message = _password.text.length < 8
+            ? AppLocalizations.of(context)!.passwordMinLength
+            : AppLocalizations.of(context)!.passwordMismatch,
+      );
       return;
     }
-    setState(() { _busy = true; _message = null; });
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
     try {
       await _repository.updatePassword(_password.text);
       if (!mounted) return;
@@ -312,7 +348,9 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       setState(() => _message = error.message);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _message = AppLocalizations.of(context)!.passwordSaveFailed);
+      setState(
+        () => _message = AppLocalizations.of(context)!.passwordSaveFailed,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -322,39 +360,59 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.recoveryTitle, textAlign: TextAlign.center,
-                  style: TextStyle(color: HamsatApp.gold, fontSize: 24, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 20),
-                TextField(controller: _password, obscureText: true,
-                  decoration: InputDecoration(labelText: l10n.newPassword)),
-                const SizedBox(height: 12),
-                TextField(controller: _confirm, obscureText: true,
-                  decoration: InputDecoration(labelText: l10n.confirmPassword)),
-                if (_message != null) ...[
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.recoveryTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: HamsatApp.gold,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _password,
+                    obscureText: true,
+                    decoration: InputDecoration(labelText: l10n.newPassword),
+                  ),
                   const SizedBox(height: 12),
-                  Text(_message!, textAlign: TextAlign.center),
+                  TextField(
+                    controller: _confirm,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.confirmPassword,
+                    ),
+                  ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_message!, textAlign: TextAlign.center),
+                  ],
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _busy ? null : _save,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: HamsatApp.gold,
+                      foregroundColor: Colors.black,
+                    ),
+                    child: _busy
+                        ? const CircularProgressIndicator()
+                        : Text(l10n.savePasswordAction),
+                  ),
                 ],
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _save,
-                  style: FilledButton.styleFrom(backgroundColor: HamsatApp.gold, foregroundColor: Colors.black),
-                  child: _busy ? const CircularProgressIndicator() : Text(l10n.savePasswordAction),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 }

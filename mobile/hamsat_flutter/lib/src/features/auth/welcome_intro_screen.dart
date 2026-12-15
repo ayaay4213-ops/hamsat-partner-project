@@ -49,70 +49,158 @@ class _WelcomeIntroScreenState extends State<WelcomeIntroScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-    backgroundColor: HamsatApp.background,
-    body: ColoredBox(
-      color: HamsatApp.background,
-      child: SizedBox.expand(
-        child: Stack(fit: StackFit.expand, children: [
-      if (_videoReady)
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 420),
-              child: AspectRatio(
-                aspectRatio: _controller.value.aspectRatio,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: VideoPlayer(_controller),
+      backgroundColor: HamsatApp.background,
+      body: ColoredBox(
+        color: HamsatApp.background,
+        child: SizedBox.expand(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_videoReady)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: 520,
+                        maxHeight: 420,
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: _controller.value.aspectRatio,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: VideoPlayer(_controller),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF20180E), Color(0xFF090806)],
+                    ),
+                  ),
+                ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x55000000), Color(0xCC000000)],
+                  ),
                 ),
               ),
-            ),
-          ),
-        )
-      else
-        const DecoratedBox(decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF20180E), Color(0xFF090806)]),
-        )),
-      const DecoratedBox(decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55000000), Color(0xCC000000)]),
-      )),
-      SafeArea(child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-        child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.auto_awesome, color: HamsatApp.gold, size: 17),
-            SizedBox(width: 10),
-            Text('H A M S A T', textDirection: TextDirection.ltr, style: TextStyle(color: HamsatApp.gold, letterSpacing: 5, fontWeight: FontWeight.bold)),
-            SizedBox(width: 10),
-            Icon(Icons.auto_awesome, color: HamsatApp.gold, size: 17),
-          ]),
-          Column(children: [
-            const Text('HAMSAT', textDirection: TextDirection.ltr, style: TextStyle(color: HamsatApp.gold, fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 6)),
-            const SizedBox(height: 10),
-            Text(l10n.introHeadline, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            Text(l10n.introSubline, textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13)),
-            if (!_videoReady && !_videoFailed) ...[
-              const SizedBox(height: 20),
-              const CircularProgressIndicator(color: HamsatApp.gold),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.auto_awesome,
+                            color: HamsatApp.gold,
+                            size: 17,
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            'H A M S A T',
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                              color: HamsatApp.gold,
+                              letterSpacing: 5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Icon(
+                            Icons.auto_awesome,
+                            color: HamsatApp.gold,
+                            size: 17,
+                          ),
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          const Text(
+                            'HAMSAT',
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                              color: HamsatApp.gold,
+                              fontSize: 38,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 6,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.introHeadline,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.introSubline,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                          if (!_videoReady && !_videoFailed) ...[
+                            const SizedBox(height: 20),
+                            const CircularProgressIndicator(
+                              color: HamsatApp.gold,
+                            ),
+                          ],
+                          if (_videoFailed)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                l10n.videoFallback,
+                                style: const TextStyle(
+                                  color: Colors.white60,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: widget.onContinue,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: HamsatApp.gold,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 17),
+                          ),
+                          child: Text(
+                            l10n.startNow,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
-            if (_videoFailed)
-              Padding(padding: const EdgeInsets.only(top: 12), child: Text(l10n.videoFallback, style: const TextStyle(color: Colors.white60, fontSize: 12))),
-          ]),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: widget.onContinue,
-              style: FilledButton.styleFrom(backgroundColor: HamsatApp.gold, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 17)),
-              child: Text(l10n.startNow, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            ),
           ),
-        ]),
-      )),
-        ]),
+        ),
       ),
-    ),
-  );
+    );
   }
 }
