@@ -176,10 +176,10 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
                 const SizedBox(height: 10),
                 if (_transactions.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
+                  Padding(
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      'لا توجد حركات بعد.',
+                      AppLocalizations.of(context)!.noTransactions,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white54),
                     ),
@@ -374,10 +374,10 @@ class _StoreScreenState extends State<StoreScreen> {
             initialIndex: widget.initialTab == 1 ? 1 : 0,
             child: Column(
               children: [
-                const TabBar(
+                TabBar(
                   tabs: [
-                    Tab(text: 'المتجر'),
-                    Tab(text: 'مقتنياتي'),
+                    Tab(text: AppLocalizations.of(context)!.shopTab),
+                    Tab(text: AppLocalizations.of(context)!.inventoryTab),
                   ],
                 ),
                 Expanded(
