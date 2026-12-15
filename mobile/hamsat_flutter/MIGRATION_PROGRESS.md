@@ -292,3 +292,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Commit: `cb216ac24ec7ad627837877e065f980b5c030d90`. Needs actual admin account validation and staff test accounts; no build or database change.
 
 - Admin catalog follow-up: the Super Admin gift-grant selector now includes animated entrance items that are intentionally giftable even when their shop `active` flag is false, matching the server-side `admin_grant_shop_item` allow rule. Commit: `b3b282bf6c559a22f10e3dfb0465d7b4c29f7901`.
+
+## Native voice-note recording — 2026-12-15
+- Added direct microphone recording in private chats using the existing DM media schema: AAC-LC/M4A, mono 24 kHz, noise suppression/echo cancellation, 0.5–180 second duration cap, and 25 MB maximum. Recording uploads only to the private `hamsat-private-dm` bucket and inserts a `voice` message with duration/type/size metadata. The existing signed-URL voice player handles playback.
+- Safety with LiveKit: added a read-only static active-room tracker to `HamsatLiveKitAudio`; voice-note recording is blocked while any LiveKit room remains connected (including a minimized room). This does not change connection, microphone mute, or room audio behavior. The Android workflow already inserts `RECORD_AUDIO` permission and the recorder requests runtime permission.
+- Added `record ^6.2.1`. Commits: dependency `655676ff670767a13d9f96aff282534fdebba8b8`; LiveKit active-room tracker `8534549d1bd62c471fbb2d52214439c6606077b4`; recorder integration `b265056dcf0778ad1a4541ee86a7205d5102b773`.
+- Still requires Flutter package resolution, compile/analyze and real device testing; no build run.
