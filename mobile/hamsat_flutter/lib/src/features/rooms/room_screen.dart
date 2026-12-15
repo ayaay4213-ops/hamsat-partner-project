@@ -876,7 +876,6 @@ class _RoomScreenState extends State<RoomScreen> {
         actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد'))],
       ));
       if (confirm != true) return;
-      _startRoomGiftCannon();
       await _client.rpc('send_room_gift', params: {
         'p_room_id': widget.roomId,
         'p_recipient': selected['recipient'],
@@ -884,6 +883,7 @@ class _RoomScreenState extends State<RoomScreen> {
         'p_quantity': 1,
         'p_request_id': _requestUuid(),
       });
+      _startRoomGiftCannon();
       await _loadBomb();
       if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('تم إرسال الهدية داخل الغرفة.')));
     } catch (error) {
