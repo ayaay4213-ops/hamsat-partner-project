@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
@@ -11,56 +14,231 @@ class MomentsScreen extends StatefulWidget {
 
 class _MomentsScreenState extends State<MomentsScreen> {
   final _client = HamsatSupabase.client;
+  final _picker = ImagePicker();
+  static const _categories = <String, String>{
+    'all': 'الكل', 'entertainment': 'الترفيه', 'daily': 'الحياة اليومية',
+    'travel': 'السفر', 'music': 'الموسيقى', 'love': 'الحب',
+    'humor': 'الفكاهة', 'gaming': 'الألعاب', 'other': 'أخرى',
+  };
+  static const _tabs = {'trending': 'رائج', 'latest': 'الأحدث', 'following': 'متابعة'};
+  String _tab = 'trending';
+  String _category = 'all';
   List<Map<String, dynamic>> _moments = [];
   bool _loading = true;
+  bool _publishing = false;
   String? _error;
 
   @override
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
+    if (mounted) setState(() { _loading = true; _error = null; });
     try {
-      final rows = await _client.from('moments').select('*').order('created_at', ascending: false).limit(30);
-      final ids = rows.map((m) => m['user_id'].toString()).toSet().toList();
-      final userId = _client.auth.currentUser?.id;
-      final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : await _client.from('profiles')
-        .select('id,display_name,handle,avatar_url').inFilter('id', ids);
-      final momentIds = rows.map((m) => m['id'].toString()).toList();
-      final likes = momentIds.isEmpty ? <Map<String, dynamic>>[] : await _client.from('moment_likes')
-        .select('moment_id,user_id').inFilter('moment_id', momentIds);
-      final comments = momentIds.isEmpty ? <Map<String, dynamic>>[] : await _client.from('moment_comments')
-        .select('moment_id').inFilter('moment_id', momentIds);
-      final byId = {for (final p in profiles) p['id'].toString(): p};
-      final mapped = rows.map((m) {
-        final momentLikes = likes.where((x) => x['moment_id'] == m['id']).toList();
-        return <String, dynamic>{
-          ...m,
-          'profile': byId[m['user_id'].toString()] ?? {'display_name': 'عضو'},
-          'likes_count': momentLikes.length,
-          'liked_by_me': momentLikes.any((x) => x['user_id'] == userId),
-          'comments_count': comments.where((x) => x['moment_id'] == m['id']).length,
-        };
-      }).toList();
-      if (mounted) setState(() { _moments = mapped; _loading = false; _error = null; });
+      final user = _client.auth.currentUser;
+      if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      List<String>? followingIds;
+      if (_tab == 'following') {
+        final follows = await _client.from('user_follows').select('followed_id').eq('follower_id', user.id);
+        followingIds = follows.map((row) => row['followed_id'].toString()).toList();
+        if (followingIds.isEmpty) {
+          if (mounted) setState(() { _moments = []; _loading = false; });
+          return;
+        }
+      }
+      dynamic query = _client.from('moments').select('*');
+      if (_category != 'all') query = query.eq('category', _category);
+      if (followingIds != null) query = query.inFilter('user_id', followingIds);
+      final rows = await query.order('created_at', ascending: false).limit(60);
+      final mutedRows = await _client.from('moment_mutes').select('muted_user_id').eq('user_id', user.id);
+      final mutedIds = mutedRows.map((row) => row['muted_user_id'].toString()).toSet();
+      final visible = (rows as List).cast<Map<String, dynamic>>()
+          .where((row) => !mutedIds.contains(row['user_id'].toString())).toList();
+      if (visible.isEmpty) {
+        if (mounted) setState(() { _moments = []; _loading = false; });
+        return;
+      }
+      final momentIds = visible.map((row) => row['id']).toList();
+      final userIds = visible.map((row) => row['user_id'].toString()).toSet().toList();
+      final result = await Future.wait([
+        _client.from('profiles').select('id,display_name,handle,avatar_url').inFilter('id', userIds),
+        _client.from('moment_likes').select('moment_id,user_id').inFilter('moment_id', momentIds),
+        _client.from('moment_comments').select('id,moment_id,user_id,body,created_at').inFilter('moment_id', momentIds).order('created_at'),
+        _client.from('moment_bookmarks').select('moment_id').eq('user_id', user.id).inFilter('moment_id', momentIds),
+      ]);
+      final profiles = (result[0] as List).cast<Map<String, dynamic>>();
+      final likes = (result[1] as List).cast<Map<String, dynamic>>();
+      final comments = (result[2] as List).cast<Map<String, dynamic>>();
+      final bookmarks = (result[3] as List).cast<Map<String, dynamic>>();
+      final profileMap = {for (final row in profiles) row['id'].toString(): row};
+      final commentUserIds = comments.map((row) => row['user_id'].toString()).toSet().toList();
+      final commentProfiles = commentUserIds.isEmpty ? <Map<String, dynamic>>[] :
+          (await _client.from('profiles').select('id,display_name,avatar_url').inFilter('id', commentUserIds)).cast<Map<String, dynamic>>();
+      final commentProfileMap = {for (final row in commentProfiles) row['id'].toString(): row};
+      final bookmarkIds = bookmarks.map((row) => row['moment_id'].toString()).toSet();
+      final mapped = <Map<String, dynamic>>[];
+      for (final row in visible) {
+        final id = row['id'].toString();
+        final ownLikes = likes.where((item) => item['moment_id'].toString() == id).toList();
+        final ownComments = comments.where((item) => item['moment_id'].toString() == id).map((item) => {
+          ...item, 'profile': commentProfileMap[item['user_id'].toString()] ?? const <String, dynamic>{},
+        }).toList();
+        var canComment = (row['comment_policy'] ?? 'everyone') == 'everyone' || row['user_id'] == user.id;
+        try {
+          canComment = await _client.rpc('hamsat_can_comment_on_moment',
+              params: {'p_moment_id': row['id'], 'p_user_id': user.id}) == true;
+        } catch (_) {}
+        mapped.add({
+          ...row,
+          'profile': profileMap[row['user_id'].toString()] ?? const <String, dynamic>{},
+          'likes_count': ownLikes.length,
+          'liked_by_me': ownLikes.any((item) => item['user_id'] == user.id),
+          'comments': ownComments,
+          'bookmarked_by_me': bookmarkIds.contains(id),
+          'can_comment': canComment,
+        });
+      }
+      if (_tab == 'trending') {
+        mapped.sort((a, b) {
+          final likesOrder = (b['likes_count'] as int).compareTo(a['likes_count'] as int);
+          return likesOrder != 0 ? likesOrder : (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString());
+        });
+      }
+      if (mounted) setState(() { _moments = mapped; _loading = false; });
     } catch (error) {
       if (mounted) setState(() { _loading = false; _error = error.toString(); });
     }
   }
 
+  Future<Map<String, dynamic>?> _compose() async {
+    final body = TextEditingController();
+    final location = TextEditingController();
+    XFile? media;
+    var visibility = 'public';
+    var commentPolicy = 'everyone';
+    var category = 'all';
+    final data = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context, isScrollControlled: true, backgroundColor: HamsatApp.surface,
+      builder: (sheetContext) => StatefulBuilder(builder: (context, refresh) => Padding(
+        padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(context).viewInsets.bottom + 20),
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('لحظة جديدة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 14),
+          TextField(controller: body, maxLength: 500, maxLines: 4, decoration: const InputDecoration(hintText: 'اكتبي ما تريدين مشاركته... #هاشتاغ')),
+          TextField(controller: location, maxLength: 120, decoration: const InputDecoration(prefixIcon: Icon(Icons.location_on_outlined), labelText: 'المكان (اختياري)')),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final picked = await _picker.pickMedia();
+              if (picked == null) return;
+              final ext = picked.name.split('.').last.toLowerCase();
+              final isVideo = ['mp4', 'webm', 'mov'].contains(ext);
+              final valid = isVideo || ['jpg', 'jpeg', 'png', 'webp'].contains(ext);
+              if (!valid) {
+                if (sheetContext.mounted) ScaffoldMessenger.of(sheetContext).showSnackBar(const SnackBar(content: Text('الصيغ المدعومة JPG وPNG وWEBP وMP4 وWEBM وMOV.')));
+                return;
+              }
+              final bytes = await picked.length();
+              if (bytes > (isVideo ? 50 : 5) * 1024 * 1024) {
+                if (sheetContext.mounted) ScaffoldMessenger.of(sheetContext).showSnackBar(SnackBar(content: Text(isVideo ? 'حجم الفيديو يجب ألا يتجاوز 50 ميغابايت.' : 'حجم الصورة يجب ألا يتجاوز 5 ميغابايت.')));
+                return;
+              }
+              refresh(() => media = picked);
+            },
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: Text(media == null ? 'إضافة صورة أو فيديو' : 'تم اختيار ' + media!.name),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: visibility, decoration: const InputDecoration(labelText: 'من يستطيع المشاهدة'),
+            items: const [
+              DropdownMenuItem(value: 'public', child: Text('الجميع')),
+              DropdownMenuItem(value: 'followers', child: Text('المتابعون')),
+              DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')),
+              DropdownMenuItem(value: 'private', child: Text('أنا فقط')),
+            ],
+            onChanged: (value) => refresh(() => visibility = value ?? 'public'),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: commentPolicy, decoration: const InputDecoration(labelText: 'التعليقات'),
+            items: const [
+              DropdownMenuItem(value: 'everyone', child: Text('الجميع')),
+              DropdownMenuItem(value: 'followers', child: Text('المتابعون')),
+              DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')),
+              DropdownMenuItem(value: 'disabled', child: Text('إيقاف التعليقات')),
+            ],
+            onChanged: (value) => refresh(() => commentPolicy = value ?? 'everyone'),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: category, decoration: const InputDecoration(labelText: 'التصنيف'),
+            items: _categories.entries.map((entry) => DropdownMenuItem(value: entry.key, child: Text(entry.value))).toList(),
+            onChanged: (value) => refresh(() => category = value ?? 'all'),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () {
+              if (body.text.trim().isEmpty && media == null) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أضيفي نصًا أو صورة أو فيديو قبل النشر.')));
+                return;
+              }
+              Navigator.pop(context, {
+                'body': body.text.trim(), 'location': location.text.trim(), 'media': media,
+                'visibility': visibility, 'comment_policy': commentPolicy, 'category': category,
+              });
+            },
+            icon: const Icon(Icons.send), label: const Text('متابعة النشر'),
+          ),
+        ])),
+      )),
+    );
+    body.dispose();
+    location.dispose();
+    return data;
+  }
+
   Future<void> _create() async {
-    final controller = TextEditingController();
-    final body = await showDialog<String>(context: context, builder: (context) => AlertDialog(
-      title: const Text('لحظة جديدة'),
-      content: TextField(controller: controller, maxLength: 500, maxLines: 4, decoration: const InputDecoration(hintText: 'شاركينا لحظتك...')),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('نشر'))],
-    ));
-    controller.dispose();
-    if ((body ?? '').isEmpty) return;
+    if (_publishing) return;
+    final data = await _compose();
+    if (data == null) return;
+    setState(() => _publishing = true);
     try {
-      await _client.from('moments').insert({'user_id': _client.auth.currentUser?.id, 'body': body});
-      await _load();
+      final user = _client.auth.currentUser;
+      if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      String? imageUrl;
+      String? videoUrl;
+      final media = data['media'] as XFile?;
+      if (media != null) {
+        final ext = media.name.split('.').last.toLowerCase();
+        final isVideo = ['mp4', 'webm', 'mov'].contains(ext);
+        final mime = switch (ext) {
+          'jpg' || 'jpeg' => 'image/jpeg',
+          'png' => 'image/png',
+          'webp' => 'image/webp',
+          'mp4' => 'video/mp4',
+          'webm' => 'video/webm',
+          'mov' => 'video/quicktime',
+          _ => throw const AuthException('صيغة الملف غير مدعومة.'),
+        };
+        final path = user.id + '/moments/' + DateTime.now().microsecondsSinceEpoch.toString() + '.' + ext;
+        await _client.storage.from('hamsat-media').uploadBinary(path, await media.readAsBytes(),
+            fileOptions: FileOptions(contentType: mime, upsert: false));
+        final url = _client.storage.from('hamsat-media').getPublicUrl(path);
+        if (isVideo) { videoUrl = url; } else { imageUrl = url; }
+      }
+      await _client.from('moments').insert({
+        'user_id': user.id, 'body': data['body'], 'image_url': imageUrl, 'video_url': videoUrl,
+        'location': (data['location'] as String).isEmpty ? null : data['location'],
+        'visibility': data['visibility'], 'comment_policy': data['comment_policy'], 'category': data['category'],
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر اللحظة.')));
+        await _load();
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _publishing = false);
     }
   }
 
@@ -78,19 +256,90 @@ class _MomentsScreenState extends State<MomentsScreen> {
     }
   }
 
+  Future<void> _bookmark(Map<String, dynamic> moment) async {
+    try {
+      if (moment['bookmarked_by_me'] == true) {
+        await _client.from('moment_bookmarks').delete().eq('moment_id', moment['id']).eq('user_id', _client.auth.currentUser?.id ?? '');
+      } else {
+        await _client.from('moment_bookmarks').upsert({'moment_id': moment['id'], 'user_id': _client.auth.currentUser?.id},
+            onConflict: 'moment_id,user_id', ignoreDuplicates: true);
+      }
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<void> _comment(Map<String, dynamic> moment) async {
     final controller = TextEditingController();
     final body = await showDialog<String>(context: context, builder: (context) => AlertDialog(
       title: const Text('إضافة تعليق'),
-      content: TextField(controller: controller, maxLength: 500, decoration: const InputDecoration(hintText: 'اكتبي تعليقك')),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('إرسال'))],
+      content: TextField(controller: controller, maxLength: 500, maxLines: 3, decoration: const InputDecoration(hintText: 'اكتبي تعليقك')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('إرسال')),
+      ],
     ));
     controller.dispose();
     if ((body ?? '').isEmpty) return;
     try {
       final allowed = await _client.rpc('hamsat_can_comment_on_moment', params: {'p_moment_id': moment['id'], 'p_user_id': _client.auth.currentUser?.id});
-      if (allowed != true) throw Exception('التعليقات غير متاحة على هذه اللحظة.');
+      if (allowed != true) throw const AuthException('التعليقات غير متاحة على هذه اللحظة.');
       await _client.from('moment_comments').insert({'moment_id': moment['id'], 'user_id': _client.auth.currentUser?.id, 'body': body});
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _options(Map<String, dynamic> moment) async {
+    final own = moment['user_id'] == _client.auth.currentUser?.id;
+    final choice = await showModalBottomSheet<String>(
+      context: context, backgroundColor: HamsatApp.surface,
+      builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (own) ...[
+          ListTile(leading: const Icon(Icons.edit_outlined), title: const Text('تعديل النص'), onTap: () => Navigator.pop(context, 'edit')),
+          ListTile(leading: const Icon(Icons.delete_outline, color: Colors.redAccent), title: const Text('حذف اللحظة'), onTap: () => Navigator.pop(context, 'delete')),
+        ] else ...[
+          ListTile(leading: const Icon(Icons.person_off_outlined), title: const Text('إخفاء منشورات هذا العضو'), onTap: () => Navigator.pop(context, 'mute')),
+          ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('الإبلاغ عن اللحظة'), onTap: () => Navigator.pop(context, 'report')),
+        ],
+      ])),
+    );
+    if (choice == null) return;
+    try {
+      if (choice == 'delete') {
+        final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+          title: const Text('حذف اللحظة؟'), content: const Text('سيتم حذف المنشور من همسات.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+          ],
+        ));
+        if (confirm != true) return;
+        await _client.from('moments').delete().eq('id', moment['id']).eq('user_id', _client.auth.currentUser?.id ?? '');
+      } else if (choice == 'mute') {
+        await _client.from('moment_mutes').upsert({'user_id': _client.auth.currentUser?.id, 'muted_user_id': moment['user_id']},
+            onConflict: 'user_id,muted_user_id', ignoreDuplicates: true);
+      } else if (choice == 'report') {
+        await _client.from('moment_reports').insert({
+          'moment_id': moment['id'], 'reporter_id': _client.auth.currentUser?.id,
+          'reported_user_id': moment['user_id'], 'reason': 'other', 'details': 'بلاغ من تطبيق Flutter',
+        });
+      } else if (choice == 'edit') {
+        final controller = TextEditingController(text: moment['body']?.toString() ?? '');
+        final edited = await showDialog<String>(context: context, builder: (context) => AlertDialog(
+          title: const Text('تعديل اللحظة'), content: TextField(controller: controller, maxLength: 500, maxLines: 4),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('حفظ')),
+          ],
+        ));
+        controller.dispose();
+        if (edited == null) return;
+        await _client.from('moments').update({'body': edited, 'is_edited': true, 'updated_at': DateTime.now().toUtc().toIso8601String()})
+            .eq('id', moment['id']).eq('user_id', _client.auth.currentUser?.id ?? '');
+      }
       await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -99,43 +348,157 @@ class _MomentsScreenState extends State<MomentsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('لحظات')),
-    floatingActionButton: FloatingActionButton(backgroundColor: HamsatApp.gold, foregroundColor: Colors.black, onPressed: _create, child: const Icon(Icons.add)),
-    body: _loading ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
-      : _error != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('تعذّر تحميل اللحظات'), Text(_error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.white54)), TextButton(onPressed: _load, child: const Text('إعادة المحاولة'))]))
-      : RefreshIndicator(onRefresh: _load, child: _moments.isEmpty
-        ? ListView(children: const [SizedBox(height: 180), Center(child: Text('لا توجد لحظات منشورة بعد.'))])
-        : ListView.builder(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-          itemCount: _moments.length,
-          itemBuilder: (context, index) {
-            final m = _moments[index];
-            final profile = m['profile'] as Map<String, dynamic>;
-            final avatar = profile['avatar_url']?.toString();
-            final image = m['image_url']?.toString();
-            return Card(
-              color: HamsatApp.surface,
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    CircleAvatar(backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null, child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(profile['display_name']?.toString() ?? 'عضو', style: const TextStyle(fontWeight: FontWeight.bold))),
-                  ]),
-                  if ((m['body'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(m['body'].toString())),
-                  if (image != null && image.startsWith('http')) ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(image, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
-                  if (m['video_url'] != null) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Row(children: [Icon(Icons.play_circle_outline, color: HamsatApp.gold), SizedBox(width: 6), Text('لحظة فيديو', style: TextStyle(color: Colors.white60))])),
-                  const Divider(height: 22),
-                  Row(children: [
-                    TextButton.icon(onPressed: () => _toggleLike(m), icon: Icon(m['liked_by_me'] == true ? Icons.favorite : Icons.favorite_border, color: m['liked_by_me'] == true ? Colors.pinkAccent : HamsatApp.gold), label: Text('${m['likes_count'] ?? 0}')),
-                    TextButton.icon(onPressed: () => _comment(m), icon: const Icon(Icons.mode_comment_outlined), label: Text('${m['comments_count'] ?? 0}')),
-                  ]),
-                ]),
-              ),
-            );
-          },
-        )),
+    appBar: AppBar(title: const Text('اللحظات'), actions: [
+      IconButton(onPressed: _load, tooltip: 'تحديث', icon: const Icon(Icons.refresh)),
+    ]),
+    floatingActionButton: FloatingActionButton(
+      backgroundColor: HamsatApp.gold, foregroundColor: Colors.black,
+      onPressed: _publishing ? null : _create,
+      child: _publishing ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black)) : const Icon(Icons.add),
+    ),
+    body: Column(children: [
+      SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        child: Row(children: _tabs.entries.map((entry) => Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: ChoiceChip(label: Text(entry.value), selected: _tab == entry.key,
+            selectedColor: HamsatApp.gold,
+            labelStyle: TextStyle(color: _tab == entry.key ? Colors.black : Colors.white),
+            onSelected: (_) { setState(() => _tab = entry.key); _load(); }),
+        )).toList())),
+      SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        child: Row(children: _categories.entries.map((entry) => Padding(
+          padding: const EdgeInsetsDirectional.only(end: 7),
+          child: FilterChip(label: Text(entry.value), selected: _category == entry.key,
+            onSelected: (_) { setState(() => _category = entry.key); _load(); }),
+        )).toList())),
+      Expanded(child: _loading
+        ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
+        : _error != null
+          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.cloud_off, color: Colors.orangeAccent, size: 40), const SizedBox(height: 10),
+              Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('إعادة المحاولة')),
+            ])))
+          : RefreshIndicator(onRefresh: _load, child: _moments.isEmpty
+            ? ListView(children: const [SizedBox(height: 150), Center(child: Text('لا توجد لحظات في هذا القسم بعد.'))])
+            : ListView.builder(padding: const EdgeInsets.fromLTRB(12, 4, 12, 90), itemCount: _moments.length,
+                itemBuilder: (context, index) {
+                  final moment = _moments[index];
+                  final profile = moment['profile'] as Map<String, dynamic>;
+                  final avatar = profile['avatar_url']?.toString();
+                  final comments = (moment['comments'] as List).cast<Map<String, dynamic>>();
+                  final created = DateTime.tryParse(moment['created_at']?.toString() ?? '');
+                  return Card(
+                    color: HamsatApp.surface, margin: const EdgeInsets.only(bottom: 12), clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    child: Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Row(children: [
+                        CircleAvatar(radius: 21, backgroundColor: HamsatApp.teal,
+                          backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null,
+                          child: avatar == null || avatar.isEmpty ? const Icon(Icons.person) : null),
+                        const SizedBox(width: 9),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(profile['display_name']?.toString() ?? 'عضو', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text('@' + (profile['handle']?.toString() ?? '') + ' · ' +
+                            (created == null ? '' : MaterialLocalizations.of(context).formatShortDate(created.toLocal())),
+                            style: const TextStyle(fontSize: 10, color: Colors.white54)),
+                        ])),
+                        IconButton(onPressed: () => _options(moment), icon: const Icon(Icons.more_horiz)),
+                      ]),
+                      if ((moment['body'] ?? '').toString().isNotEmpty) ...[
+                        const SizedBox(height: 10), Text(moment['body'].toString(), style: const TextStyle(height: 1.45)),
+                      ],
+                      if ((moment['image_url'] ?? '').toString().isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        ClipRRect(borderRadius: BorderRadius.circular(13), child: Image.network(moment['image_url'].toString(),
+                          fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(height: 140, child: Center(child: Icon(Icons.broken_image_outlined))))),
+                      ],
+                      if ((moment['video_url'] ?? '').toString().isNotEmpty) ...[
+                        const SizedBox(height: 10), _MomentVideo(url: moment['video_url'].toString()),
+                      ],
+                      if ((moment['location'] ?? '').toString().isNotEmpty) ...[
+                        const SizedBox(height: 8), Row(children: [
+                          const Icon(Icons.location_on_outlined, color: HamsatApp.teal, size: 16),
+                          const SizedBox(width: 4), Text(moment['location'].toString(), style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                        ]),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(children: [
+                        Text(_categories[moment['category']?.toString()] ?? 'الكل', style: const TextStyle(color: HamsatApp.teal, fontSize: 11)),
+                        const Spacer(),
+                        Text('مشاهدات ' + (moment['view_count'] ?? 0).toString(), style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                        if (moment['is_edited'] == true) const Text(' · معدّل', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                      ]),
+                      const Divider(height: 18),
+                      Row(children: [
+                        TextButton.icon(onPressed: () => _toggleLike(moment),
+                          icon: Icon(moment['liked_by_me'] == true ? Icons.favorite : Icons.favorite_border,
+                            color: moment['liked_by_me'] == true ? Colors.redAccent : HamsatApp.gold),
+                          label: Text((moment['likes_count'] ?? 0).toString())),
+                        TextButton.icon(onPressed: moment['can_comment'] == true ? () => _comment(moment) : null,
+                          icon: const Icon(Icons.mode_comment_outlined), label: Text(comments.length.toString())),
+                        const Spacer(),
+                        IconButton(tooltip: moment['bookmarked_by_me'] == true ? 'إزالة من المحفوظات' : 'حفظ اللحظة',
+                          onPressed: () => _bookmark(moment),
+                          icon: Icon(moment['bookmarked_by_me'] == true ? Icons.bookmark : Icons.bookmark_border, color: HamsatApp.gold)),
+                      ]),
+                      if (comments.isNotEmpty) ...[
+                        const Divider(height: 8),
+                        for (final comment in comments.take(3))
+                          Padding(padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Text(((comment['profile'] as Map<String, dynamic>)['display_name'] ?? 'عضو').toString() +
+                              ': ' + (comment['body'] ?? '').toString(),
+                              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70))),
+                      ],
+                    ])),
+                  );
+                })),
+      ),
+    ]),
   );
+}
+
+class _MomentVideo extends StatefulWidget {
+  const _MomentVideo({required this.url});
+  final String url;
+  @override
+  State<_MomentVideo> createState() => _MomentVideoState();
+}
+
+class _MomentVideoState extends State<_MomentVideo> {
+  VideoPlayerController? _controller;
+  bool _failed = false;
+  @override
+  void initState() { super.initState(); _initialize(); }
+
+  Future<void> _initialize() async {
+    try {
+      final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      await controller.initialize();
+      if (!mounted) { await controller.dispose(); return; }
+      setState(() => _controller = controller);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() { _controller?.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) return const SizedBox(height: 150, child: Center(child: Icon(Icons.videocam_off_outlined)));
+    final controller = _controller;
+    if (controller == null) return const SizedBox(height: 180, child: Center(child: CircularProgressIndicator(color: HamsatApp.gold)));
+    return ClipRRect(borderRadius: BorderRadius.circular(13), child: AspectRatio(
+      aspectRatio: controller.value.aspectRatio == 0 ? 16 / 9 : controller.value.aspectRatio,
+      child: Stack(alignment: Alignment.center, children: [
+        VideoPlayer(controller),
+        IconButton.filled(onPressed: () => setState(() {
+          controller.value.isPlaying ? controller.pause() : controller.play();
+        }), icon: Icon(controller.value.isPlaying ? Icons.pause : Icons.play_arrow)),
+        PositionedDirectional(bottom: 0, start: 0, end: 0,
+          child: VideoProgressIndicator(controller, allowScrubbing: true, padding: const EdgeInsets.all(8))),
+      ]),
+    ));
+  }
 }
