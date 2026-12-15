@@ -385,3 +385,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Fixed a defensive rendering edge case: empty/whitespace-only display names and room-owner names now fall back to `عضو` before reading the first character, preventing an empty-string `characters.first` failure on home/profile cards.
 - Source commit: `5b1fc3a8965c0d97bc169aa4590ad19666b77bef`.
 - Validation-only CI was triggered by the source change and is currently running. No Android build was run. Remaining home acceptance includes real-device layout review, locale completeness, room discovery ordering/filter parity and live data/RLS verification.
+
+- Follow-up profile fix: when editing the profile from the My Profile route, a successful save now refreshes home data, closes the stale profile route, and reopens it with fresh profile/balance data. Cancelled edits leave the profile route open. Commit `79cd8636371c49bb78e196b96c629173f801d18d`. Validation is queued; no Android build.
