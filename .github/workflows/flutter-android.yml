@@ -38,7 +38,9 @@ jobs:
         run: flutter --version
 
       - name: Generate Android platform files with fixed application ID
-        run: grep -q '^name: hamsat_flutter
+        run: |
+          grep -q '^name: hamsat_flutter$' pubspec.yaml
+          flutter create --platforms=android --org=com.hamsat --project-name=hamsat_flutter .
 
       - name: Apply HAMSAT dark native launch surface across Android themes
         run: |
