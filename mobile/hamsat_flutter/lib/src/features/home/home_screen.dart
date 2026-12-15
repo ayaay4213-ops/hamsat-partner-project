@@ -209,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
-                      for (final country in ['كل الدول', ...data.rooms.map((r) => (r['country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
+                      for (final country in ['كل الدول', ...data.rooms.map((r) => (r['owner_country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: FilterChip(
@@ -222,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Builder(builder: (context) {
-                    final rooms = data.rooms.where((room) => _country == 'كل الدول' || (room['country'] ?? '').toString() == _country).toList();
+                    final rooms = data.rooms.where((room) => _country == 'كل الدول' || (room['owner_country'] ?? '').toString() == _country).toList();
                     if (_roomMode == 'الأكثر نشاطاً') {
                       rooms.sort((a, b) => ((b['member_count'] ?? 0) as num).compareTo((a['member_count'] ?? 0) as num));
                     } else if (_roomMode == 'الأحدث') {
