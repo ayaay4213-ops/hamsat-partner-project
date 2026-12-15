@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
@@ -150,6 +151,7 @@ class DirectChatScreen extends StatefulWidget {
 class _DirectChatScreenState extends State<DirectChatScreen> {
   final _picker = ImagePicker();
   XFile? _selectedImage;
+  PlatformFile? _selectedVoice;
   final _client = HamsatSupabase.client;
   final _controller = TextEditingController();
   List<Map<String, dynamic>> _messages = [];
@@ -307,15 +309,60 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     }
   }
 
+  Future<void> _pickVoice() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['m4a','aac','ogg','webm','mp3','wav'],
+        withData: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final file = result.files.single;
+      if (file.size < 1 || file.size > 25 * 1024 * 1024 || file.bytes == null) {
+        throw const AuthException('حجم الملف الصوتي يجب ألا يتجاوز 25 ميغابايت.');
+      }
+      if (mounted) setState(() { _selectedVoice = file; _selectedImage = null; });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<void> _send() async {
     final body = _controller.text.trim();
     final image = _selectedImage;
-    if ((body.isEmpty && image == null) || _sending || body.length > 2000) return;
+    final voice = _selectedVoice;
+    if ((body.isEmpty && image == null && voice == null) || _sending || body.length > 2000) return;
     setState(() => _sending = true);
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
-      if (image != null) {
+      if (voice != null) {
+        final ext = (voice.extension ?? voice.name.split('.').last).toLowerCase();
+        final mime = switch (ext) {
+          'm4a' => 'audio/mp4',
+          'aac' => 'audio/aac',
+          'ogg' => 'audio/ogg',
+          'webm' => 'audio/webm',
+          'mp3' => 'audio/mpeg',
+          'wav' => 'audio/wav',
+          _ => throw const AuthException('صيغة الملف الصوتي غير مدعومة.'),
+        };
+        final path = user.id + '/' + widget.conversationId + '/' +
+            DateTime.now().microsecondsSinceEpoch.toString() + '.' + ext;
+        await _client.storage.from('hamsat-private-dm').uploadBinary(
+          path, voice.bytes!,
+          fileOptions: FileOptions(contentType: mime, upsert: false),
+        );
+        await _client.from('dm_messages').insert({
+          'conversation_id': widget.conversationId,
+          'sender_id': user.id,
+          'body': body.isEmpty ? 'رسالة صوتية' : body,
+          'message_type': 'voice',
+          'media_path': path,
+          'media_type': mime,
+          'media_size': voice.size,
+        });
+      } else if (image != null) {
         final ext = image.name.split('.').last.toLowerCase();
         final mime = switch (ext) {
           'jpg' || 'jpeg' => 'image/jpeg',
@@ -346,7 +393,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         });
       }
       _controller.clear();
-      if (mounted) setState(() => _selectedImage = null);
+      if (mounted) setState(() { _selectedImage = null; _selectedVoice = null; });
       await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -359,6 +406,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   void dispose() {
     _controller.dispose();
     _selectedImage = null;
+    _selectedVoice = null;
     final channel = _channel;
     if (channel != null) _client.removeChannel(channel);
     super.dispose();
@@ -406,6 +454,16 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             );
           },
         )),
+      if (_selectedVoice != null)
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0),
+          child: Row(children: [
+            const Icon(Icons.audiotrack, color: HamsatApp.teal),
+            const SizedBox(width: 8),
+            Expanded(child: Text(_selectedVoice!.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            IconButton(onPressed: _sending ? null : () => setState(() => _selectedVoice = null), icon: const Icon(Icons.close, size: 18)),
+          ]),
+        ),
       if (_selectedImage != null)
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0),
@@ -420,7 +478,14 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       SafeArea(child: Padding(
         padding: const EdgeInsets.all(10),
         child: Row(children: [
-          IconButton(onPressed: _sending ? null : _pickImage, icon: const Icon(Icons.attach_file, color: HamsatApp.gold)),
+          PopupMenuButton<String>(
+            onSelected: (value) { if (value == 'image') _pickImage(); if (value == 'voice') _pickVoice(); },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'image', child: Text('إرفاق صورة')),
+              PopupMenuItem(value: 'voice', child: Text('إرفاق رسالة صوتية')),
+            ],
+            icon: const Icon(Icons.attach_file, color: HamsatApp.gold),
+          ),
           Expanded(child: TextField(controller: _controller, maxLength: 2000, decoration: const InputDecoration(counterText: '', hintText: 'اكتبي رسالة'))),
           IconButton.filled(onPressed: _sending ? null : _send, icon: const Icon(Icons.send)),
         ]),
