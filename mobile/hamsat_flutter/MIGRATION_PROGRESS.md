@@ -184,3 +184,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Source commits: `630851761df38e9b4b1fe1f1a0554deb6f9c9ac8` (audio service); `08464ded61368612749e2638226f724b7e32a21e` (room UI); `54fe5e7b7bb7b82825df14e7a7bcf17c3d2ac88e` (preserve local setting on reconnect).
 - Limitation to verify: publications already present at the time of toggle are handled; newly arriving remote audio tracks while local mute remains enabled still need a realtime track-subscription listener and device verification.
 - No Dart analysis, build, two-device test, or LiveKit server/configuration change was performed.
+
+- Cannon follow-up: replaced the one-shot tilt with a continuously oscillating custom-drawn cannon animation while the temporary sender overlay is visible; it still auto-hides after 2.7 seconds. Commit: `b913a0e9fe1f6c782b5962f0462d02df2efda8f5`.
