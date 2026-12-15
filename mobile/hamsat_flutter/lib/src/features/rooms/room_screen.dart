@@ -26,6 +26,7 @@ class RoomScreen extends StatefulWidget {
 class _RoomScreenState extends State<RoomScreen> {
   final _client = HamsatSupabase.client;
   final _audio = HamsatLiveKitAudio();
+  bool _canModerateRoom = false;
   bool _audioLoading = false;
   bool _audioConnected = false;
   bool _micMuted = true;
@@ -75,6 +76,11 @@ class _RoomScreenState extends State<RoomScreen> {
         'id,public_id,owner_id,title,topic,description,cover_url,room_emoji,seat_limit,seat_layout',
       ).eq('id', widget.roomId).single();
       _room = result;
+      _canModerateRoom = result['owner_id'] == _userId;
+      if (!_canModerateRoom) {
+        try { _canModerateRoom = await _client.rpc('has_staff_permission', params: {'p_permission': 'room_moderation'}) == true; }
+        catch (_) { _canModerateRoom = false; }
+      }
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       joinedPresence = true;
       // If the screen was closed while the join request was in flight, undo
@@ -615,7 +621,7 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _openSeatMemberActions(Map<String, dynamic> seat, Map<String, dynamic>? profile) async {
-    if (_room?['owner_id'] != _userId || seat['user_id'] == _userId) return;
+    if (!_canModerateRoom || seat['user_id'] == _userId) return;
     final targetId = seat['user_id'].toString();
     final displayName = profile?['display_name']?.toString() ?? 'العضو';
     var currentlyMuted = false;
@@ -630,7 +636,7 @@ class _RoomScreenState extends State<RoomScreen> {
       builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Text(seat['seat_no'] == null ? 'عضو في الغرفة' : 'المقعد ${seat['seat_no']}')),
-        if (seat['seat_no'] != null) ListTile(leading: const Icon(Icons.mic_off_outlined), title: const Text('إنزال من المايك'),
+        if (_room?['owner_id'] == _userId && seat['seat_no'] != null) ListTile(leading: const Icon(Icons.mic_off_outlined), title: const Text('إنزال من المايك'),
           onTap: () => Navigator.pop(sheetContext, 'remove_seat')),
         ListTile(leading: Icon(currentlyMuted ? Icons.volume_up_outlined : Icons.volume_off_outlined),
           title: Text(currentlyMuted ? 'إلغاء كتم العضو' : 'كتم العضو في الغرفة'),
@@ -1198,7 +1204,7 @@ class _RoomScreenState extends State<RoomScreen> {
       child: InkWell(
         onTap: occupied == null && (seatNo != 1 || _room?['owner_id'] == _userId)
             ? () => _takeSeat(seatNo)
-            : occupied != null && _room?['owner_id'] == _userId && !mine
+            : occupied != null && _canModerateRoom && !mine
                 ? () => _openSeatMemberActions(occupied, member)
                 : null,
         borderRadius: BorderRadius.circular(12),
@@ -1425,7 +1431,7 @@ class _RoomScreenState extends State<RoomScreen> {
                       ),
                       title: Text(profile['display_name']?.toString() ?? 'عضو'),
                       subtitle: Text(seat == null ? 'مستمع' : 'على المايك · مقعد ${seat['seat_no']}'),
-                      trailing: room?['owner_id'] == _userId && memberId != _userId
+                      trailing: _canModerateRoom && memberId != _userId
                           ? IconButton(icon: const Icon(Icons.more_horiz), onPressed: () =>
                               _openSeatMemberActions(seat ?? {'user_id': memberId}, profile))
                           : null,
