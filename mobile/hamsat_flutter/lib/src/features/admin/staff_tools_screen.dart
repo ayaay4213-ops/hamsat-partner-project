@@ -323,7 +323,7 @@ class _StaffToolsScreenState extends State<StaffToolsScreen> {
                   ListTile(dense: true, title: Text((member['profile'] as Map<String,dynamic>?)?['display_name']?.toString() ?? 'عضو'),
                     subtitle: Text('HAMSAT-' + (((member['profile'] as Map<String,dynamic>?)?['public_id'] ?? '').toString()).padLeft(6,'0') +
                       (member['seat_no'] == null ? ' · مستمع' : ' · المايك ' + member['seat_no'].toString())),
-                    trailing: member['is_room_owner'] == true ? const Text('مالكة الغرفة') : Wrap(mainAxisSize: MainAxisSize.min, children: [
+                    trailing: member['is_room_owner'] == true ? const Text('مالكة الغرفة') : Wrap(children: [
                       IconButton(onPressed: _busy ? null : () => _moderate(member['muted'] == true ? 'unmute' : 'mute', id, member['user_id'].toString()),
                         icon: Icon(member['muted'] == true ? Icons.mic : Icons.mic_off, color: HamsatApp.gold)),
                       IconButton(onPressed: _busy ? null : () => _moderate('kick', id, member['user_id'].toString()),
