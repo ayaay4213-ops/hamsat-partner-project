@@ -169,7 +169,7 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 
 
 ## Final room-effect parity increment — 2026-12-15
-- Added the native HAMSAT gift cannon as a temporary sender-side overlay during the room-gift RPC. It uses a custom-drawn gold/teal cannon, a short recoil/rotation animation, and an automatic 2.7-second cleanup; failures hide the effect and retain the existing server error feedback. The cannon is not shown permanently.
+- Added the native HAMSAT gift cannon as a temporary sender-side overlay immediately after a successful room-gift RPC. It uses a custom-drawn gold/teal cannon, a looping recoil/rotation animation, and an automatic 2.7-second cleanup; failed sends do not display the cannon. The cannon is not shown permanently.
 - Added a compact in-room game activity celebration using the event's supplied message, with a short timer and no changes to synchronized game-session state.
 - Source commit: `417d6448dbc9e5c68a0b0282a7076fcce54a811a` (gift cannon); `35e9304de4e3a578b0f1194243b99f7771434c3d` (game activity overlay).
 - Original web behavior was inspected: it starts the sender cannon only after successful room gift send, queues premium-video gifts and user entrances together, and animates bomb completion from the validated `level_completed` event. Flutter now has sequential received-gift playback and entrance/bomb/game feedback, but the sender-side projectile trajectory/impact and a shared queue between entrance videos and received-gift videos are still less complete than web.
@@ -188,3 +188,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Cannon follow-up: replaced the one-shot tilt with a continuously oscillating custom-drawn cannon animation while the temporary sender overlay is visible; it still auto-hides after 2.7 seconds. Commit: `b913a0e9fe1f6c782b5962f0462d02df2efda8f5`.
 
 - Entrance publishing follow-up: on Flutter room entry, call the existing server-validated `publish_user_video_entrance(p_room_id)` RPC. Other members receive the inserted `user_video_entrance` event; the joining device uses the RPC's returned validated payload to display its own entrance even if its Realtime subscription finishes late. Missing RPC support is treated as optional and does not block room entry. Commit: `14d43919115ef35046c3328da67f2a2a31d08f22`.
+
+- Timing correction: the cannon now starts only after the server confirms a successful gift send, matching the original web flow. Commit: `230bc3c1e73aeafc1aa3bfe0c7510dfa3cc58dec`.
