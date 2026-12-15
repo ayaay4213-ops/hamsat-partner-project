@@ -105,7 +105,7 @@ class _InboxScreenState extends State<InboxScreen> {
                     child: Text(row['unread'].toString(), style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)))
                 : null,
               onTap: () async {
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => DirectChatScreen(conversationId: row['id'].toString(), otherName: other['display_name']?.toString() ?? 'عضو')));
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => DirectChatScreen(conversationId: row['id'].toString(), otherName: other['display_name']?.toString() ?? 'عضو', otherUserId: other['id']?.toString())));
                 _load();
               },
             );
@@ -132,7 +132,7 @@ class _InboxScreenState extends State<InboxScreen> {
           if (profile == null) throw const AuthException('لم نعثر على هذا العضو.');
           final conversationId = await _client.rpc('get_or_create_conversation', params: {'p_other_user': profile['id']});
           if (!mounted) return;
-          await Navigator.push(context, MaterialPageRoute(builder: (_) => DirectChatScreen(conversationId: conversationId.toString(), otherName: profile['display_name']?.toString() ?? 'عضو')));
+          await Navigator.push(context, MaterialPageRoute(builder: (_) => DirectChatScreen(conversationId: conversationId.toString(), otherName: profile['display_name']?.toString() ?? 'عضو', otherUserId: profile['id']?.toString())));
           _load();
         } catch (error) {
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -144,9 +144,10 @@ class _InboxScreenState extends State<InboxScreen> {
 }
 
 class DirectChatScreen extends StatefulWidget {
-  const DirectChatScreen({super.key, required this.conversationId, required this.otherName});
+  const DirectChatScreen({super.key, required this.conversationId, required this.otherName, this.otherUserId});
   final String conversationId;
   final String otherName;
+  final String? otherUserId;
   @override
   State<DirectChatScreen> createState() => _DirectChatScreenState();
 }
@@ -164,10 +165,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   RealtimeChannel? _channel;
   bool _sending = false;
   bool _loading = true;
+  bool _blocked = false;
 
   @override
   void initState() {
     super.initState();
+    _loadBlockState();
     _load();
     _channel = _client.channel('flutter-dm-${widget.conversationId}')
       ..onPostgresChanges(event: PostgresChangeEvent.all, schema: 'public', table: 'dm_messages',
@@ -200,6 +203,51 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         await _client.from('dm_messages').update({'read_at': DateTime.now().toUtc().toIso8601String()})
           .eq('conversation_id', widget.conversationId).neq('sender_id', userId ?? '').isFilter('read_at', null);
       }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _loadBlockState() async {
+    final me = _client.auth.currentUser?.id;
+    final other = widget.otherUserId;
+    if (me == null || other == null || other.isEmpty) return;
+    try {
+      final row = await _client.from('user_blocks').select('blocked_id')
+          .eq('blocker_id', me).eq('blocked_id', other).maybeSingle();
+      if (mounted) setState(() => _blocked = row != null);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleBlock() async {
+    final other = widget.otherUserId;
+    if (other == null || other.isEmpty) return;
+    final profile = await _client.from('profiles').select('public_id')
+        .eq('id', other).maybeSingle();
+    final publicId = profile?['public_id'];
+    if (publicId == null) throw const AuthException('تعذر العثور على معرف العضو.');
+    final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: Text(_blocked ? 'إلغاء الحظر؟' : 'حظر العضو؟'),
+      content: Text(_blocked
+          ? 'سيتمكن هذا العضو من التواصل معك وفق إعدادات الخصوصية.'
+          : 'لن يتمكن هذا العضو من مراسلتك وفق قواعد الحظر.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(context, true),
+          child: Text(_blocked ? 'إلغاء الحظر' : 'حظر')),
+      ],
+    ));
+    if (confirmed != true) return;
+    try {
+      if (_blocked) {
+        await _client.rpc('unblock_user', params: {'p_target_public_id': publicId});
+      } else {
+        await _client.rpc('block_user', params: {'p_target_public_id': publicId});
+      }
+      if (mounted) setState(() => _blocked = !_blocked);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_blocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.'),
+      ));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
@@ -484,8 +532,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.otherName), actions: [IconButton(tooltip: 'خصوصية الرسائل', onPressed: _privacySettings, icon: const Icon(Icons.shield_outlined))]),
+    appBar: AppBar(title: Text(widget.otherName), actions: [
+      PopupMenuButton<String>(
+        onSelected: (value) { if (value == 'privacy') _privacySettings(); if (value == 'block') _toggleBlock(); },
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: 'privacy', child: Text('خصوصية الرسائل')),
+          if (widget.otherUserId != null) PopupMenuItem(value: 'block', child: Text(_blocked ? 'إلغاء حظر العضو' : 'حظر العضو')),
+        ],
+        icon: const Icon(Icons.more_vert),
+      ),
+    ]),
     body: Column(children: [
+      if (_blocked) Container(width: double.infinity, padding: const EdgeInsets.all(10), color: Colors.red.withValues(alpha: .12),
+        child: const Text('هذا العضو محظور من حسابك. ألغِ الحظر لاستئناف المراسلة.', textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.redAccent, fontSize: 12))),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : ListView.builder(
           padding: const EdgeInsets.all(12),
@@ -557,20 +617,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         child: Row(children: [
           IconButton(
             tooltip: _recording ? 'إيقاف وإرسال التسجيل' : 'تسجيل رسالة صوتية',
-            onPressed: _sending ? null : (_recording ? _finishVoiceRecording : _startVoiceRecording),
+            onPressed: _sending || _blocked ? null : (_recording ? _finishVoiceRecording : _startVoiceRecording),
             icon: Icon(_recording ? Icons.stop_circle : Icons.mic_none,
               color: _recording ? Colors.redAccent : HamsatApp.gold),
           ),
           PopupMenuButton<String>(
-            onSelected: (value) { if (value == 'image') _pickImage(); if (value == 'voice') _pickVoice(); },
+            onSelected: (value) { if (_blocked) return; if (value == 'image') _pickImage(); if (value == 'voice') _pickVoice(); },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'image', child: Text('إرفاق صورة')),
               PopupMenuItem(value: 'voice', child: Text('إرفاق رسالة صوتية')),
             ],
             icon: const Icon(Icons.attach_file, color: HamsatApp.gold),
           ),
-          Expanded(child: TextField(controller: _controller, maxLength: 2000, decoration: const InputDecoration(counterText: '', hintText: 'اكتبي رسالة'))),
-          IconButton.filled(onPressed: _sending ? null : _send, icon: const Icon(Icons.send)),
+          Expanded(child: TextField(controller: _controller, enabled: !_blocked, maxLength: 2000, decoration: InputDecoration(counterText: '', hintText: _blocked ? 'المراسلة متوقفة بسبب الحظر' : 'اكتبي رسالة'))),
+          IconButton.filled(onPressed: _sending || _blocked ? null : _send, icon: const Icon(Icons.send)),
         ]),
       )),
     ]),
