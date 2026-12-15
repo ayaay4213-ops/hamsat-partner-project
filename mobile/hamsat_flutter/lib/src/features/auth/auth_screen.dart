@@ -263,3 +263,85 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
       );
 }
+
+class PasswordRecoveryScreen extends StatefulWidget {
+  const PasswordRecoveryScreen({super.key});
+
+  @override
+  State<PasswordRecoveryScreen> createState() => _PasswordRecoveryScreenState();
+}
+
+class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  final _repository = AuthRepository();
+  bool _busy = false;
+  String? _message;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_password.text.length < 8 || _password.text != _confirm.text) {
+      setState(() => _message = _password.text.length < 8
+          ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.'
+          : 'كلمتا المرور غير متطابقتين.');
+      return;
+    }
+    setState(() { _busy = true; _message = null; });
+    try {
+      await _repository.updatePassword(_password.text);
+      if (!mounted) return;
+      setState(() => _message = 'تم حفظ كلمة المرور. يمكنك الآن استخدام البريد وكلمة المرور للدخول.');
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _message = error.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _message = 'تعذر حفظ كلمة المرور. حاولي مجددًا.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('تعيين كلمة مرور جديدة', textAlign: TextAlign.center,
+                  style: TextStyle(color: HamsatApp.gold, fontSize: 24, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 20),
+                TextField(controller: _password, obscureText: true,
+                  decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة')),
+                const SizedBox(height: 12),
+                TextField(controller: _confirm, obscureText: true,
+                  decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور')),
+                if (_message != null) ...[
+                  const SizedBox(height: 12),
+                  Text(_message!, textAlign: TextAlign.center),
+                ],
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: _busy ? null : _save,
+                  style: FilledButton.styleFrom(backgroundColor: HamsatApp.gold, foregroundColor: Colors.black),
+                  child: _busy ? const CircularProgressIndicator() : const Text('حفظ كلمة المرور'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
