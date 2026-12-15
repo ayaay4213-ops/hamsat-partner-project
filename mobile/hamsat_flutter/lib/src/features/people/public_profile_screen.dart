@@ -19,6 +19,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   Map<String,dynamic> _progress = {};
   List<Map<String,dynamic>> _badges = [];
   List<Map<String,dynamic>> _items = [];
+  String? _frameUrl;
   Map<String,dynamic>? _friendRequest;
   bool _following = false;
   bool _blocked = false;
@@ -48,10 +49,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         if (!_isSelf) _client.from('user_follows').select('follower_id').eq('follower_id', me).eq('followed_id', widget.userId).maybeSingle() else Future.value(null),
         if (!_isSelf) _client.from('user_blocks').select('blocked_id').eq('blocker_id', me).eq('blocked_id', widget.userId).maybeSingle() else Future.value(null),
       ]);
+      final loadedProfile = results[0] as Map<String,dynamic>;
+      final frameId = loadedProfile['equipped_profile_frame_id']?.toString();
+      final frame = frameId == null ? null : await _client.from('shop_items').select('image_url')
+        .eq('id', frameId).eq('item_type', 'profile_frame').maybeSingle();
       final badgeRows = (results[3] as List).map((row) => (row['badge'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
       final itemRows = (results[4] as List).map((row) => (row['item'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
       if (mounted) setState(() {
-        _profile = results[0] as Map<String,dynamic>;
+        _profile = loadedProfile;
+        _frameUrl = frame?['image_url']?.toString();
         _stats = results[1] as Map<String,dynamic>? ?? {};
         _progress = results[2] as Map<String,dynamic>? ?? {'xp': 0, 'level': 1};
         _badges = badgeRows;
@@ -211,9 +217,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(color: HamsatApp.background, shape: BoxShape.circle,
                   border: Border.all(color: frame != null ? HamsatApp.gold : HamsatApp.teal, width: 2)),
-                child: CircleAvatar(radius: 42, backgroundColor: HamsatApp.teal,
-                  backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null,
-                  child: avatar == null || avatar.isEmpty ? Text(name.characters.first, style: const TextStyle(fontSize: 28)) : null),
+                child: SizedBox(width: 92, height: 92, child: Stack(alignment: Alignment.center, children: [
+                  CircleAvatar(radius: 42, backgroundColor: HamsatApp.teal,
+                    backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null,
+                    child: avatar == null || avatar.isEmpty ? Text(name.characters.first, style: const TextStyle(fontSize: 28)) : null),
+                  if ((_frameUrl ?? '').isNotEmpty) Image.network(_frameUrl!, width: 92, height: 92, fit: BoxFit.contain),
+                ])),
               )),
             ),
             const SizedBox(height: 48),
