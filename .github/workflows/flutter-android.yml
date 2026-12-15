@@ -1,6 +1,6 @@
 name: HAMSAT Flutter Android Build
 
-# Trigger a fresh build to validate the configured release signing secrets.
+# Trigger a fresh build to validate the configured release signing secrets and native splash regression test.
 on:
   workflow_dispatch:
   push:
