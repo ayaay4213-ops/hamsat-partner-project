@@ -1053,7 +1053,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                 onSelected: (value) {
                                   if (value == 'options') _messageOptions(m);
                                 },
-                                itemBuilder: (_) => const [
+                                itemBuilder: (_) => [
                                   PopupMenuItem(
                                     value: 'options',
                                     child: Text(AppLocalizations.of(context)!.messageOptions),
