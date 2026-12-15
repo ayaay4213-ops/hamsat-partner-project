@@ -66,7 +66,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
       final offset = _nextOffset;
       final rows = await query.order('created_at', ascending: false).range(offset, offset + 59);
       final pageHasMore = rows.length == 60;
-      _nextOffset = offset + rows.length;
+      final pageLength = (rows as List).length;
+      _nextOffset = offset + pageLength;
       if (rows.isNotEmpty) {
         try { await _client.rpc('record_moment_views', params: {'p_moment_ids': rows.map((row) => row['id']).take(50).toList()}); } catch (_) {}
       }
