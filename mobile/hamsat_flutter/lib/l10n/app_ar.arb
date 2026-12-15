@@ -54,5 +54,13 @@
   "passwordMismatch": "كلمتا المرور غير متطابقتين.",
   "passwordSaved": "تم حفظ كلمة المرور. يمكنك الآن استخدام البريد وكلمة المرور للدخول.",
   "passwordSaveFailed": "تعذر حفظ كلمة المرور. حاولي مجددًا.",
-  "savePasswordAction": "حفظ كلمة المرور"
+  "savePasswordAction": "حفظ كلمة المرور",
+  "notificationsTitle": "الإشعارات",
+  "markAllRead": "قراءة الكل",
+  "retry": "إعادة المحاولة",
+  "noNotifications": "لا توجد إشعارات بعد.",
+  "notificationRead": "تمت قراءة الإشعار.",
+  "roomNotificationFallback": "غرفة همسات",
+  "roomNotificationNotFound": "لم نعثر على الغرفة المرتبطة بهذا الإشعار.",
+  "loginRequired": "يرجى تسجيل الدخول أولًا."
 }
