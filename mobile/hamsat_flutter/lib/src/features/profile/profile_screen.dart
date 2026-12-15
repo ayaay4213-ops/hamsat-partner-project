@@ -14,6 +14,7 @@ import '../safety/safety_feedback_screen.dart';
 import '../wallet/store_screen.dart';
 import '../../services/hamsat_supabase.dart';
 import '../admin/staff_tools_screen.dart';
+import '../people/blocked_users_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -167,6 +168,7 @@ class ProfileScreen extends StatelessWidget {
               _ProfileAction(icon: Icons.chat_bubble_outline, label: 'الرسائل', onTap: () => _open(context, const InboxScreen())),
               _ProfileAction(icon: Icons.notifications_none, label: 'الإشعارات', onTap: () => _open(context, const NotificationsScreen())),
               _ProfileAction(icon: Icons.shield_outlined, label: 'الأمان والدعم', onTap: () => _open(context, const SafetyFeedbackScreen())),
+              _ProfileAction(icon: Icons.block_outlined, label: 'المحظورون', onTap: () => _open(context, const BlockedUsersScreen())),
             ],
           ),
           const SizedBox(height: 14),
