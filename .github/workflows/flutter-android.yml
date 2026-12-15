@@ -135,8 +135,8 @@ jobs:
               s = s.replace('        </activity>', callback + '\n        </activity>', 1)
           import re
           s, label_count = re.subn(
-              r'(<application\\b[^>]*\\bandroid:label=")[^"]*(")',
-              r'\\1HAMSAT\\2',
+              r'(<application\b[^>]*\bandroid:label=")[^"]*(")',
+              r'\1HAMSAT\2',
               s,
               count=1,
               flags=re.S,
