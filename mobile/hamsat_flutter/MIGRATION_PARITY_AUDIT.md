@@ -55,3 +55,11 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Added separate active-staff tools for room moderation and user bans; Super Admin has member directory, user moderation, room roster, granular staff assignment, moment/comment reports and catalog grants.
 - Production permission mismatch found: `has_staff_permission(text)` currently returns only `is_admin()`. A corrective migration is prepared in source at `supabase/migrations/20261215133000_hamsat_enforce_granular_staff_permissions.sql`, but has NOT been applied. Report/Moments/catalog-grant staff scopes must remain unavailable until the owner approves and the migration is safely applied.
 - No Flutter/Dart SDK is available in the current execution workspace. Delimiter-level source checks passed for the changed Dart files, but this is not a substitute for `flutter analyze`, tests or a device build. Do not build yet.
+
+
+## Production staff-permission migration applied — 2026-12-15
+- The owner approved and the migration `20261215133000_hamsat_enforce_granular_staff_permissions` was applied to the connected Hamsat production project.
+- Verified `has_staff_permission(text)` now checks `is_admin()` OR an active `staff_roles` row whose `permissions` array contains the requested permission.
+- Verified execution grants: authenticated = true; anon = false. `staff_roles.permissions` is `text[]` as expected.
+- This resolves the helper mismatch in the database, but actual report/Moments/catalog-grant flows still need end-to-end testing with a real active staff account. Production currently has zero active staff-role rows.
+- No Flutter build was run; all no-build and branch safeguards remain in force. No wallet, inventory, account or LiveKit data/settings were changed.
