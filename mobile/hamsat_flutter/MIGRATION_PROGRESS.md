@@ -82,3 +82,10 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Preserved the existing send_gift RPC, recipient lookup by public HAMSAT ID or handle, confirmation step, and per-request UUID idempotency.
 - Source change: lib/src/features/gifts/gifts_screen.dart; commit: 5c6bf9c138fae6076e066a087a4ed283ef757c17.
 - Source inspection confirms all four category labels and the existing send RPC/request ID remain present. Full Flutter analysis and device verification are deferred to the single final validation; no build has been run.
+
+
+## Animated gift preview migration increment — 2026-12-15
+- The native gift catalogue now reads the existing `animation_url` field for a gift and renders network MP4 previews with the already-declared `video_player` dependency. Previews loop silently in their cards; the existing image artwork remains the fallback when a video is absent or cannot initialize.
+- This is presentation-only: gift rows, activation state, prices, send_gift RPC, confirmation and idempotency are unchanged. No Supabase changes were made.
+- Source change: `lib/src/features/gifts/gifts_screen.dart`; implementation commit: 72d9be2e09d480f1bb8e112c6f21cc8210789646.
+- Video playback on physical Android devices and catalog performance still require final testing. No build or analysis was run.
