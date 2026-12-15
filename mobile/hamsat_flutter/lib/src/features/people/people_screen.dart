@@ -59,6 +59,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
   }
 
   Future<void> _sendFriendRequest(Map<String,dynamic> person) async {
+    if (person['friend_status'] == 'pending' || person['friend_status'] == 'accepted') return;
     try {
       await _client.from('friend_requests').insert({
         'sender_id': _client.auth.currentUser?.id, 'receiver_id': person['id'],
@@ -144,11 +145,24 @@ class _PeopleScreenState extends State<PeopleScreen> {
         }
       }
       final ids = unique.keys.toList();
+      final social = ids.isEmpty ? <Map<String,dynamic>>[] : (await _client.from('friend_requests')
+        .select('sender_id,receiver_id,status').or(
+          ids.map((id) => 'and(sender_id.eq.' + user.id + ',receiver_id.eq.' + id + '),and(sender_id.eq.' + id + ',receiver_id.eq.' + user.id + ')').join(','),
+        )).cast<Map<String,dynamic>>();
       final follows = ids.isEmpty ? <Map<String, dynamic>>[] : await _client.from('user_follows')
         .select('followed_id').eq('follower_id', user.id).inFilter('followed_id', ids);
       final following = follows.map((x) => x['followed_id'].toString()).toSet();
+      final friendStates = <String,String>{};
+      for (final request in social) {
+        final otherId = request['sender_id'] == user.id ? request['receiver_id'].toString() : request['sender_id'].toString();
+        friendStates[otherId] = request['status'].toString();
+      }
       if (mounted) setState(() {
-        _people = unique.values.map((p) => {...p, 'following': following.contains(p['id'].toString())}).toList();
+        _people = unique.values.map((p) => {
+          ...p,
+          'following': following.contains(p['id'].toString()),
+          'friend_status': friendStates[p['id'].toString()],
+        }).toList();
         _loading = false;
       });
     } catch (error) {
@@ -204,7 +218,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
               subtitle: Text('@${p['handle'] ?? 'member'} · HAMSAT-${(p['public_id'] ?? '').toString().padLeft(6, '0')}', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 11)),
               trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 TextButton(onPressed: () => _toggleFollow(p), child: Text(p['following'] == true ? 'متابَع' : 'متابعة')),
-                TextButton(onPressed: () => _sendFriendRequest(p), child: const Text('إضافة صديق', style: TextStyle(fontSize: 10))),
+                TextButton(
+                  onPressed: p['friend_status'] == 'pending' || p['friend_status'] == 'accepted' ? null : () => _sendFriendRequest(p),
+                  child: Text(p['friend_status'] == 'accepted' ? 'صديق' : p['friend_status'] == 'pending' ? 'قيد الانتظار' : 'إضافة صديق', style: const TextStyle(fontSize: 10)),
+                ),
               ]),
             );
           },
