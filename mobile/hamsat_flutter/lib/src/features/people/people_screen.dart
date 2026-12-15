@@ -96,7 +96,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
               final p = r['profile'] as Map<String,dynamic>? ?? {};
               return ListTile(title: Text(p['display_name']?.toString() ?? 'عضو'),
                 subtitle: Text('HAMSAT-' + (p['public_id'] ?? '').toString().padLeft(6,'0')),
-                trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                trailing: Wrap(children: [
                   IconButton(onPressed: () { Navigator.pop(sheetContext); _respondFriend(r, true); }, icon: const Icon(Icons.check_circle, color: Colors.greenAccent)),
                   IconButton(onPressed: () { Navigator.pop(sheetContext); _respondFriend(r, false); }, icon: const Icon(Icons.close, color: Colors.redAccent)),
                 ]));
