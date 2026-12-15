@@ -34,6 +34,7 @@ class _RoomScreenState extends State<RoomScreen> {
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
   List<Map<String, dynamic>> _pendingInvitations = [];
+  String? _roomBackgroundUrl;
   List<Map<String, dynamic>> _messages = [];
   Map<String, dynamic>? _bomb;
   List<Map<String, dynamic>> _bombLevels = [];
@@ -68,6 +69,7 @@ class _RoomScreenState extends State<RoomScreen> {
       // Match the web client's stale-presence cleanup before rendering the member list.
       await _client.rpc('cleanup_stale_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomContent();
+      await _loadRoomBackground();
       _connectAudio();
       _channel = _client.channel('flutter-room-${widget.roomId}')
         ..onPostgresChanges(
@@ -83,6 +85,13 @@ class _RoomScreenState extends State<RoomScreen> {
           table: 'room_seat_invitations',
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
           callback: (_) => _loadPendingInvitations(),
+        )
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'room_backgrounds',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          callback: (_) => _loadRoomBackground(),
         )
         ..onPostgresChanges(
           event: PostgresChangeEvent.all,
@@ -276,6 +285,106 @@ class _RoomScreenState extends State<RoomScreen> {
     }).toList());
   }
 
+
+
+  Future<void> _loadRoomBackground() async {
+    try {
+      final row = await _client.from('room_backgrounds')
+          .select('image_url').eq('room_id', widget.roomId).maybeSingle();
+      if (mounted) setState(() => _roomBackgroundUrl = row?['image_url']?.toString());
+    } catch (_) {
+      // Keep the room usable when optional shared-background support is absent.
+    }
+  }
+
+  Future<void> _openBackgroundPicker() async {
+    if (_room?['owner_id'] != _userId) return;
+    try {
+      final items = await _client.from('shop_items')
+          .select('id,name,price,duration_days,image_url,active')
+          .eq('item_type', 'room_background').eq('active', true).order('price');
+      final inventory = await _client.from('user_inventory')
+          .select('item_id,expires_at').eq('user_id', _userId!);
+      final now = DateTime.now().toUtc();
+      final owned = <String>{};
+      for (final entry in inventory) {
+        final expires = entry['expires_at'] == null
+            ? null
+            : DateTime.tryParse(entry['expires_at'].toString())?.toUtc();
+        if (expires == null || expires.isAfter(now)) {
+          owned.add(entry['item_id'].toString());
+        }
+      }
+      if (!mounted) return;
+      final eligible = items.where((item) =>
+          (item['price'] as num? ?? 0) == 0 || owned.contains(item['id'].toString())).toList();
+      final selected = await showModalBottomSheet<Map<String, dynamic>>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: HamsatApp.surface,
+        builder: (sheetContext) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * .65,
+            child: Column(children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('خلفية الغرفة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ),
+              Expanded(child: eligible.isEmpty
+                ? const Center(child: Text('لا توجد خلفيات مجانية أو مملوكة لهذا الحساب.'))
+                : GridView.builder(
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10,
+                      childAspectRatio: .95,
+                    ),
+                    itemCount: eligible.length,
+                    itemBuilder: (context, index) {
+                      final item = eligible[index];
+                      final image = item['image_url']?.toString();
+                      return InkWell(
+                        onTap: () => Navigator.pop(sheetContext, item),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.black26,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: HamsatApp.gold.withValues(alpha: .3)),
+                          ),
+                          child: Column(children: [
+                            Expanded(child: image != null && image.startsWith('http')
+                              ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(image, fit: BoxFit.cover, width: double.infinity,
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, color: HamsatApp.gold)))
+                              : const Icon(Icons.wallpaper, color: HamsatApp.gold, size: 42)),
+                            const SizedBox(height: 6),
+                            Text(item['name']?.toString() ?? 'خلفية', maxLines: 1, overflow: TextOverflow.ellipsis),
+                            const Text('متاحة للاستخدام', style: TextStyle(color: HamsatApp.teal, fontSize: 11)),
+                          ]),
+                        ),
+                      );
+                    },
+                  )),
+              TextButton(onPressed: () => Navigator.pop(sheetContext, <String, dynamic>{'reset': true}),
+                child: const Text('إزالة الخلفية الحالية')),
+            ]),
+          ),
+        ),
+      );
+      if (selected == null) return;
+      final reset = selected['reset'] == true;
+      await _client.rpc('save_room_background', params: {
+        'p_room_id': widget.roomId,
+        'p_image_url': reset ? null : selected['image_url'],
+        'p_background_item_id': reset ? null : selected['id'],
+      });
+      await _loadRoomBackground();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث خلفية الغرفة للجميع.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
 
   Future<void> _loadPendingInvitations() async {
     final userId = _userId;
@@ -602,6 +711,7 @@ class _RoomScreenState extends State<RoomScreen> {
             onPressed: _room == null ? null : _copyRoomId,
             icon: const Icon(Icons.copy_outlined),
           ),
+          if (_room?['owner_id'] == _userId) IconButton(tooltip: 'خلفية الغرفة', onPressed: _openBackgroundPicker, icon: const Icon(Icons.wallpaper_outlined)),
           if (_room?['owner_id'] == _userId) IconButton(tooltip: 'إعدادات الغرفة', onPressed: _editRoomSettings, icon: const Icon(Icons.settings_outlined)),
           IconButton(tooltip: 'إهداء داخل الغرفة', onPressed: _room == null ? null : _openRoomGiftSheet, icon: const Icon(Icons.card_giftcard)),
           IconButton(tooltip: 'ألعاب الغرفة', onPressed: _room == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomGamesScreen(roomId: widget.roomId, isHost: _room?['owner_id'] == _userId))), icon: const Icon(Icons.sports_esports_outlined)),
@@ -620,7 +730,7 @@ class _RoomScreenState extends State<RoomScreen> {
               FilledButton(onPressed: () { setState(() { _loading = true; _error = null; }); _enterRoom(); }, child: const Text('إعادة المحاولة')),
             ])))
           : Column(children: [
-              _RoomInfo(room: room ?? {}, seats: _seats.length),
+              _RoomInfo(room: room ?? {}, seats: _seats.length, backgroundUrl: _roomBackgroundUrl),
               if (_pendingInvitations.isNotEmpty) _SeatInvitationCard(
                 invitation: _pendingInvitations.first,
                 onAccept: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), true),
@@ -718,14 +828,20 @@ class _RoomScreenState extends State<RoomScreen> {
 }
 
 class _RoomInfo extends StatelessWidget {
-  const _RoomInfo({required this.room, required this.seats});
+  const _RoomInfo({required this.room, required this.seats, this.backgroundUrl});
   final Map<String, dynamic> room;
   final int seats;
+  final String? backgroundUrl;
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(16),
-    color: HamsatApp.surface,
+    decoration: BoxDecoration(
+      color: HamsatApp.surface,
+      image: backgroundUrl != null && backgroundUrl!.startsWith('http')
+          ? DecorationImage(image: NetworkImage(backgroundUrl!), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .58), BlendMode.darken))
+          : null,
+    ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(room['title']?.toString() ?? 'غرفة همسات', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 4),
