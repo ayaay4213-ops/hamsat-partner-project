@@ -178,6 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
           profile: data.profile ?? const <String, dynamic>{},
           balance: data.walletBalance,
           onEdit: () => _editProfile(data.profile),
+          onSignOut: _signOut,
         )));
       }
     } catch (error) {
