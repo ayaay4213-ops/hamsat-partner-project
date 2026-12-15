@@ -116,3 +116,13 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Static analysis and device layout checks remain pending; no APK/AAB build was run.
 
 - Follow-up guard: top-seat count is capped by the configured seat limit, and generated remaining-seat counts are explicitly converted to integers; commit: `71d156169d8af223c9cda060dbec51682fe99c60`.
+
+
+## Room UI parity increment — 2026-12-15
+- Added native room action tabs for All, Chat, Gifts and Games; Gifts opens the existing room-gift flow and Games opens the existing synchronized room-game screen. Returning from those actions restores the All tab.
+- Added quick emoji insertion controls to the room composer. These insert ordinary chat text only and do not spend Coins.
+- Expanded the room gift picker to use the same existing gift categories as the main catalogue: fixed (`app`), lucky, custom/event and luxury/special. Gift sending still uses the existing server-side `send_room_gift` RPC with explicit confirmation and request ID; no wallet arithmetic was added to the client.
+- Improved the Room Bomb display with a five-level LV1–LV5 progression track while retaining the server-provided progress and threshold.
+- Source commits: `d4dd546795a4a936b0116a9cee458fa4193aae06`, `d3f3f98a6f3e341838d2d20e0af0492ac690656f`, `03379e6ade7a9b810df8018bf6b66b66e94b2fa1`, `e023d373d804aaf879c4082687787ce0d3567a26`.
+- Remaining room work: source-verified moving announcement/offers and room-specific daily rewards; actual gift animation playback/effects; moderator role permissions and safe local mute parity; two-device audio, invitations, moderation and minimized-room tests.
+- No LiveKit service changes, no backend/schema changes, no web-branch changes, no Flutter analyze/device test and no APK/AAB build were performed in this increment.
