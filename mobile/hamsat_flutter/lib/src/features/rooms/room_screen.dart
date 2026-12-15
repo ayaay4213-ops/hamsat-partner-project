@@ -33,6 +33,7 @@ class _RoomScreenState extends State<RoomScreen> {
   Map<String, dynamic>? _room;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
+  List<Map<String, dynamic>> _pendingInvitations = [];
   List<Map<String, dynamic>> _messages = [];
   Map<String, dynamic>? _bomb;
   List<Map<String, dynamic>> _bombLevels = [];
@@ -77,6 +78,20 @@ class _RoomScreenState extends State<RoomScreen> {
           callback: (_) => _onSeatsChanged(),
         )
         ..onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'room_seat_invitations',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          callback: (_) => _loadPendingInvitations(),
+        )
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'room_members',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          callback: (_) => _loadMembers(),
+        )
+        ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
           schema: 'public',
           table: 'room_messages',
@@ -84,6 +99,7 @@ class _RoomScreenState extends State<RoomScreen> {
           callback: (_) => _loadMessages(),
         )
         ..subscribe();
+      await _loadPendingInvitations();
       _refreshTimer = Timer.periodic(const Duration(seconds: 25), (_) async {
         try {
           await _client.rpc('heartbeat_room_presence', params: {'p_room_id': widget.roomId});
@@ -258,6 +274,161 @@ class _RoomScreenState extends State<RoomScreen> {
       ...r,
       'member': byId[r['user_id'].toString()],
     }).toList());
+  }
+
+
+  Future<void> _loadPendingInvitations() async {
+    final userId = _userId;
+    if (userId == null) return;
+    try {
+      final rows = await _client.from('room_seat_invitations')
+          .select('id,room_id,inviter_id,invitee_id,seat_no,expires_at')
+          .eq('room_id', widget.roomId).eq('invitee_id', userId)
+          .eq('status', 'pending')
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+          .order('created_at', ascending: false).limit(3);
+      if (mounted) setState(() => _pendingInvitations = rows.cast<Map<String, dynamic>>());
+    } catch (_) {
+      // Older deployed schemas may not yet expose seat invitations.
+    }
+  }
+
+  Future<void> _inviteMemberToSeat() async {
+    if (_room?['owner_id'] != _userId) return;
+    await _loadMembers();
+    final candidates = _members.where((m) => m['user_id'] != _userId).toList();
+    if (!mounted) return;
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا يوجد أعضاء آخرون داخل الغرفة لدعوتهم.')));
+      return;
+    }
+    String targetId = candidates.first['user_id'].toString();
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: HamsatApp.surface,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('دعوة عضو إلى المايك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                initialValue: targetId,
+                decoration: const InputDecoration(labelText: 'العضو'),
+                items: candidates.map((member) {
+                  final profile = member['profile'] as Map<String, dynamic>? ?? {};
+                  return DropdownMenuItem(value: member['user_id'].toString(),
+                    child: Text(profile['display_name']?.toString() ?? profile['handle']?.toString() ?? 'عضو'));
+                }).toList(),
+                onChanged: (value) => setSheetState(() => targetId = value ?? targetId),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(width: double.infinity, child: FilledButton(
+                onPressed: () => Navigator.pop(sheetContext, targetId),
+                child: const Text('إرسال الدعوة'),
+              )),
+              const SizedBox(height: 8),
+              const Text('ستنتهي الدعوة تلقائيًا بعد 30 ثانية.', style: TextStyle(color: Colors.white54, fontSize: 11)),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (selected == null) return;
+    try {
+      final result = await _client.rpc('invite_room_member_to_seat', params: {
+        'p_room_id': widget.roomId, 'p_target_user': selected,
+      });
+      if (!mounted) return;
+      final seatNo = result is Map ? result['seat_no'] : null;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(seatNo == null ? 'تم إرسال دعوة المايك.' : 'تم إرسال الدعوة للمقعد $seatNo.'),
+      ));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _respondToSeatInvitation(String invitationId, bool accept) async {
+    try {
+      await _client.rpc('respond_room_seat_invitation', params: {
+        'p_invitation_id': invitationId, 'p_accept': accept,
+      });
+      await _loadPendingInvitations();
+      await _loadSeats();
+      await _refreshAudioPermissions();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(accept ? 'تم قبول الدعوة والصعود إلى المايك.' : 'تم رفض الدعوة.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _openSeatMemberActions(Map<String, dynamic> seat, Map<String, dynamic>? profile) async {
+    if (_room?['owner_id'] != _userId || seat['user_id'] == _userId) return;
+    final targetId = seat['user_id'].toString();
+    final displayName = profile?['display_name']?.toString() ?? 'العضو';
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: HamsatApp.surface,
+      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text('المقعد ${seat['seat_no']}')),
+        ListTile(leading: const Icon(Icons.mic_off_outlined), title: const Text('إنزال من المايك'),
+          onTap: () => Navigator.pop(sheetContext, 'remove_seat')),
+        ListTile(leading: const Icon(Icons.volume_off_outlined), title: const Text('كتم العضو في الغرفة'),
+          onTap: () => Navigator.pop(sheetContext, 'mute')),
+        ListTile(leading: const Icon(Icons.logout, color: Colors.redAccent),
+          title: const Text('طرد من الغرفة', style: TextStyle(color: Colors.redAccent)),
+          onTap: () => Navigator.pop(sheetContext, 'kick')),
+        const SizedBox(height: 8),
+      ])),
+    );
+    if (action == null) return;
+    try {
+      if (action == 'remove_seat') {
+        await _client.rpc('host_remove_room_seat', params: {
+          'p_room_id': widget.roomId, 'p_target_user': targetId,
+        });
+        await _refreshAudioPermissions();
+      } else if (action == 'mute') {
+        final response = await _client.functions.invoke('livekit-moderate', body: {
+          'room_id': widget.roomId, 'participant_id': targetId, 'muted': true,
+        });
+        if (response.data is Map && response.data['error'] != null) {
+          throw Exception(response.data['error'].toString());
+        }
+        await _client.from('room_participant_mutes').upsert({
+          'room_id': widget.roomId, 'user_id': targetId, 'muted': true,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, onConflict: 'room_id,user_id');
+      } else if (action == 'kick') {
+        final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+          title: const Text('تأكيد الطرد'),
+          content: Text('سيتم إخراج $displayName من الغرفة وإنهاء اتصاله الصوتي.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('طرد')),
+          ],
+        ));
+        if (confirm != true) return;
+        final response = await _client.functions.invoke('livekit-kick', body: {
+          'room_id': widget.roomId, 'participant_id': targetId,
+        });
+        if (response.data is Map && response.data['error'] != null) {
+          throw Exception(response.data['error'].toString());
+        }
+      }
+      await _loadSeats();
+      await _loadMembers();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(action == 'kick' ? 'تم طرد العضو.' : action == 'mute' ? 'تم كتم العضو.' : 'تم إنزال العضو من المايك.'),
+      ));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
   Future<void> _loadMembers() async {
@@ -450,6 +621,11 @@ class _RoomScreenState extends State<RoomScreen> {
             ])))
           : Column(children: [
               _RoomInfo(room: room ?? {}, seats: _seats.length),
+              if (_pendingInvitations.isNotEmpty) _SeatInvitationCard(
+                invitation: _pendingInvitations.first,
+                onAccept: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), true),
+                onDecline: () => _respondToSeatInvitation(_pendingInvitations.first['id'].toString(), false),
+              ),
               if (_bomb != null) _RoomBombCard(bomb: _bomb!, levels: _bombLevels),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -465,6 +641,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: Row(children: [
                   const Expanded(child: Text('مقاعد الغرفة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+                  if (room?['owner_id'] == _userId) IconButton(tooltip: 'دعوة عضو للمايك', onPressed: _inviteMemberToSeat, icon: const Icon(Icons.person_add_alt_1, color: HamsatApp.gold)),
                   TextButton(onPressed: _leaveSeat, child: const Text('مغادرة المقعد')),
                 ]),
               ),
@@ -483,7 +660,9 @@ class _RoomScreenState extends State<RoomScreen> {
                     return InkWell(
                       onTap: occupied == null && (seatNo != 1 || room?['owner_id'] == _userId)
                           ? () => _takeSeat(seatNo)
-                          : null,
+                          : occupied != null && room?['owner_id'] == _userId && !mine
+                              ? () => _openSeatMemberActions(occupied, member)
+                              : null,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: mine ? HamsatApp.gold : Colors.white12)),
@@ -588,4 +767,38 @@ class _RoomBombCard extends StatelessWidget {
       ]),
     );
   }
+}
+
+class _SeatInvitationCard extends StatelessWidget {
+  const _SeatInvitationCard({required this.invitation, required this.onAccept, required this.onDecline});
+  final Map<String, dynamic> invitation;
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: HamsatApp.surface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HamsatApp.gold.withValues(alpha: .5)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Row(children: [
+        Icon(Icons.mic_external_on, color: HamsatApp.gold),
+        SizedBox(width: 8),
+        Expanded(child: Text('دعوة للصعود إلى المايك', style: TextStyle(fontWeight: FontWeight.bold))),
+      ]),
+      const SizedBox(height: 4),
+      Text('المضيفة تدعوك للمقعد ${invitation['seat_no']}. الدعوة مؤقتة.',
+        style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: FilledButton(onPressed: onAccept, child: const Text('قبول والصعود'))),
+        const SizedBox(width: 8),
+        Expanded(child: OutlinedButton(onPressed: onDecline, child: const Text('رفض'))),
+      ]),
+    ]),
+  );
 }
