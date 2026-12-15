@@ -333,3 +333,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added a native blocked-users screen linked from the user's profile services. It loads only the signed-in user's `user_blocks` rows, resolves the blocked members' public profile details, and offers a confirmation-protected unblock action through the existing `unblock_user` RPC using the target public ID.
 - The screen is scoped to the authenticated user's own block list and displays public profile fields only; it does not request email or phone data.
 - Pending Flutter analysis and two-account/RLS verification. No build was run.
+
+
+## Direct-message block controls — 2026-12-15
+- Direct chats now receive the other participant's user ID from inbox and public-profile entry points. The chat menu exposes block/unblock using the existing `block_user` and `unblock_user` RPCs and confirms the action.
+- The chat checks the current user's `user_blocks` relation on open, displays the blocked state, and disables message composition, attachments and voice recording while the user has blocked that participant. No direct table writes are used for blocking.
+- Requires two-account testing of block/unblock, server enforcement, and realtime inbox refresh. No build was run.
