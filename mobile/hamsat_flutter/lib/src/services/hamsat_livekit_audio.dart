@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'hamsat_supabase.dart';
 
 class HamsatLiveKitAudio {
+  static final Set<HamsatLiveKitAudio> _activeRooms = <HamsatLiveKitAudio>{};
+  static bool get hasActiveRoom => _activeRooms.any((audio) => audio.connected);
   Room? _room;
   bool _canPublish = false;
   bool _muted = true;
@@ -61,6 +63,7 @@ class HamsatLiveKitAudio {
         credentials['token'].toString(),
       );
       _room = room;
+      _activeRooms.add(this);
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
       _attachRoomEventListener(room);
@@ -86,6 +89,7 @@ class HamsatLiveKitAudio {
         credentials['token'].toString(),
       );
       _room = room;
+      _activeRooms.add(this);
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
       _attachRoomEventListener(room);
@@ -129,6 +133,7 @@ class HamsatLiveKitAudio {
     final room = _room;
     _roomEventListener?.dispose();
     _roomEventListener = null;
+    _activeRooms.remove(this);
     _room = null;
     _canPublish = false;
     _muted = true;
