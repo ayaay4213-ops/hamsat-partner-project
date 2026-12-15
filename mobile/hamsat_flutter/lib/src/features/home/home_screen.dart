@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
 import 'package:hamsat_flutter/l10n/app_localizations.dart';
@@ -74,6 +75,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final bio = TextEditingController(text: profile?['bio']?.toString() ?? '');
     final country = TextEditingController(text: profile?['country']?.toString() ?? '');
     final formKey = GlobalKey<FormState>();
+    final picker = ImagePicker();
+    XFile? avatarFile;
+    XFile? coverFile;
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -96,12 +100,33 @@ class _HomeScreenState extends State<HomeScreen> {
                 TextFormField(controller: bio, maxLines: 2, decoration: const InputDecoration(labelText: 'نبذة عنك')),
                 const SizedBox(height: 10),
                 TextFormField(controller: country, decoration: const InputDecoration(labelText: 'البلد')),
+                const SizedBox(height: 12),
+                StatefulBuilder(builder: (context, refresh) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 88, maxWidth: 1600);
+                      if (file != null) refresh(() => avatarFile = file);
+                    },
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: Text(avatarFile == null ? 'تغيير الصورة الشخصية' : 'تم اختيار صورة شخصية'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 88, maxWidth: 1920);
+                      if (file != null) refresh(() => coverFile = file);
+                    },
+                    icon: const Icon(Icons.panorama_outlined),
+                    label: Text(coverFile == null ? 'تغيير غلاف الملف الشخصي' : 'تم اختيار صورة الغلاف'),
+                  ),
+                ])),
                 const SizedBox(height: 18),
                 FilledButton(
                   onPressed: () async {
                     if (!formKey.currentState!.validate()) return;
                     try {
-                      await _repository.saveMyProfile(handle: handle.text, displayName: name.text, bio: bio.text, country: country.text);
+                      final avatarUrl = avatarFile == null ? profile?['avatar_url']?.toString() : await _repository.uploadProfileImage(avatarFile!, 'avatars');
+                      final coverUrl = coverFile == null ? profile?['cover_url']?.toString() : await _repository.uploadProfileImage(coverFile!, 'profile-covers');
+                      await _repository.saveMyProfile(handle: handle.text, displayName: name.text, bio: bio.text, country: country.text, avatarUrl: avatarUrl, coverUrl: coverUrl);
                       if (context.mounted) Navigator.pop(context, true);
                     } catch (error) {
                       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
