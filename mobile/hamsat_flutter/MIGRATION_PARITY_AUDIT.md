@@ -119,3 +119,5 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - CI validation for this commit is pending. The earlier validation run passed, but this latest change is not yet validated. Do not build Android yet.
 
 - Found and fixed stale profile data after edits from the My Profile route: successful save refreshes the home repository, then reopens the profile route using newly loaded data; cancel leaves the route unchanged. Commit `79cd8636371c49bb78e196b96c629173f801d18d`. CI validation pending.
+
+- Profile review found stale profile data after edit and a staff shortcut shown for active rows even if no permissions were assigned. Fixed successful edit refresh/reopen and require active staff with non-empty permissions before showing the shortcut. Commits `79cd8636371c49bb78e196b96c629173f801d18d`, `9b94f1ea19c08df840452d842abd7625e7ef821c`. Validation pending.
