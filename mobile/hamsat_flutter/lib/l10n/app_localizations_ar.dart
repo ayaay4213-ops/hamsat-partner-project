@@ -663,4 +663,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signInRequired => 'يرجى تسجيل الدخول أولًا.';
+
+  @override
+  String get categoryLabel => 'التصنيف';
+
+  @override
+  String get sendAction => 'إرسال';
 }

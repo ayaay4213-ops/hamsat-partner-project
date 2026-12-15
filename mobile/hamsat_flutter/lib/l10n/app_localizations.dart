@@ -1372,6 +1372,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please sign in first.'**
   String get signInRequired;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
 }
 
 class _AppLocalizationsDelegate

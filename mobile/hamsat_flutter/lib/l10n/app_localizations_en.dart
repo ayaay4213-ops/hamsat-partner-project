@@ -670,4 +670,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInRequired => 'Please sign in first.';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get sendAction => 'Send';
 }

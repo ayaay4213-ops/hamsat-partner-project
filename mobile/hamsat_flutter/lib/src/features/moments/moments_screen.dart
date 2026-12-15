@@ -1145,7 +1145,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                                     String,
                                                                     dynamic
                                                                   >)['display_name'] ??
-                                                              AppLocalizations.of(context)!.defaultMember)
+                                                              AppLocalizations.of(
+                                                                context,
+                                                              )!.defaultMember)
                                                           .toString() +
                                                       ': ' +
                                                       (comment['body'] ?? '')
@@ -1216,7 +1218,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                   PopupMenuItem(
                                                     value: 'report',
                                                     child: Text(
-                                                      AppLocalizations.of(context)!.reportComment,
+                                                      AppLocalizations.of(
+                                                        context,
+                                                      )!.reportComment,
                                                     ),
                                                   ),
                                                 ],
