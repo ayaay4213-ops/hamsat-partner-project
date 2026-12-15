@@ -485,7 +485,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       (member['seat_no'] == null ? ' · مستمع' : ' · المايك ' + member['seat_no'].toString()) +
                       (muted ? ' · مكتوم' : '')),
                     trailing: owner ? const Text('مضيفة الغرفة', style: TextStyle(color: HamsatApp.gold, fontSize: 10))
-                      : Wrap(mainAxisSize: MainAxisSize.min, children: [
+                      : Wrap(children: [
                         IconButton(tooltip: muted ? 'إلغاء الكتم' : 'كتم المايك',
                           onPressed: () => _moderateRoom(muted ? 'unmute' : 'mute', id, member['user_id'].toString()),
                           icon: Icon(muted ? Icons.mic : Icons.mic_off, color: HamsatApp.gold)),
