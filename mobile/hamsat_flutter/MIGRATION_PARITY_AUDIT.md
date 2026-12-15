@@ -43,5 +43,7 @@ The original HAMSAT web implementation on `hamsat-official` is the behavioral an
 11. **Parity and regression audit** — map every original web action to Flutter route/action/backend call; no placeholder buttons; check RLS/RPC names and error paths; preserve existing account/wallet/media data.
 12. **Single consolidated validation** — static analysis, unit/widget tests, then one Android CI build producing signed APK and AAB. Do not start earlier. After build, test on two real devices before release.
 
-## Current status
-Inventory is in progress. Presence of a Flutter screen or successful APK build is not accepted as feature completion. Each feature must pass its acceptance gate above. No new build should be triggered until the full migration and checks are complete.
+## Current status — 2026-12-15
+Implementation has progressed beyond inventory: Home, profile, Moments, messaging, friends, notifications, agencies and parts of Super Admin have native Flutter implementations connected to the existing Supabase contracts. Rooms remain in final source review and device acceptance. The implementation is still incomplete: see `MIGRATION_PROGRESS.md` for the dated list of completed passes and outstanding parity gaps.
+
+Important: source edits and commits are not equivalent to a successful Flutter compile or feature acceptance. Flutter/Dart SDK tools are not available in the current workspace, so these new edits have not been formatted, analyzed, or run on devices. Do not trigger Android/Flutter builds until all implementation and static review are complete. Keep the one consolidated validation/build for the end.
