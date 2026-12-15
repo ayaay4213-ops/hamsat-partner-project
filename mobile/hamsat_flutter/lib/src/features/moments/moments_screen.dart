@@ -26,13 +26,17 @@ class _MomentsScreenState extends State<MomentsScreen> {
   List<Map<String, dynamic>> _moments = [];
   bool _loading = true;
   bool _publishing = false;
+  bool _loadingMore = false;
+  bool _hasMore = true;
   String? _error;
 
   @override
   void initState() { super.initState(); _load(); }
 
-  Future<void> _load() async {
-    if (mounted) setState(() { _loading = true; _error = null; });
+  Future<void> _load({bool append = false}) async {
+    if (mounted) setState(() {
+      if (append) { _loadingMore = true; } else { _loading = true; _error = null; _hasMore = true; }
+    });
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
@@ -42,7 +46,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final saved = await _client.from('moment_bookmarks').select('moment_id').eq('user_id', user.id);
         savedIds = saved.map((row) => row['moment_id'].toString()).toList();
         if (savedIds.isEmpty) {
-          if (mounted) setState(() { _moments = []; _loading = false; });
+          if (mounted) setState(() { _moments = []; _loading = false; _loadingMore = false; _hasMore = false; });
           return;
         }
       }
@@ -50,7 +54,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final follows = await _client.from('user_follows').select('followed_id').eq('follower_id', user.id);
         followingIds = follows.map((row) => row['followed_id'].toString()).toList();
         if (followingIds.isEmpty) {
-          if (mounted) setState(() { _moments = []; _loading = false; });
+          if (mounted) setState(() { _moments = []; _loading = false; _loadingMore = false; _hasMore = false; });
           return;
         }
       }
@@ -58,7 +62,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
       if (_category != 'all') query = query.eq('category', _category);
       if (followingIds != null) query = query.inFilter('user_id', followingIds);
       if (savedIds != null) query = query.inFilter('id', savedIds);
-      final rows = await query.order('created_at', ascending: false).limit(60);
+      final offset = append ? _moments.length : 0;
+      final rows = await query.order('created_at', ascending: false).range(offset, offset + 59);
+      final pageHasMore = rows.length == 60;
       if (rows.isNotEmpty) {
         try { await _client.rpc('record_moment_views', params: {'p_moment_ids': rows.map((row) => row['id']).take(50).toList()}); } catch (_) {}
       }
@@ -67,7 +73,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
       final visible = (rows as List).cast<Map<String, dynamic>>()
           .where((row) => !mutedIds.contains(row['user_id'].toString())).toList();
       if (visible.isEmpty) {
-        if (mounted) setState(() { _moments = []; _loading = false; });
+        if (mounted) setState(() { if (!append) _moments = []; _loading = false; _loadingMore = false; _hasMore = false; });
         return;
       }
       final momentIds = visible.map((row) => row['id']).toList();
@@ -116,9 +122,14 @@ class _MomentsScreenState extends State<MomentsScreen> {
           return likesOrder != 0 ? likesOrder : (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString());
         });
       }
-      if (mounted) setState(() { _moments = mapped; _loading = false; });
+      if (mounted) setState(() {
+        _moments = append ? [..._moments, ...mapped] : mapped;
+        _loading = false;
+        _loadingMore = false;
+        _hasMore = pageHasMore;
+      });
     } catch (error) {
-      if (mounted) setState(() { _loading = false; _error = error.toString(); });
+      if (mounted) setState(() { _loading = false; _loadingMore = false; _error = error.toString(); });
     }
   }
 
@@ -126,7 +137,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
     final body = TextEditingController();
     final location = TextEditingController();
     XFile? media;
-    var visibility = 'public';
+    var visibility = 'everyone';
     var commentPolicy = 'everyone';
     var category = 'all';
     final data = await showModalBottomSheet<Map<String, dynamic>>(
@@ -164,12 +175,12 @@ class _MomentsScreenState extends State<MomentsScreen> {
           DropdownButtonFormField<String>(
             value: visibility, decoration: const InputDecoration(labelText: 'من يستطيع المشاهدة'),
             items: const [
-              DropdownMenuItem(value: 'public', child: Text('الجميع')),
+              DropdownMenuItem(value: 'everyone', child: Text('الجميع')),
               DropdownMenuItem(value: 'followers', child: Text('المتابعون')),
               DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')),
               DropdownMenuItem(value: 'private', child: Text('أنا فقط')),
             ],
-            onChanged: (value) => refresh(() => visibility = value ?? 'public'),
+            onChanged: (value) => refresh(() => visibility = value ?? 'everyone'),
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
@@ -393,8 +404,16 @@ class _MomentsScreenState extends State<MomentsScreen> {
             ])))
           : RefreshIndicator(onRefresh: _load, child: _moments.isEmpty
             ? ListView(children: const [SizedBox(height: 150), Center(child: Text('لا توجد لحظات في هذا القسم بعد.'))])
-            : ListView.builder(padding: const EdgeInsets.fromLTRB(12, 4, 12, 90), itemCount: _moments.length,
+            : ListView.builder(padding: const EdgeInsets.fromLTRB(12, 4, 12, 90), itemCount: _moments.length + (_hasMore ? 1 : 0),
                 itemBuilder: (context, index) {
+                  if (index == _moments.length) {
+                    return Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Center(
+                      child: _loadingMore
+                        ? const CircularProgressIndicator(color: HamsatApp.gold)
+                        : OutlinedButton.icon(onPressed: () => _load(append: true),
+                            icon: const Icon(Icons.expand_more), label: const Text('تحميل المزيد')),
+                    ));
+                  }
                   final moment = _moments[index];
                   final profile = moment['profile'] as Map<String, dynamic>;
                   final avatar = profile['avatar_url']?.toString();
