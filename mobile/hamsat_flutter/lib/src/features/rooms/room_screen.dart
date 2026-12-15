@@ -887,13 +887,7 @@ class _RoomScreenState extends State<RoomScreen> {
     if (!_giftCannonVisible) return const SizedBox.shrink();
     return Positioned(bottom: 92, left: 0, right: 0, child: IgnorePointer(child: SizedBox(
       height: 150,
-      child: Center(child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: -.12, end: .04),
-        duration: const Duration(milliseconds: 520),
-        curve: Curves.easeInOut,
-        builder: (context, angle, child) => Transform.rotate(angle: angle, child: child),
-        child: SizedBox(width: 150, height: 120, child: CustomPaint(painter: _HamsatCannonPainter())),
-      )),
+      child: const Center(child: _RoomGiftCannonAnimation()),
     )));
   }
 
@@ -1836,6 +1830,36 @@ class _RoomTickerMarqueeState extends State<_RoomTickerMarquee> with SingleTicke
     position: Tween<Offset>(begin: const Offset(1, 0), end: const Offset(-1, 0)).animate(_controller),
     child: Text(widget.text, maxLines: 1, softWrap: false,
       style: const TextStyle(color: Colors.white70, fontSize: 12)),
+  );
+}
+
+class _RoomGiftCannonAnimation extends StatefulWidget {
+  const _RoomGiftCannonAnimation();
+
+  @override
+  State<_RoomGiftCannonAnimation> createState() => _RoomGiftCannonAnimationState();
+}
+
+class _RoomGiftCannonAnimationState extends State<_RoomGiftCannonAnimation>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    lowerBound: -.035,
+    upperBound: .035,
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    child: const SizedBox(width: 150, height: 120, child: CustomPaint(painter: _HamsatCannonPainter())),
+    builder: (context, child) => Transform.rotate(angle: _controller.value, child: child),
   );
 }
 
