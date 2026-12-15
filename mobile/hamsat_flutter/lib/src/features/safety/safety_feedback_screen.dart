@@ -6,6 +6,7 @@ import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
 class SafetyFeedbackScreen extends StatefulWidget {
   const SafetyFeedbackScreen({super.key});
+
   @override
   State<SafetyFeedbackScreen> createState() => _SafetyFeedbackScreenState();
 }
@@ -67,15 +68,15 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
           '',
         );
         final publicId = int.tryParse(raw);
-        if (publicId == null || publicId < 1)
-          throw const AuthException(l.safetyInvalidRoomId);
+        if (publicId == null || publicId < 1) {
+          throw AuthException(l.safetyInvalidRoomId);
         }
         final room = await _client
             .from('rooms')
             .select('id')
             .eq('public_id', publicId)
             .maybeSingle();
-        if (room == null) throw const AuthException(l.safetyRoomNotFound);
+        if (room == null) throw AuthException(l.safetyRoomNotFound);
         await _client.rpc(
           'report_room',
           params: {
@@ -89,15 +90,13 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
       _target.clear();
       _details.clear();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l.safetySubmitted),
-        ),
+        SnackBar(content: Text(l.safetySubmitted)),
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -105,97 +104,114 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(AppLocalizations.of(context)!.safetyTitle)),
-    body: ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        Text(
-          AppLocalizations.of(context)!.safetyHeading,
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          AppLocalizations.of(context)!.safetyIntro,
-          style: TextStyle(color: Colors.white60),
-        ),
-        const SizedBox(height: 18),
-        DropdownButtonFormField<String>(
-          initialValue: _kind,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context)!.safetyRequestType),
-          items: [
-            DropdownMenuItem(
-              value: 'feedback',
-              child: Text(AppLocalizations.of(context)!.safetyFeedbackOption),
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.safetyTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Text(
+            l.safetyHeading,
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(l.safetyIntro, style: const TextStyle(color: Colors.white60)),
+          const SizedBox(height: 18),
+          DropdownButtonFormField<String>(
+            initialValue: _kind,
+            decoration: InputDecoration(labelText: l.safetyRequestType),
+            items: [
+              DropdownMenuItem(
+                value: 'feedback',
+                child: Text(l.safetyFeedbackOption),
+              ),
+              DropdownMenuItem(
+                value: 'user',
+                child: Text(l.safetyMemberReportOption),
+              ),
+              DropdownMenuItem(
+                value: 'room',
+                child: Text(l.safetyRoomReportOption),
+              ),
+            ],
+            onChanged: _busy
+                ? null
+                : (v) => setState(() {
+                    _kind = v ?? 'feedback';
+                    _target.clear();
+                  }),
+          ),
+          if (_kind != 'feedback') ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _target,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: _kind == 'user'
+                    ? l.safetyMemberId
+                    : l.safetyRoomNumber,
+                hintText: _kind == 'user' ? 'HAMSAT-000123' : 'ROOM-000123',
+              ),
             ),
-            DropdownMenuItem(value: 'user', child: Text(AppLocalizations.of(context)!.safetyMemberReportOption)),
-            DropdownMenuItem(value: 'room', child: Text(AppLocalizations.of(context)!.safetyRoomReportOption)),
           ],
-          onChanged: _busy
-              ? null
-              : (v) => setState(() {
-                  _kind = v ?? 'feedback';
-                  _target.clear();
-                }),
-        ),
-        if (_kind != 'feedback') ...[
           const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _reason,
+            decoration: InputDecoration(labelText: l.categoryLabel),
+            items: [
+              DropdownMenuItem(
+                value: 'other',
+                child: Text(l.otherReason),
+              ),
+              DropdownMenuItem(
+                value: 'harassment',
+                child: Text(l.abuseOrHarassment),
+              ),
+              DropdownMenuItem(
+                value: 'spam',
+                child: Text(l.spamOrFraud),
+              ),
+              DropdownMenuItem(
+                value: 'inappropriate',
+                child: Text(l.inappropriateContent),
+              ),
+              DropdownMenuItem(
+                value: 'technical',
+                child: Text(l.safetyTechnicalIssue),
+              ),
+              DropdownMenuItem(
+                value: 'suggestion',
+                child: Text(l.safetySuggestion),
+              ),
+            ],
+            onChanged: _busy
+                ? null
+                : (v) => setState(() => _reason = v ?? 'other'),
+          ),
+          const SizedBox(height:  12),
           TextField(
-            controller: _target,
-            textDirection: TextDirection.ltr,
+            controller: _details,
+            maxLines: 5,
+            maxLength: 1000,
             decoration: InputDecoration(
-              labelText: _kind == 'user' ? AppLocalizations.of(context)!.safetyMemberId : AppLocalizations.of(context)!.safetyRoomNumber,
-              hintText: _kind == 'user' ? 'HAMSAT-000123' : 'ROOM-000123',
+              labelText: l.additionalDetails,
+              hintText: l.safetyDetailsHint,
             ),
+          ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: _busy ? null : _submit,
+            child: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l.sendAction),
           ),
         ],
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: _reason,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context)!.categoryLabel),
-          items: const [
-            DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context)!.otherReason)),
-            DropdownMenuItem(
-              value: 'harassment',
-              child: Text(AppLocalizations.of(context)!.abuseOrHarassment),
-            ),
-            DropdownMenuItem(
-              value: 'spam',
-              child: Text(AppLocalizations.of(context)!.spamOrFraud),
-            ),
-            DropdownMenuItem(
-              value: 'inappropriate',
-              child: Text(AppLocalizations.of(context)!.inappropriateContent),
-            ),
-            DropdownMenuItem(value: 'technical', child: Text(AppLocalizations.of(context)!.safetyTechnicalIssue)),
-            DropdownMenuItem(value: 'suggestion', child: Text(AppLocalizations.of(context)!.safetySuggestion)),
-          ],
-          onChanged: _busy
-              ? null
-              : (v) => setState(() => _reason = v ?? 'other'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _details,
-          maxLines: 5,
-          maxLength: 1000,
-          decoration: InputDecoration(
-            labelText: AppLocalizations.of(context)!.additionalDetails,
-            hintText: AppLocalizations.of(context)!.safetyDetailsHint,
-          ),
-        ),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: _busy
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(AppLocalizations.of(context)!.sendAction),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
