@@ -85,3 +85,5 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Added native offset/range pagination in 60-row pages with a Load More control and independent loading state.
 - Aligned the visibility option with the production constraint: `everyone` rather than unsupported `public`; retained followers/friends/private values.
 - Existing view tracking stays capped at 50 IDs per batch. Analyze and device testing remain pending; no build was run.
+
+- Follow-up: added the saved moments feed to the visible tab selector so users can actually reach their bookmarked moments.
