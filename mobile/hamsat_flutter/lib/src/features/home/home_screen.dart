@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await next;
   }
 
-  Future<void> _editProfile(Map<String, dynamic>? profile) async {
+  Future<bool> _editProfile(Map<String, dynamic>? profile) async {
     final handle = TextEditingController(
       text: profile?['safe_handle'] == 'عضو'
           ? ''
@@ -238,6 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bio.dispose();
     country.dispose();
     if (saved == true) await _refresh();
+    return saved == true;
   }
 
   Future<void> _createRoom() async {
@@ -321,7 +322,12 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (_) => ProfileScreen(
               profile: data.profile ?? const <String, dynamic>{},
               balance: data.walletBalance,
-              onEdit: () => _editProfile(data.profile),
+              onEdit: () async {
+                final saved = await _editProfile(data.profile);
+                if (!saved || !mounted) return;
+                Navigator.of(context).pop();
+                await _openMainTab(3);
+              },
               onSignOut: _signOut,
             ),
           ),
