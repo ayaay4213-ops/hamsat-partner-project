@@ -9,10 +9,10 @@ class _RoomMiniData {
 class RoomMiniController {
   RoomMiniController._();
 
-  static final ValueNotifier<_RoomMiniData?> state = ValueNotifier(null);
+  static final ValueNotifier<_RoomMiniData?> _state = ValueNotifier(null);
 
   static void show(String title, VoidCallback onTap) {
-    state.value = _RoomMiniData(title: title, onTap: onTap);
+    _state.value = _RoomMiniData(title: title, onTap: onTap);
   }
 
   static void hide() {
@@ -25,7 +25,7 @@ class RoomMiniBubbleOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<_RoomMiniData?>(
-    valueListenable: RoomMiniController.state,
+    valueListenable: RoomMiniController._state,
     builder: (context, data, _) {
       if (data == null) return const SizedBox.shrink();
       return PositionedDirectional(
