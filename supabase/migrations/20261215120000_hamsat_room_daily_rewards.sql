@@ -61,6 +61,7 @@ alter table public.wallet_transactions
     'shop_purchase',
     'room_bomb_reward',
     'agency_topup',
+    'lucky_gift_reward',
     'room_daily_reward'
   ));
 
