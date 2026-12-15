@@ -124,8 +124,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () async {
                     if (!formKey.currentState!.validate()) return;
                     try {
-                      final avatarUrl = avatarFile == null ? profile?['avatar_url']?.toString() : await _repository.uploadProfileImage(avatarFile!, 'avatars');
-                      final coverUrl = coverFile == null ? profile?['cover_url']?.toString() : await _repository.uploadProfileImage(coverFile!, 'profile-covers');
+                      String? avatarUrl = profile?['avatar_url']?.toString();
+                      if (avatarFile != null) {
+                        avatarUrl = await _repository.uploadProfileImage(avatarFile!, 'avatars');
+                      }
+                      String? coverUrl = profile?['cover_url']?.toString();
+                      if (coverFile != null) {
+                        coverUrl = await _repository.uploadProfileImage(coverFile!, 'profile-covers');
+                      }
                       await _repository.saveMyProfile(handle: handle.text, displayName: name.text, bio: bio.text, country: country.text, avatarUrl: avatarUrl, coverUrl: coverUrl);
                       if (context.mounted) Navigator.pop(context, true);
                     } catch (error) {
