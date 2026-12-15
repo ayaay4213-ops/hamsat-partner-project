@@ -39,6 +39,7 @@ class HamsatLiveKitAudio {
       _room = room;
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
+      if (_roomAudioMuted) await setRoomAudioMuted(true);
     } catch (_) {
       await room.disconnect();
       rethrow;
@@ -62,6 +63,7 @@ class HamsatLiveKitAudio {
       _room = room;
       _canPublish = credentials['can_publish'] == true;
       _muted = true;
+      if (_roomAudioMuted) await setRoomAudioMuted(true);
       if (_canPublish && !wasMuted) {
         final participant = room.localParticipant;
         if (participant == null) throw const AuthException('تعذّر الوصول إلى المايك المحلي.');
