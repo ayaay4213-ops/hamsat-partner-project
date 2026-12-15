@@ -345,3 +345,5 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added 60-item range pagination with a native Load More control, append-only loading state and end-of-feed handling; the existing first-page refresh and feed filters remain intact.
 - Corrected the new-moment visibility default and Everyone option from `public` to the database's accepted `everyone` value, matching the existing migration constraint. Other values remain `followers`, `friends`, and `private`.
 - The existing `record_moment_views` call remains batched to at most 50 IDs per page. Pending compile and live-feed tests; no build was run.
+
+- Follow-up: exposed the already-implemented saved-moments query as a visible `المحفوظة` feed tab; previously the loader supported `saved` but the tab selector did not expose it.
