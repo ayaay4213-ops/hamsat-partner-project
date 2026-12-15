@@ -109,7 +109,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final ownComments = comments.where((item) => item['moment_id'].toString() == id).map((item) => {
           ...item, 'profile': commentProfileMap[item['user_id'].toString()] ?? const <String, dynamic>{},
         }).toList();
-        var canComment = (row['comment_policy'] ?? 'everyone') == 'everyone' || row['user_id'] == user.id;
+        bool canComment = (row['comment_policy'] ?? 'everyone') == 'everyone' || row['user_id'] == user.id;
         try {
           canComment = await _client.rpc('hamsat_can_comment_on_moment',
               params: {'p_moment_id': row['id'], 'p_user_id': user.id}) == true;
