@@ -100,3 +100,8 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 ## Validation-only CI gate — 2026-12-15
 - Added a separate Flutter validation workflow for `flutter/android-migration` that runs package resolution, Dart formatting check, `flutter analyze`, and `flutter test` only. It contains no APK/AAB build steps.
 - This separates source validation from the final Android build and preserves the one-build-at-the-end rule. The workflow has not yet been dispatched or observed running; no compile/test pass is claimed.
+
+
+## Authentication localization follow-up — 2026-12-15
+- Added Arabic/English localization keys for native sign-in, sign-up, password reset/recovery, validation and common authentication feedback. Updated the auth screen to use generated localization accessors and aligned the widget test with the Arabic default locale.
+- Remaining localization scope: audit all feature screens for hard-coded strings, verify generated localization, run format/analyze/tests in the validation-only workflow, and inspect the UI on an Android device. No Android build was run.
