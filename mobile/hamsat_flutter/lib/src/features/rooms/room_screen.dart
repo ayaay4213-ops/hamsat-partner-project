@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
@@ -701,6 +702,40 @@ class _RoomScreenState extends State<RoomScreen> {
                       onChanged: (v) => setSheetState(() => giftId = v ?? giftId),
                     );
             }),
+            const SizedBox(height: 12),
+            Builder(builder: (context) {
+              final previewGift = gifts.where((g) => g['id'].toString() == giftId).firstOrNull;
+              if (previewGift == null) return const SizedBox.shrink();
+              return Container(
+                height: 132,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: HamsatApp.background,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: HamsatApp.gold.withOpacity(.22)),
+                ),
+                child: Row(children: [
+                  SizedBox(width: 112, child: _RoomGiftArtwork(
+                    animationUrl: previewGift['animation_url']?.toString(),
+                    imageUrl: previewGift['image_url']?.toString(),
+                  )),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(previewGift['name']?.toString() ?? 'هدية', maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 5),
+                      Text('${previewGift['price'] ?? 0} Coins',
+                        style: const TextStyle(color: HamsatApp.gold, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      const Text('معاينة الهدية', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                    ],
+                  )),
+                ]),
+              );
+            }),
             const SizedBox(height: 16),
             FilledButton(onPressed: giftId.isEmpty ? null : () => Navigator.pop(context, {'recipient': recipientId, 'gift': giftId}), child: const Text('متابعة')),
           ]),
@@ -1252,4 +1287,68 @@ class _SeatInvitationCard extends StatelessWidget {
       ]),
     ]),
   );
+}
+
+class _RoomGiftArtwork extends StatefulWidget {
+  const _RoomGiftArtwork({required this.animationUrl, required this.imageUrl});
+  final String? animationUrl;
+  final String? imageUrl;
+
+  @override
+  State<_RoomGiftArtwork> createState() => _RoomGiftArtworkState();
+}
+
+class _RoomGiftArtworkState extends State<_RoomGiftArtwork> {
+  VideoPlayerController? _controller;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    final url = widget.animationUrl;
+    if (url == null || !url.startsWith('http')) return;
+    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    _controller = controller;
+    try {
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      await controller.play();
+      if (mounted) setState(() {});
+    } catch (_) {
+      await controller.dispose();
+      if (identical(_controller, controller)) _controller = null;
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (!_failed && controller != null && controller.value.isInitialized) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Center(child: AspectRatio(
+          aspectRatio: controller.value.aspectRatio,
+          child: VideoPlayer(controller),
+        )),
+      );
+    }
+    final image = widget.imageUrl;
+    if (image != null && image.startsWith('http')) {
+      return Image.network(image, fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => const Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold));
+    }
+    return const Center(child: Icon(Icons.card_giftcard, size: 46, color: HamsatApp.gold));
+  }
 }
