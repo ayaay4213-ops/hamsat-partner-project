@@ -13,7 +13,7 @@ Last updated: 2026-12-14 (room reliability and status audit)
 | Area | Status | Notes |
 |---|---|---|
 | Flutter foundation | Implemented, CI verification pending | Supabase client, native app shell, Android permissions and auth deep link |
-| Branding/splash/icon | Partially implemented, CI verification pending | First-launch welcome video now plays once with sound; approved HAMSAT launcher icon still needs its original image asset |
+| Branding/splash/icon | In implementation, CI/device verification pending | Animated HAMSAT wordmark splash precedes the separate welcome video; launcher icon generation uses the existing approved HAMSAT branding asset. Verify the installed icon against the user's approved original image before acceptance |
 | Email magic-link sign-in | Implemented, CI and deep-link allowlist verification pending | Native email-only flow; Android callback scheme `hamsat://auth-callback/` |
 | Email-based account creation | Implemented, CI verification pending | Uses Supabase email OTP with account creation enabled |
 | Password reset | Not applicable to passwordless flow | Email magic link is used instead of passwords |
@@ -46,3 +46,11 @@ Last updated: 2026-12-14 (room reliability and status audit)
 
 ## Verification gate
 Run Dart format, analyze, widget tests, and Android release build. Then test email magic-link login, account creation, profile, rooms, LiveKit audio on two devices, gifts, wallet, messages, games and permissions with dedicated test accounts. A successful CI build alone does not certify functional acceptance.
+
+
+## Approved visual requirements update — 2026-12-15
+- Show a dedicated animated HAMSAT/همسات brand splash briefly at app launch, then continue automatically. Keep this distinct from the welcome video and sign-in screen.
+- Keep the welcome video as its own screen; show it at a natural aspect ratio in a bounded frame (no forced full-screen zoom/crop) and preserve original audio.
+- Generate the Android launcher icon from `assets/branding/hamsat_icon.png`; compare the installed result with the exact approved original before acceptance.
+- Account/profile icons must be organized and aligned consistently with balanced spacing. **Do not reduce their size**; keep them clearly visible.
+- Preserve the dark luxury palette and prevent split white/HAMSAT panes. Device verification remains required.
