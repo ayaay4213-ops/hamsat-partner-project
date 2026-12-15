@@ -69,3 +69,8 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 - Native profile data now requests the equipped cosmetic IDs present in the web profile contract and displays the user's equipped items, including entrance animation previews where an `animation_url` is available.
 - The display is read-only and uses the existing `shop_items` rows; purchase/equip/unequip remains on existing server RPCs. No wallet or inventory mutation was introduced.
 - Pending validation: ensure the current production schema exposes all selected profile columns, compile the `video_player` integration, and verify animation playback/performance on Android. No build was run.
+
+
+## Blocked-users parity increment — 2026-12-15
+- Added a native blocked-members list and unblock flow backed by the existing `user_blocks` relation and `unblock_user` RPC. It is scoped to the authenticated user's own block list and displays public profile fields only.
+- Compile, RLS and two-account tests remain pending. No APK/AAB build was run.
