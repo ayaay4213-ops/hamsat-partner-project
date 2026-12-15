@@ -396,7 +396,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     String? recordingPath;
     try {
       final path = await _recorder.stop();
-      final duration = _recordingStartedAt == null ? 0 : DateTime.now().difference(_recordingStartedAt!).inMilliseconds;
+      final duration = _recordingStartedAt == null ? 0 : DateTime.now().difference(_recordingStartedAt).inMilliseconds;
       _recordingStartedAt = null;
       if (path == null) throw const AuthException('لم يتم حفظ التسجيل الصوتي.');
       recordingPath = path;
