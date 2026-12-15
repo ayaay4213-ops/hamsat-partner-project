@@ -922,6 +922,7 @@ class _RoomScreenState extends State<RoomScreen> {
             SizedBox(width: 76, height: 76, child: _RoomGiftArtwork(
               animationUrl: gift['animation_url']?.toString(),
               imageUrl: gift['image_url']?.toString(),
+              showAudioToggle: true,
             )),
           ]),
         ),
@@ -1464,9 +1465,10 @@ class _SeatInvitationCard extends StatelessWidget {
 }
 
 class _RoomGiftArtwork extends StatefulWidget {
-  const _RoomGiftArtwork({required this.animationUrl, required this.imageUrl});
+  const _RoomGiftArtwork({required this.animationUrl, required this.imageUrl, this.showAudioToggle = false});
   final String? animationUrl;
   final String? imageUrl;
+  final bool showAudioToggle;
 
   @override
   State<_RoomGiftArtwork> createState() => _RoomGiftArtworkState();
@@ -1475,6 +1477,7 @@ class _RoomGiftArtwork extends StatefulWidget {
 class _RoomGiftArtworkState extends State<_RoomGiftArtwork> {
   VideoPlayerController? _controller;
   bool _failed = false;
+  bool _audioEnabled = false;
 
   @override
   void initState() {
@@ -1512,10 +1515,32 @@ class _RoomGiftArtworkState extends State<_RoomGiftArtwork> {
     if (!_failed && controller != null && controller.value.isInitialized) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(10),
-        child: Center(child: AspectRatio(
-          aspectRatio: controller.value.aspectRatio,
-          child: VideoPlayer(controller),
-        )),
+        child: Stack(fit: StackFit.expand, children: [
+          Center(child: AspectRatio(
+            aspectRatio: controller.value.aspectRatio,
+            child: VideoPlayer(controller),
+          )),
+          if (widget.showAudioToggle)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Material(
+                color: Colors.black54,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 16,
+                  tooltip: _audioEnabled ? 'كتم صوت الهدية' : 'تشغيل صوت الهدية',
+                  onPressed: () async {
+                    final next = !_audioEnabled;
+                    await controller.setVolume(next ? 1 : 0);
+                    if (mounted) setState(() => _audioEnabled = next);
+                  },
+                  icon: Icon(_audioEnabled ? Icons.volume_up : Icons.volume_off, color: Colors.white),
+                ),
+              ),
+            ),
+        ]),
       );
     }
     final image = widget.imageUrl;
