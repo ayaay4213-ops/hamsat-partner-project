@@ -82,7 +82,7 @@ class ProfileScreen extends StatelessWidget {
                     style: const TextStyle(color: HamsatApp.teal, fontSize: 13)),
                 if (publicId != null) ...[
                   const SizedBox(height: 3),
-                  Text('HAMSAT-$publicId'.padRight(0),
+                  Text('HAMSAT-${publicId.toString().padLeft(6, '0')}',
                       textDirection: TextDirection.ltr,
                       style: const TextStyle(color: Colors.white60, fontSize: 12)),
                 ],
