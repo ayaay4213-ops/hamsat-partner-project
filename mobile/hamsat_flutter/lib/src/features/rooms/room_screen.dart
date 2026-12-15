@@ -89,6 +89,13 @@ class _RoomScreenState extends State<RoomScreen> {
           callback: (_) => _loadPendingInvitations(),
         )
         ..onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_activity_events',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+          callback: (_) => _loadBomb(),
+        )
+        ..onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
           table: 'room_backgrounds',
@@ -774,6 +781,7 @@ class _RoomScreenState extends State<RoomScreen> {
   @override
   Widget build(BuildContext context) {
     final room = _room;
+    final seatLayout = room?['seat_layout']?.toString() ?? 'grid';
     return Scaffold(
       appBar: AppBar(
         title: Text(room?['title']?.toString() ?? widget.roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -833,7 +841,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 child: GridView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   scrollDirection: Axis.horizontal,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.35),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: seatLayout == 'row' ? 1 : 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: seatLayout == 'row' ? 2.4 : 1.35),
                   itemCount: ((room?['seat_limit'] as num?)?.toInt() ?? 12).clamp(1, 12).toInt(),
                   itemBuilder: (context, index) {
                     final seatNo = index + 1;
@@ -850,7 +858,10 @@ class _RoomScreenState extends State<RoomScreen> {
                       child: Container(
                         decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: mine ? HamsatApp.gold : Colors.white12)),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Icon(occupied == null ? Icons.add_circle_outline : Icons.person, color: occupied == null ? HamsatApp.teal : HamsatApp.gold, size: 22),
+                          if (member?['avatar_url']?.toString().startsWith('http') == true)
+                            CircleAvatar(radius: 16, backgroundImage: NetworkImage(member!['avatar_url'].toString()))
+                          else
+                            Icon(occupied == null ? Icons.add_circle_outline : Icons.person, color: occupied == null ? HamsatApp.teal : HamsatApp.gold, size: 22),
                           const SizedBox(height: 4),
                           Text(
                             member?['display_name']?.toString() ??
