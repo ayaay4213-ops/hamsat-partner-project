@@ -168,5 +168,7 @@
   "attachVoiceMessage": "Attach voice message",
   "messagingBlockedHint": "Messaging is disabled because of the block",
   "writeMessage": "Write a message",
-  "voiceMessagePlaybackFailed": "Couldn't play the voice message."
+  "voiceMessagePlaybackFailed": "Couldn't play the voice message.",
+  "imageMessagePreview": "📷 Image",
+  "voiceMessagePreview": "🎙️ Voice message"
 }
