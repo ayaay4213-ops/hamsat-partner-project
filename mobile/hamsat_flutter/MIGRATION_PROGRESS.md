@@ -312,3 +312,11 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Not yet tested with a real staff account. No production DB changes or build.
 
 - Staff console follow-up: fixed the ban/unban list refresh so the updated state appears immediately after a successful moderation action without triggering a nested request while the screen is busy. Commit: `506b5250861c5b2f6c4f22dc98555b7d19b65c96`.
+
+
+## Production staff-permission migration applied — 2026-12-15
+- Owner explicitly approved applying `20261215133000_hamsat_enforce_granular_staff_permissions` to the connected Hamsat Supabase production project.
+- `public.has_staff_permission(text)` now returns true for Super Admin or for an authenticated user with an active `staff_roles` row containing the requested permission in `permissions`.
+- Verified the live function definition and grants after application: `authenticated` can execute; `anon` cannot. The `staff_roles.permissions` column is `text[]`, matching the migration contract.
+- No wallet, Coins, inventory, user/account, LiveKit or web-branch data/settings were changed. No Android/Flutter build was run.
+- Current production inspection found zero active `staff_roles` rows, so staff-only permission behavior still requires assigning a test moderator and validating each permission end-to-end. Security advisor results also show pre-existing warnings on other SECURITY DEFINER functions; this migration did not alter them.
