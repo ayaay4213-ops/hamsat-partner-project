@@ -82,6 +82,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           _client
               .from('friend_requests')
               .select('id,sender_id,receiver_id,status')
+              .inFilter('status', ['pending', 'accepted'])
               .or(
                 'and(sender_id.eq.' +
                     me +
