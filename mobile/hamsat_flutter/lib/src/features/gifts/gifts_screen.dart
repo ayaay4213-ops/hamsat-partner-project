@@ -90,7 +90,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
     final raw = _recipientController.text.trim();
     if (raw.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(l.giftRecipientHint),
         ),
       );
@@ -115,7 +115,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
         builder: (context) => AlertDialog(
           title: Text(l.giftConfirmTitle),
           content: Text(
-            l.giftConfirmPrompt.replaceAll('{gift}', gift['name'].toString()).replaceAll('{recipient}', (recipient['display_name'] ?? recipient['handle']).toString()).replaceAll('{price}', gift['price'].toString()),
+            l.giftConfirmPrompt(gift['name'].toString(), (recipient['display_name'] ?? recipient['handle']).toString(), gift['price'].toString()),
           ),
           actions: [
             TextButton(
@@ -179,7 +179,7 @@ class _GiftsScreenState extends State<GiftsScreen> {
                 child: TextField(
                   controller: _recipientController,
                   textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.giftRecipientLabel,
                     hintText: AppLocalizations.of(context)!.giftRecipientPlaceholder,
                   ),

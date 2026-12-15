@@ -67,7 +67,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.unblockConfirmTitle),
         content: Text(
-          AppLocalizations.of(context)!.unblockConfirmPrompt.replaceAll('{name}', (profile['display_name'] ?? AppLocalizations.of(context)!.defaultMember).toString()),
+          AppLocalizations.of(context)!.unblockConfirmPrompt((profile['display_name'] ?? AppLocalizations.of(context)!.defaultMember).toString()),
         ),
         actions: [
           TextButton(
@@ -128,8 +128,8 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
             onRefresh: _load,
             child: _users.isEmpty
                 ? ListView(
-                    children: const [
-                      SizedBox(height: 160),
+                    children: [
+                      const SizedBox(height: 160),
                       Center(child: Text(AppLocalizations.of(context)!.blockedEmpty)),
                     ],
                   )
