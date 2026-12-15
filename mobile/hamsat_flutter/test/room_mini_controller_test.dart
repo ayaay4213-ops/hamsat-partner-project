@@ -1,3 +1,4 @@
+// Regression coverage for the persistent room mini-bubble overlay.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hamsat_flutter/src/services/room_mini_controller.dart';
