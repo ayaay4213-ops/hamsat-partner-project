@@ -134,3 +134,12 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Sending behavior is unchanged: explicit confirmation and the existing `send_room_gift` server RPC with request UUID remain in place. No wallet arithmetic, schema, catalog rows, assets, LiveKit, or web-branch changes.
 - Source: `lib/src/features/rooms/room_screen.dart`; commit: `4f0f285df2ba6c5a3f4d7b3bca214ad7e6da8591`.
 - Still pending: in-room received-gift effects/overlay, animation performance and device playback tests. No Dart analysis, device tests, or APK/AAB build was run.
+
+
+## Native room activity and announcement parity — 2026-12-15
+- Wired the existing `room_activity_events` realtime insert stream to native room UI. Gift events now load the existing gift artwork/video and sender/recipient profile data, then display a temporary in-room celebration overlay; lucky-gift multiplier/win metadata and free preview-only gifts are distinguished when present in the event payload.
+- Added the owner-only room announcement action using the same verified web contract: insert a `system` event with `{message}` payload into `room_activity_events`. New system/gift/game/bomb/video-entrance events update a visible ticker, now animated horizontally.
+- Source changes: `lib/src/features/rooms/room_screen.dart`; commits: `3613f998e3570644a7e105db67632967422e3729`, `904858168cddb54527824167e09ec5fbb03b3a15`, `57ceb22eb56f496c9f97ea0a104644c2479a7439`, `16ca80cc1b5971e549ac8aa955786de266959487`.
+- The activity schema and announcement insert contract were inspected in the read-only `hamsat-official` source/migrations; no SQL or production data was changed. No LiveKit changes.
+- Remaining room parity: full-screen cinematic gift/effect queue and original-audio affordance, bomb completion effects, game event animation, user video entrance playback, daily rewards/offers if room-specific source exists, moderator role permissions, safe local mute, and multi-device acceptance tests.
+- No Dart format/analyze, device tests, APK/AAB build, or workflow dispatch was run. Keep the single-build-at-the-end rule.
