@@ -86,11 +86,11 @@ class _MomentsScreenState extends State<MomentsScreen> {
       }
       final momentIds = visible.map((row) => row['id']).toList();
       final userIds = visible.map((row) => row['user_id'].toString()).toSet().toList();
-      final result = await Future.wait([
-        _client.from('profiles').select('id,display_name,handle,avatar_url').inFilter('id', userIds),
-        _client.from('moment_likes').select('moment_id,user_id').inFilter('moment_id', momentIds),
-        _client.from('moment_comments').select('id,moment_id,user_id,body,created_at').inFilter('moment_id', momentIds).order('created_at'),
-        _client.from('moment_bookmarks').select('moment_id').eq('user_id', user.id).inFilter('moment_id', momentIds),
+      final result = await Future.wait<dynamic>([
+        _client.from('profiles').select('id,display_name,handle,avatar_url').inFilter('id', userIds).then((value) => value),
+        _client.from('moment_likes').select('moment_id,user_id').inFilter('moment_id', momentIds).then((value) => value),
+        _client.from('moment_comments').select('id,moment_id,user_id,body,created_at').inFilter('moment_id', momentIds).order('created_at').then((value) => value),
+        _client.from('moment_bookmarks').select('moment_id').eq('user_id', user.id).inFilter('moment_id', momentIds).then((value) => value),
       ]);
       final profiles = (result[0] as List).cast<Map<String, dynamic>>();
       final likes = (result[1] as List).cast<Map<String, dynamic>>();
