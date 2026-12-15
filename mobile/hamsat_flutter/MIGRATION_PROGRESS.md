@@ -409,3 +409,10 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Updated the manual Android workflow to replace Flutter's default white native launch drawable and generated LaunchTheme/NormalTheme window backgrounds with HAMSAT dark `#120E0A`, while retaining the existing app theme and Flutter UI.
 - This is a targeted prevention of a white native launch flash, not proof that the previously reported split-screen runtime issue is fully fixed. The change has not been exercised in an Android build or on a device. Keep the release gate open until installation and first-launch inspection.
 - No Android workflow was dispatched, no APK/AAB was built, and no LiveKit, Supabase, wallet, account or production catalog behavior was changed.
+
+
+## Launch resilience and localization audit — 2026-12-15
+- Added a 15-second timeout to welcome-video initialization so a slow/unreachable media host transitions to the existing fallback state instead of leaving the loading indicator active indefinitely. The welcome video still plays with its original audio when initialization succeeds.
+- Changed the first-run preference read failure behavior to show the welcome intro rather than silently skipping it when local preferences cannot be read.
+- A source scan across 15 native feature screens found extensive hard-coded Arabic UI strings (including rooms, gifts, admin/staff, agencies, messages, people, profile, wallet and safety). Authentication has generated Arabic/English localization, but the rest of the app is not yet fully localized. This remains a release task; do not describe full Arabic/English parity as complete.
+- These source changes require fresh Flutter formatting, analysis and widget/unit test validation. Android build and real-device verification remain intentionally pending.
