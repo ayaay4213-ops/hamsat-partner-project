@@ -100,11 +100,32 @@ class HomeRepository {
     };
   }
 
+  Future<String> uploadProfileImage(dynamic file, String folder) async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+    final name = file.name.toString();
+    final ext = name.split('.').last.toLowerCase();
+    final mime = switch (ext) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => throw const AuthException('الصيغ المدعومة JPG وPNG وWEBP فقط.'),
+    };
+    final bytes = await file.readAsBytes();
+    if (bytes.length > 5 * 1024 * 1024) throw const AuthException('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+    final path = user.id + '/' + folder + '/' + DateTime.now().microsecondsSinceEpoch.toString() + '.' + (ext == 'jpeg' ? 'jpg' : ext);
+    await _client.storage.from('hamsat-media').uploadBinary(path, bytes,
+      fileOptions: FileOptions(contentType: mime, upsert: false));
+    return _client.storage.from('hamsat-media').getPublicUrl(path);
+  }
+
   Future<void> saveMyProfile({
     required String handle,
     required String displayName,
     required String bio,
     required String country,
+    String? avatarUrl,
+    String? coverUrl,
   }) async {
     final user = _client.auth.currentUser;
     if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
@@ -122,6 +143,8 @@ class HomeRepository {
       'display_name': displayName.trim(),
       'bio': bio.trim(),
       'country': country.trim(),
+      if (avatarUrl != null) 'avatar_url': avatarUrl,
+      if (coverUrl != null) 'cover_url': coverUrl,
     }, onConflict: 'id');
   }
 }
