@@ -479,16 +479,23 @@ class _RoomScreenState extends State<RoomScreen> {
     if (_room?['owner_id'] != _userId || seat['user_id'] == _userId) return;
     final targetId = seat['user_id'].toString();
     final displayName = profile?['display_name']?.toString() ?? 'العضو';
+    var currentlyMuted = false;
+    try {
+      final muteRow = await _client.from('room_participant_mutes').select('user_id')
+          .eq('room_id', widget.roomId).eq('user_id', targetId).eq('muted', true).maybeSingle();
+      currentlyMuted = muteRow != null;
+    } catch (_) {}
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: HamsatApp.surface,
       builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text('المقعد ${seat['seat_no']}')),
-        ListTile(leading: const Icon(Icons.mic_off_outlined), title: const Text('إنزال من المايك'),
+          subtitle: Text(seat['seat_no'] == null ? 'عضو في الغرفة' : 'المقعد ${seat['seat_no']}')),
+        if (seat['seat_no'] != null) ListTile(leading: const Icon(Icons.mic_off_outlined), title: const Text('إنزال من المايك'),
           onTap: () => Navigator.pop(sheetContext, 'remove_seat')),
-        ListTile(leading: const Icon(Icons.volume_off_outlined), title: const Text('كتم العضو في الغرفة'),
-          onTap: () => Navigator.pop(sheetContext, 'mute')),
+        ListTile(leading: Icon(currentlyMuted ? Icons.volume_up_outlined : Icons.volume_off_outlined),
+          title: Text(currentlyMuted ? 'إلغاء كتم العضو' : 'كتم العضو في الغرفة'),
+          onTap: () => Navigator.pop(sheetContext, 'toggle_mute')),
         ListTile(leading: const Icon(Icons.logout, color: Colors.redAccent),
           title: const Text('طرد من الغرفة', style: TextStyle(color: Colors.redAccent)),
           onTap: () => Navigator.pop(sheetContext, 'kick')),
@@ -502,17 +509,23 @@ class _RoomScreenState extends State<RoomScreen> {
           'p_room_id': widget.roomId, 'p_target_user': targetId,
         });
         await _refreshAudioPermissions();
-      } else if (action == 'mute') {
+      } else if (action == 'toggle_mute') {
+        final nextMuted = !currentlyMuted;
         final response = await _client.functions.invoke('livekit-moderate', body: {
-          'room_id': widget.roomId, 'participant_id': targetId, 'muted': true,
+          'room_id': widget.roomId, 'participant_id': targetId, 'muted': nextMuted,
         });
         if (response.data is Map && response.data['error'] != null) {
           throw Exception(response.data['error'].toString());
         }
-        await _client.from('room_participant_mutes').upsert({
-          'room_id': widget.roomId, 'user_id': targetId, 'muted': true,
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, onConflict: 'room_id,user_id');
+        if (nextMuted) {
+          await _client.from('room_participant_mutes').upsert({
+            'room_id': widget.roomId, 'user_id': targetId, 'muted': true,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          }, onConflict: 'room_id,user_id');
+        } else {
+          await _client.from('room_participant_mutes').delete()
+              .eq('room_id', widget.roomId).eq('user_id', targetId);
+        }
       } else if (action == 'kick') {
         final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
           title: const Text('تأكيد الطرد'),
@@ -533,7 +546,7 @@ class _RoomScreenState extends State<RoomScreen> {
       await _loadSeats();
       await _loadMembers();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(action == 'kick' ? 'تم طرد العضو.' : action == 'mute' ? 'تم كتم العضو.' : 'تم إنزال العضو من المايك.'),
+        content: Text(action == 'kick' ? 'تم طرد العضو.' : action == 'toggle_mute' ? (currentlyMuted ? 'تم إلغاء كتم العضو.' : 'تم كتم العضو.') : 'تم إنزال العضو من المايك.'),
       ));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -790,6 +803,33 @@ class _RoomScreenState extends State<RoomScreen> {
                       ),
                     );
                   },
+                ),
+              ),
+              if (_members.isNotEmpty) Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: Text('أعضاء الغرفة (${_members.length})', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  children: _members.map((member) {
+                    final profile = member['profile'] as Map<String, dynamic>? ?? {};
+                    final memberId = member['user_id'].toString();
+                    final seat = _seats.where((item) => item['user_id'].toString() == memberId).firstOrNull;
+                    return ListTile(
+                      dense: true,
+                      leading: CircleAvatar(
+                        radius: 17,
+                        backgroundImage: (profile['avatar_url']?.toString().startsWith('http') ?? false)
+                            ? NetworkImage(profile['avatar_url'].toString()) : null,
+                        child: profile['avatar_url'] == null ? const Icon(Icons.person, size: 18) : null,
+                      ),
+                      title: Text(profile['display_name']?.toString() ?? 'عضو'),
+                      subtitle: Text(seat == null ? 'مستمع' : 'على المايك · مقعد ${seat['seat_no']}'),
+                      trailing: room?['owner_id'] == _userId && memberId != _userId
+                          ? IconButton(icon: const Icon(Icons.more_horiz), onPressed: () =>
+                              _openSeatMemberActions(seat ?? {'user_id': memberId}, profile))
+                          : null,
+                    );
+                  }).toList(),
                 ),
               ),
               const Divider(height: 20),
