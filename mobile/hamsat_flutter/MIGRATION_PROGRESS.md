@@ -147,3 +147,13 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Follow-up: the in-room video celebration now exposes an explicit speaker toggle so members can enable/disable the original gift-video audio after it appears; catalogue previews remain muted. Commit: `6508aebd10213204405a1dba68d8f63916c2d11a`.
 
 - Follow-up: on room entry, Flutter now reads the latest permitted room activity event to initialize the ticker immediately, without replaying old gift animations. Commit: `51436f5a51f2f30f06a8acdc582efe9e78fc5ef9`.
+
+
+## Independent room daily reward — 2026-12-15
+- Added a dedicated room daily-reward ledger keyed by (room_id, user_id, UTC claim date). Each member can claim once per day in each room; claims in one room do not block claims in another room.
+- Added a configurable global room reward setting, defaulting to 10 Coins, with an admin-only management policy. The default is conservative and can be adjusted later without changing account daily rewards.
+- Added server-side status and claim RPCs. Claiming requires authenticated current room membership, uses a database uniqueness constraint to prevent concurrent duplicate claims, credits the wallet atomically, and writes a distinct `room_daily_reward` wallet transaction. The existing account-level `daily_claimed_at` and `claim_daily_reward()` flow is not modified.
+- Added a compact in-room reward card showing availability and the independent room reward amount. The room remains usable if the optional reward RPC is unavailable.
+- Source changes: `mobile/hamsat_flutter/lib/src/features/rooms/room_screen.dart` and `supabase/migrations/20261215120000_hamsat_room_daily_rewards.sql`. This migration is committed to the Flutter branch only; it has **not** been applied to the connected Supabase project.
+- UTC calendar-day reset is used consistently by the server. Default reward: 10 Coins per member, per room, per UTC day.
+- No LiveKit, web branch, account daily reward, existing balances, or gift send logic was changed. No Flutter analysis/device test or APK/AAB build was run.
