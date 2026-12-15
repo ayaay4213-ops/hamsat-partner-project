@@ -93,8 +93,9 @@ class _AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<_AuthGate> {
-  bool _loadingIntro = true;
+  bool _loadingIntro = false;
   bool _introSeen = false;
+  bool _showBrandSplash = true;
 
   @override
   void initState() {
@@ -122,6 +123,11 @@ class _AuthGateState extends State<_AuthGate> {
 
   @override
   Widget build(BuildContext context) {
+    if (_showBrandSplash) {
+      return _BrandSplashScreen(onComplete: () {
+        if (mounted) setState(() => _showBrandSplash = false);
+      });
+    }
     if (_loadingIntro) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator(color: HamsatApp.gold)),
@@ -150,4 +156,88 @@ class _AuthGateState extends State<_AuthGate> {
       },
     );
   }
+}
+
+
+class _BrandSplashScreen extends StatefulWidget {
+  const _BrandSplashScreen({required this.onComplete});
+  final VoidCallback onComplete;
+
+  @override
+  State<_BrandSplashScreen> createState() => _BrandSplashScreenState();
+}
+
+class _BrandSplashScreenState extends State<_BrandSplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fade;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
+    _scale = Tween<double>(begin: .94, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    );
+    _controller.forward();
+    Future<void>.delayed(const Duration(milliseconds: 1750), () {
+      if (mounted) widget.onComplete();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: HamsatApp.background,
+        body: Center(
+          child: FadeTransition(
+            opacity: _fade,
+            child: ScaleTransition(
+              scale: _scale,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/branding/hamsat_icon.png',
+                    width: 104,
+                    height: 104,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'همسات',
+                    style: TextStyle(
+                      color: HamsatApp.gold,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'H A M S A T',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      letterSpacing: 4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }
