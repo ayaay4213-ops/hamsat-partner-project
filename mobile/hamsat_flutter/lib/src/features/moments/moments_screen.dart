@@ -291,14 +291,14 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   controller: body,
                   maxLength: 500,
                   maxLines: 4,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: l.momentBodyHint,
                   ),
                 ),
                 TextField(
                   controller: location,
                   maxLength: 120,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     prefixIcon: Icon(Icons.location_on_outlined),
                     labelText: l.optionalLocation,
                   ),
@@ -315,7 +315,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                     if (!valid) {
                       if (sheetContext.mounted)
                         ScaffoldMessenger.of(sheetContext).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
                               l.supportedMediaFormats,
                             ),
@@ -349,7 +349,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: visibility,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: l.whoCanView,
                   ),
                   items: [
@@ -386,7 +386,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: category,
-                  decoration: const InputDecoration(labelText: 'التصنيف'),
+                  decoration: InputDecoration(labelText: 'التصنيف'),
                   items: _categories.entries
                       .map(
                         (entry) => DropdownMenuItem(
@@ -403,7 +403,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   onPressed: () {
                     if (body.text.trim().isEmpty && media == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
                             l.addTextOrMedia,
                           ),
@@ -1152,7 +1152,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                                         ScaffoldMessenger.of(
                                                           context,
                                                         ).showSnackBar(
-                                                          const SnackBar(
+                                                          SnackBar(
                                                             content: Text(
                                                               AppLocalizations.of(context)!.commentReportSent,
                                                             ),
