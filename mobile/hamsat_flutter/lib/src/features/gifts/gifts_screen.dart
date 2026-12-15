@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
@@ -141,9 +142,10 @@ class _GiftsScreenState extends State<GiftsScreen> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: HamsatApp.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white10)),
                   child: Column(children: [
-                    Expanded(child: image != null && image.startsWith('http')
-                      ? Image.network(image, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.card_giftcard, size: 48, color: HamsatApp.gold))
-                      : const Icon(Icons.card_giftcard, size: 48, color: HamsatApp.gold)),
+                    Expanded(child: _GiftArtwork(
+                      animationUrl: gift['animation_url']?.toString(),
+                      imageUrl: image,
+                    )),
                     Text(gift['name']?.toString() ?? 'هدية', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
                     Text('${gift['price'] ?? 0} Coins', style: const TextStyle(color: HamsatApp.gold, fontSize: 12)),
                     const SizedBox(height: 6),
@@ -158,4 +160,77 @@ class _GiftsScreenState extends State<GiftsScreen> {
           ),
         ]),
   );
+}
+
+class _GiftArtwork extends StatefulWidget {
+  const _GiftArtwork({required this.animationUrl, required this.imageUrl});
+  final String? animationUrl;
+  final String? imageUrl;
+
+  @override
+  State<_GiftArtwork> createState() => _GiftArtworkState();
+}
+
+class _GiftArtworkState extends State<_GiftArtwork> {
+  VideoPlayerController? _controller;
+  bool _videoFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeVideo();
+  }
+
+  Future<void> _initializeVideo() async {
+    final url = widget.animationUrl;
+    if (url == null || !url.startsWith('http')) return;
+    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    _controller = controller;
+    try {
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      await controller.play();
+      if (mounted) setState(() {});
+    } catch (_) {
+      await controller.dispose();
+      if (identical(_controller, controller)) _controller = null;
+      if (mounted) setState(() => _videoFailed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (!_videoFailed && controller != null && controller.value.isInitialized) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: controller.value.aspectRatio,
+            child: VideoPlayer(controller),
+          ),
+        ),
+      );
+    }
+    final image = widget.imageUrl;
+    if (image != null && image.startsWith('http')) {
+      return Image.network(
+        image,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.card_giftcard,
+          size: 48,
+          color: HamsatApp.gold,
+        ),
+      );
+    }
+    return const Icon(Icons.card_giftcard, size: 48, color: HamsatApp.gold);
+  }
 }
