@@ -908,10 +908,10 @@ class _RoomScreenState extends State<RoomScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('\${gift['sender_name']} أرسل \${gift['gift_name']}',
+                Text('${gift['sender_name']} أرسل ${gift['gift_name']}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.bold, color: HamsatApp.gold)),
-                Text('إلى \${gift['recipient_name']} · ×\${gift['quantity'] ?? 1}',
+                Text('إلى ${gift['recipient_name']} · ×${gift['quantity'] ?? 1}',
                   style: const TextStyle(color: Colors.white70, fontSize: 11)),
                 if (gift['preview_only'] == true)
                   const Text('معاينة مجانية', style: TextStyle(color: HamsatApp.teal, fontSize: 10))
