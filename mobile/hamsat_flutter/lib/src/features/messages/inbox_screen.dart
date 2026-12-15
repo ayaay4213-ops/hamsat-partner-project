@@ -147,6 +147,8 @@ class DirectChatScreen extends StatefulWidget {
 }
 
 class _DirectChatScreenState extends State<DirectChatScreen> {
+  final _picker = ImagePicker();
+  XFile? _selectedImage;
   final _client = HamsatSupabase.client;
   final _controller = TextEditingController();
   List<Map<String, dynamic>> _messages = [];
@@ -167,11 +169,23 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   Future<void> _load() async {
     try {
-      final rows = await _client.from('dm_messages').select('id,sender_id,body,created_at,deleted_for')
+      final rows = await _client.from('dm_messages').select('*')
         .eq('conversation_id', widget.conversationId).order('created_at').limit(200);
       final userId = _client.auth.currentUser?.id;
       final visible = rows.where((m) => !((m['deleted_for'] as List?)?.contains(userId) ?? false)).toList();
-      if (mounted) setState(() { _messages = visible.cast<Map<String, dynamic>>(); _loading = false; });
+      final hydrated = <Map<String, dynamic>>[];
+      for (final raw in visible) {
+        final message = Map<String, dynamic>.from(raw);
+        if (message['message_type'] == 'image' && message['media_path'] != null && message['is_deleted'] != true) {
+          try {
+            final signed = await _client.storage.from('hamsat-private-dm')
+              .createSignedUrl(message['media_path'].toString(), 3600);
+            message['media_url'] = signed.signedUrl;
+          } catch (_) {}
+        }
+        hydrated.add(message);
+      }
+      if (mounted) setState(() { _messages = hydrated; _loading = false; });
       await _client.from('dm_messages').update({'read_at': DateTime.now().toUtc().toIso8601String()})
         .eq('conversation_id', widget.conversationId).neq('sender_id', userId ?? '').isFilter('read_at', null);
     } catch (error) {
@@ -179,17 +193,60 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     }
   }
 
+  Future<void> _pickImage() async {
+    try {
+      final image = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 88, maxWidth: 1920);
+      if (image == null) return;
+      if (await image.length() > 5 * 1024 * 1024) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.')));
+        return;
+      }
+      if (mounted) setState(() => _selectedImage = image);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<void> _send() async {
     final body = _controller.text.trim();
-    if (body.isEmpty || _sending || body.length > 2000) return;
+    final image = _selectedImage;
+    if ((body.isEmpty && image == null) || _sending || body.length > 2000) return;
     setState(() => _sending = true);
     try {
-      await _client.from('dm_messages').insert({
-        'conversation_id': widget.conversationId,
-        'sender_id': _client.auth.currentUser?.id,
-        'body': body,
-      });
+      final user = _client.auth.currentUser;
+      if (user == null) throw const AuthException('يرجى تسجيل الدخول أولًا.');
+      if (image != null) {
+        final ext = image.name.split('.').last.toLowerCase();
+        final mime = switch (ext) {
+          'jpg' || 'jpeg' => 'image/jpeg',
+          'png' => 'image/png',
+          'webp' => 'image/webp',
+          _ => throw const AuthException('الصيغ المدعومة JPG وPNG وWEBP فقط.'),
+        };
+        final path = user.id + '/' + widget.conversationId + '/' +
+            DateTime.now().microsecondsSinceEpoch.toString() + '.' + ext;
+        await _client.storage.from('hamsat-private-dm').uploadBinary(
+          path, await image.readAsBytes(),
+          fileOptions: FileOptions(contentType: mime, upsert: false),
+        );
+        await _client.from('dm_messages').insert({
+          'conversation_id': widget.conversationId,
+          'sender_id': user.id,
+          'body': body.isEmpty ? 'صورة' : body,
+          'message_type': 'image',
+          'media_path': path,
+          'media_type': mime,
+          'media_size': await image.length(),
+        });
+      } else {
+        await _client.from('dm_messages').insert({
+          'conversation_id': widget.conversationId,
+          'sender_id': user.id,
+          'body': body,
+        });
+      }
       _controller.clear();
+      if (mounted) setState(() => _selectedImage = null);
       await _load();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -201,6 +258,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _selectedImage = null;
     final channel = _channel;
     if (channel != null) _client.removeChannel(channel);
     super.dispose();
@@ -224,14 +282,35 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 13),
                 constraints: const BoxConstraints(maxWidth: 300),
                 decoration: BoxDecoration(color: mine ? const Color(0xFF285B53) : HamsatApp.surface, borderRadius: BorderRadius.circular(14)),
-                child: Text(m['body']?.toString() ?? ''),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  if (m['message_type'] == 'image' && (m['media_url'] ?? '').toString().isNotEmpty)
+                    ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(
+                      m['media_url'].toString(), width: 220, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const SizedBox(width: 180, height: 110, child: Center(child: Icon(Icons.broken_image_outlined))),
+                    )),
+                  if ((m['body'] ?? '').toString().isNotEmpty && m['body'] != 'صورة')
+                    Padding(padding: const EdgeInsets.only(top: 3), child: Text(m['body'].toString())),
+                  if (m['message_type'] == 'voice') const Text('🎙️ رسالة صوتية'),
+                ]),
               ),
             );
           },
         )),
+      if (_selectedImage != null)
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0),
+          child: Row(children: [
+            const Icon(Icons.image_outlined, color: HamsatApp.teal),
+            const SizedBox(width: 8),
+            Expanded(child: Text(_selectedImage!.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            IconButton(onPressed: _sending ? null : () => setState(() => _selectedImage = null),
+              icon: const Icon(Icons.close, size: 18)),
+          ]),
+        ),
       SafeArea(child: Padding(
         padding: const EdgeInsets.all(10),
         child: Row(children: [
+          IconButton(onPressed: _sending ? null : _pickImage, icon: const Icon(Icons.attach_file, color: HamsatApp.gold)),
           Expanded(child: TextField(controller: _controller, maxLength: 2000, decoration: const InputDecoration(counterText: '', hintText: 'اكتبي رسالة'))),
           IconButton.filled(onPressed: _sending ? null : _send, icon: const Icon(Icons.send)),
         ]),
