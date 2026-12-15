@@ -1,0 +1,51 @@
+name: HAMSAT Flutter Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - flutter/android-migration
+    paths:
+      - 'mobile/hamsat_flutter/**'
+      - '.github/workflows/flutter-validate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hamsat-flutter-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile/hamsat_flutter
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show Flutter and Dart versions
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze Flutter project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run widget and unit tests
+        run: flutter test --reporter expanded
