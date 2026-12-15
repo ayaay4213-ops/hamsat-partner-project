@@ -241,3 +241,9 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - No database changes, no LiveKit changes, no build or tests run.
 
 - Notifications follow-up: Flutter now subscribes to the signed-in user's notifications via Realtime and polls as a fallback. Fetch, mark-one-read and mark-all-read operations are explicitly scoped by recipient_id to the current account rather than relying on row-level policies alone. Commit: 710c2bd3cf85e8f4e1c25290b0f542552aabbf82.
+
+## Native agency center — 2026-12-15
+- Expanded the Flutter agency center to match the web role gates: owner/manager see agency balance and member management; owner/manager/agent in recharge-capable agencies see active top-up packages, recharge form and recent recharge history; host/both agencies see host session/gift statistics. Data queries for member lists and recharge records are now conditional on the current role and agency type.
+- Added the existing server RPC flows `agent_recharge_user`, `agency_add_member`, and `agency_remove_member` with public-ID validation, receipt reference requirement, payment confirmation warning, role selection, owner protection and refresh after action. No wallet values are edited directly from the client.
+- Source contracts checked against `hamsat-official` `agencyScreen` and `js/api.js` RPC argument names and data tables. No database changes or web-branch edits.
+- Commit: 5212c2c58f2f33ce7e4e219b7fc5cdc5b24461d1. Not yet compiled or device-tested; no build run.
