@@ -25,15 +25,21 @@ class AuthRepository {
     );
   }
 
-  /// Existing passwordless accounts can set their first password through
-  /// Supabase's standard recovery flow. Normal sign-in never needs email.
   Future<void> sendPasswordReset(String email) async {
     final normalizedEmail = _normalizeEmail(email);
     _validateEmail(normalizedEmail);
-    await _client.auth.resetPasswordForEmail(\n      normalizedEmail,\n      redirectTo: 'hamsat://auth-callback/',\n    );
+    await _client.auth.resetPasswordForEmail(
+      normalizedEmail,
+      redirectTo: 'hamsat://auth-callback/',
+    );
   }
 
-  Future<void> updatePassword(String password) async {\n    _validatePassword(password);\n    await _client.auth.updateUser(UserAttributes(password: password));\n  }\n\n  Future<void> signOut() => _client.auth.signOut();
+  Future<void> updatePassword(String password) async {
+    _validatePassword(password);
+    await _client.auth.updateUser(UserAttributes(password: password));
+  }
+
+  Future<void> signOut() => _client.auth.signOut();
 
   String _normalizeEmail(String email) => email.trim().toLowerCase();
 
