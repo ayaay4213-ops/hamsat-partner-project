@@ -74,3 +74,8 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 ## Blocked-users parity increment — 2026-12-15
 - Added a native blocked-members list and unblock flow backed by the existing `user_blocks` relation and `unblock_user` RPC. It is scoped to the authenticated user's own block list and displays public profile fields only.
 - Compile, RLS and two-account tests remain pending. No APK/AAB build was run.
+
+
+## Direct-chat block/unblock parity increment — 2026-12-15
+- Added block/unblock controls in the direct-chat header using existing server RPCs, a current-user block-state check, and a clear blocked-state banner that disables sending/attachments/recording.
+- Wired the other participant ID through inbox and public-profile navigation. Compile and two-account enforcement tests remain pending; no build was run.
