@@ -301,7 +301,10 @@ class _RoomScreenState extends State<RoomScreen> {
       });
     } catch (_) {
       // Optional reward support must never prevent the room itself from opening.
-      if (mounted) setState(() => _roomDailyRewardLoading = false);
+      if (mounted) setState(() {
+        _roomDailyRewardLoading = false;
+        _roomDailyRewardActive = false;
+      });
     }
   }
 
