@@ -54,6 +54,8 @@ class _RoomScreenState extends State<RoomScreen> {
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
   Timer? _giftOverlayTimer;
+  Timer? _giftCannonTimer;
+  bool _giftCannonVisible = false;
   Map<String, dynamic>? _roomGiftOverlay;
   final List<Map<String, dynamic>> _roomGiftQueue = [];
   Timer? _roomEntranceTimer;
@@ -845,6 +847,7 @@ class _RoomScreenState extends State<RoomScreen> {
         actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('تأكيد'))],
       ));
       if (confirm != true) return;
+      _startRoomGiftCannon();
       await _client.rpc('send_room_gift', params: {
         'p_room_id': widget.roomId,
         'p_recipient': selected['recipient'],
@@ -855,10 +858,33 @@ class _RoomScreenState extends State<RoomScreen> {
       await _loadBomb();
       if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('تم إرسال الهدية داخل الغرفة.')));
     } catch (error) {
+      _giftCannonTimer?.cancel();
+      if (mounted) setState(() => _giftCannonVisible = false);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
+  void _startRoomGiftCannon() {
+    _giftCannonTimer?.cancel();
+    if (mounted) setState(() => _giftCannonVisible = true);
+    _giftCannonTimer = Timer(const Duration(milliseconds: 2700), () {
+      if (mounted) setState(() => _giftCannonVisible = false);
+    });
+  }
+
+  Widget _buildRoomGiftCannon() {
+    if (!_giftCannonVisible) return const SizedBox.shrink();
+    return Positioned(bottom: 92, left: 0, right: 0, child: IgnorePointer(child: SizedBox(
+      height: 150,
+      child: Center(child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: -.12, end: .04),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeInOut,
+        builder: (context, angle, child) => Transform.rotate(angle: angle, child: child),
+        child: SizedBox(width: 150, height: 120, child: CustomPaint(painter: _HamsatCannonPainter())),
+      )),
+    )));
+  }
 
   Future<void> _loadRoomTicker() async {
     try {
@@ -1274,6 +1300,7 @@ class _RoomScreenState extends State<RoomScreen> {
   void dispose() {
     _refreshTimer?.cancel();
     _giftOverlayTimer?.cancel();
+    _giftCannonTimer?.cancel();
     _roomEntranceTimer?.cancel();
     _bombCelebrationTimer?.cancel();
     _gameActivityTimer?.cancel();
@@ -1555,6 +1582,7 @@ class _RoomScreenState extends State<RoomScreen> {
               _buildRoomEntranceOverlay(),
               _buildBombCelebration(),
               _buildGameActivityOverlay(),
+              _buildRoomGiftCannon(),
             ]),
     );
   }
@@ -1794,3 +1822,47 @@ class _RoomTickerMarqueeState extends State<_RoomTickerMarquee> with SingleTicke
   );
 }
 
+class _HamsatCannonPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gold = Paint()..shader = const LinearGradient(
+      colors: [Color(0xFFFFE89A), Color(0xFFC88722), Color(0xFFFFD66B)],
+      begin: Alignment.topCenter, end: Alignment.bottomCenter,
+    ).createShader(Offset.zero & size);
+    final teal = Paint()..color = const Color(0xFF075A59);
+    final dark = Paint()..color = const Color(0xFF10201D);
+    final outline = Paint()..color = const Color(0xFFE6B84D)..style = PaintingStyle.stroke..strokeWidth = 4;
+    final center = Offset(size.width / 2, size.height / 2);
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(-.22);
+    final barrel = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: const Offset(0, -17), width: 104, height: 38),
+      const Radius.circular(12),
+    );
+    canvas.drawRRect(barrel, teal);
+    canvas.drawRRect(barrel, outline);
+    canvas.drawRRect(RRect.fromRectAndRadius(
+      Rect.fromCenter(center: const Offset(-48, -17), width: 17, height: 47),
+      const Radius.circular(5),
+    ), gold);
+    canvas.drawRRect(RRect.fromRectAndRadius(
+      Rect.fromCenter(center: const Offset(0, 14), width: 118, height: 13),
+      const Radius.circular(5),
+    ), gold);
+    for (final x in [-38.0, 38.0]) {
+      canvas.drawCircle(Offset(x, 39), 23, teal);
+      canvas.drawCircle(Offset(x, 39), 23, outline);
+      canvas.drawCircle(Offset(x, 39), 7, gold);
+    }
+    canvas.drawCircle(const Offset(0, -17), 13, dark);
+    canvas.drawCircle(const Offset(0, -17), 13, outline);
+    canvas.restore();
+    final spark = Paint()..color = const Color(0xFFFFD76A)..strokeWidth = 3..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(size.width * .18, size.height * .08), Offset(size.width * .25, size.height * .02), spark);
+    canvas.drawLine(Offset(size.width * .82, size.height * .12), Offset(size.width * .9, size.height * .05), spark);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
