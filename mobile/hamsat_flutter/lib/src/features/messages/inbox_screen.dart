@@ -422,7 +422,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     } finally {
       if (recordingPath != null) {
         try {
-          final tempFile = File(recordingPath!);
+          final tempFile = File(recordingPath);
           if (await tempFile.exists()) await tempFile.delete();
         } catch (_) {}
       }
