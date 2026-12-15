@@ -71,18 +71,25 @@ jobs:
                   if not match:
                       continue
                   body = match.group(2)
-                  for item_name in (
+                  # windowSplashScreenBackground is Android 12+ only.
+                  # Never inject it into base values/ resources.
+                  item_names = [
                       "android:windowBackground",
-                      "android:windowSplashScreenBackground",
                       "android:statusBarColor",
                       "android:navigationBarColor",
-                  ):
+                  ]
+                  qualifier = theme_file.parent.name
+                  api_match = re.fullmatch(r"values-v(\\d+)", qualifier)
+                  if api_match and int(api_match.group(1)) >= 31:
+                      item_names.append("android:windowSplashScreenBackground")
+
+                  for item_name in item_names:
                       item = rf'<item name="{re.escape(item_name)}">.*?</item>'
                       value = f'<item name="{item_name}">{background}</item>'
                       if re.search(item, body, flags=re.S):
                           body = re.sub(item, value, body, flags=re.S)
                       else:
-                          body += f"\n        {value}"
+                          body += f"\\n        {value}"
                   body = body.replace(
                       '<item name="android:windowLightStatusBar">true</item>',
                       '<item name="android:windowLightStatusBar">false</item>',
