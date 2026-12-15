@@ -302,11 +302,11 @@ class _ProfileInsightsState extends State<_ProfileInsights> {
     final id = widget.profileId;
     if (id == null || id.isEmpty) return {};
     final client = HamsatSupabase.client;
-    final results = await Future.wait([
-      client.rpc('get_profile_stats', params: {'p_profile_id': id}),
-      client.from('user_progress').select('xp,level').eq('user_id', id).maybeSingle(),
-      client.from('user_badges').select('earned_at,badge:badge_catalog(id,name,description,icon,rarity)').eq('user_id', id).order('earned_at', ascending: false),
-      client.from('user_inventory').select('item_id,item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', id).order('purchased_at', ascending: false).limit(12),
+    final results = await Future.wait<dynamic>([
+      client.rpc('get_profile_stats', params: {'p_profile_id': id}).then((value) => value),
+      client.from('user_progress').select('xp,level').eq('user_id', id).maybeSingle().then((value) => value),
+      client.from('user_badges').select('earned_at,badge:badge_catalog(id,name,description,icon,rarity)').eq('user_id', id).order('earned_at', ascending: false).then((value) => value),
+      client.from('user_inventory').select('item_id,item:shop_items(id,name,item_type,rarity,image_url)').eq('user_id', id).order('purchased_at', ascending: false).limit(12).then((value) => value),
     ]);
     final badges = (results[2] as List).map((row) => (row['badge'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
     final items = (results[3] as List).map((row) => (row['item'] as Map<String,dynamic>?) ?? <String,dynamic>{}).where((row) => row['id'] != null).toList();
