@@ -18,20 +18,20 @@ Last updated: 2026-12-15 (continued web-to-Flutter parity implementation)
 | Email + password account creation | Implemented in current Flutter code, CI verification pending | Uses Supabase signUp with password; verify first-time confirmation policy and session behavior |
 | Password reset | Implemented, CI/device verification pending | Sends reset link through the app callback and exposes password recovery screen |
 | Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
-| Home/profile | Native pass 1 implemented; verification pending | Web-aligned ranked room grid, active-first/country filters, 15-second presence refresh, expanded profile services, level cards, copy ID, sign-out, direct store/inventory tabs. Profile cover/frame/badges/customization and persistent app-wide nav still need parity work |
-| Rooms/presence/seats/chat | Partially implemented, CI/device verification pending | Added cleanup for late room joins, made optional bomb failures non-blocking, refreshes LiveKit publish permissions after leaving a seat, and restricts seat 1 to the room owner. Still needs verified `leave_room_seat` backend availability, invitation flow, host moderation controls and two-device tests |
+| Home/profile | Native implementation pass complete for current mapped routes; verification pending | Rooms-first home, filters/presence, full profile route, profile editing/media, public profile, badges/insights, equipped cosmetics/entrance preview, store/inventory, blocked-users list. Validate navigation and approved icon/splash on device |
+| Rooms/presence/seats/chat | Broad native pass implemented; acceptance pending | Room ticker/announcements, independent room daily rewards, seat invitations, owner moderation, shared backgrounds, gifts/categories/previews/effects, games, bomb meter and minimized-room bubble are present in source. Verify backend contracts and all actions on two devices; preserve LiveKit path |
 | LiveKit native audio | Partially implemented, CI and device verification pending | Calls existing livekit-token function; permission refresh is wired to seat leave/join. Requires microphone permission, reconnect, mute/unmute and two-device network tests |
 | Gifts | Implemented, CI verification pending | Catalog and explicit-confirm send via existing send_gift RPC |
 | Wallet | Implemented, CI verification pending | Balance, transaction list, daily claim |
 | Store/inventory | Implemented, CI verification pending | Catalogue, purchase confirmation, equip |
 | People/following | Implemented, CI verification pending | Search by handle or public ID and follow/unfollow |
-| Messages | Native pass 2 implemented; verification pending | Realtime inbox, unread badges, text chat and private image upload/signed playback. Voice-note recording/playback, message report/delete/block and DM privacy settings remain |
+| Messages | Native pass 3 implemented; verification pending | Realtime inbox, private media, voice recording/playback, attachments, delete/report, privacy controls, block/unblock and blocked-users list. Validate server enforcement and two-account flows |
 | Notifications | Native pass 2 implemented; verification pending | Recipient-scoped reads, mark one/all read, realtime subscription and polling fallback |
-| Moments | Native pass 2 implemented; verification pending | Trending/latest/following, categories, image/video upload, visibility/comment policies, likes, comments, bookmarks, mute/report, owner edit/delete, manual video playback. View tracking, pagination, autoplay, comment reports and saved-moments screen remain |
+| Moments | Native pass 3 implemented; verification pending | Trending/latest/following/saved, media upload/playback, likes/comments/bookmarks, privacy, mute/report, owner edit/delete, view tracking and 60-item pagination. Verify pagination, comment reports and media performance |
 | Games | Implemented, CI verification pending | Synchronized room quiz sessions through existing RPCs; needs multi-device playtest |
-| Agencies | Partially implemented, CI verification pending | Member dashboard, balances, member list, recharge history; agent operations pending |
+| Agencies | Native role-gated operations implemented; verification pending | Agency/agent balances, member management, recharge packages and history, host stats, commission split display. Web source contains no withdrawal/payout action to port; verify actual commission figures and role RLS |
 | Safety/reporting | Implemented, CI verification pending | Member, room reports and user feedback via existing RPCs |
-| Super Admin/moderation | Partially implemented, CI verification pending | Server-verified owner gate, overview, user/room report review, catalog item grants; advanced users, room moderation, staff roles, agencies and moment moderation pending |
+| Super Admin/staff moderation | Native admin and granular staff flows implemented; verification pending | Owner-only admin overview, user/room moderation, reports, moment/comment review, staff roles, and staff room moderation/user bans/moment tools/catalog grants limited by assigned item allowlist. End-to-end staff tests require an active test staff account |
 | APK/AAB acceptance | Not started | Requires functional acceptance tests; current workflow builds APK only |
 
 ## Findings requiring backend review (not changed)
@@ -59,13 +59,13 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 ## Web-to-Flutter parity findings — verified 2026-12-15
 - The Android workflow is currently manual-only (workflow_dispatch); implementation commits on this branch will not automatically launch an Android build. Do not dispatch it during migration.
 - Flutter already contains feature modules for home, rooms, gifts, wallet/store, people, messages, moments, notifications, games, agencies, safety and admin. Their presence is not full parity.
-- Home navigation currently has four destinations, but the profile destination opens the edit-profile dialog rather than a full profile/bag page; the navigation bar also always reports selected index 0. This is a confirmed shell/navigation defect.
+- Home navigation now routes the Me destination to the full native ProfileScreen (with profile editing as a separate action). The selected destination resets to Rooms after the pushed page closes; verify the navigation interaction on device.
 - Flutter home has All / Most active / Newest and country filters, but the web app has additional SPA routes and profile/inventory entry points that still need mapping.
 - Flutter room currently implements room presence, seats, chat, LiveKit join/mute and the bomb meter, plus a basic gift picker. The web room behavior includes more host/moderator controls, invitation flows, richer room actions, effects and minimized audio behavior; these need feature-by-feature porting and backend contract verification.
-- Flutter gifts screen currently reads the active gifts table and calls send_gift; it does not yet reproduce the web room's fixed/lucky/custom/luxury visual catalogue and cinematic effects. Do not alter the existing web catalog or luxury assets.
-- Flutter moments currently has a text-oriented feed/create/comment path; web media upload/playback and related interactions still need parity review.
-- Flutter inbox currently exposes conversations and direct-chat entry; private media and voice-note parity remains unverified/pending.
-- Flutter admin currently provides an is_admin-guarded overview, open reports and shop-item grant. The web admin contains broader user/room/staff/catalog/report and room-design tools; these are not yet migrated.
+- Flutter gift catalogue and room gift picker now expose fixed/lucky/custom/luxury categories, confirmation/idempotent server sends, MP4 previews and received-gift celebration overlays. Full catalog/effect playback parity still requires device acceptance; do not alter the existing web catalog or luxury assets.
+- Flutter Moments now includes image/video upload/playback, feed interactions, privacy, saved feed, view tracking and pagination; validate on real devices and review any remaining web-only interaction.
+- Flutter inbox includes private media and voice notes, privacy controls, block/unblock and message actions; two-account enforcement tests remain pending.
+- Flutter admin now includes owner-only reports, user/room moderation, staff-role assignment and moment/comment review. Staff tools include permission-scoped room/user/moment moderation and catalog grants constrained by each staff member's server-side allowlist. Real active-staff testing remains pending.
 - Keep the approved icon, splash and welcome-video sequence intact while rebuilding the shell. Account icon size must remain clear and unchanged; only alignment and spacing may be refined.
 
 
@@ -347,3 +347,10 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - The existing `record_moment_views` call remains batched to at most 50 IDs per page. Pending compile and live-feed tests; no build was run.
 
 - Follow-up: exposed the already-implemented saved-moments query as a visible `المحفوظة` feed tab; previously the loader supported `saved` but the tab selector did not expose it.
+
+
+## Latest continuation — 2026-12-15
+- Staff tools now load and action moment reports/comment reports through existing `staff_update_moment_report`, `staff_set_moment_visibility`, `staff_update_moment_comment_report`, and `staff_delete_moment_comment` RPCs. Each RPC enforces `moment_moderation` server-side.
+- Staff catalog grants now show only the exact `allowed_catalog_items` assigned by Super Admin and call existing `admin_grant_shop_item` with a request UUID; the backend independently validates the allowlist and item types. No new database schema or wallet logic was added.
+- Agency recharge history now displays the authoritative `total_commission_dzd`, `agent_commission_dzd`, and `agency_commission_dzd` fields from the web API contract. The current web source has no withdrawal/payout action, so no speculative withdrawal feature was invented.
+- Pending before build: Dart format/analyze/tests, compile validation, complete route/backend parity pass, fix/verify the reported split white pane, and two-device tests for LiveKit/audio, gifts, room effects, messaging, staff permissions and agency commissions. No APK/AAB build has been run.
