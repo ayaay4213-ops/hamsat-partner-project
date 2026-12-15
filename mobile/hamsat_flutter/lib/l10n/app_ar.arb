@@ -249,5 +249,22 @@
   "unblockAction": "إلغاء الحظر",
   "unblockedSuccess": "تم إلغاء الحظر.",
   "blockedEmpty": "قائمة الحظر فارغة.",
-  "blockedRetry": "إعادة المحاولة"
+  "blockedRetry": "إعادة المحاولة",
+  "safetyDetailsRequired": "اكتبي تفاصيل الطلب أولًا.",
+  "safetyInvalidMemberId": "أدخلي رقم HAMSAT صحيحًا للمستخدم.",
+  "safetyInvalidRoomId": "أدخلي رقم الغرفة مثل ROOM-000123.",
+  "safetyRoomNotFound": "لم نعثر على هذه الغرفة.",
+  "safetySubmitted": "وصل طلبك إلى فريق همسات. شكرًا لمساعدتنا.",
+  "safetyTitle": "المساعدة والأمان",
+  "safetyHeading": "نحن هنا للمساعدة",
+  "safetyIntro": "يمكنك إرسال بلاغ أو ملاحظة. ستصل إلى النظام المخصص للمراجعة.",
+  "safetyRequestType": "نوع الطلب",
+  "safetyFeedbackOption": "ملاحظة أو اقتراح",
+  "safetyMemberReportOption": "بلاغ عن عضو",
+  "safetyRoomReportOption": "بلاغ عن غرفة",
+  "safetyMemberId": "HAMSAT ID للعضو",
+  "safetyRoomNumber": "رقم الغرفة",
+  "safetyTechnicalIssue": "مشكلة تقنية",
+  "safetySuggestion": "اقتراح تطوير",
+  "safetyDetailsHint": "اكتبي ما حدث أو ما تقترحينه..."
 }

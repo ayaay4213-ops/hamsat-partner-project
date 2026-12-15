@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/hamsat_supabase.dart';
+import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
 class SafetyFeedbackScreen extends StatefulWidget {
   const SafetyFeedbackScreen({super.key});
@@ -28,7 +29,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
     final details = _details.text.trim();
     if (details.length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('اكتبي تفاصيل الطلب أولًا.')),
+        const SnackBar(content: Text(AppLocalizations.of(context)!.safetyDetailsRequired)),
       );
       return;
     }
@@ -49,7 +50,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
         );
         final publicId = int.tryParse(raw);
         if (publicId == null || publicId < 1)
-          throw const AuthException('أدخلي رقم HAMSAT صحيحًا للمستخدم.');
+          throw const AuthException(AppLocalizations.of(context)!.safetyInvalidMemberId);
         await _client.rpc(
           'report_user',
           params: {
@@ -65,13 +66,13 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
         );
         final publicId = int.tryParse(raw);
         if (publicId == null || publicId < 1)
-          throw const AuthException('أدخلي رقم الغرفة مثل ROOM-000123.');
+          throw const AuthException(AppLocalizations.of(context)!.safetyInvalidRoomId);
         final room = await _client
             .from('rooms')
             .select('id')
             .eq('public_id', publicId)
             .maybeSingle();
-        if (room == null) throw const AuthException('لم نعثر على هذه الغرفة.');
+        if (room == null) throw const AuthException(AppLocalizations.of(context)!.safetyRoomNotFound);
         await _client.rpc(
           'report_room',
           params: {
@@ -86,7 +87,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
       _details.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('وصل طلبك إلى فريق همسات. شكرًا لمساعدتنا.'),
+          content: Text(AppLocalizations.of(context)!.safetySubmitted),
         ),
       );
     } catch (error) {
@@ -101,30 +102,30 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('المساعدة والأمان')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.safetyTitle)),
     body: ListView(
       padding: const EdgeInsets.all(18),
       children: [
-        const Text(
-          'نحن هنا للمساعدة',
+        Text(
+          AppLocalizations.of(context)!.safetyHeading,
           style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'يمكنك إرسال بلاغ أو ملاحظة. ستصل إلى النظام المخصص للمراجعة.',
+        Text(
+          AppLocalizations.of(context)!.safetyIntro,
           style: TextStyle(color: Colors.white60),
         ),
         const SizedBox(height: 18),
         DropdownButtonFormField<String>(
           initialValue: _kind,
-          decoration: const InputDecoration(labelText: 'نوع الطلب'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context)!.safetyRequestType),
           items: const [
             DropdownMenuItem(
               value: 'feedback',
-              child: Text('ملاحظة أو اقتراح'),
+              child: Text(AppLocalizations.of(context)!.safetyFeedbackOption),
             ),
-            DropdownMenuItem(value: 'user', child: Text('بلاغ عن عضو')),
-            DropdownMenuItem(value: 'room', child: Text('بلاغ عن غرفة')),
+            DropdownMenuItem(value: 'user', child: Text(AppLocalizations.of(context)!.safetyMemberReportOption)),
+            DropdownMenuItem(value: 'room', child: Text(AppLocalizations.of(context)!.safetyRoomReportOption)),
           ],
           onChanged: _busy
               ? null
@@ -139,7 +140,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
             controller: _target,
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
-              labelText: _kind == 'user' ? 'HAMSAT ID للعضو' : 'رقم الغرفة',
+              labelText: _kind == 'user' ? AppLocalizations.of(context)!.safetyMemberId : AppLocalizations.of(context)!.safetyRoomNumber,
               hintText: _kind == 'user' ? 'HAMSAT-000123' : 'ROOM-000123',
             ),
           ),
@@ -147,23 +148,23 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           initialValue: _reason,
-          decoration: const InputDecoration(labelText: 'التصنيف'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context)!.categoryLabel),
           items: const [
-            DropdownMenuItem(value: 'other', child: Text('أخرى')),
+            DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context)!.otherReason)),
             DropdownMenuItem(
               value: 'harassment',
-              child: Text('إساءة أو مضايقة'),
+              child: Text(AppLocalizations.of(context)!.abuseOrHarassment),
             ),
             DropdownMenuItem(
               value: 'spam',
-              child: Text('رسائل مزعجة أو احتيال'),
+              child: Text(AppLocalizations.of(context)!.spamOrFraud),
             ),
             DropdownMenuItem(
               value: 'inappropriate',
-              child: Text('محتوى غير مناسب'),
+              child: Text(AppLocalizations.of(context)!.inappropriateContent),
             ),
-            DropdownMenuItem(value: 'technical', child: Text('مشكلة تقنية')),
-            DropdownMenuItem(value: 'suggestion', child: Text('اقتراح تطوير')),
+            DropdownMenuItem(value: 'technical', child: Text(AppLocalizations.of(context)!.safetyTechnicalIssue)),
+            DropdownMenuItem(value: 'suggestion', child: Text(AppLocalizations.of(context)!.safetySuggestion)),
           ],
           onChanged: _busy
               ? null
@@ -175,8 +176,8 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
           maxLines: 5,
           maxLength: 1000,
           decoration: const InputDecoration(
-            labelText: 'التفاصيل',
-            hintText: 'اكتبي ما حدث أو ما تقترحينه...',
+            labelText: AppLocalizations.of(context)!.additionalDetails,
+            hintText: AppLocalizations.of(context)!.safetyDetailsHint,
           ),
         ),
         const SizedBox(height: 18),
@@ -188,7 +189,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('إرسال'),
+              : Text(AppLocalizations.of(context)!.sendAction),
         ),
       ],
     ),

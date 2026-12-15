@@ -249,5 +249,22 @@
   "unblockAction": "Unblock",
   "unblockedSuccess": "User unblocked.",
   "blockedEmpty": "Your block list is empty.",
-  "blockedRetry": "Retry"
+  "blockedRetry": "Retry",
+  "safetyDetailsRequired": "Please enter the request details first.",
+  "safetyInvalidMemberId": "Enter a valid HAMSAT member ID.",
+  "safetyInvalidRoomId": "Enter the room number, e.g. ROOM-000123.",
+  "safetyRoomNotFound": "We couldn't find this room.",
+  "safetySubmitted": "Your request was sent to the HAMSAT team. Thank you for helping us.",
+  "safetyTitle": "Help & Safety",
+  "safetyHeading": "We're here to help",
+  "safetyIntro": "Send a report or feedback. It will be sent to our review system.",
+  "safetyRequestType": "Request type",
+  "safetyFeedbackOption": "Feedback or suggestion",
+  "safetyMemberReportOption": "Report a member",
+  "safetyRoomReportOption": "Report a room",
+  "safetyMemberId": "Member HAMSAT ID",
+  "safetyRoomNumber": "Room number",
+  "safetyTechnicalIssue": "Technical issue",
+  "safetySuggestion": "Improvement suggestion",
+  "safetyDetailsHint": "Describe what happened or share your suggestion..."
 }
