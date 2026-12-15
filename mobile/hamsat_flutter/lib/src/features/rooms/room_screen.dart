@@ -1028,11 +1028,11 @@ class _RoomScreenState extends State<RoomScreen> {
     final targetId = event['target_user_id']?.toString();
     if (giftId == null || giftId.isEmpty || actorId == null) return;
     try {
-      final results = await Future.wait([
-        _client.from('gifts').select('id,name,image_url,animation_url,category').eq('id', giftId).maybeSingle(),
+      final results = await Future.wait<dynamic>([
+        _client.from('gifts').select('id,name,image_url,animation_url,category').eq('id', giftId).maybeSingle().then((value) => value),
         _client.from('profiles').select('id,display_name,avatar_url').inFilter(
           'id', [actorId, if (targetId != null) targetId],
-        ),
+        ).then((value) => value),
       ]);
       final gift = results[0] as Map<String, dynamic>?;
       final profiles = (results[1] as List).cast<Map<String, dynamic>>();
