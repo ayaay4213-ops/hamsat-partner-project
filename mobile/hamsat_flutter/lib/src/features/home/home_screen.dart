@@ -6,13 +6,9 @@ import '../../app.dart';
 import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
 import '../rooms/room_screen.dart';
-import '../wallet/store_screen.dart';
 import '../notifications/notifications_screen.dart';
-import '../gifts/gifts_screen.dart';
 import '../messages/inbox_screen.dart';
 import '../moments/moments_screen.dart';
-import '../agencies/agencies_screen.dart';
-import '../safety/safety_feedback_screen.dart';
 import '../people/people_screen.dart';
 import '../admin/admin_screen.dart';
 import '../profile/profile_screen.dart';
@@ -325,26 +321,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.icon, required this.label, required this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: HamsatApp.surface,
-    borderRadius: BorderRadius.circular(16),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, color: HamsatApp.gold, size: 25),
-        const SizedBox(height: 7),
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-      ]),
-    ),
-  );
-}
 
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard({required this.profile, required this.balance, required this.onEdit});
