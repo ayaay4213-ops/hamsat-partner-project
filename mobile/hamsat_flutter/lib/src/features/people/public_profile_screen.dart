@@ -120,6 +120,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => DirectChatScreen(
         conversationId: conversationId.toString(),
         otherName: _profile?['display_name']?.toString() ?? 'عضو',
+        otherUserId: widget.userId,
       )));
     });
   }
