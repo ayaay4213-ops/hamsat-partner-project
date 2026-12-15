@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
 import '../../services/hamsat_supabase.dart';
@@ -19,9 +20,62 @@ class _RoomGamesScreenState extends State<RoomGamesScreen> {
   bool _loading = true;
   String? _error;
   String? _busy;
+  RealtimeChannel? _roomChannel;
+  RealtimeChannel? _sessionChannel;
+  String? _subscribedSessionId;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _subscribeRoom();
+    _load();
+  }
+
+  void _subscribeRoom() {
+    _roomChannel = _client.channel('flutter-room-games-${widget.roomId}')
+      ..onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'room_game_sessions',
+        filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'room_id', value: widget.roomId),
+        callback: (_) => _load(),
+      )
+      ..subscribe();
+  }
+
+  void _subscribeSession(String? sessionId) {
+    if (_subscribedSessionId == sessionId) return;
+    final old = _sessionChannel;
+    _sessionChannel = null;
+    _subscribedSessionId = sessionId;
+    if (old != null) _client.removeChannel(old);
+    if (sessionId == null) return;
+    _sessionChannel = _client.channel('flutter-room-game-session-$sessionId')
+      ..onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'room_game_players',
+        filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'session_id', value: sessionId),
+        callback: (_) => _load(),
+      )
+      ..onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'room_game_answers',
+        filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'session_id', value: sessionId),
+        callback: (_) => _load(),
+      )
+      ..subscribe();
+  }
+
+  @override
+  void dispose() {
+    final roomChannel = _roomChannel;
+    final sessionChannel = _sessionChannel;
+    if (roomChannel != null) _client.removeChannel(roomChannel);
+    if (sessionChannel != null) _client.removeChannel(sessionChannel);
+    super.dispose();
+  }
 
   Future<void> _load() async {
     try {
@@ -29,6 +83,7 @@ class _RoomGamesScreenState extends State<RoomGamesScreen> {
       final active = await _client.from('room_game_sessions').select('id,status,game_id,host_id,created_at')
         .eq('room_id', widget.roomId).inFilter('status', ['lobby', 'active'])
         .order('created_at', ascending: false).limit(1).maybeSingle();
+      _subscribeSession(active?['id']?.toString());
       Map<String, dynamic>? state;
       if (active != null) {
         final value = await _client.rpc('room_game_state', params: {'p_session_id': active['id']});
