@@ -63,10 +63,10 @@ class _MomentsScreenState extends State<MomentsScreen> {
       if (_category != 'all') query = query.eq('category', _category);
       if (followingIds != null) query = query.inFilter('user_id', followingIds);
       if (savedIds != null) query = query.inFilter('id', savedIds);
-      final offset = _nextOffset;
+      final int offset = _nextOffset;
       final rows = await query.order('created_at', ascending: false).range(offset, offset + 59);
-      final pageHasMore = rows.length == 60;
-      final pageLength = rows.length;
+      final int pageLength = (rows.length as num).toInt();
+      final pageHasMore = pageLength == 60;
       _nextOffset = offset + pageLength;
       if (rows.isNotEmpty) {
         try { await _client.rpc('record_moment_views', params: {'p_moment_ids': rows.map((row) => row['id']).take(50).toList()}); } catch (_) {}
