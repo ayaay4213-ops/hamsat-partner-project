@@ -96,6 +96,7 @@ class _InboxScreenState extends State<InboxScreen> {
         final id = row['conversation_id'].toString();
         unreadCounts[id] = (unreadCounts[id] ?? 0) + 1;
       }
+      final l10n = AppLocalizations.of(context)!;
       final mapped = <Map<String, dynamic>>[];
       for (final row in rows) {
         final otherId = row['user_a'] == user.id
@@ -109,13 +110,13 @@ class _InboxScreenState extends State<InboxScreen> {
             .limit(1)
             .maybeSingle();
         final preview = last?['message_type'] == 'image'
-            ? '📷 صورة'
+            ? l10n.imageMessagePreview
             : last?['message_type'] == 'voice'
-            ? '🎙️ رسالة صوتية'
+            ? l10n.voiceMessagePreview
             : last?['body'] ?? '';
         mapped.add({
           ...row,
-          'other': byId[otherId] ?? {'id': otherId, 'display_name': 'عضو'},
+          'other': byId[otherId] ?? {'id': otherId, 'display_name': null},
           'last_message': preview,
           'unread': unreadCounts[row['id'].toString()] ?? 0,
         });
@@ -148,7 +149,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 Text(_error!),
                 TextButton(
                   onPressed: _load,
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(AppLocalizations.of(context)!.retry),
                 ),
               ],
             ),
@@ -206,7 +207,7 @@ class _InboxScreenState extends State<InboxScreen> {
                               builder: (_) => DirectChatScreen(
                                 conversationId: row['id'].toString(),
                                 otherName:
-                                    other['display_name']?.toString() ?? 'عضو',
+                                    other['display_name']?.toString() ?? AppLocalizations.of(context)!.defaultMember,
                                 otherUserId: other['id']?.toString(),
                               ),
                             ),
@@ -432,7 +433,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('إلغاء'),
+              child: Text(AppLocalizations.of(context)!.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -521,7 +522,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialog),
-                child: const Text('إلغاء'),
+                child: Text(AppLocalizations.of(context)!.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(dialog, {
@@ -641,7 +642,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialog),
-                  child: const Text('إلغاء'),
+                  child: Text(AppLocalizations.of(context)!.cancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialog, {
@@ -987,14 +988,14 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             if (value == 'block') _toggleBlock();
           },
           itemBuilder: (_) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'privacy',
-              child: Text('خصوصية الرسائل'),
+              child: Text(AppLocalizations.of(context)!.dmPrivacyTitle),
             ),
             if (widget.otherUserId != null)
               PopupMenuItem(
                 value: 'block',
-                child: Text(_blocked ? 'إلغاء حظر العضو' : 'حظر العضو'),
+                child: Text(_blocked ? AppLocalizations.of(context)!.unblockMemberAction : AppLocalizations.of(context)!.blockMemberAction),
               ),
           ],
           icon: const Icon(Icons.more_vert),
@@ -1113,7 +1114,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                   size: 12,
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     AppLocalizations.of(context)!.recordingVoiceMessage,
                     style: TextStyle(color: Colors.white70, fontSize: 12),
@@ -1121,7 +1122,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 ),
                 TextButton(
                   onPressed: _cancelVoiceRecording,
-                  child: const Text('إلغاء'),
+                  child: Text(AppLocalizations.of(context)!.cancel),
                 ),
               ],
             ),
