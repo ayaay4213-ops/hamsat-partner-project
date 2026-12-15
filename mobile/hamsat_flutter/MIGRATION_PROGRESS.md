@@ -18,7 +18,7 @@ Last updated: 2026-12-14 (room reliability and status audit)
 | Email + password account creation | Implemented in current Flutter code, CI verification pending | Uses Supabase signUp with password; verify first-time confirmation policy and session behavior |
 | Password reset | Implemented, CI/device verification pending | Sends reset link through the app callback and exposes password recovery screen |
 | Auth session gate | Implemented, CI verification pending | Routes authenticated sessions |
-| Home/profile | Partially implemented, CI verification pending | Loads profile, wallet summary and room directory; edit profile works in code. Persistent bottom navigation and full home parity are still pending |
+| Home/profile | In progress | Added a dedicated native profile page and routed the خاصتي tab to it; public ID, bio, country, levels, wallet shortcut and account-service shortcuts are shown. Full profile customization, bag/equipment parity and persistent app-wide navigation remain pending |
 | Rooms/presence/seats/chat | Partially implemented, CI/device verification pending | Added cleanup for late room joins, made optional bomb failures non-blocking, refreshes LiveKit publish permissions after leaving a seat, and restricts seat 1 to the room owner. Still needs verified `leave_room_seat` backend availability, invitation flow, host moderation controls and two-device tests |
 | LiveKit native audio | Partially implemented, CI and device verification pending | Calls existing livekit-token function; permission refresh is wired to seat leave/join. Requires microphone permission, reconnect, mute/unmute and two-device network tests |
 | Gifts | Implemented, CI verification pending | Catalog and explicit-confirm send via existing send_gift RPC |
