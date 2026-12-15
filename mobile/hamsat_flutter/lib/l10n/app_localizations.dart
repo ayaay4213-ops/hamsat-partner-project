@@ -424,6 +424,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save password'**
   String get savePasswordAction;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotifications;
+
+  /// No description provided for @notificationRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification marked as read.'**
+  String get notificationRead;
+
+  /// No description provided for @roomNotificationFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'HAMSAT room'**
+  String get roomNotificationFallback;
+
+  /// No description provided for @roomNotificationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find the room linked to this notification.'**
+  String get roomNotificationNotFound;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first.'**
+  String get loginRequired;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileSettings;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @enterDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a display name'**
+  String get enterDisplayName;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @chooseUsernameNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a username without an email address'**
+  String get chooseUsernameNoEmail;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get bio;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @changeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get changeAvatar;
+
+  /// No description provided for @avatarSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo selected'**
+  String get avatarSelected;
+
+  /// No description provided for @changeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile cover'**
+  String get changeCover;
+
+  /// No description provided for @coverSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image selected'**
+  String get coverSelected;
+
+  /// No description provided for @saveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get saveProfile;
+
+  /// No description provided for @createVoiceRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Create voice room'**
+  String get createVoiceRoom;
+
+  /// No description provided for @roomName.
+  ///
+  /// In en, this message translates to:
+  /// **'Room name'**
+  String get roomName;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @membersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get membersTooltip;
+
+  /// No description provided for @notificationsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTooltip;
+
+  /// No description provided for @defaultMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get defaultMember;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet balance'**
+  String get walletBalance;
+
+  /// No description provided for @defaultRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'HAMSAT room'**
+  String get defaultRoom;
+
+  /// No description provided for @voiceRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice room'**
+  String get voiceRoom;
+
+  /// No description provided for @noRoomsVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'No rooms are visible right now'**
+  String get noRoomsVisible;
+
+  /// No description provided for @homeLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load HAMSAT data'**
+  String get homeLoadError;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get walletTitle;
+
+  /// No description provided for @dailyRewardClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reward claimed.'**
+  String get dailyRewardClaimed;
+
+  /// No description provided for @walletLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load wallet'**
+  String get walletLoadError;
+
+  /// No description provided for @coinsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins balance'**
+  String get coinsBalance;
+
+  /// No description provided for @claimDailyReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim daily reward'**
+  String get claimDailyReward;
+
+  /// No description provided for @dailyRewardClaimedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s reward claimed'**
+  String get dailyRewardClaimedToday;
+
+  /// No description provided for @latestTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get latestTransactions;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet.'**
+  String get noTransactions;
+
+  /// No description provided for @walletTransactionFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet transaction'**
+  String get walletTransactionFallback;
+
+  /// No description provided for @storeAndInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Store & inventory'**
+  String get storeAndInventory;
+
+  /// No description provided for @confirmPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm purchase'**
+  String get confirmPurchase;
+
+  /// No description provided for @purchasePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase {itemName} for {price} Coins?'**
+  String purchasePrompt(String itemName, String price);
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @purchaseSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase successful.'**
+  String get purchaseSuccess;
+
+  /// No description provided for @itemEquipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Item equipped.'**
+  String get itemEquipped;
+
+  /// No description provided for @itemUnequipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Item unequipped.'**
+  String get itemUnequipped;
+
+  /// No description provided for @shopTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get shopTab;
+
+  /// No description provided for @inventoryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My inventory'**
+  String get inventoryTab;
+
+  /// No description provided for @noAvailableItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items are available right now.'**
+  String get noAvailableItems;
+
+  /// No description provided for @itemFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get itemFallback;
+
+  /// No description provided for @owned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get owned;
+
+  /// No description provided for @buy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get buy;
+
+  /// No description provided for @noInventoryItems.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t collected any items yet.'**
+  String get noInventoryItems;
+
+  /// No description provided for @equip.
+  ///
+  /// In en, this message translates to:
+  /// **'Equip'**
+  String get equip;
+
+  /// No description provided for @unequipTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unequip item'**
+  String get unequipTooltip;
 }
 
 class _AppLocalizationsDelegate

@@ -180,4 +180,181 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savePasswordAction => 'حفظ كلمة المرور';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get markAllRead => 'قراءة الكل';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get noNotifications => 'لا توجد إشعارات بعد.';
+
+  @override
+  String get notificationRead => 'تمت قراءة الإشعار.';
+
+  @override
+  String get roomNotificationFallback => 'غرفة همسات';
+
+  @override
+  String get roomNotificationNotFound =>
+      'لم نعثر على الغرفة المرتبطة بهذا الإشعار.';
+
+  @override
+  String get loginRequired => 'يرجى تسجيل الدخول أولًا.';
+
+  @override
+  String get refresh => 'تحديث';
+
+  @override
+  String get profileSettings => 'إعداد الملف الشخصي';
+
+  @override
+  String get displayName => 'الاسم الظاهر';
+
+  @override
+  String get enterDisplayName => 'اكتبي اسمك الظاهر';
+
+  @override
+  String get username => 'اسم المستخدم';
+
+  @override
+  String get chooseUsernameNoEmail => 'اختاري اسم مستخدم بدون بريد إلكتروني';
+
+  @override
+  String get bio => 'نبذة عنك';
+
+  @override
+  String get country => 'البلد';
+
+  @override
+  String get changeAvatar => 'تغيير الصورة الشخصية';
+
+  @override
+  String get avatarSelected => 'تم اختيار صورة شخصية';
+
+  @override
+  String get changeCover => 'تغيير غلاف الملف الشخصي';
+
+  @override
+  String get coverSelected => 'تم اختيار صورة الغلاف';
+
+  @override
+  String get saveProfile => 'حفظ الملف الشخصي';
+
+  @override
+  String get createVoiceRoom => 'إنشاء غرفة صوتية';
+
+  @override
+  String get roomName => 'اسم الغرفة';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get create => 'إنشاء';
+
+  @override
+  String get membersTooltip => 'الأعضاء';
+
+  @override
+  String get notificationsTooltip => 'الإشعارات';
+
+  @override
+  String get defaultMember => 'عضو';
+
+  @override
+  String get walletBalance => 'رصيد محفظتك';
+
+  @override
+  String get defaultRoom => 'غرفة همسات';
+
+  @override
+  String get voiceRoom => 'غرفة صوتية';
+
+  @override
+  String get noRoomsVisible => 'لا توجد غرف ظاهرة حاليًا';
+
+  @override
+  String get homeLoadError => 'تعذر تحميل بيانات همسات';
+
+  @override
+  String get walletTitle => 'المحفظة';
+
+  @override
+  String get dailyRewardClaimed => 'تم استلام المكافأة اليومية.';
+
+  @override
+  String get walletLoadError => 'تعذّر تحميل المحفظة';
+
+  @override
+  String get coinsBalance => 'رصيد Coins';
+
+  @override
+  String get claimDailyReward => 'استلام المكافأة اليومية';
+
+  @override
+  String get dailyRewardClaimedToday => 'تم استلام مكافأة اليوم';
+
+  @override
+  String get latestTransactions => 'آخر الحركات';
+
+  @override
+  String get noTransactions => 'لا توجد حركات بعد.';
+
+  @override
+  String get walletTransactionFallback => 'حركة محفظة';
+
+  @override
+  String get storeAndInventory => 'المتجر والمقتنيات';
+
+  @override
+  String get confirmPurchase => 'تأكيد الشراء';
+
+  @override
+  String purchasePrompt(String itemName, String price) {
+    return 'شراء $itemName مقابل $price Coins؟';
+  }
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get purchaseSuccess => 'تم الشراء بنجاح.';
+
+  @override
+  String get itemEquipped => 'تم تجهيز العنصر.';
+
+  @override
+  String get itemUnequipped => 'تمت إزالة تجهيز العنصر.';
+
+  @override
+  String get shopTab => 'المتجر';
+
+  @override
+  String get inventoryTab => 'مقتنياتي';
+
+  @override
+  String get noAvailableItems => 'لا توجد عناصر متاحة حاليًا.';
+
+  @override
+  String get itemFallback => 'عنصر';
+
+  @override
+  String get owned => 'مملوك';
+
+  @override
+  String get buy => 'شراء';
+
+  @override
+  String get noInventoryItems => 'لم تقتني عناصر بعد.';
+
+  @override
+  String get equip => 'تجهيز';
+
+  @override
+  String get unequipTooltip => 'إزالة التجهيز';
 }

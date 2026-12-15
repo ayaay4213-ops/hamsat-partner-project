@@ -66,7 +66,9 @@ class _WalletScreenState extends State<WalletScreen> {
       await _load();
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.dailyRewardClaimed)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.dailyRewardClaimed),
+          ),
         );
     } catch (error) {
       if (mounted)
@@ -163,7 +165,9 @@ class _WalletScreenState extends State<WalletScreen> {
                         label: Text(
                           _dailyAvailable
                               ? AppLocalizations.of(context)!.claimDailyReward
-                              : AppLocalizations.of(context)!.dailyRewardClaimedToday,
+                              : AppLocalizations.of(
+                                  context,
+                                )!.dailyRewardClaimedToday,
                         ),
                       ),
                     ],
@@ -201,7 +205,12 @@ class _WalletScreenState extends State<WalletScreen> {
                               : Colors.redAccent,
                         ),
                       ),
-                      title: Text(tx['label']?.toString() ?? AppLocalizations.of(context)!.walletTransactionFallback),
+                      title: Text(
+                        tx['label']?.toString() ??
+                            AppLocalizations.of(
+                              context,
+                            )!.walletTransactionFallback,
+                      ),
                       subtitle: Text(
                         tx['created_at']?.toString() ?? '',
                         style: const TextStyle(
@@ -288,7 +297,13 @@ class _StoreScreenState extends State<StoreScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.confirmPurchase),
-        content: Text(AppLocalizations.of(context)!.purchasePrompt(item['name']?.toString() ?? AppLocalizations.of(context)!.itemFallback, item['price']?.toString() ?? '0')),
+        content: Text(
+          AppLocalizations.of(context)!.purchasePrompt(
+            item['name']?.toString() ??
+                AppLocalizations.of(context)!.itemFallback,
+            item['price']?.toString() ?? '0',
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -307,9 +322,11 @@ class _StoreScreenState extends State<StoreScreen> {
       await _client.rpc('purchase_shop_item', params: {'p_item_id': id});
       await _load();
       if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.purchaseSuccess)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.purchaseSuccess),
+          ),
+        );
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -327,9 +344,9 @@ class _StoreScreenState extends State<StoreScreen> {
     try {
       await _client.rpc('equip_shop_item', params: {'p_item_id': item['id']});
       if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.itemEquipped)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.itemEquipped)),
+        );
       await _load();
     } catch (error) {
       if (mounted)
@@ -364,7 +381,9 @@ class _StoreScreenState extends State<StoreScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(AppLocalizations.of(context)!.storeAndInventory)),
+    appBar: AppBar(
+      title: Text(AppLocalizations.of(context)!.storeAndInventory),
+    ),
     body: _loading
         ? const Center(child: CircularProgressIndicator(color: HamsatApp.gold))
         : _error != null
@@ -387,7 +406,11 @@ class _StoreScreenState extends State<StoreScreen> {
                         onRefresh: _load,
                         child: _items.isEmpty
                             ? Center(
-                                child: Text(AppLocalizations.of(context)!.noAvailableItems),
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.noAvailableItems,
+                                ),
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(12),
@@ -428,14 +451,19 @@ class _StoreScreenState extends State<StoreScreen> {
                                             : null,
                                       ),
                                       title: Text(
-                                        item['name']?.toString() ?? AppLocalizations.of(context)!.itemFallback,
+                                        item['name']?.toString() ??
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.itemFallback,
                                       ),
                                       subtitle: Text(
                                         '${item['item_type'] ?? 'عنصر'} · ${item['price'] ?? 0} Coins',
                                       ),
                                       trailing: owned
                                           ? Text(
-                                              AppLocalizations.of(context)!.owned,
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.owned,
                                               style: TextStyle(
                                                 color: HamsatApp.teal,
                                               ),
@@ -453,7 +481,11 @@ class _StoreScreenState extends State<StoreScreen> {
                                                             strokeWidth: 2,
                                                           ),
                                                     )
-                                                  : Text(AppLocalizations.of(context)!.buy),
+                                                  : Text(
+                                                      AppLocalizations.of(
+                                                        context,
+                                                      )!.buy,
+                                                    ),
                                             ),
                                     ),
                                   );
@@ -463,7 +495,13 @@ class _StoreScreenState extends State<StoreScreen> {
                       RefreshIndicator(
                         onRefresh: _load,
                         child: _inventory.isEmpty
-                            ? Center(child: Text(AppLocalizations.of(context)!.noInventoryItems))
+                            ? Center(
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.noInventoryItems,
+                                ),
+                              )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(12),
                                 itemCount: _inventory.length,
@@ -505,10 +543,16 @@ class _StoreScreenState extends State<StoreScreen> {
                                         children: [
                                           TextButton(
                                             onPressed: () => _equip(item),
-                                            child: Text(AppLocalizations.of(context)!.equip),
+                                            child: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.equip,
+                                            ),
                                           ),
                                           IconButton(
-                                            tooltip: AppLocalizations.of(context)!.unequipTooltip,
+                                            tooltip: AppLocalizations.of(
+                                              context,
+                                            )!.unequipTooltip,
                                             onPressed: () => _unequip(item),
                                             icon: const Icon(
                                               Icons.remove_circle_outline,

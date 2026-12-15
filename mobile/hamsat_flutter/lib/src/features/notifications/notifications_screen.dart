@@ -144,14 +144,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             MaterialPageRoute(
               builder: (_) => RoomScreen(
                 roomId: room['id'].toString(),
-                roomTitle: room['title']?.toString() ?? AppLocalizations.of(context)!.roomNotificationFallback,
+                roomTitle:
+                    room['title']?.toString() ??
+                    AppLocalizations.of(context)!.roomNotificationFallback,
               ),
             ),
           );
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context)!.roomNotificationNotFound),
+              content: Text(
+                AppLocalizations.of(context)!.roomNotificationNotFound,
+              ),
             ),
           );
         }
@@ -162,9 +166,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.notificationRead)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.notificationRead)),
+      );
     }
   }
 
@@ -202,7 +206,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(_error == 'Exception: AUTH_REQUIRED' ? AppLocalizations.of(context)!.loginRequired : _error!),
+                Text(
+                  _error == 'Exception: AUTH_REQUIRED'
+                      ? AppLocalizations.of(context)!.loginRequired
+                      : _error!,
+                ),
                 TextButton(
                   onPressed: _load,
                   child: Text(AppLocalizations.of(context)!.retry),
@@ -216,7 +224,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ? ListView(
                     children: [
                       const SizedBox(height: 180),
-                      Center(child: Text(AppLocalizations.of(context)!.noNotifications)),
+                      Center(
+                        child: Text(
+                          AppLocalizations.of(context)!.noNotifications,
+                        ),
+                      ),
                     ],
                   )
                 : ListView.separated(

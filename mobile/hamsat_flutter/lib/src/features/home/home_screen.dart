@@ -122,9 +122,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: name,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.displayName),
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? AppLocalizations.of(context)!.enterDisplayName : null,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.displayName,
+                  ),
+                  validator: (v) => (v ?? '').trim().isEmpty
+                      ? AppLocalizations.of(context)!.enterDisplayName
+                      : null,
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
@@ -143,12 +146,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 TextFormField(
                   controller: bio,
                   maxLines: 2,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.bio),
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.bio,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: country,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context)!.country),
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.country,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 StatefulBuilder(
@@ -168,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: Text(
                           avatarFile == null
                               ? AppLocalizations.of(context)!.changeAvatar
-                               : AppLocalizations.of(context)!.avatarSelected,
+                              : AppLocalizations.of(context)!.avatarSelected,
                         ),
                       ),
                       OutlinedButton.icon(
@@ -184,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: Text(
                           coverFile == null
                               ? AppLocalizations.of(context)!.changeCover
-                               : AppLocalizations.of(context)!.coverSelected,
+                              : AppLocalizations.of(context)!.coverSelected,
                         ),
                       ),
                     ],
@@ -250,7 +257,9 @@ class _HomeScreenState extends State<HomeScreen> {
         content: TextField(
           controller: controller,
           maxLength: 50,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context)!.roomName),
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context)!.roomName,
+          ),
         ),
         actions: [
           TextButton(
@@ -621,7 +630,9 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final avatar = profile['avatar_url']?.toString();
     final rawName = profile['display_name']?.toString().trim() ?? '';
-    final name = rawName.isEmpty ? AppLocalizations.of(context)!.defaultMember : rawName;
+    final name = rawName.isEmpty
+        ? AppLocalizations.of(context)!.defaultMember
+        : rawName;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -689,7 +700,9 @@ class _ProfileCard extends StatelessWidget {
                 color: HamsatApp.gold,
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(AppLocalizations.of(context)!.walletBalance)),
+              Expanded(
+                child: Text(AppLocalizations.of(context)!.walletBalance),
+              ),
               Text(
                 balance.toString(),
                 style: const TextStyle(
@@ -716,10 +729,14 @@ class _RoomTile extends StatelessWidget {
     final ownerAvatar = room['owner_avatar_url']?.toString();
     final count = (room['member_count'] as num?)?.toInt() ?? 0;
     final rawTitle = room['title']?.toString().trim() ?? '';
-    final title = rawTitle.isEmpty ? AppLocalizations.of(context)!.defaultRoom : rawTitle;
+    final title = rawTitle.isEmpty
+        ? AppLocalizations.of(context)!.defaultRoom
+        : rawTitle;
     final roomId = room['public_room_id']?.toString();
     final rawOwnerName = room['owner_name']?.toString().trim() ?? '';
-    final ownerName = rawOwnerName.isEmpty ? AppLocalizations.of(context)!.defaultMember : rawOwnerName;
+    final ownerName = rawOwnerName.isEmpty
+        ? AppLocalizations.of(context)!.defaultMember
+        : rawOwnerName;
     return Material(
       color: HamsatApp.surface,
       borderRadius: BorderRadius.circular(17),
@@ -933,7 +950,10 @@ class _ErrorState extends StatelessWidget {
             style: const TextStyle(color: Colors.white60, fontSize: 12),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: onRetry, child: Text(AppLocalizations.of(context)!.retry)),
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context)!.retry),
+          ),
         ],
       ),
     ),

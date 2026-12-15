@@ -184,4 +184,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savePasswordAction => 'Save password';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get noNotifications => 'No notifications yet.';
+
+  @override
+  String get notificationRead => 'Notification marked as read.';
+
+  @override
+  String get roomNotificationFallback => 'HAMSAT room';
+
+  @override
+  String get roomNotificationNotFound =>
+      'We couldn\'t find the room linked to this notification.';
+
+  @override
+  String get loginRequired => 'Please sign in first.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get profileSettings => 'Edit profile';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get enterDisplayName => 'Enter a display name';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get chooseUsernameNoEmail =>
+      'Choose a username without an email address';
+
+  @override
+  String get bio => 'About you';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get changeAvatar => 'Change profile photo';
+
+  @override
+  String get avatarSelected => 'Profile photo selected';
+
+  @override
+  String get changeCover => 'Change profile cover';
+
+  @override
+  String get coverSelected => 'Cover image selected';
+
+  @override
+  String get saveProfile => 'Save profile';
+
+  @override
+  String get createVoiceRoom => 'Create voice room';
+
+  @override
+  String get roomName => 'Room name';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get membersTooltip => 'Members';
+
+  @override
+  String get notificationsTooltip => 'Notifications';
+
+  @override
+  String get defaultMember => 'Member';
+
+  @override
+  String get walletBalance => 'Your wallet balance';
+
+  @override
+  String get defaultRoom => 'HAMSAT room';
+
+  @override
+  String get voiceRoom => 'Voice room';
+
+  @override
+  String get noRoomsVisible => 'No rooms are visible right now';
+
+  @override
+  String get homeLoadError => 'Unable to load HAMSAT data';
+
+  @override
+  String get walletTitle => 'Wallet';
+
+  @override
+  String get dailyRewardClaimed => 'Daily reward claimed.';
+
+  @override
+  String get walletLoadError => 'Couldn\'t load wallet';
+
+  @override
+  String get coinsBalance => 'Coins balance';
+
+  @override
+  String get claimDailyReward => 'Claim daily reward';
+
+  @override
+  String get dailyRewardClaimedToday => 'Today\'s reward claimed';
+
+  @override
+  String get latestTransactions => 'Recent transactions';
+
+  @override
+  String get noTransactions => 'No transactions yet.';
+
+  @override
+  String get walletTransactionFallback => 'Wallet transaction';
+
+  @override
+  String get storeAndInventory => 'Store & inventory';
+
+  @override
+  String get confirmPurchase => 'Confirm purchase';
+
+  @override
+  String purchasePrompt(String itemName, String price) {
+    return 'Purchase $itemName for $price Coins?';
+  }
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get purchaseSuccess => 'Purchase successful.';
+
+  @override
+  String get itemEquipped => 'Item equipped.';
+
+  @override
+  String get itemUnequipped => 'Item unequipped.';
+
+  @override
+  String get shopTab => 'Store';
+
+  @override
+  String get inventoryTab => 'My inventory';
+
+  @override
+  String get noAvailableItems => 'No items are available right now.';
+
+  @override
+  String get itemFallback => 'Item';
+
+  @override
+  String get owned => 'Owned';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get noInventoryItems => 'You haven\'t collected any items yet.';
+
+  @override
+  String get equip => 'Equip';
+
+  @override
+  String get unequipTooltip => 'Unequip item';
 }
