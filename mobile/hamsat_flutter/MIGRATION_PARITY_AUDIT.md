@@ -105,3 +105,9 @@ Important: source edits and commits are not equivalent to a successful Flutter c
 ## Authentication localization follow-up — 2026-12-15
 - Added Arabic/English localization keys for native sign-in, sign-up, password reset/recovery, validation and common authentication feedback. Updated the auth screen to use generated localization accessors and aligned the widget test with the Arabic default locale.
 - Remaining localization scope: audit all feature screens for hard-coded strings, verify generated localization, run format/analyze/tests in the validation-only workflow, and inspect the UI on an Android device. No Android build was run.
+
+
+## CI remediation status — 2026-12-15
+- First validation run completed dependency resolution but failed during formatting. The log exposed a parser error in the home profile image upload conditional expressions; the source was rewritten using explicit null initialization and guarded awaits.
+- Validation workflow now formats Dart sources, verifies formatting, analyzes and tests, and only then commits formatting changes. It remains validation-only, with no Android build commands.
+- Awaiting a successful post-fix validation run. The original split-screen issue and real-device/two-account tests remain open; do not build until all release gates pass.
