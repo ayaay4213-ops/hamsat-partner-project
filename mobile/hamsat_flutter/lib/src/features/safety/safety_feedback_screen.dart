@@ -26,10 +26,11 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
   }
 
   Future<void> _submit() async {
+    final l = AppLocalizations.of(context)!;
     final details = _details.text.trim();
     if (details.length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppLocalizations.of(context)!.safetyDetailsRequired)),
+        SnackBar(content: Text(l.safetyDetailsRequired)),
       );
       return;
     }
@@ -49,8 +50,9 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
           '',
         );
         final publicId = int.tryParse(raw);
-        if (publicId == null || publicId < 1)
-          throw const AuthException(AppLocalizations.of(context)!.safetyInvalidMemberId);
+        if (publicId == null || publicId < 1) {
+          throw AuthException(l.safetyInvalidMemberId);
+        }
         await _client.rpc(
           'report_user',
           params: {
@@ -66,13 +68,14 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
         );
         final publicId = int.tryParse(raw);
         if (publicId == null || publicId < 1)
-          throw const AuthException(AppLocalizations.of(context)!.safetyInvalidRoomId);
+          throw const AuthException(l.safetyInvalidRoomId);
+        }
         final room = await _client
             .from('rooms')
             .select('id')
             .eq('public_id', publicId)
             .maybeSingle();
-        if (room == null) throw const AuthException(AppLocalizations.of(context)!.safetyRoomNotFound);
+        if (room == null) throw const AuthException(l.safetyRoomNotFound);
         await _client.rpc(
           'report_room',
           params: {
@@ -86,15 +89,16 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
       _target.clear();
       _details.clear();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(AppLocalizations.of(context)!.safetySubmitted),
+        SnackBar(
+          content: Text(l.safetySubmitted),
         ),
       );
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -119,7 +123,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
         DropdownButtonFormField<String>(
           initialValue: _kind,
           decoration: InputDecoration(labelText: AppLocalizations.of(context)!.safetyRequestType),
-          items: const [
+          items: [
             DropdownMenuItem(
               value: 'feedback',
               child: Text(AppLocalizations.of(context)!.safetyFeedbackOption),
@@ -175,7 +179,7 @@ class _SafetyFeedbackScreenState extends State<SafetyFeedbackScreen> {
           controller: _details,
           maxLines: 5,
           maxLength: 1000,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppLocalizations.of(context)!.additionalDetails,
             hintText: AppLocalizations.of(context)!.safetyDetailsHint,
           ),
