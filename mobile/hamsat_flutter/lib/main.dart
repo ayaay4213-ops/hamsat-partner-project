@@ -8,6 +8,7 @@ import 'src/services/hamsat_supabase.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LiveKitClient.initialize();
+  await HamsatApp.loadSavedLocale();
   await Supabase.initialize(
     url: HamsatSupabase.projectUrl,
     publishableKey: HamsatSupabase.publishableKey,

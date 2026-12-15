@@ -25,8 +25,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _repository = HomeRepository();
   late Future<HamsatHomeData> _load;
-  String _roomMode = 'الكل';
-  String _country = 'كل الدول';
+  String _roomMode = 'all';
+  String _country = 'all';
 
   @override
   void initState() {
@@ -204,11 +204,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
-                      for (final mode in [l10n.all, l10n.mostActive, l10n.newest])
+                      for (final mode in ['all', 'active', 'newest'])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
-                            label: Text(mode),
+                            label: Text(mode == 'all' ? l10n.all : mode == 'active' ? l10n.mostActive : l10n.newest),
                             selected: _roomMode == mode,
                             onSelected: (_) => setState(() => _roomMode = mode),
                             selectedColor: HamsatApp.gold,
@@ -221,11 +221,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
-                      for (final country in [l10n.allCountries, ...data.rooms.map((r) => (r['owner_country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
+                      for (final country in ['all', ...data.rooms.map((r) => (r['owner_country'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort()])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: FilterChip(
-                            label: Text(country),
+                            label: Text(country == 'all' ? l10n.allCountries : country),
                             selected: _country == country,
                             onSelected: (_) => setState(() => _country = country),
                           ),
@@ -234,10 +234,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Builder(builder: (context) {
-                    final rooms = data.rooms.where((room) => _country == l10n.allCountries || (room['owner_country'] ?? '').toString() == _country).toList();
-                    if (_roomMode == l10n.mostActive) {
+                    final rooms = data.rooms.where((room) => _country == 'all' || (room['owner_country'] ?? '').toString() == _country).toList();
+                    if (_roomMode == 'active') {
                       rooms.sort((a, b) => ((b['member_count'] ?? 0) as num).compareTo((a['member_count'] ?? 0) as num));
-                    } else if (_roomMode == l10n.newest) {
+                    } else if (_roomMode == 'newest') {
                       rooms.sort((a, b) => (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString()));
                     }
                     return Column(
