@@ -41,6 +41,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
   }
 
   Future<void> _load({bool append = false}) async {
+    final l = AppLocalizations.of(context)!;
     if (mounted)
       setState(() {
         if (append) {
@@ -54,7 +55,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
       });
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw const AuthException(l.signInRequired);
+      if (user == null) throw AuthException(l.signInRequired);
       List<String>? followingIds;
       List<String>? savedIds;
       if (_tab == 'saved') {
@@ -351,7 +352,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   decoration: const InputDecoration(
                     labelText: l.whoCanView,
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(value: 'everyone', child: Text(l.audienceEveryone)),
                     DropdownMenuItem(
                       value: 'followers',
@@ -366,8 +367,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: commentPolicy,
-                  decoration: const InputDecoration(labelText: l.commentsLabel),
-                  items: const [
+                  decoration: InputDecoration(labelText: l.commentsLabel),
+                  items: [
                     DropdownMenuItem(value: 'everyone', child: Text(l.audienceEveryone)),
                     DropdownMenuItem(
                       value: 'followers',
@@ -420,7 +421,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                     });
                   },
                   icon: const Icon(Icons.send),
-                  label: const Text(l.continuePublishing),
+                  label: Text(l.continuePublishing),
                 ),
               ],
             ),
@@ -569,7 +570,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           controller: controller,
           maxLength: 500,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: l.writeComment),
+          decoration: InputDecoration(hintText: l.writeComment),
         ),
         actions: [
           TextButton(
@@ -610,6 +611,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
   }
 
   Future<void> _options(Map<String, dynamic> moment) async {
+    final l = AppLocalizations.of(context)!;
     final own = moment['user_id'] == _client.auth.currentUser?.id;
     final choice = await showModalBottomSheet<String>(
       context: context,
