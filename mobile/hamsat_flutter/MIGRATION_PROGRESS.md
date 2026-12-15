@@ -286,3 +286,7 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Added room directory (latest 100), live presence counts, expandable live roster, seat number/mute state, and moderator actions to mute, unmute and kick a participant. All actions call the existing `admin-room-moderation` Edge Function; no direct client edits to LiveKit, room seats or room membership. Room owner is protected in the UI and again by the server.
 - Confirmed `admin-room-moderation` is ACTIVE v1 with JWT verification enabled on the connected Hamsat Supabase project. Commit: `7e4bb3bbda8f4889d405d4dcf371406d09aedf92`.
 - Not yet compiled or tested with a real moderator/admin and two room participants; no build run.
+
+## Native Super Admin staff permission manager — 2026-12-15
+- Added staff-role listing and edit/add flows using the existing `assign_staff_permissions_v2` RPC. Super Admin can assign or revoke granular permissions for room moderation, report review, limited catalog grants, user bans and Moments moderation; catalog grants are restricted to the exact approved frames/entrances allow-list. Includes active/inactive toggle, public-ID lookup, and protection against assigning staff permissions to the Super Admin account.
+- Commit: `cb216ac24ec7ad627837877e065f980b5c030d90`. Needs actual admin account validation and staff test accounts; no build or database change.
