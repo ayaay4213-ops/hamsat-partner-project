@@ -13,6 +13,7 @@ import '../agencies/agencies_screen.dart';
 import '../safety/safety_feedback_screen.dart';
 import '../people/people_screen.dart';
 import '../admin/admin_screen.dart';
+import '../profile/profile_screen.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<HamsatHomeData> _load;
   String _roomMode = 'all';
   String _country = 'all';
+  int _selectedTab = 0;
 
   @override
   void initState() {
@@ -128,21 +130,31 @@ class _HomeScreenState extends State<HomeScreen> {
     await HamsatSupabase.client.auth.signOut();
   }
 
-  void _openMainTab(int index) {
-    if (index == 0) return;
-    if (index == 1) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MomentsScreen()));
+  Future<void> _openMainTab(int index) async {
+    if (index == 0) {
+      if (mounted) setState(() => _selectedTab = 0);
       return;
     }
-    if (index == 2) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InboxScreen()));
-      return;
-    }
-    _repository.load().then((data) {
-      if (mounted) _editProfile(data.profile);
-    }).catchError((error) {
+    setState(() => _selectedTab = index);
+    try {
+      if (index == 1) {
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MomentsScreen()));
+      } else if (index == 2) {
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InboxScreen()));
+      } else if (index == 3) {
+        final data = await _repository.load();
+        if (!mounted) return;
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfileScreen(
+          profile: data.profile ?? const <String, dynamic>{},
+          balance: data.walletBalance,
+          onEdit: () => _editProfile(data.profile),
+        )));
+      }
+    } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
-    });
+    } finally {
+      if (mounted) setState(() => _selectedTab = 0);
+    }
   }
 
   @override
@@ -277,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: 0,
+          selectedIndex: _selectedTab,
           onDestinationSelected: _openMainTab,
           destinations: [
             NavigationDestination(icon: const Icon(Icons.meeting_room_outlined), selectedIcon: const Icon(Icons.meeting_room), label: l10n.rooms),
