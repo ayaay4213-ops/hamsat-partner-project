@@ -760,12 +760,16 @@ class _RoomScreenState extends State<RoomScreen> {
               switch (value) {
                 case 'copy':
                   _copyRoomId();
+                  break;
                 case 'background':
                   _openBackgroundPicker();
+                  break;
                 case 'settings':
                   _editRoomSettings();
+                  break;
                 case 'gift':
                   _openRoomGiftSheet();
+                  break;
                 case 'games':
                   Navigator.push(context, MaterialPageRoute(
                     builder: (_) => RoomGamesScreen(
@@ -773,8 +777,10 @@ class _RoomScreenState extends State<RoomScreen> {
                       isHost: _room?['owner_id'] == _userId,
                     ),
                   ));
+                  break;
                 case 'refresh':
                   _loadRoomContent();
+                  break;
               }
             },
             itemBuilder: (_) => [
