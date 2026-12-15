@@ -45,8 +45,8 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() {
           _isError = false;
           _message = response.session == null
-              ? 'تم إنشاء الحساب. تحققي من بريدك لتأكيد الحساب لأول مرة.'
-              : 'تم إنشاء حسابك بنجاح. أهلًا بك في HAMSAT.';
+              ? AppLocalizations.of(context)!.signupNeedsConfirmation
+              : AppLocalizations.of(context)!.signupSuccess;
         });
       } else {
         await _repository.signIn(_email.text, _password.text);
@@ -61,7 +61,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (!mounted) return;
       setState(() {
         _isError = true;
-        _message = 'تعذر الاتصال بخدمة الدخول. حاولي مجددًا.';
+        _message = AppLocalizations.of(context)!.authUnavailable;
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -73,7 +73,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       setState(() {
         _isError = true;
-        _message = 'اكتبي بريدك الإلكتروني أولًا لإرسال رابط تعيين كلمة مرور جديدة.';
+        _message = AppLocalizations.of(context)!.resetEmailRequired;
       });
       return;
     }
@@ -86,7 +86,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (!mounted) return;
       setState(() {
         _isError = false;
-        _message = 'أرسلنا رابط تعيين كلمة مرور جديدة. استخدميه مرة واحدة ثم ادخلي بالبريد وكلمة المرور.';
+        _message = AppLocalizations.of(context)!.resetSent;
       });
     } on AuthException catch (error) {
       if (!mounted) return;
@@ -98,7 +98,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (!mounted) return;
       setState(() {
         _isError = true;
-        _message = 'تعذر إرسال رابط الاستعادة. حاولي مجددًا.';
+        _message = AppLocalizations.of(context)!.resetUnavailable;
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -108,18 +108,18 @@ class _AuthScreenState extends State<AuthScreen> {
   String _friendlyError(String message) {
     final value = message.toLowerCase();
     if (value.contains('invalid login credentials')) {
-      return 'البريد أو كلمة المرور غير صحيحة. إذا كان حسابك قديمًا بلا كلمة مرور، استخدمي «نسيت كلمة المرور» لتعيينها مرة واحدة.';
+      return AppLocalizations.of(context)!.invalidCredentials;
     }
     if (value.contains('user already registered')) {
-      return 'هذا البريد مسجل مسبقًا. انتقلي إلى تسجيل الدخول أو استخدمي «نسيت كلمة المرور» لتعيين كلمة مرور لحسابك القديم.';
+      return AppLocalizations.of(context)!.emailAlreadyRegistered;
     }
     if (value.contains('password') && value.contains('weak')) {
-      return 'اختاري كلمة مرور أقوى من 8 أحرف.';
+      return AppLocalizations.of(context)!.weakPassword;
     }
     if (value.contains('rate limit')) {
-      return 'طلبات كثيرة خلال وقت قصير. انتظري قليلًا ثم حاولي مجددًا.';
+      return AppLocalizations.of(context)!.rateLimit;
     }
-    if (value.contains('invalid email')) return 'البريد الإلكتروني غير صحيح.';
+    if (value.contains('invalid email')) return AppLocalizations.of(context)!.emailInvalid;
     return message;
   }
 
@@ -185,15 +185,15 @@ class _AuthScreenState extends State<AuthScreen> {
                         textAlign: TextAlign.left,
                         autofillHints: const [AutofillHints.email],
                         decoration: const InputDecoration(
-                          labelText: 'Email',
+                          labelText: l10n.email,
                           prefixIcon: Icon(Icons.mail_outline),
-                          hintText: 'name@example.com',
+                          hintText: l10n.emailHint,
                         ),
                         validator: (value) =>
                             RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
                                     .hasMatch((value ?? '').trim())
                                 ? null
-                                : 'أدخلي بريدًا إلكترونيًا صحيحًا.',
+                                : l10n.emailInvalid,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -217,19 +217,19 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         validator: (value) => (value ?? '').length >= 8
                             ? null
-                            : 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.',
+                            : l10n.passwordMinLength,
                       ),
                       if (!_isSignUp)
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton(
                             onPressed: _busy ? null : _forgotPassword,
-                            child: const Text('نسيت كلمة المرور؟'),
+                            child: Text(l10n.forgotPassword),
                           ),
                         ),
                       const SizedBox(height: 8),
                       const Text(
-                        'ادخلي إلى HAMSAT مباشرة بالبريد وكلمة المرور. لن يظهر بريدك الإلكتروني كاسم عام داخل همسات.',
+                        l10n.authDescription,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             color: Colors.white60, height: 1.6, fontSize: 12),
@@ -259,7 +259,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 width: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : Text(_isSignUp ? 'إنشاء الحساب' : 'دخول إلى HAMSAT'),
+                            : Text(_isSignUp ? l10n.createAccountAction : l10n.signInToHamsat),
                       ),
                     ],
                   ),
@@ -298,28 +298,30 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   Future<void> _save() async {
     if (_password.text.length < 8 || _password.text != _confirm.text) {
       setState(() => _message = _password.text.length < 8
-          ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.'
-          : 'كلمتا المرور غير متطابقتين.');
+          ? AppLocalizations.of(context)!.passwordMinLength
+          : AppLocalizations.of(context)!.passwordMismatch);
       return;
     }
     setState(() { _busy = true; _message = null; });
     try {
       await _repository.updatePassword(_password.text);
       if (!mounted) return;
-      setState(() => _message = 'تم حفظ كلمة المرور. يمكنك الآن استخدام البريد وكلمة المرور للدخول.');
+      setState(() => _message = AppLocalizations.of(context)!.passwordSaved);
     } on AuthException catch (error) {
       if (!mounted) return;
       setState(() => _message = error.message);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _message = 'تعذر حفظ كلمة المرور. حاولي مجددًا.');
+      setState(() => _message = AppLocalizations.of(context)!.passwordSaveFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -329,14 +331,14 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('تعيين كلمة مرور جديدة', textAlign: TextAlign.center,
+                Text(l10n.recoveryTitle, textAlign: TextAlign.center,
                   style: TextStyle(color: HamsatApp.gold, fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
                 TextField(controller: _password, obscureText: true,
-                  decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة')),
+                  decoration: InputDecoration(labelText: l10n.newPassword)),
                 const SizedBox(height: 12),
                 TextField(controller: _confirm, obscureText: true,
-                  decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور')),
+                  decoration: InputDecoration(labelText: l10n.confirmPassword)),
                 if (_message != null) ...[
                   const SizedBox(height: 12),
                   Text(_message!, textAlign: TextAlign.center),
@@ -345,7 +347,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                 FilledButton(
                   onPressed: _busy ? null : _save,
                   style: FilledButton.styleFrom(backgroundColor: HamsatApp.gold, foregroundColor: Colors.black),
-                  child: _busy ? const CircularProgressIndicator() : const Text('حفظ كلمة المرور'),
+                  child: _busy ? const CircularProgressIndicator() : Text(l10n.savePasswordAction),
                 ),
               ],
             ),
@@ -354,4 +356,5 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       ),
     ),
   );
+  }
 }
