@@ -42,6 +42,7 @@ class _RoomScreenState extends State<RoomScreen> {
   List<Map<String, dynamic>> _bombLevels = [];
   bool _loading = true;
   bool _sending = false;
+  String _roomTab = 'all';
   String? _error;
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
@@ -751,6 +752,26 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+  Widget _roomActionTab(String label, String value, VoidCallback onTap) {
+    final selected = _roomTab == value;
+    return Expanded(
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        selectedColor: HamsatApp.gold.withValues(alpha: 0.18),
+        labelStyle: TextStyle(
+          color: selected ? HamsatApp.gold : Colors.white70,
+          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+          fontSize: 12,
+        ),
+        side: BorderSide(color: selected ? HamsatApp.gold : Colors.white12),
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+      ),
+    );
+  }
+
   Widget _buildSeatCard(int seatNo, {double width = 112, double height = 62}) {
     final occupied = _seats.where(
       (seat) => (seat['seat_no'] as num).toInt() == seatNo,
@@ -986,6 +1007,31 @@ class _RoomScreenState extends State<RoomScreen> {
                   }).toList(),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+                child: Row(children: [
+                  _roomActionTab('الكل', 'all', () => setState(() => _roomTab = 'all')),
+                  const SizedBox(width: 8),
+                  _roomActionTab('الدردشة', 'chat', () => setState(() => _roomTab = 'chat')),
+                  const SizedBox(width: 8),
+                  _roomActionTab('الهدايا', 'gifts', () {
+                    setState(() => _roomTab = 'gifts');
+                    _openRoomGiftSheet();
+                  }),
+                  const SizedBox(width: 8),
+                  _roomActionTab('الألعاب', 'games', () {
+                    setState(() => _roomTab = 'games');
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => RoomGamesScreen(
+                        roomId: widget.roomId,
+                        isHost: _room?['owner_id'] == _userId,
+                      ),
+                    )).then((_) {
+                      if (mounted) setState(() => _roomTab = 'all');
+                    });
+                  }),
+                ]),
+              ),
               const Divider(height: 20),
               const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Align(alignment: Alignment.centerRight, child: Text('دردشة الغرفة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)))),
               Expanded(
@@ -1005,9 +1051,34 @@ class _RoomScreenState extends State<RoomScreen> {
                   },
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: ['😀', '❤️', '🔥', '👏', '🎉', '😂'].map((emoji) =>
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'إضافة $emoji للدردشة',
+                      onPressed: () {
+                        final controller = _messageController;
+                        final selection = controller.selection;
+                        final text = controller.text;
+                        final start = selection.isValid ? selection.start : text.length;
+                        final end = selection.isValid ? selection.end : text.length;
+                        controller.value = controller.value.copyWith(
+                          text: text.replaceRange(start, end, emoji),
+                          selection: TextSelection.collapsed(offset: start + emoji.length),
+                          composing: TextRange.empty,
+                        );
+                      },
+                      icon: Text(emoji, style: const TextStyle(fontSize: 21)),
+                    ),
+                  ).toList(),
+                ),
+              ),
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
                   child: Row(children: [
                     Expanded(child: TextField(controller: _messageController, maxLength: 1000, decoration: const InputDecoration(counterText: '', hintText: 'اكتبي رسالة للغرفة'))),
                     const SizedBox(width: 8),
