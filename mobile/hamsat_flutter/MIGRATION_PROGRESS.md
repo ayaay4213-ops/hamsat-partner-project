@@ -1,11 +1,11 @@
 # HAMSAT Native Flutter Migration — Progress
 
-Last updated: 2026-12-14 (room reliability and status audit)
+Last updated: 2026-12-15 (continued web-to-Flutter parity implementation)
 
 ## Safety boundaries
 - Source branch: `hamsat-official` (read-only).
 - Implementation branch: `flutter/android-migration`.
-- No changes to production branch, Supabase schema/settings/data, LiveKit project settings, or Vercel.
+- The production web branch `hamsat-official`, LiveKit project settings, and Vercel remain unchanged. One additive Supabase function migration was applied to production after explicit owner approval; see the production staff-permission rollout section below. No wallet, account, inventory, or transaction data was modified.
 - Native Flutter only; no WebView.
 - Preserve the existing Android signing keystore.
 
