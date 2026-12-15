@@ -42,11 +42,11 @@ class RoomMiniBubbleOverlay extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFF1B1711),
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: const Color(0xFFD4AF37), width: 1.3),
+                border: Border.all(color: Color(0xFFD4AF37), width: 1.3),
                 boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 14, offset: Offset(0, 5))],
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.graphic_eq, color: const Color(0xFF2D8C82), size: 20),
+                const Icon(Icons.graphic_eq, color: Color(0xFF2D8C82), size: 20),
                 const SizedBox(width: 8),
                 Flexible(child: Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
