@@ -1264,13 +1264,16 @@ class _RoomScreenState extends State<RoomScreen> {
                             label: Text(entry.$2),
                             selected: category == entry.$1,
                             onSelected: (_) {
-                              final inCategory = gifts
-                                  .where(
-                                    (g) =>
-                                        (g['category']?.toString() ?? 'app') ==
-                                        entry.$1,
-                                  )
-                                  .toList();
+                              final inCategory = entry.$1 == 'event'
+                                  ? <Map<String, dynamic>>[]
+                                  : gifts
+                                        .where(
+                                          (g) =>
+                                              (g['category']?.toString() ??
+                                                  'app') ==
+                                              entry.$1,
+                                        )
+                                        .toList();
                               setSheetState(() {
                                 category = entry.$1;
                                 giftId = inCategory.isEmpty
@@ -1347,6 +1350,45 @@ class _RoomScreenState extends State<RoomScreen> {
                               (g['category']?.toString() ?? 'app') == category,
                         )
                         .toList();
+                    if (category == 'event') {
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 22,
+                        ),
+                        decoration: BoxDecoration(
+                          color: HamsatApp.background,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: HamsatApp.gold.withOpacity(.2),
+                          ),
+                        ),
+                        child: const Column(
+                          children: [
+                            Icon(
+                              Icons.auto_awesome,
+                              color: HamsatApp.gold,
+                              size: 30,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'هدايا مخصصة',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'سنضيف هنا هداياك الخاصة لاحقًا.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white60,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
                     return visible.isEmpty
                         ? const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
