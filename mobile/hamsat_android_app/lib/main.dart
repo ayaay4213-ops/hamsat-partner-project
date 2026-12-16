@@ -8,7 +8,7 @@ const hamsatUrl = 'https://hamsat-preview-git-hamsat-official-hamsat.vercel.app/
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Color(0xFF120E0A),
     systemNavigationBarColor: Color(0xFF120E0A),
     statusBarIconBrightness: Brightness.light,
