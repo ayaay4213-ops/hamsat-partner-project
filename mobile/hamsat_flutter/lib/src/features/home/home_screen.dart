@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -997,72 +998,74 @@ class _HamsatBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF17140F),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: HamsatApp.gold.withValues(alpha: .30)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .32),
-              blurRadius: 18,
-              offset: const Offset(0, 5),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xC70D0E11),
+            border: Border(
+              top: BorderSide(
+                color: const Color(0x3DD4AF37),
+                width: 1,
+              ),
             ),
-          ],
-        ),
-        child: Row(
-          children: List.generate(labels.length, (index) {
-            final selected = selectedIndex == index;
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: selected,
-                label: labels[index],
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => onSelected(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? HamsatApp.gold.withValues(alpha: .13)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          selected ? _activeIcons[index] : _icons[index],
-                          size: 22,
-                          color: selected ? HamsatApp.gold : Colors.white60,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x40000000),
+                blurRadius: 34,
+                offset: Offset(0, -10),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: List.generate(labels.length, (index) {
+                final selected = selectedIndex == index;
+                return Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: selected,
+                    label: labels[index],
+                    child: InkWell(
+                      onTap: () => onSelected(index),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 10, bottom: 9),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              selected ? _activeIcons[index] : _icons[index],
+                              size: 22,
+                              color: selected
+                                  ? const Color(0xFFE7C65A)
+                                  : const Color(0xFFA6A39A),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              labels[index],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: selected
+                                    ? const Color(0xFFE7C65A)
+                                    : const Color(0xFFA6A39A),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          labels[index],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: selected
-                                ? FontWeight.w800
-                                : FontWeight.w500,
-                            color: selected ? HamsatApp.gold : Colors.white60,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          }),
+                );
+              }),
+            ),
+          ),
         ),
       ),
     );
