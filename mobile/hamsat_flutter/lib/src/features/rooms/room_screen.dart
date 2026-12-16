@@ -311,7 +311,7 @@ class _RoomScreenState extends State<RoomScreen> {
                   controller: seats,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'عدد المقاعد (1–12)',
+                    labelText: 'عدد المقاعد (1–15)',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -347,7 +347,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 if (title.text.trim().isEmpty ||
                     seatLimit == null ||
                     seatLimit < 1 ||
-                    seatLimit > 12) {
+                    seatLimit > 15) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('تحققي من الاسم وعدد المقاعد.'),
