@@ -589,12 +589,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: _HamsatBottomBar(
         selectedIndex: _selectedTab,
         onSelected: _openMainTab,
-        labels: [
-          l10n.rooms,
-          l10n.moments,
-          l10n.messages,
-          l10n.myProfile,
-        ],
+        labels: [l10n.rooms, l10n.moments, l10n.messages, l10n.myProfile],
       ),
     );
   }
@@ -975,7 +970,6 @@ class _QuickLink extends StatelessWidget {
   );
 }
 
-
 class _HamsatBottomBar extends StatelessWidget {
   const _HamsatBottomBar({
     required this.selectedIndex,
@@ -1056,8 +1050,9 @@ class _HamsatBottomBar extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10,
-                            fontWeight:
-                                selected ? FontWeight.w800 : FontWeight.w500,
+                            fontWeight: selected
+                                ? FontWeight.w800
+                                : FontWeight.w500,
                             color: selected ? HamsatApp.gold : Colors.white60,
                           ),
                         ),
