@@ -159,6 +159,7 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
           callback: (payload) {
             _handleRoomActivity(payload.newRecord);
+            _loadMessages();
             _loadBomb();
           },
         )
