@@ -279,7 +279,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
     final body = TextEditingController();
     final location = TextEditingController();
     XFile? media;
-    var visibility = 'everyone';
+    var visibility = 'public';
     var commentPolicy = 'everyone';
     var category = 'all';
     final data = await showModalBottomSheet<Map<String, dynamic>>(
@@ -361,7 +361,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   decoration: InputDecoration(labelText: l.whoCanView),
                   items: [
                     DropdownMenuItem(
-                      value: 'everyone',
+                      value: 'public',
                       child: Text(l.audienceEveryone),
                     ),
                     DropdownMenuItem(
@@ -378,7 +378,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                     ),
                   ],
                   onChanged: (value) =>
-                      refresh(() => visibility = value ?? 'everyone'),
+                      refresh(() => visibility = value ?? 'public'),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
