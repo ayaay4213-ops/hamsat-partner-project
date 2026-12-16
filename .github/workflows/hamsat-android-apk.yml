@@ -24,17 +24,25 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Create Android Flutter project
+      - name: Preserve Hamsat app source
+        run: |
+          cp mobile/hamsat_android_app/pubspec.yaml /tmp/hamsat-pubspec.yaml
+          cp mobile/hamsat_android_app/lib/main.dart /tmp/hamsat-main.dart
+
+      - name: Generate Android platform project
         run: |
           mkdir -p mobile/hamsat_android_app
           cd mobile/hamsat_android_app
           flutter create --org com.hamsat.app --project-name hamsat .
 
+      - name: Restore Hamsat app source
+        run: |
+          cp /tmp/hamsat-pubspec.yaml mobile/hamsat_android_app/pubspec.yaml
+          cp /tmp/hamsat-main.dart mobile/hamsat_android_app/lib/main.dart
+
       - name: Install app dependencies
         working-directory: mobile/hamsat_android_app
-        run: |
-          cp ../../mobile/hamsat_android_app/pubspec.yaml pubspec.yaml
-          flutter pub get
+        run: flutter pub get
 
       - name: Configure Android permissions
         working-directory: mobile/hamsat_android_app
@@ -48,7 +56,8 @@ jobs:
           <uses-permission android:name="android.permission.RECORD_AUDIO"/>
           <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
           <uses-permission android:name="android.permission.CAMERA"/>"""
-          s = s.replace(marker, marker + "\n    " + permissions)
+          if "android.permission.RECORD_AUDIO" not in s:
+              s = s.replace(marker, marker + "\n    " + permissions)
           p.write_text(s)
           PY
 
