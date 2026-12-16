@@ -1443,6 +1443,42 @@ class _RoomScreenState extends State<RoomScreen> {
                     );
                   },
                 ),
+                if (const [
+                  'luxury_spirit',
+                  'luxury_queen',
+                  'luxury_palace',
+                  'luxury_cannon_gift',
+                ].contains(giftId))
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      try {
+                        await _client.rpc(
+                          'preview_room_video_gift',
+                          params: {
+                            'p_room_id': widget.roomId,
+                            'p_recipient': sendToAllSeated ? null : recipientId,
+                            'p_gift_id': giftId,
+                            'p_all_recipients': sendToAllSeated,
+                          },
+                        );
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('تم تشغيل معاينة الهدية دون خصم الرصيد.'),
+                            ),
+                          );
+                        }
+                      } catch (error) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error.toString())),
+                          );
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: const Text('تجربة الهدية دون خصم'),
+                  ),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: giftId.isEmpty
