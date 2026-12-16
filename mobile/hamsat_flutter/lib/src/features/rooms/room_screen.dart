@@ -1309,10 +1309,13 @@ class _RoomScreenState extends State<RoomScreen> {
                     initialValue: recipientId,
                     decoration: const InputDecoration(labelText: 'المستلم'),
                     items: _members.map((m) {
-                      final profile = m['profile'] as Map<String, dynamic>? ?? {};
+                      final profile =
+                          m['profile'] as Map<String, dynamic>? ?? {};
                       return DropdownMenuItem(
                         value: m['user_id'].toString(),
-                        child: Text(profile['display_name']?.toString() ?? 'عضو'),
+                        child: Text(
+                          profile['display_name']?.toString() ?? 'عضو',
+                        ),
                       );
                     }).toList(),
                     onChanged: (v) =>
@@ -1321,12 +1324,16 @@ class _RoomScreenState extends State<RoomScreen> {
                 const SizedBox(height: 10),
                 DropdownButtonFormField<int>(
                   initialValue: quantity,
-                  decoration: const InputDecoration(labelText: 'الكمية لكل مستلم'),
+                  decoration: const InputDecoration(
+                    labelText: 'الكمية لكل مستلم',
+                  ),
                   items: const [1, 10, 99]
-                      .map((value) => DropdownMenuItem(
-                            value: value,
-                            child: Text('×$value'),
-                          ))
+                      .map(
+                        (value) => DropdownMenuItem(
+                          value: value,
+                          child: Text('×$value'),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) =>
                       setSheetState(() => quantity = value ?? quantity),
