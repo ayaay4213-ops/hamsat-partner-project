@@ -14,6 +14,7 @@ import '../moments/moments_screen.dart';
 import '../people/people_screen.dart';
 import '../admin/admin_screen.dart';
 import '../profile/profile_screen.dart';
+import '../../theme/hamsat_original_assets.dart';
 import 'home_repository.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -982,18 +983,11 @@ class _HamsatBottomBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final List<String> labels;
 
-  static const _icons = <IconData>[
-    Icons.meeting_room_outlined,
-    Icons.auto_awesome_outlined,
-    Icons.chat_bubble_outline_rounded,
-    Icons.person_outline_rounded,
-  ];
-
-  static const _activeIcons = <IconData>[
-    Icons.meeting_room_rounded,
-    Icons.auto_awesome_rounded,
-    Icons.chat_bubble_rounded,
-    Icons.person_rounded,
+  static const _iconPaths = <String>[
+    'assets/me-page/الغرفPicsart_26-12-10_23-51-56-985.png',
+    'assets/me-page/لحظات Picsart_26-12-10_23-57-39-226.png',
+    'assets/me-page/الرسائل Picsart_26-12-10_23-53-27-218.png',
+    'assets/me-page/خاصتي Picsart_26-12-10_23-55-02-448.png',
   ];
 
   @override
@@ -1032,12 +1026,14 @@ class _HamsatBottomBar extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              selected ? _activeIcons[index] : _icons[index],
-                              size: 22,
-                              color: selected
-                                  ? const Color(0xFFE7C65A)
-                                  : const Color(0xFFA6A39A),
+                            AnimatedScale(
+                              scale: selected ? 1.08 : 1,
+                              duration: const Duration(milliseconds: 180),
+                              child: HamsatOriginalAssetImage(
+                                path: _iconPaths[index],
+                                width: selected ? 28 : 24,
+                                height: selected ? 28 : 24,
+                              ),
                             ),
                             const SizedBox(height: 3),
                             Text(
