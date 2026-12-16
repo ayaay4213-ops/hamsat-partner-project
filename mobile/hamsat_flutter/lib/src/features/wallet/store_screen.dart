@@ -205,10 +205,12 @@ class _WalletScreenState extends State<WalletScreen> {
                   ..._transactions.map((tx) {
                     final amount = (tx['amount'] as num?) ?? 0;
                     final type = tx['transaction_type']?.toString();
-                    final positive = type == 'welcome' ||
-                        type == 'daily_reward' ||
-                        type == 'gift_received' ||
-                        (type == null && amount >= 0);
+                    final positive = type == 'gift_sent'
+                        ? false
+                        : type == 'welcome' ||
+                              type == 'daily_reward' ||
+                              type == 'gift_received' ||
+                              amount >= 0;
                     final displayedAmount = amount.abs();
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
