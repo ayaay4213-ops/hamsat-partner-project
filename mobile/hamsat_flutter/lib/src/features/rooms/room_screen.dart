@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
@@ -729,6 +730,15 @@ class _RoomScreenState extends State<RoomScreen> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library_outlined, color: HamsatApp.gold),
+                  title: const Text('اختيار صورة من معرض الهاتف'),
+                  subtitle: const Text('JPG أو PNG أو WEBP · حتى 5 ميغابايت'),
+                  onTap: () => Navigator.pop(
+                    sheetContext,
+                    <String, dynamic>{'gallery': true},
+                  ),
+                ),
                 Expanded(
                   child: eligible.isEmpty
                       ? const Center(
@@ -830,6 +840,52 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
       );
       if (selected == null) return;
+      if (selected['gallery'] == true) {
+        final picked = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 90,
+          maxWidth: 2048,
+        );
+        if (picked == null) return;
+        final extension = picked.name.split('.').last.toLowerCase();
+        const mimeByExtension = <String, String>{
+          'jpg': 'image/jpeg',
+          'jpeg': 'image/jpeg',
+          'png': 'image/png',
+          'webp': 'image/webp',
+        };
+        final contentType = mimeByExtension[extension];
+        if (contentType == null) {
+          throw Exception('الصيغ المدعومة: JPG وPNG وWEBP.');
+        }
+        final bytes = await picked.readAsBytes();
+        if (bytes.length > 5 * 1024 * 1024) {
+          throw Exception('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+        }
+        final normalizedExtension = extension == 'jpeg' ? 'jpg' : extension;
+        final path = '${_userId}/room-backgrounds/${DateTime.now().millisecondsSinceEpoch}-${math.Random.secure().nextInt(1 << 32)}.$normalizedExtension';
+        final uploaded = await _client.storage.from('hamsat-media').uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType, upsert: false),
+        );
+        final imageUrl = _client.storage.from('hamsat-media').getPublicUrl(uploaded);
+        await _client.rpc(
+          'save_room_background',
+          params: {
+            'p_room_id': widget.roomId,
+            'p_image_url': imageUrl,
+            'p_background_item_id': null,
+          },
+        );
+        await _loadRoomBackground();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تم حفظ خلفية المعرض وتطبيقها على الغرفة.')),
+          );
+        }
+        return;
+      }
       final reset = selected['reset'] == true;
       if (!reset) {
         final price = (selected['price'] as num?)?.toInt() ?? 0;
@@ -3047,7 +3103,7 @@ class _RoomScreenState extends State<RoomScreen> {
                       builder: (context) {
                         final seatLimit =
                             ((room?['seat_limit'] as num?)?.toInt() ?? 12)
-                                .clamp(1, 12);
+                                .clamp(1, 15);
                         final configuredTopCount = seatLayout == 'one-top'
                             ? 1
                             : seatLayout == 'two-top'
