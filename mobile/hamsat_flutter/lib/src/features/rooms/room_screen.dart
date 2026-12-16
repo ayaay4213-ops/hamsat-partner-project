@@ -862,6 +862,33 @@ class _RoomScreenState extends State<RoomScreen> {
         if (bytes.length > 5 * 1024 * 1024) {
           throw Exception('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
         }
+        if (!mounted) return;
+        final confirmImage = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('معاينة خلفية الغرفة'),
+            content: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.memory(
+                bytes,
+                width: 320,
+                height: 220,
+                fit: BoxFit.cover,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('حفظ وتطبيق'),
+              ),
+            ],
+          ),
+        );
+        if (confirmImage != true) return;
         final normalizedExtension = extension == 'jpeg' ? 'jpg' : extension;
         final path = '${_userId}/room-backgrounds/${DateTime.now().millisecondsSinceEpoch}-${math.Random.secure().nextInt(1 << 32)}.$normalizedExtension';
         final uploaded = await _client.storage.from('hamsat-media').uploadBinary(
