@@ -71,9 +71,82 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Configure release APK signing
+        working-directory: mobile/hamsat_android_app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD secret"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS secret"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD secret"; exit 1; }
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/hamsat-upload-key.jks
+          test -s android/app/hamsat-upload-key.jks
+
+          if [ -f android/app/build.gradle.kts ]; then
+            cat >> android/app/build.gradle.kts <<'KTS'
+
+          // HAMSAT release signing: use the protected GitHub Actions keystore secrets.
+          android {
+              signingConfigs {
+                  create("hamsatRelease") {
+                      storeFile = file("hamsat-upload-key.jks")
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("hamsatRelease")
+                  }
+              }
+          }
+          KTS
+          elif [ -f android/app/build.gradle ]; then
+            cat >> android/app/build.gradle <<'GROOVY'
+
+          // HAMSAT release signing: use the protected GitHub Actions keystore secrets.
+          android {
+              signingConfigs {
+                  hamsatRelease {
+                      storeFile file("hamsat-upload-key.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.hamsatRelease
+                  }
+              }
+          }
+          GROOVY
+          else
+            echo "Could not find app Gradle build file"
+            exit 1
+          fi
+
       - name: Build release APK
         working-directory: mobile/hamsat_android_app
         run: flutter build apk --release
+
+      - name: Verify APK signature
+        working-directory: mobile/hamsat_android_app
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          echo "APK signature verification passed."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
