@@ -2541,7 +2541,8 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ],
           ),
-          ),
+        ),
+      ),
           if ((_roomEmojiOverlay?['seat_no'] as num?)?.toInt() == seatNo)
             Positioned(
               top: -14,
