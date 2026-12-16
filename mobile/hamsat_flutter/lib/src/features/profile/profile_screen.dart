@@ -186,9 +186,28 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 14),
           _EquippedCosmetics(profile: profile),
           const SizedBox(height: 14),
-          _BalanceTile(
-            balance: balance,
-            onTap: () => _open(context, const WalletScreen()),
+          Row(
+            children: [
+              Expanded(
+                child: _CurrencyTile(
+                  label: 'COINS · العملات',
+                  value: balance.toString(),
+                  assetPath:
+                      'assets/me-page/الكوينزات Picsart_26-12-10_10-07-15-879.png',
+                  onTap: () => _open(context, const WalletScreen()),
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: _CurrencyTile(
+                  label: 'DIAMONDS · الماسات',
+                  value: 'غير مفعّل',
+                  assetPath:
+                      'assets/me-page/الماس Picsart_26-12-10_10-07-00-638.png',
+                  enabled: false,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 20),
           const Text(
@@ -382,44 +401,98 @@ class _LevelChip extends StatelessWidget {
   );
 }
 
-class _BalanceTile extends StatelessWidget {
-  const _BalanceTile({required this.balance, required this.onTap});
-  final num balance;
-  final VoidCallback onTap;
+class _CurrencyTile extends StatelessWidget {
+  const _CurrencyTile({
+    required this.label,
+    required this.value,
+    required this.assetPath,
+    this.enabled = true,
+    this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final String assetPath;
+  final bool enabled;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: HamsatApp.surface,
-    borderRadius: BorderRadius.circular(16),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.account_balance_wallet_outlined,
-              color: HamsatApp.gold,
-              size: 27,
-            ),
-            const SizedBox(width: 12),
-            const Expanded(child: Text('محفظتي')),
-            Text(
-              balance.toString(),
-              style: const TextStyle(
-                color: HamsatApp.gold,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_left, color: Colors.white54, size: 26),
-          ],
+  Widget build(BuildContext context) {
+    final tile = Container(
+      constraints: const BoxConstraints(minHeight: 108),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      decoration: BoxDecoration(
+        color: HamsatApp.surface,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: HamsatApp.gold.withValues(alpha: enabled ? .28 : .12),
         ),
       ),
-    ),
-  );
+      child: Row(
+        children: [
+          HamsatOriginalAssetImage(
+            path: assetPath,
+            width: 42,
+            height: 42,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: enabled ? HamsatApp.gold : Colors.white54,
+                    fontSize: enabled ? 17 : 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (!enabled)
+                  const Text(
+                    'بانتظار اعتماد نظام الماس',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white38, fontSize: 9),
+                  ),
+              ],
+            ),
+          ),
+          if (enabled)
+            const Icon(Icons.chevron_left, color: Colors.white54, size: 22),
+        ],
+      ),
+    );
+
+    return Opacity(
+      opacity: enabled ? 1 : .78,
+      child: enabled
+          ? Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(17),
+                child: tile,
+              ),
+            )
+          : tile,
+    );
+  }
 }
 
 class _ProfileAction extends StatelessWidget {
