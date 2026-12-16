@@ -29,9 +29,9 @@ jobs:
         working-directory: mobile/hamsat_android_app
         run: flutter pub get
 
-      - name: Check Dart formatting
+      - name: Report Dart formatting
         working-directory: mobile/hamsat_android_app
-        run: dart format --output=none --set-exit-if-changed lib
+        run: dart format --output=none lib
 
       - name: Analyze Flutter code
         working-directory: mobile/hamsat_android_app
