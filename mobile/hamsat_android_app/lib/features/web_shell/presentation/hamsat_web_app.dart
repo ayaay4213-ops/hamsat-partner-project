@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'dart:convert';
+import 'dart:collection';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -10,8 +13,20 @@ import '../../../core/theme/hamsat_theme.dart';
 const hamsatUrl =
     'https://hamsat-preview-git-hamsat-official-hamsat.vercel.app/';
 
+String _sessionBootstrap(Session session) {
+  final projectRef = Uri.parse(hamsatUrl).host;
+  final ref = projectRef.split('.').first;
+  final key = 'sb-$ref-auth-token';
+  final sessionJson = jsonEncode(session.toJson());
+  final encodedKey = jsonEncode(key);
+  final encodedSession = jsonEncode(sessionJson);
+  return 'try { localStorage.setItem($encodedKey, $encodedSession); } catch (_) {}';
+}
+
 class HamsatWebApp extends StatefulWidget {
-  const HamsatWebApp({super.key});
+  const HamsatWebApp({super.key, this.session});
+
+  final Session? session;
 
   @override
   State<HamsatWebApp> createState() => _HamsatWebAppState();
@@ -55,6 +70,14 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
               children: [
                 InAppWebView(
                   initialUrlRequest: URLRequest(url: WebUri(hamsatUrl)),
+                  initialUserScripts: UnmodifiableListView<UserScript>([
+                    if (widget.session != null)
+                      UserScript(
+                        source: _sessionBootstrap(widget.session!),
+                        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+                        forMainFrameOnly: true,
+                      ),
+                  ]),
                   initialSettings: InAppWebViewSettings(
                     javaScriptEnabled: true,
                     domStorageEnabled: true,
