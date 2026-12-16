@@ -1225,6 +1225,8 @@ class _RoomScreenState extends State<RoomScreen> {
       String recipientId = _members.first['user_id'].toString();
       String category = gifts.first['category']?.toString() ?? 'app';
       String giftId = gifts.first['id'].toString();
+      int quantity = 1;
+      bool sendToAllSeated = false;
       final selected = await showModalBottomSheet<Map<String, String>>(
         context: context,
         isScrollControlled: true,
@@ -1295,18 +1297,39 @@ class _RoomScreenState extends State<RoomScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: recipientId,
-                  decoration: const InputDecoration(labelText: 'المستلم'),
-                  items: _members.map((m) {
-                    final profile = m['profile'] as Map<String, dynamic>? ?? {};
-                    return DropdownMenuItem(
-                      value: m['user_id'].toString(),
-                      child: Text(profile['display_name']?.toString() ?? 'عضو'),
-                    );
-                  }).toList(),
-                  onChanged: (v) =>
-                      setSheetState(() => recipientId = v ?? recipientId),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('إرسال إلى جميع الجالسين على المقاعد'),
+                  value: sendToAllSeated,
+                  onChanged: (value) =>
+                      setSheetState(() => sendToAllSeated = value),
+                ),
+                if (!sendToAllSeated)
+                  DropdownButtonFormField<String>(
+                    initialValue: recipientId,
+                    decoration: const InputDecoration(labelText: 'المستلم'),
+                    items: _members.map((m) {
+                      final profile = m['profile'] as Map<String, dynamic>? ?? {};
+                      return DropdownMenuItem(
+                        value: m['user_id'].toString(),
+                        child: Text(profile['display_name']?.toString() ?? 'عضو'),
+                      );
+                    }).toList(),
+                    onChanged: (v) =>
+                        setSheetState(() => recipientId = v ?? recipientId),
+                  ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<int>(
+                  initialValue: quantity,
+                  decoration: const InputDecoration(labelText: 'الكمية لكل مستلم'),
+                  items: const [1, 10, 99]
+                      .map((value) => DropdownMenuItem(
+                            value: value,
+                            child: Text('×$value'),
+                          ))
+                      .toList(),
+                  onChanged: (value) =>
+                      setSheetState(() => quantity = value ?? quantity),
                 ),
                 const SizedBox(height: 10),
                 Builder(
@@ -1420,6 +1443,8 @@ class _RoomScreenState extends State<RoomScreen> {
                       : () => Navigator.pop(context, {
                           'recipient': recipientId,
                           'gift': giftId,
+                          'quantity': quantity.toString(),
+                          'all': sendToAllSeated.toString(),
                         }),
                   child: const Text('متابعة'),
                 ),
@@ -1432,16 +1457,24 @@ class _RoomScreenState extends State<RoomScreen> {
       final gift = gifts.firstWhere(
         (g) => g['id'].toString() == selected['gift'],
       );
-      final member = _members.firstWhere(
-        (m) => m['user_id'].toString() == selected['recipient'],
-      );
-      final profile = member['profile'] as Map<String, dynamic>? ?? {};
+      final allRecipients = selected['all'] == 'true';
+      final quantity = int.parse(selected['quantity'] ?? '1');
+      final member = allRecipients
+          ? null
+          : _members.firstWhere(
+              (m) => m['user_id'].toString() == selected['recipient'],
+            );
+      final profile = member?['profile'] as Map<String, dynamic>? ?? {};
+      final recipientLabel = allRecipients
+          ? 'جميع الجالسين على المقاعد'
+          : (profile['display_name'] ?? 'عضو').toString();
+      final estimatedTotal = (gift['price'] as num).toInt() * quantity;
       final confirm = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('تأكيد إرسال الهدية'),
           content: Text(
-            'إرسال ${gift['name']} إلى ${profile['display_name'] ?? 'عضو'} مقابل ${gift['price']} Coins؟',
+            'إرسال ${gift['name']} ×$quantity إلى $recipientLabel مقابل $estimatedTotal Coins لكل مستلم؟',
           ),
           actions: [
             TextButton(
@@ -1456,16 +1489,30 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
       );
       if (confirm != true) return;
-      await _client.rpc(
-        'send_room_gift',
-        params: {
-          'p_room_id': widget.roomId,
-          'p_recipient': selected['recipient'],
-          'p_gift_id': selected['gift'],
-          'p_quantity': 1,
-          'p_request_id': _requestUuid(),
-        },
-      );
+      final requestId = _requestUuid();
+      final result = allRecipients
+          ? await _client.rpc(
+              'send_room_gift_to_all',
+              params: {
+                'p_room_id': widget.roomId,
+                'p_gift_id': selected['gift'],
+                'p_quantity': quantity,
+                'p_request_id': requestId,
+              },
+            )
+          : await _client.rpc(
+              'send_room_gift',
+              params: {
+                'p_room_id': widget.roomId,
+                'p_recipient': selected['recipient'],
+                'p_gift_id': selected['gift'],
+                'p_quantity': quantity,
+                'p_request_id': requestId,
+              },
+            );
+      if (allRecipients && result is Map && result['recipients_count'] == 0) {
+        throw Exception('لا يوجد أعضاء آخرون على مقاعد المايك.');
+      }
       _startRoomGiftCannon();
       await _loadBomb();
       if (mounted)
