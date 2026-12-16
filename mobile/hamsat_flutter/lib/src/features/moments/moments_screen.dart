@@ -716,25 +716,93 @@ class _MomentsScreenState extends State<MomentsScreen> {
         final controller = TextEditingController(
           text: moment['body']?.toString() ?? '',
         );
-        final edited = await showDialog<String>(
+        var visibility = moment['visibility']?.toString() ?? 'public';
+        var commentPolicy =
+            moment['comment_policy']?.toString() ?? 'everyone';
+        final edited = await showDialog<Map<String, String>>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l.editMoment),
-            content: TextField(
-              controller: controller,
-              maxLength: 500,
-              maxLines: 4,
+          builder: (dialogContext) => StatefulBuilder(
+            builder: (context, refreshDialog) => AlertDialog(
+              title: Text(l.editMoment),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: controller,
+                      maxLength: 500,
+                      maxLines: 4,
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: visibility,
+                      decoration: InputDecoration(labelText: l.whoCanView),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'public',
+                          child: Text(l.audienceEveryone),
+                        ),
+                        DropdownMenuItem(
+                          value: 'followers',
+                          child: Text(l.audienceFollowers),
+                        ),
+                        DropdownMenuItem(
+                          value: 'friends',
+                          child: Text(l.audienceFriends),
+                        ),
+                        DropdownMenuItem(
+                          value: 'private',
+                          child: Text(l.audiencePrivate),
+                        ),
+                      ],
+                      onChanged: (value) => refreshDialog(
+                        () => visibility = value ?? 'public',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: commentPolicy,
+                      decoration: InputDecoration(labelText: l.commentsLabel),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'everyone',
+                          child: Text(l.audienceEveryone),
+                        ),
+                        DropdownMenuItem(
+                          value: 'followers',
+                          child: Text(l.audienceFollowers),
+                        ),
+                        DropdownMenuItem(
+                          value: 'friends',
+                          child: Text(l.audienceFriends),
+                        ),
+                        DropdownMenuItem(
+                          value: 'disabled',
+                          child: Text(l.commentsDisabled),
+                        ),
+                      ],
+                      onChanged: (value) => refreshDialog(
+                        () => commentPolicy = value ?? 'everyone',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('إلغاء'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, {
+                    'body': controller.text.trim(),
+                    'visibility': visibility,
+                    'comment_policy': commentPolicy,
+                  }),
+                  child: const Text('حفظ'),
+                ),
+              ],
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('إلغاء'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, controller.text.trim()),
-                child: const Text('حفظ'),
-              ),
-            ],
           ),
         );
         controller.dispose();
@@ -742,7 +810,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
         await _client
             .from('moments')
             .update({
-              'body': edited,
+              'body': edited['body'],
+              'visibility': edited['visibility'],
+              'comment_policy': edited['comment_policy'],
               'is_edited': true,
               'updated_at': DateTime.now().toUtc().toIso8601String(),
             })
