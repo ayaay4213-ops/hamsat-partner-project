@@ -32,7 +32,7 @@ abstract final class HamsatSupabase {
 
     await Supabase.initialize(
       url: HamsatSupabaseConfig.url,
-      anonKey: HamsatSupabaseConfig.publishableKey,
+      publishableKey: HamsatSupabaseConfig.publishableKey,
       authOptions: const FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
       ),
