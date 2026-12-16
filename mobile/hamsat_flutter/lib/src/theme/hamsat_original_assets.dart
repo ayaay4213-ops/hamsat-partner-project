@@ -9,14 +9,29 @@ abstract final class HamsatOriginalAssets {
 
   static String url(String sourcePath) {
     final normalized = sourcePath.replaceFirst(RegExp(r'^/+'), '');
-    return _base +
-        normalized.split('/').map(Uri.encodeComponent).join('/');
+    return _base + normalized.split('/').map(Uri.encodeComponent).join('/');
   }
 
   static const emojiIds = <String>[
-    'hs01', 'hs02', 'hs03', 'hs04', 'hs05', 'hs06', 'hs07',
-    'hs08', 'hs09', 'hs10', 'hs11', 'hs12', 'hs13', 'hs14',
-    'hs15', 'hs16', 'hs17', 'hs18', 'hs19',
+    'hs01',
+    'hs02',
+    'hs03',
+    'hs04',
+    'hs05',
+    'hs06',
+    'hs07',
+    'hs08',
+    'hs09',
+    'hs10',
+    'hs11',
+    'hs12',
+    'hs13',
+    'hs14',
+    'hs15',
+    'hs16',
+    'hs17',
+    'hs18',
+    'hs19',
   ];
 
   static String emojiPath(String id) {

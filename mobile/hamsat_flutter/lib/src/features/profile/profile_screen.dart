@@ -240,25 +240,29 @@ class ProfileScreen extends StatelessWidget {
               _ProfileAction(
                 icon: Icons.business_outlined,
                 label: 'الوكالة',
-                assetPath: 'assets/me-page/الوكالة Picsart_26-12-09_22-55-29-948.png',
+                assetPath:
+                    'assets/me-page/الوكالة Picsart_26-12-09_22-55-29-948.png',
                 onTap: () => _open(context, const AgenciesScreen()),
               ),
               _ProfileAction(
                 icon: Icons.person_add_alt_1,
                 label: 'دعوة مستخدم',
-                assetPath: 'assets/me-page/دعوة مستخدم Picsart_26-12-09_22-55-52-106.png',
+                assetPath:
+                    'assets/me-page/دعوة مستخدم Picsart_26-12-09_22-55-52-106.png',
                 onTap: () => _open(context, const PeopleScreen()),
               ),
               _ProfileAction(
                 icon: Icons.storefront_outlined,
                 label: 'المتجر',
-                assetPath: 'assets/me-page/متجر Picsart_26-12-09_22-56-29-157.png',
+                assetPath:
+                    'assets/me-page/متجر Picsart_26-12-09_22-56-29-157.png',
                 onTap: () => _open(context, const StoreScreen(initialTab: 0)),
               ),
               _ProfileAction(
                 icon: Icons.backpack_outlined,
                 label: 'الحقيبة',
-                assetPath: 'assets/me-page/الحقيبة Picsart_26-12-09_22-57-00-965.png',
+                assetPath:
+                    'assets/me-page/الحقيبة Picsart_26-12-09_22-57-00-965.png',
                 onTap: () => _open(context, const StoreScreen(initialTab: 1)),
               ),
               _ProfileAction(
@@ -269,13 +273,15 @@ class ProfileScreen extends StatelessWidget {
               _ProfileAction(
                 icon: Icons.auto_awesome_outlined,
                 label: 'لحظاتي',
-                assetPath: 'assets/me-page/لحظات Picsart_26-12-10_23-57-39-226.png',
+                assetPath:
+                    'assets/me-page/لحظات Picsart_26-12-10_23-57-39-226.png',
                 onTap: () => _open(context, const MomentsScreen()),
               ),
               _ProfileAction(
                 icon: Icons.chat_bubble_outline,
                 label: 'الرسائل',
-                assetPath: 'assets/me-page/الرسائل Picsart_26-12-10_23-53-27-218.png',
+                assetPath:
+                    'assets/me-page/الرسائل Picsart_26-12-10_23-53-27-218.png',
                 onTap: () => _open(context, const InboxScreen()),
               ),
               _ProfileAction(
