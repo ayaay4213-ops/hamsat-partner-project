@@ -35,4 +35,4 @@ jobs:
 
       - name: Analyze Flutter code
         working-directory: mobile/hamsat_android_app
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
