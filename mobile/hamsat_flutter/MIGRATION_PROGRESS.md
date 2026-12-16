@@ -437,3 +437,11 @@ Run Dart format, analyze, widget tests, and Android release build. Then test ema
 - Expanded the Android build preparation step to patch every generated `drawable*/launch_background.xml` and `values*/styles.xml` variant, including Android 12+ `values-v31` resources.
 - The generated LaunchTheme and NormalTheme now receive the HAMSAT dark window/splash/status/navigation surfaces, and light system-bar icon modes are disabled.
 - This closes the known coverage gap in the previous script, which only patched the base and night styles. It is not yet proof that the user's reported split white/HAMSAT screen is resolved; the generated APK must be visually checked on the affected Android device before release acceptance.
+
+
+## Wallet and profile visual parity increment — 2026-12-16
+- Profile currency cards now use the original HAMSAT coin and diamond artwork. Coins opens the wallet; Diamonds is explicitly shown as not activated, matching the current web UI without inventing a balance or enabling an unsupported feature.
+- Wallet now loads the ledger `transaction_type`, distinguishes credits from gift sends and displays the absolute amount with an explicit direction. The wallet hero uses the original HAMSAT coin artwork and includes the web's virtual-currency disclaimer.
+- No wallet balance, transaction, account, inventory, RPC, or production database data was changed. Daily reward and transaction mutations remain server-side.
+- Source commits: `5dd5b71b0df787b004a128efe4bcf453db541b05`, `5ff05ca09c3dd5390e3178a0e9a1673d2c5370eb`, `325210aafc11ea2046503d6dee0636b81c6e6188`.
+- Flutter validation for the profile update passed on commit `5dd5b71`. Wallet validation is pending for the latest commit. No APK build or device acceptance has been performed.
