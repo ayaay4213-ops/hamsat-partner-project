@@ -1,11 +1,6 @@
 name: HAMSAT Android APK
 on:
-  push:
-    branches:
-      - flutter/android-migration
-    paths:
-      - "mobile/hamsat_android_app/**"
-      - ".github/workflows/hamsat-android-apk.yml"
+  # APK builds are intentionally manual while the Flutter project is being organized.
   workflow_dispatch:
 
 permissions:
