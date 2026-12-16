@@ -1005,10 +1005,7 @@ class _HamsatBottomBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xC70D0E11),
             border: Border(
-              top: BorderSide(
-                color: const Color(0x3DD4AF37),
-                width: 1,
-              ),
+              top: BorderSide(color: const Color(0x3DD4AF37), width: 1),
             ),
             boxShadow: const [
               BoxShadow(
