@@ -1464,7 +1464,9 @@ class _RoomScreenState extends State<RoomScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('تم تشغيل معاينة الهدية دون خصم الرصيد.'),
+                              content: Text(
+                                'تم تشغيل معاينة الهدية دون خصم الرصيد.',
+                              ),
                             ),
                           );
                         }
