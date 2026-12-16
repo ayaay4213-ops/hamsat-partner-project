@@ -2243,7 +2243,7 @@ class _RoomScreenState extends State<RoomScreen> {
     final icon = switch (type) {
       'gift' => Icons.card_giftcard,
       'game' => Icons.sports_esports,
-      'bomb' => Icons.bomb_outlined,
+      'bomb' => Icons.warning_amber_rounded,
       'emoji' => Icons.emoji_emotions_outlined,
       'user_video_entrance' => Icons.celebration_outlined,
       _ => Icons.campaign_outlined,
