@@ -1458,7 +1458,6 @@ class _RoomScreenState extends State<RoomScreen> {
         (g) => g['id'].toString() == selected['gift'],
       );
       final allRecipients = selected['all'] == 'true';
-      final quantity = int.parse(selected['quantity'] ?? '1');
       final member = allRecipients
           ? null
           : _members.firstWhere(
