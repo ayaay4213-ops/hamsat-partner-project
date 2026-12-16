@@ -1,0 +1,174 @@
+name: HAMSAT Flutter Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - flutter/android-migration
+    paths:
+      - '.github/workflows/flutter-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/hamsat_flutter
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files without changing Dart package name
+        run: |
+          grep -q '^name: hamsat_flutter$' pubspec.yaml
+          flutter create --platforms=android --org=com.hamsat --project-name=hamsat_flutter .
+
+      - name: Apply HAMSAT dark Android launch theme
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android/app/src/main/res")
+          background = "#120E0A"
+
+          launch_files = list(root.glob("drawable*/launch_background.xml"))
+          if not launch_files:
+              raise SystemExit("Generated Android launch drawable is missing")
+          for path in launch_files:
+              source = path.read_text()
+              source = source.replace("@android:color/white", background)
+              source = re.sub(r"#(?:fff|ffffff)\b", background, source, flags=re.I)
+              if re.search(r"@android:color/white|#(?:fff|ffffff)\b", source, flags=re.I):
+                  raise SystemExit(f"White launch surface remains in {path}")
+              path.write_text(source)
+
+          theme_files = list(root.glob("values*/styles.xml"))
+          if not theme_files:
+              raise SystemExit("Generated Android theme resources are missing")
+          for path in theme_files:
+              source = path.read_text()
+              qualifier = path.parent.name
+              api_match = re.fullmatch(r"values-v(\d+)", qualifier)
+              api_level = int(api_match.group(1)) if api_match else 0
+              for theme_name in ("LaunchTheme", "NormalTheme"):
+                  pattern = rf'(<style name="{theme_name}"[^>]*>)(.*?)(</style>)'
+                  match = re.search(pattern, source, flags=re.S)
+                  if not match:
+                      continue
+                  body = match.group(2)
+                  items = [
+                      "android:windowBackground",
+                      "android:statusBarColor",
+                      "android:navigationBarColor",
+                  ]
+                  if api_level >= 31:
+                      items.append("android:windowSplashScreenBackground")
+                  for item_name in items:
+                      item = rf'<item name="{re.escape(item_name)}">.*?</item>'
+                      value = f'<item name="{item_name}">{background}</item>'
+                      if re.search(item, body, flags=re.S):
+                          body = re.sub(item, value, body, flags=re.S)
+                      else:
+                          body += f"\n        {value}"
+                  body = body.replace(
+                      '<item name="android:windowLightStatusBar">true</item>',
+                      '<item name="android:windowLightStatusBar">false</item>',
+                  )
+                  body = body.replace(
+                      '<item name="android:windowLightNavigationBar">true</item>',
+                      '<item name="android:windowLightNavigationBar">false</item>',
+                  )
+                  source = source[:match.start(2)] + body + source[match.end(2):]
+              if api_level < 31 and "android:windowSplashScreenBackground" in source:
+                  raise SystemExit(f"Android 12 splash attribute leaked into {path}")
+              path.write_text(source)
+
+          print(f"Patched {len(launch_files)} launch drawables and {len(theme_files)} theme resources.")
+          PY
+
+      - name: Add voice permissions, auth callback and HAMSAT label
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          source = path.read_text()
+          permissions = [
+              '    <uses-permission android:name="android.permission.INTERNET" />',
+              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+          ]
+          missing = [item for item in permissions if item not in source]
+          if missing:
+              source = source.replace(
+                  "    <application",
+                  "\n".join(missing) + "\n    <application",
+                  1,
+              )
+
+          callback = """            <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="hamsat" android:host="auth-callback" />
+                      </intent-filter>
+          """
+          if 'android:scheme="hamsat"' not in source:
+              if "        </activity>" not in source:
+                  raise SystemExit("MainActivity closing tag is missing")
+              source = source.replace("        </activity>", callback + "\n        </activity>", 1)
+
+          source, count = re.subn(
+              r'(<application\b[^>]*\bandroid:label=")[^"]*(")',
+              r'\1HAMSAT\2',
+              source,
+              count=1,
+              flags=re.S,
+          )
+          if count != 1:
+              raise SystemExit("Could not set Android application label to HAMSAT")
+          path.write_text(source)
+          PY
+
+      - name: Resolve packages and generate launcher icon
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+
+      - name: Validate Flutter source and tests
+        run: |
+          flutter gen-l10n
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze --no-fatal-infos
+          flutter test --reporter expanded
+
+      - name: Build installable Android debug APK
+        run: flutter build apk --debug
+
+      - name: Verify APK output
+        run: |
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
+
+      - name: Upload HAMSAT Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamsat-flutter-android-debug-apk
+          path: mobile/hamsat_flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

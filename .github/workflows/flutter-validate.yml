@@ -1,0 +1,71 @@
+name: HAMSAT Flutter Validation and Formatting
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - flutter/android-migration
+    paths:
+      - 'mobile/hamsat_flutter/**'
+      - '.github/workflows/flutter-validate.yml'
+      - '.github/workflows/flutter-android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hamsat-flutter-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile/hamsat_flutter
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show Flutter and Dart versions
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Generate localization sources
+        run: flutter gen-l10n
+
+      - name: Format Dart sources
+        run: dart format lib test
+
+      - name: Verify Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze Flutter project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run widget and unit tests
+        run: flutter test --reporter expanded
+
+      - name: Commit Dart formatting changes
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/hamsat_flutter/lib mobile/hamsat_flutter/test
+          if git diff --cached --quiet; then
+            echo "Dart sources are already formatted."
+          else
+            git commit -m "Format HAMSAT Flutter source"
+            git push
+          fi

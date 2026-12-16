@@ -1,0 +1,50 @@
+name: Validate Hamsat
+
+on:
+  push:
+    branches:
+      - 'build/**'
+      - 'feature/**'
+      - 'work/**'
+      - 'hamsat-official'
+      - 'hamsat-approved-baseline-2026-11-25'
+  pull_request:
+    branches:
+      - main
+      - hamsat-official
+      - hamsat-approved-baseline-2026-11-25
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate project files
+        run: node scripts/validate.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < js/app.js
+          node --input-type=module --check < js/api.js
+          node --check js/admin.js
+          node --input-type=module --check < js/livekit-room.js
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check all Supabase Edge Functions
+        run: |
+          deno check supabase/functions/admin-user-directory/index.ts
+          deno check supabase/functions/admin-user-moderate/index.ts
+          deno check supabase/functions/admin-room-moderation/index.ts
+          deno check supabase/functions/livekit-kick/index.ts
+          deno check supabase/functions/livekit-moderate/index.ts
+          deno check supabase/functions/livekit-token/index.ts
