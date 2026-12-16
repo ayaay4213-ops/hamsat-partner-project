@@ -731,13 +731,15 @@ class _RoomScreenState extends State<RoomScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library_outlined, color: HamsatApp.gold),
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: HamsatApp.gold,
+                  ),
                   title: const Text('اختيار صورة من معرض الهاتف'),
                   subtitle: const Text('JPG أو PNG أو WEBP · حتى 5 ميغابايت'),
-                  onTap: () => Navigator.pop(
-                    sheetContext,
-                    <String, dynamic>{'gallery': true},
-                  ),
+                  onTap: () => Navigator.pop(sheetContext, <String, dynamic>{
+                    'gallery': true,
+                  }),
                 ),
                 Expanded(
                   child: eligible.isEmpty
@@ -890,13 +892,18 @@ class _RoomScreenState extends State<RoomScreen> {
         );
         if (confirmImage != true) return;
         final normalizedExtension = extension == 'jpeg' ? 'jpg' : extension;
-        final path = '${_userId}/room-backgrounds/${DateTime.now().millisecondsSinceEpoch}-${math.Random.secure().nextInt(1 << 32)}.$normalizedExtension';
-        final uploaded = await _client.storage.from('hamsat-media').uploadBinary(
-          path,
-          bytes,
-          fileOptions: FileOptions(contentType: contentType, upsert: false),
-        );
-        final imageUrl = _client.storage.from('hamsat-media').getPublicUrl(uploaded);
+        final path =
+            '${_userId}/room-backgrounds/${DateTime.now().millisecondsSinceEpoch}-${math.Random.secure().nextInt(1 << 32)}.$normalizedExtension';
+        final uploaded = await _client.storage
+            .from('hamsat-media')
+            .uploadBinary(
+              path,
+              bytes,
+              fileOptions: FileOptions(contentType: contentType, upsert: false),
+            );
+        final imageUrl = _client.storage
+            .from('hamsat-media')
+            .getPublicUrl(uploaded);
         await _client.rpc(
           'save_room_background',
           params: {
@@ -908,7 +915,9 @@ class _RoomScreenState extends State<RoomScreen> {
         await _loadRoomBackground();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم حفظ خلفية المعرض وتطبيقها على الغرفة.')),
+            const SnackBar(
+              content: Text('تم حفظ خلفية المعرض وتطبيقها على الغرفة.'),
+            ),
           );
         }
         return;
