@@ -43,6 +43,7 @@ class _RoomScreenState extends State<RoomScreen> {
   List<Map<String, dynamic>> _pendingInvitations = [];
   String? _roomBackgroundUrl;
   List<Map<String, dynamic>> _messages = [];
+  List<Map<String, dynamic>> _roomActivities = [];
   Map<String, dynamic>? _bomb;
   List<Map<String, dynamic>> _bombLevels = [];
   int _roomDailyRewardAmount = 10;
@@ -2101,33 +2102,188 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _loadMessages() async {
-    final rows = await _client
-        .from('room_messages')
-        .select('id,user_id,body,created_at')
-        .eq('room_id', widget.roomId)
-        .order('created_at')
-        .limit(100);
-    final ids = rows.map((r) => r['user_id'].toString()).toSet().toList();
-    final profiles = ids.isEmpty
+    final results = await Future.wait<dynamic>([
+      _client
+          .from('room_messages')
+          .select('id,user_id,body,created_at')
+          .eq('room_id', widget.roomId)
+          .order('created_at')
+          .limit(100),
+      _client
+          .from('room_activity_events')
+          .select('id,actor_id,target_user_id,event_type,payload,created_at')
+          .eq('room_id', widget.roomId)
+          .order('created_at')
+          .limit(100),
+    ]);
+    final messageRows = (results[0] as List).cast<Map<String, dynamic>>();
+    final eventRows = (results[1] as List).cast<Map<String, dynamic>>();
+    final profileIds = <String>{
+      ...messageRows.map((row) => row['user_id'].toString()),
+      ...eventRows.map((row) => row['actor_id'].toString()),
+      ...eventRows
+          .where((row) => row['target_user_id'] != null)
+          .map((row) => row['target_user_id'].toString()),
+    }.toList();
+    final profiles = profileIds.isEmpty
         ? <Map<String, dynamic>>[]
         : await _client
               .from('profiles')
-              .select('id,display_name,color')
-              .inFilter('id', ids);
+              .select('id,display_name,color,avatar_url')
+              .inFilter('id', profileIds);
     final byId = {for (final p in profiles) p['id'].toString(): p};
-    if (mounted)
-      setState(
-        () => _messages = rows
-            .map(
-              (r) => {
-                ...r,
-                'display_name':
-                    byId[r['user_id'].toString()]?['display_name'] ?? 'عضو',
-                'color': byId[r['user_id'].toString()]?['color'] ?? '#6B4B2E',
-              },
-            )
-            .toList(),
+    if (!mounted) return;
+    setState(() {
+      _messages = messageRows.map((row) {
+        final profile = byId[row['user_id'].toString()] ?? {};
+        return {
+          ...row,
+          'display_name': profile['display_name'] ?? 'عضو',
+          'color': profile['color'] ?? '#6B4B2E',
+          'avatar_url': profile['avatar_url'],
+        };
+      }).toList();
+      _roomActivities = eventRows.map((row) {
+        final actor = byId[row['actor_id'].toString()] ?? {};
+        final targetId = row['target_user_id']?.toString();
+        final target = targetId == null ? null : byId[targetId];
+        final rawPayload = row['payload'];
+        return {
+          ...row,
+          'actor_name': actor['display_name'] ?? 'عضو',
+          'target_name': target?['display_name'] ?? 'عضو',
+          'payload': rawPayload is Map
+              ? Map<String, dynamic>.from(rawPayload)
+              : <String, dynamic>{},
+        };
+      }).toList();
+    });
+  }
+
+  List<Map<String, dynamic>> get _roomTimelineItems {
+    final items = <Map<String, dynamic>>[];
+    if (_roomTab == 'all' || _roomTab == 'chat') {
+      items.addAll(_messages.map((message) => {'kind': 'message', ...message}));
+    }
+    if (_roomTab != 'chat') {
+      for (final event in _roomActivities) {
+        final type = event['event_type']?.toString() ?? '';
+        final include = switch (_roomTab) {
+          'gifts' => type == 'gift',
+          'games' => type == 'game' || type == 'bomb',
+          _ => true,
+        };
+        if (include) items.add({'kind': 'event', ...event});
+      }
+    }
+    items.sort((a, b) {
+      final left = DateTime.tryParse(a['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      final right = DateTime.tryParse(b['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      return left.compareTo(right);
+    });
+    return items;
+  }
+
+  Widget _buildRoomTimelineItem(Map<String, dynamic> item) {
+    if (item['kind'] == 'message') {
+      final body = item['body']?.toString() ?? '';
+      final isOriginalEmoji = HamsatOriginalAssets.emojiIds.contains(body);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: 15,
+              backgroundImage: (item['avatar_url']?.toString().startsWith('http') ?? false)
+                  ? NetworkImage(item['avatar_url'].toString())
+                  : null,
+              child: item['avatar_url'] == null
+                  ? const Icon(Icons.person, size: 16)
+                  : null,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item['display_name']?.toString() ?? 'عضو',
+                    style: const TextStyle(
+                      color: HamsatApp.gold,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (isOriginalEmoji)
+                    HamsatOriginalAssetImage(
+                      path: HamsatOriginalAssets.emojiPath(body),
+                      width: 52,
+                      height: 52,
+                    )
+                  else
+                    Text(body, style: const TextStyle(color: Colors.white)),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
+    }
+    final type = item['event_type']?.toString() ?? '';
+    final payload = item['payload'] is Map
+        ? Map<String, dynamic>.from(item['payload'] as Map)
+        : <String, dynamic>{};
+    final emojiId = payload['emoji']?.toString() ?? '';
+    final isEmoji = type == 'emoji' &&
+        HamsatOriginalAssets.emojiIds.contains(emojiId);
+    final icon = switch (type) {
+      'gift' => Icons.card_giftcard,
+      'game' => Icons.sports_esports,
+      'bomb' => Icons.bomb_outlined,
+      'emoji' => Icons.emoji_emotions_outlined,
+      'user_video_entrance' => Icons.celebration_outlined,
+      _ => Icons.campaign_outlined,
+    };
+    final description = switch (type) {
+      'gift' => '${item['actor_name']} أرسل هدية إلى ${item['target_name']} · ${payload['gift_name'] ?? 'هدية'} ×${payload['quantity'] ?? 1}',
+      'game' => payload['message']?.toString() ?? 'نشاط لعبة في الغرفة',
+      'bomb' => 'انفجرت قنبلة الغرفة وتم توزيع الجوائز',
+      'emoji' => '${item['actor_name']} أرسل تفاعلاً',
+      'user_video_entrance' => '${payload['user_name'] ?? item['actor_name']} دخل الغرفة',
+      'system' => payload['message']?.toString() ?? 'إعلان من إدارة الغرفة',
+      _ => 'نشاط في الغرفة',
+    };
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: HamsatApp.surface.withOpacity(.72),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Row(
+        children: [
+          if (isEmoji)
+            HamsatOriginalAssetImage(
+              path: HamsatOriginalAssets.emojiPath(emojiId),
+              width: 42,
+              height: 42,
+            )
+          else
+            Icon(icon, color: HamsatApp.gold, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              description,
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _takeSeat(int seatNo) async {
@@ -2892,47 +3048,20 @@ class _RoomScreenState extends State<RoomScreen> {
                       ),
                     ),
                     Expanded(
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(12),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, index) {
-                          final message = _messages[index];
-                          final body = message['body']?.toString() ?? '';
-                          final isOriginalEmoji = HamsatOriginalAssets.emojiIds
-                              .contains(body);
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '${message['display_name']}: ',
-                                  style: const TextStyle(
-                                    color: HamsatApp.gold,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                if (isOriginalEmoji)
-                                  HamsatOriginalAssetImage(
-                                    path: HamsatOriginalAssets.emojiPath(body),
-                                    width: 52,
-                                    height: 52,
-                                  )
-                                else
-                                  Flexible(
-                                    child: Text(
-                                      body,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                              ],
+                      child: _roomTimelineItems.isEmpty
+                          ? Center(
+                              child: Text(
+                                'لا توجد عناصر في هذا التصنيف بعد',
+                                style: TextStyle(color: Colors.white54),
+                              ),
+                            )
+                          : ListView.builder(
+                              controller: _scrollController,
+                              padding: const EdgeInsets.all(12),
+                              itemCount: _roomTimelineItems.length,
+                              itemBuilder: (context, index) =>
+                                  _buildRoomTimelineItem(_roomTimelineItems[index]),
                             ),
-                          );
-                        },
-                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
