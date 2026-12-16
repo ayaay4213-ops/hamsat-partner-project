@@ -1214,15 +1214,30 @@ class _RoomScreenState extends State<RoomScreen> {
           .eq('active', true)
           .order('price');
       if (!mounted) return;
-      if (_members.isEmpty || gifts.isEmpty) {
+      final giftRecipientsById = <String, Map<String, dynamic>>{
+        for (final member in _members)
+          if (member['user_id'].toString() != _userId)
+            member['user_id'].toString(): member,
+      };
+      for (final seat in _seats) {
+        final id = seat['user_id'].toString();
+        if (id != _userId && !giftRecipientsById.containsKey(id)) {
+          giftRecipientsById[id] = {
+            'user_id': id,
+            'profile': seat['member'] as Map<String, dynamic>? ?? {},
+          };
+        }
+      }
+      final giftRecipients = giftRecipientsById.values.toList();
+      if (giftRecipients.isEmpty || gifts.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('لا توجد هدايا أو أعضاء متاحون داخل الغرفة.'),
+            content: Text('لا توجد هدايا أو أعضاء آخرون متاحون داخل الغرفة.'),
           ),
         );
         return;
       }
-      String recipientId = _members.first['user_id'].toString();
+      String recipientId = giftRecipients.first['user_id'].toString();
       String category = gifts.first['category']?.toString() ?? 'app';
       String giftId = gifts.first['id'].toString();
       int quantity = 1;
@@ -1311,7 +1326,7 @@ class _RoomScreenState extends State<RoomScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: recipientId,
                     decoration: const InputDecoration(labelText: 'المستلم'),
-                    items: _members.map((m) {
+                    items: giftRecipients.map((m) {
                       final profile =
                           m['profile'] as Map<String, dynamic>? ?? {};
                       return DropdownMenuItem(
@@ -1547,7 +1562,7 @@ class _RoomScreenState extends State<RoomScreen> {
       final allRecipients = selected['all'] == 'true';
       final member = allRecipients
           ? null
-          : _members.firstWhere(
+          : giftRecipients.firstWhere(
               (m) => m['user_id'].toString() == selected['recipient'],
             );
       final profile = member?['profile'] as Map<String, dynamic>? ?? {};
