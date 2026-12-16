@@ -406,93 +406,72 @@ class _CurrencyTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.assetPath,
-    this.enabled = true,
     this.onTap,
   });
 
   final String label;
   final String value;
   final String assetPath;
-  final bool enabled;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final tile = Container(
-      constraints: const BoxConstraints(minHeight: 108),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      decoration: BoxDecoration(
-        color: HamsatApp.surface,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: HamsatApp.gold.withValues(alpha: enabled ? .28 : .12),
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(17),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 108),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        decoration: BoxDecoration(
+          color: HamsatApp.surface,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: HamsatApp.gold.withValues(alpha: .28)),
         ),
-      ),
-      child: Row(
-        children: [
-          HamsatOriginalAssetImage(
-            path: assetPath,
-            width: 42,
-            height: 42,
-            fit: BoxFit.contain,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: enabled ? HamsatApp.gold : Colors.white54,
-                    fontSize: enabled ? 17 : 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (!enabled)
-                  const Text(
-                    'بانتظار اعتماد نظام الماس',
+        child: Row(
+          children: [
+            HamsatOriginalAssetImage(
+              path: assetPath,
+              width: 42,
+              height: 42,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white38, fontSize: 9),
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              ],
-            ),
-          ),
-          if (enabled)
-            const Icon(Icons.chevron_left, color: Colors.white54, size: 22),
-        ],
-      ),
-    );
-
-    return Opacity(
-      opacity: enabled ? 1 : .78,
-      child: enabled
-          ? Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(17),
-                child: tile,
+                  const SizedBox(height: 7),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: HamsatApp.gold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
-            )
-          : tile,
-    );
-  }
+            ),
+            const Icon(Icons.chevron_left, color: Colors.white54, size: 22),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _ProfileAction extends StatelessWidget {
