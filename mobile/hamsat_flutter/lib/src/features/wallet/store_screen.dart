@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app.dart';
 import 'package:hamsat_flutter/l10n/app_localizations.dart';
 import '../../services/hamsat_supabase.dart';
+import '../../theme/hamsat_original_assets.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -37,7 +38,7 @@ class _WalletScreenState extends State<WalletScreen> {
             .single(),
         _client
             .from('wallet_transactions')
-            .select('id,amount,label,created_at')
+            .select('id,amount,transaction_type,label,created_at')
             .eq('user_id', user.id)
             .order('created_at', ascending: false)
             .limit(50),
@@ -129,10 +130,12 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.account_balance_wallet,
-                        color: HamsatApp.gold,
-                        size: 36,
+                      HamsatOriginalAssetImage(
+                        path:
+                            'assets/me-page/الكوينزات Picsart_26-12-10_10-07-15-879.png',
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -146,6 +149,16 @@ class _WalletScreenState extends State<WalletScreen> {
                           fontSize: 30,
                           fontWeight: FontWeight.bold,
                           color: HamsatApp.gold,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'عملات افتراضية للاستخدام داخل همسات فقط، ولا قيمة نقدية لها.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 11,
+                          height: 1.5,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -191,7 +204,12 @@ class _WalletScreenState extends State<WalletScreen> {
                 else
                   ..._transactions.map((tx) {
                     final amount = (tx['amount'] as num?) ?? 0;
-                    final positive = amount >= 0;
+                    final type = tx['transaction_type']?.toString();
+                    final positive = type == 'welcome' ||
+                        type == 'daily_reward' ||
+                        type == 'gift_received' ||
+                        (type == null && amount >= 0);
+                    final displayedAmount = amount.abs();
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: CircleAvatar(
@@ -219,7 +237,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                       ),
                       trailing: Text(
-                        '${positive ? '+' : ''}$amount',
+                        '${positive ? '+' : '−'}$displayedAmount',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: positive
