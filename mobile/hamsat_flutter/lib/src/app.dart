@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hamsat_flutter/l10n/app_localizations.dart';
 
+import 'theme/hamsat_design_tokens.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/auth/welcome_intro_screen.dart';
@@ -34,10 +35,12 @@ class HamsatApp extends StatelessWidget {
     await preferences.setString('hamsat_locale', supported.languageCode);
   }
 
-  static const gold = Color(0xFFD4AF37);
-  static const background = Color(0xFF120E0A);
-  static const surface = Color(0xFF1B1711);
-  static const teal = Color(0xFF2D8C82);
+  // These values are taken from the final HAMSAT web reference layer
+  // (hamsat-reference-rebuild.css), not from a newly invented palette.
+  static const gold = HamsatDesignTokens.gold;
+  static const background = HamsatDesignTokens.background;
+  static const surface = HamsatDesignTokens.panel2;
+  static const teal = HamsatDesignTokens.navyAccent;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
