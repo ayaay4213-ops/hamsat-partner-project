@@ -1,4 +1,5 @@
 name: HAMSAT Flutter Android Build
+# Preview build requested after successful Flutter validation.
 
 on:
   workflow_dispatch:
