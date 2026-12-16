@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:collection';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/supabase_config.dart';
+
 import '../../../core/theme/hamsat_theme.dart';
 
 // Temporary compatibility shell. Replace feature-by-feature only after native
@@ -14,8 +16,7 @@ const hamsatUrl =
     'https://hamsat-preview-git-hamsat-official-hamsat.vercel.app/';
 
 String _sessionBootstrap(Session session) {
-  final projectRef = Uri.parse(hamsatUrl).host;
-  final ref = projectRef.split('.').first;
+  final ref = Uri.parse(HamsatSupabaseConfig.url).host.split('.').first;
   final key = 'sb-$ref-auth-token';
   final sessionJson = jsonEncode(session.toJson());
   final encodedKey = jsonEncode(key);
