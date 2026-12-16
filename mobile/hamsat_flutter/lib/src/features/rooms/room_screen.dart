@@ -14,6 +14,7 @@ import '../../services/hamsat_livekit_audio.dart';
 import '../games/room_games_screen.dart';
 import '../home/home_screen.dart';
 import '../../services/room_mini_controller.dart';
+import '../../theme/hamsat_original_assets.dart';
 
 class RoomScreen extends StatefulWidget {
   const RoomScreen({super.key, required this.roomId, required this.roomTitle});
@@ -2160,6 +2161,122 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+  Future<void> _sendRoomEmoji(String emojiId) async {
+    if (_sending || !HamsatOriginalAssets.emojiIds.contains(emojiId)) return;
+    setState(() => _sending = true);
+    try {
+      await _client.rpc(
+        'send_room_emoji',
+        params: {'p_room_id': widget.roomId, 'p_emoji': emojiId},
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم إرسال التفاعل')),
+        );
+      }
+    } catch (error) {
+      // Match the official web behavior: listeners who are not on a mic seat
+      // can still share the original emoji artwork in room chat.
+      if (error.toString().contains('مقاعد المايك')) {
+        try {
+          await _client.from('room_messages').insert({
+            'room_id': widget.roomId,
+            'user_id': _userId,
+            'body': emojiId,
+          });
+          await _loadMessages();
+        } catch (fallbackError) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(fallbackError.toString())),
+            );
+          }
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _openRoomEmojiPicker() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: HamsatApp.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white30,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'تفاعلات همسات',
+                  style: TextStyle(
+                    color: HamsatApp.gold,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              GridView.builder(
+                shrinkWrap: true,
+                itemCount: HamsatOriginalAssets.emojiIds.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                ),
+                itemBuilder: (context, index) {
+                  final id = HamsatOriginalAssets.emojiIds[index];
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _sendRoomEmoji(id);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .04),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: HamsatApp.gold.withValues(alpha: .18),
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: HamsatOriginalAssetImage(
+                        path: HamsatOriginalAssets.emojiPath(id),
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _roomActionTab(String label, String value, VoidCallback onTap) {
     final selected = _roomTab == value;
     return Expanded(
@@ -2710,24 +2827,35 @@ class _RoomScreenState extends State<RoomScreen> {
                         itemCount: _messages.length,
                         itemBuilder: (context, index) {
                           final message = _messages[index];
+                          final body = message['body']?.toString() ?? '';
+                          final isOriginalEmoji =
+                              HamsatOriginalAssets.emojiIds.contains(body);
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '${message['display_name']}: ',
-                                    style: const TextStyle(
-                                      color: HamsatApp.gold,
-                                      fontWeight: FontWeight.bold,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${message['display_name']}: ',
+                                  style: const TextStyle(
+                                    color: HamsatApp.gold,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                if (isOriginalEmoji)
+                                  HamsatOriginalAssetImage(
+                                    path: HamsatOriginalAssets.emojiPath(body),
+                                    width: 52,
+                                    height: 52,
+                                  )
+                                else
+                                  Flexible(
+                                    child: Text(
+                                      body,
+                                      style: const TextStyle(color: Colors.white),
                                     ),
                                   ),
-                                  TextSpan(
-                                    text: message['body']?.toString() ?? '',
-                                    style: const TextStyle(color: Colors.white),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           );
                         },
@@ -2774,6 +2902,14 @@ class _RoomScreenState extends State<RoomScreen> {
                         padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
                         child: Row(
                           children: [
+                            IconButton(
+                              tooltip: 'تفاعلات همسات',
+                              onPressed: _sending ? null : _openRoomEmojiPicker,
+                              icon: const Icon(
+                                Icons.emoji_emotions_outlined,
+                                color: HamsatApp.gold,
+                              ),
+                            ),
                             Expanded(
                               child: TextField(
                                 controller: _messageController,
