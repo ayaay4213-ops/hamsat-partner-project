@@ -586,30 +586,14 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _HamsatBottomBar(
         selectedIndex: _selectedTab,
-        onDestinationSelected: _openMainTab,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.meeting_room_outlined),
-            selectedIcon: const Icon(Icons.meeting_room),
-            label: l10n.rooms,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.auto_awesome_outlined),
-            selectedIcon: const Icon(Icons.auto_awesome),
-            label: l10n.moments,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.chat_bubble_outline),
-            selectedIcon: const Icon(Icons.chat_bubble),
-            label: l10n.messages,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: l10n.myProfile,
-          ),
+        onSelected: _openMainTab,
+        labels: [
+          l10n.rooms,
+          l10n.moments,
+          l10n.messages,
+          l10n.myProfile,
         ],
       ),
     );
@@ -989,4 +973,103 @@ class _QuickLink extends StatelessWidget {
       ),
     ),
   );
+}
+
+
+class _HamsatBottomBar extends StatelessWidget {
+  const _HamsatBottomBar({
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.labels,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<String> labels;
+
+  static const _icons = <IconData>[
+    Icons.meeting_room_outlined,
+    Icons.auto_awesome_outlined,
+    Icons.chat_bubble_outline_rounded,
+    Icons.person_outline_rounded,
+  ];
+
+  static const _activeIcons = <IconData>[
+    Icons.meeting_room_rounded,
+    Icons.auto_awesome_rounded,
+    Icons.chat_bubble_rounded,
+    Icons.person_rounded,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF17140F),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: HamsatApp.gold.withValues(alpha: .30)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .32),
+              blurRadius: 18,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: List.generate(labels.length, (index) {
+            final selected = selectedIndex == index;
+            return Expanded(
+              child: Semantics(
+                button: true,
+                selected: selected,
+                label: labels[index],
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => onSelected(index),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? HamsatApp.gold.withValues(alpha: .13)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          selected ? _activeIcons[index] : _icons[index],
+                          size: 22,
+                          color: selected ? HamsatApp.gold : Colors.white60,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          labels[index],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight:
+                                selected ? FontWeight.w800 : FontWeight.w500,
+                            color: selected ? HamsatApp.gold : Colors.white60,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
 }
