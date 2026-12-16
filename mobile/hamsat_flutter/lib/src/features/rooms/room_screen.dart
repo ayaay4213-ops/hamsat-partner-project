@@ -1512,13 +1512,40 @@ class _RoomScreenState extends State<RoomScreen> {
       final recipientLabel = allRecipients
           ? 'جميع الجالسين على المقاعد'
           : (profile['display_name'] ?? 'عضو').toString();
-      final estimatedTotal = (gift['price'] as num).toInt() * quantity;
+      final unitPrice = (gift['price'] as num).toInt();
+      final recipientCount = allRecipients
+          ? (await _client
+                    .from('room_seats')
+                    .select('user_id')
+                    .eq('room_id', widget.roomId))
+                .map((row) => row['user_id'].toString())
+                .where((id) => id != _userId)
+                .toSet()
+                .length
+          : 1;
+      if (recipientCount == 0) {
+        throw Exception('لا يوجد أعضاء آخرون على مقاعد المايك.');
+      }
+      final estimatedTotal = unitPrice * quantity * recipientCount;
+      final wallet = await _client
+          .from('wallets')
+          .select('balance')
+          .eq('user_id', _userId!)
+          .single();
+      final currentBalance = (wallet['balance'] as num).toInt();
+      if (currentBalance < estimatedTotal) {
+        throw Exception(
+          'رصيدك غير كافٍ. المطلوب $estimatedTotal Coins والمتاح $currentBalance Coins.',
+        );
+      }
       final confirm = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('تأكيد إرسال الهدية'),
           content: Text(
-            'إرسال ${gift['name']} ×$quantity إلى $recipientLabel مقابل $estimatedTotal Coins لكل مستلم؟',
+            'إرسال ${gift['name']} ×$quantity إلى $recipientLabel'
+            '${allRecipients ? ' ($recipientCount مستلمين)' : ''}'
+            ' بإجمالي $estimatedTotal Coins؟',
           ),
           actions: [
             TextButton(
