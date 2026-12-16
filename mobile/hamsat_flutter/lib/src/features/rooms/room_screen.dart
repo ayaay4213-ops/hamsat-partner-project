@@ -3058,7 +3058,7 @@ class _RoomScreenState extends State<RoomScreen> {
                             .toInt();
                         if (topCount > 0) {
                           final remaining = List<int>.generate(
-                            (seatLimit - topCount).clamp(0, 12).toInt(),
+                            (seatLimit - topCount).clamp(0, seatLimit).toInt(),
                             (index) => index + topCount + 1,
                           );
                           return Column(
