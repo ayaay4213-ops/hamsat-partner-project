@@ -2170,9 +2170,9 @@ class _RoomScreenState extends State<RoomScreen> {
         params: {'p_room_id': widget.roomId, 'p_emoji': emojiId},
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم إرسال التفاعل')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم إرسال التفاعل')));
       }
     } catch (error) {
       // Match the official web behavior: listeners who are not on a mic seat
@@ -2187,15 +2187,15 @@ class _RoomScreenState extends State<RoomScreen> {
           await _loadMessages();
         } catch (fallbackError) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(fallbackError.toString())),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(fallbackError.toString())));
           }
         }
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -2828,8 +2828,8 @@ class _RoomScreenState extends State<RoomScreen> {
                         itemBuilder: (context, index) {
                           final message = _messages[index];
                           final body = message['body']?.toString() ?? '';
-                          final isOriginalEmoji =
-                              HamsatOriginalAssets.emojiIds.contains(body);
+                          final isOriginalEmoji = HamsatOriginalAssets.emojiIds
+                              .contains(body);
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(
@@ -2852,7 +2852,9 @@ class _RoomScreenState extends State<RoomScreen> {
                                   Flexible(
                                     child: Text(
                                       body,
-                                      style: const TextStyle(color: Colors.white),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                               ],
