@@ -717,8 +717,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           text: moment['body']?.toString() ?? '',
         );
         var visibility = moment['visibility']?.toString() ?? 'public';
-        var commentPolicy =
-            moment['comment_policy']?.toString() ?? 'everyone';
+        var commentPolicy = moment['comment_policy']?.toString() ?? 'everyone';
         final edited = await showDialog<Map<String, String>>(
           context: context,
           builder: (dialogContext) => StatefulBuilder(
@@ -755,9 +754,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
                           child: Text(l.audiencePrivate),
                         ),
                       ],
-                      onChanged: (value) => refreshDialog(
-                        () => visibility = value ?? 'public',
-                      ),
+                      onChanged: (value) =>
+                          refreshDialog(() => visibility = value ?? 'public'),
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
