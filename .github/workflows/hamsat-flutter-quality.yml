@@ -1,0 +1,38 @@
+name: HAMSAT Flutter Quality Checks
+
+on:
+  push:
+    branches:
+      - flutter/android-migration
+    paths:
+      - "mobile/hamsat_android_app/**"
+      - ".github/workflows/hamsat-flutter-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: mobile/hamsat_android_app
+        run: flutter pub get
+
+      - name: Check Dart formatting
+        working-directory: mobile/hamsat_android_app
+        run: dart format --output=none --set-exit-if-changed lib
+
+      - name: Analyze Flutter code
+        working-directory: mobile/hamsat_android_app
+        run: flutter analyze
