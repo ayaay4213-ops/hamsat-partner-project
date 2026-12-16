@@ -992,71 +992,127 @@ class _HamsatBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xC70D0E11),
-            border: Border(
-              top: BorderSide(color: const Color(0x3DD4AF37), width: 1),
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x40000000),
-                blurRadius: 34,
-                offset: Offset(0, -10),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            child: Row(
-              children: List.generate(labels.length, (index) {
-                final selected = selectedIndex == index;
-                return Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: selected,
-                    label: labels[index],
-                    child: InkWell(
-                      onTap: () => onSelected(index),
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 10, bottom: 9),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AnimatedScale(
-                              scale: selected ? 1.08 : 1,
-                              duration: const Duration(milliseconds: 180),
-                              child: HamsatOriginalAssetImage(
-                                path: _iconPaths[index],
-                                width: selected ? 28 : 24,
-                                height: selected ? 28 : 24,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              labels[index],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: selected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: selected
-                                    ? const Color(0xFFE7C65A)
-                                    : const Color(0xFFA6A39A),
-                              ),
-                            ),
-                          ],
-                        ),
+    final narrow = MediaQuery.of(context).size.width <= 380;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(34),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: const Color(0xF7251D13),
+                    border: Border.all(
+                      color: const Color(0xFF8E713B),
+                      width: 1.5,
+                    ),
+                    borderRadius: BorderRadius.circular(34),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x70000000),
+                        blurRadius: 28,
+                        offset: Offset(0, 8),
                       ),
+                      BoxShadow(
+                        color: Color(0x1FF3B73F),
+                        blurRadius: 1,
+                        spreadRadius: -1,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      children: List.generate(labels.length, (index) {
+                        final selected = selectedIndex == index;
+                        return Expanded(
+                          child: Semantics(
+                            button: true,
+                            selected: selected,
+                            label: labels[index],
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(25),
+                              onTap: () => onSelected(index),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOut,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(25),
+                                  color: selected
+                                      ? const Color(0x18F3B73F)
+                                      : Colors.transparent,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 31,
+                                      height: 31,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        boxShadow: selected
+                                            ? const [
+                                                BoxShadow(
+                                                  color: Color(0x66F3B73F),
+                                                  blurRadius: 12,
+                                                ),
+                                              ]
+                                            : const [],
+                                      ),
+                                      child: Center(
+                                        child: AnimatedScale(
+                                          scale: selected ? 1.08 : 1,
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
+                                          child: HamsatOriginalAssetImage(
+                                            path: _iconPaths[index],
+                                            width: selected ? 28 : 24,
+                                            height: selected ? 28 : 24,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      labels[index],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: narrow ? 9 : 10,
+                                        fontWeight: selected
+                                            ? FontWeight.w900
+                                            : FontWeight.w700,
+                                        color: selected
+                                            ? const Color(0xFFF3B73F)
+                                            : const Color(0xFFA8987E),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                   ),
-                );
-              }),
+                ),
+              ),
             ),
           ),
         ),
