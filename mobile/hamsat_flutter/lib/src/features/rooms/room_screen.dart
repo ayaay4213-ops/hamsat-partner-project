@@ -1624,7 +1624,9 @@ class _RoomScreenState extends State<RoomScreen> {
       final emojiId = payload['emoji']?.toString() ?? '';
       final actorId = event['actor_id']?.toString();
       if (!HamsatOriginalAssets.emojiIds.contains(emojiId) ||
-          actorId == null || actorId.isEmpty) return;
+          actorId == null ||
+          actorId.isEmpty)
+        return;
       try {
         final profile = await _client
             .from('profiles')
@@ -1632,9 +1634,9 @@ class _RoomScreenState extends State<RoomScreen> {
             .eq('id', actorId)
             .maybeSingle();
         if (!mounted) return;
-        final seat = _seats.where(
-          (item) => item['user_id']?.toString() == actorId,
-        ).firstOrNull;
+        final seat = _seats
+            .where((item) => item['user_id']?.toString() == actorId)
+            .firstOrNull;
         _roomEmojiOverlayTimer?.cancel();
         setState(() {
           _roomEmojiOverlay = {
@@ -2178,9 +2180,11 @@ class _RoomScreenState extends State<RoomScreen> {
       }
     }
     items.sort((a, b) {
-      final left = DateTime.tryParse(a['created_at']?.toString() ?? '') ??
+      final left =
+          DateTime.tryParse(a['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0);
-      final right = DateTime.tryParse(b['created_at']?.toString() ?? '') ??
+      final right =
+          DateTime.tryParse(b['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0);
       return left.compareTo(right);
     });
@@ -2198,7 +2202,8 @@ class _RoomScreenState extends State<RoomScreen> {
           children: [
             CircleAvatar(
               radius: 15,
-              backgroundImage: (item['avatar_url']?.toString().startsWith('http') ?? false)
+              backgroundImage:
+                  (item['avatar_url']?.toString().startsWith('http') ?? false)
                   ? NetworkImage(item['avatar_url'].toString())
                   : null,
               child: item['avatar_url'] == null
@@ -2238,8 +2243,8 @@ class _RoomScreenState extends State<RoomScreen> {
         ? Map<String, dynamic>.from(item['payload'] as Map)
         : <String, dynamic>{};
     final emojiId = payload['emoji']?.toString() ?? '';
-    final isEmoji = type == 'emoji' &&
-        HamsatOriginalAssets.emojiIds.contains(emojiId);
+    final isEmoji =
+        type == 'emoji' && HamsatOriginalAssets.emojiIds.contains(emojiId);
     final icon = switch (type) {
       'gift' => Icons.card_giftcard,
       'game' => Icons.sports_esports,
@@ -2249,11 +2254,13 @@ class _RoomScreenState extends State<RoomScreen> {
       _ => Icons.campaign_outlined,
     };
     final description = switch (type) {
-      'gift' => '${item['actor_name']} أرسل هدية إلى ${item['target_name']} · ${payload['gift_name'] ?? 'هدية'} ×${payload['quantity'] ?? 1}',
+      'gift' =>
+        '${item['actor_name']} أرسل هدية إلى ${item['target_name']} · ${payload['gift_name'] ?? 'هدية'} ×${payload['quantity'] ?? 1}',
       'game' => payload['message']?.toString() ?? 'نشاط لعبة في الغرفة',
       'bomb' => 'انفجرت قنبلة الغرفة وتم توزيع الجوائز',
       'emoji' => '${item['actor_name']} أرسل تفاعلاً',
-      'user_video_entrance' => '${payload['user_name'] ?? item['actor_name']} دخل الغرفة',
+      'user_video_entrance' =>
+        '${payload['user_name'] ?? item['actor_name']} دخل الغرفة',
       'system' => payload['message']?.toString() ?? 'إعلان من إدارة الغرفة',
       _ => 'نشاط في الغرفة',
     };
@@ -2501,49 +2508,55 @@ class _RoomScreenState extends State<RoomScreen> {
         clipBehavior: Clip.none,
         children: [
           InkWell(
-        onTap:
-            occupied == null && (seatNo != 1 || _room?['owner_id'] == _userId)
-            ? () => _takeSeat(seatNo)
-            : occupied != null && _canModerateRoom && !mine
-            ? () => _openSeatMemberActions(occupied, member)
-            : null,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          decoration: BoxDecoration(
-            color: HamsatApp.surface,
+            onTap:
+                occupied == null &&
+                    (seatNo != 1 || _room?['owner_id'] == _userId)
+                ? () => _takeSeat(seatNo)
+                : occupied != null && _canModerateRoom && !mine
+                ? () => _openSeatMemberActions(occupied, member)
+                : null,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: mine ? HamsatApp.gold : Colors.white12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (member?['avatar_url']?.toString().startsWith('http') == true)
-                CircleAvatar(
-                  radius: height > 70 ? 20 : 16,
-                  backgroundImage: NetworkImage(
-                    member!['avatar_url'].toString(),
-                  ),
-                )
-              else
-                Icon(
-                  occupied == null ? Icons.add_circle_outline : Icons.person,
-                  color: occupied == null ? HamsatApp.teal : HamsatApp.gold,
-                  size: height > 70 ? 26 : 22,
+            child: Container(
+              decoration: BoxDecoration(
+                color: HamsatApp.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: mine ? HamsatApp.gold : Colors.white12,
                 ),
-              const SizedBox(height: 4),
-              Text(
-                member?['display_name']?.toString() ??
-                    (seatNo == 1 ? 'مقعد المضيفة' : 'مقعد $seatNo'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: height > 70 ? 12 : 11),
               ),
-            ],
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (member?['avatar_url']?.toString().startsWith('http') ==
+                      true)
+                    CircleAvatar(
+                      radius: height > 70 ? 20 : 16,
+                      backgroundImage: NetworkImage(
+                        member!['avatar_url'].toString(),
+                      ),
+                    )
+                  else
+                    Icon(
+                      occupied == null
+                          ? Icons.add_circle_outline
+                          : Icons.person,
+                      color: occupied == null ? HamsatApp.teal : HamsatApp.gold,
+                      size: height > 70 ? 26 : 22,
+                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    member?['display_name']?.toString() ??
+                        (seatNo == 1 ? 'مقعد المضيفة' : 'مقعد $seatNo'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: height > 70 ? 12 : 11),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
           if ((_roomEmojiOverlay?['seat_no'] as num?)?.toInt() == seatNo)
             Positioned(
               top: -14,
@@ -3062,7 +3075,9 @@ class _RoomScreenState extends State<RoomScreen> {
                               padding: const EdgeInsets.all(12),
                               itemCount: _roomTimelineItems.length,
                               itemBuilder: (context, index) =>
-                                  _buildRoomTimelineItem(_roomTimelineItems[index]),
+                                  _buildRoomTimelineItem(
+                                    _roomTimelineItems[index],
+                                  ),
                             ),
                     ),
                     Padding(
