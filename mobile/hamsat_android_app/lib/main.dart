@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+// Android shell for Hamsat web experience; native Flutter migration remains incremental.
 const hamsatUrl = 'https://hamsat-preview-git-hamsat-official-hamsat.vercel.app/';
 
 Future<void> main() async {
