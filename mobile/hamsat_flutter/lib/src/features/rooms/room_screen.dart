@@ -1642,7 +1642,7 @@ class _RoomScreenState extends State<RoomScreen> {
             'seat_no': seat?['seat_no'],
           };
         });
-        _roomEmojiOverlayTimer = Timer(const Duration(milliseconds: 2200), () {
+        _roomEmojiOverlayTimer = Timer(const Duration(milliseconds: 3400), () {
           if (mounted) setState(() => _roomEmojiOverlay = null);
         });
       } catch (_) {
@@ -1748,71 +1748,6 @@ class _RoomScreenState extends State<RoomScreen> {
       _roomEntranceOverlay = null;
     });
     _showNextRoomEffect();
-  }
-
-  Widget _buildRoomEmojiOverlay() {
-    final reaction = _roomEmojiOverlay;
-    if (reaction == null) return const SizedBox.shrink();
-    final avatar = reaction['avatar']?.toString();
-    final seatNo = reaction['seat_no'];
-    return Positioned(
-      top: 112,
-      left: 0,
-      right: 0,
-      child: IgnorePointer(
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            decoration: BoxDecoration(
-              color: HamsatApp.surface.withOpacity(.96),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: HamsatApp.gold, width: 1.3),
-              boxShadow: const [
-                BoxShadow(color: Colors.black54, blurRadius: 18),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 17,
-                  backgroundImage: avatar != null && avatar.startsWith('http')
-                      ? NetworkImage(avatar)
-                      : null,
-                  child: avatar == null || avatar.isEmpty
-                      ? const Icon(Icons.person, size: 18)
-                      : null,
-                ),
-                const SizedBox(width: 9),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      reaction['name']?.toString() ?? 'عضو',
-                      style: const TextStyle(
-                        color: HamsatApp.gold,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      seatNo == null ? 'تفاعل في الغرفة' : 'المقعد $seatNo',
-                      style: const TextStyle(color: Colors.white60, fontSize: 10),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 12),
-                HamsatOriginalAssetImage(
-                  path: HamsatOriginalAssets.emojiPath(reaction['emoji'].toString()),
-                  width: 58,
-                  height: 58,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _buildRoomGiftOverlay() {
@@ -2405,7 +2340,10 @@ class _RoomScreenState extends State<RoomScreen> {
     return SizedBox(
       width: width,
       height: height,
-      child: InkWell(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          InkWell(
         onTap:
             occupied == null && (seatNo != 1 || _room?['owner_id'] == _userId)
             ? () => _takeSeat(seatNo)
@@ -2447,7 +2385,40 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ],
           ),
-        ),
+          ),
+          if ((_roomEmojiOverlay?['seat_no'] as num?)?.toInt() == seatNo)
+            Positioned(
+              top: -14,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Center(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 3400),
+                    curve: Curves.easeOut,
+                    builder: (context, progress, child) => Opacity(
+                      opacity: (1 - progress).clamp(0, 1),
+                      child: Transform.translate(
+                        offset: Offset(0, -55 * progress),
+                        child: Transform.scale(
+                          scale: .55 + (.45 * progress),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                    child: HamsatOriginalAssetImage(
+                      path: HamsatOriginalAssets.emojiPath(
+                        _roomEmojiOverlay!['emoji'].toString(),
+                      ),
+                      width: 64,
+                      height: 64,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -3052,7 +3023,6 @@ class _RoomScreenState extends State<RoomScreen> {
                     ),
                   ],
                 ),
-                _buildRoomEmojiOverlay(),
                 _buildRoomGiftOverlay(),
                 _buildRoomEntranceOverlay(),
                 _buildBombCelebration(),
