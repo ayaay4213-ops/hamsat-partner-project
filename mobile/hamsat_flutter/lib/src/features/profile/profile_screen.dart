@@ -198,13 +198,13 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: _CurrencyTile(
                   label: 'DIAMONDS · الماسات',
                   value: 'غير مفعّل',
                   assetPath:
                       'assets/me-page/الماس Picsart_26-12-10_10-07-00-638.png',
-                  enabled: false,
+                  onTap: () => _open(context, const WalletScreen()),
                 ),
               ),
             ],
