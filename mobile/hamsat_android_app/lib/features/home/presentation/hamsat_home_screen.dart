@@ -5,6 +5,7 @@ import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
+import '../../messages/presentation/hamsat_inbox_screen.dart';
 
 class HamsatHomeScreen extends StatefulWidget {
   const HamsatHomeScreen({super.key, this.session});
@@ -196,12 +197,16 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           onTap: active ? null : () {
             if (route == null) return;
             Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => route == '/moments'
-                  ? HamsatMomentsScreen(session: widget.session)
-                  : HamsatWebApp(
-                      session: widget.session,
-                      initialRoute: route,
-                    ),
+              builder: (_) {
+                if (route == '/moments') {
+                  return HamsatMomentsScreen(session: widget.session);
+                }
+                if (route == '/inbox') return const HamsatInboxScreen();
+                return HamsatWebApp(
+                  session: widget.session,
+                  initialRoute: route,
+                );
+              },
             ));
           },
           child: Padding(
