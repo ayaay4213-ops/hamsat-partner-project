@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import 'hamsat_room_games_screen.dart';
 
 class HamsatVoiceRoomScreen extends StatefulWidget {
   const HamsatVoiceRoomScreen({
@@ -737,6 +738,35 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     );
                   }),
                 ],
+                const SizedBox(height: 16),
+                Card(
+                  color: const Color(0xFF211A12),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFF49371E),
+                      child: Icon(Icons.sports_esports_rounded, color: HamsatColors.gold),
+                    ),
+                    title: const Text('ألعاب الغرفة', style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800)),
+                    subtitle: const Text('مسابقات مباشرة بين أعضاء الغرفة', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                    trailing: const Icon(Icons.chevron_left, color: HamsatColors.gold),
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: HamsatColors.background,
+                      builder: (sheetContext) => SizedBox(
+                        height: MediaQuery.of(sheetContext).size.height * .92,
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                          child: HamsatRoomGamesScreen(
+                            roomId: widget.roomId,
+                            roomTitle: widget.title,
+                            ownerId: widget.ownerId,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 18),
                 const Text('مقاعد المايك', textDirection: TextDirection.rtl,
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 18)),
