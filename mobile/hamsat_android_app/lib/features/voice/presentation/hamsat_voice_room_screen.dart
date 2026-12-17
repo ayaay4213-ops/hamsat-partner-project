@@ -539,7 +539,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ActionChip(
                     label: Text(emoji, style: const TextStyle(fontSize: 18)),
                     backgroundColor: const Color(0xFF211A12),
-                    onPressed: _sendRoomEmoji,
+                    onPressed: () => _sendRoomEmoji(emoji),
                   ),
                 ).toList()),
                 const SizedBox(height: 8),
