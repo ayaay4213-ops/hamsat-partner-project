@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/network/supabase_service.dart';
+import '../../../core/theme/hamsat_theme.dart';
+import '../../web_shell/presentation/hamsat_web_app.dart';
+
+class HamsatProfileScreen extends StatefulWidget {
+  const HamsatProfileScreen({super.key, this.session});
+
+  final Session? session;
+
+  @override
+  State<HamsatProfileScreen> createState() => _HamsatProfileScreenState();
+}
+
+class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
+  late Future<_ProfileData> _profile;
+
+  @override
+  void initState() {
+    super.initState();
+    _profile = _loadProfile();
+  }
+
+  Future<_ProfileData> _loadProfile() async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+    final profile = await client.from('profiles').select(
+      'id,public_id,handle,display_name,bio,country,age,vip_level,wealth_level,charisma_level,avatar_url,cover_url',
+    ).eq('id', user.id).maybeSingle();
+    if (profile == null) throw Exception('لم يتم العثور على ملف الحساب.');
+    final wallet = await client.from('wallets').select('balance')
+        .eq('user_id', user.id).maybeSingle();
+    return _ProfileData(
+      displayName: (profile['display_name'] ?? 'عضو همسات').toString(),
+      handle: (profile['handle'] ?? '').toString(),
+      publicId: (profile['public_id'] ?? '').toString(),
+      bio: (profile['bio'] ?? '').toString(),
+      country: (profile['country'] ?? '').toString(),
+      avatarUrl: profile['avatar_url']?.toString(),
+      coverUrl: profile['cover_url']?.toString(),
+      vip: (profile['vip_level'] as num?)?.toInt() ?? 0,
+      wealth: (profile['wealth_level'] as num?)?.toInt() ?? 1,
+      charisma: (profile['charisma_level'] as num?)?.toInt() ?? 1,
+      balance: (wallet?['balance'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Future<void> _refresh() async {
+    final next = _loadProfile();
+    setState(() => _profile = next);
+    await next;
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: HamsatColors.background,
+    appBar: AppBar(
+      backgroundColor: HamsatColors.background,
+      foregroundColor: HamsatColors.gold,
+      title: const Text('خاصتي'),
+      actions: [
+        IconButton(
+          tooltip: 'تحديث الملف',
+          onPressed: _refresh,
+          icon: const Icon(Icons.refresh_rounded),
+        ),
+      ],
+    ),
+    body: RefreshIndicator(
+      color: HamsatColors.gold,
+      onRefresh: _refresh,
+      child: FutureBuilder<_ProfileData>(
+        future: _profile,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator(color: HamsatColors.gold));
+          }
+          if (snapshot.hasError) {
+            return ListView(children: [
+              const SizedBox(height: 120),
+              Center(child: Text('تعذر تحميل الملف الشخصي\n${snapshot.error}',
+                  textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70))),
+            ]);
+          }
+          final p = snapshot.data!;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
+            children: [
+              _profileHeader(p),
+              const SizedBox(height: 14),
+              _walletCard(p.balance),
+              const SizedBox(height: 14),
+              _levelsCard(p),
+              const SizedBox(height: 18),
+              const Text('خدمات الحساب', textDirection: TextDirection.rtl,
+                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 9),
+              _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop'),
+              _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet'),
+              _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings'),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await HamsatSupabase.client.auth.signOut();
+                  if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+                },
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('تسجيل الخروج'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFE7CBA1),
+                  side: BorderSide(color: HamsatColors.gold.withValues(alpha: .4)),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget _profileHeader(_ProfileData p) => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      gradient: const LinearGradient(
+        begin: Alignment.topRight, end: Alignment.bottomLeft,
+        colors: [Color(0xFF49371E), Color(0xFF211A12), Color(0xFF17120D)],
+      ),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
+    ),
+    child: Column(children: [
+      if (p.coverUrl != null && p.coverUrl!.isNotEmpty)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: Image.network(p.coverUrl!, height: 90, width: double.infinity, fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox(height: 12)),
+        ),
+      const SizedBox(height: 10),
+      CircleAvatar(
+        radius: 42,
+        backgroundColor: const Color(0xFF5A4322),
+        backgroundImage: p.avatarUrl != null ? NetworkImage(p.avatarUrl!) : null,
+        child: p.avatarUrl == null
+            ? const Icon(Icons.person_rounded, size: 42, color: HamsatColors.gold) : null,
+      ),
+      const SizedBox(height: 11),
+      Text(p.displayName, style: const TextStyle(
+        color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 19,
+      )),
+      if (p.handle.isNotEmpty) ...[
+        const SizedBox(height: 3),
+        Text('@${p.handle}', style: const TextStyle(color: Color(0xFFD5BE91))),
+      ],
+      if (p.publicId.isNotEmpty) ...[
+        const SizedBox(height: 5),
+        Text('معرّف HAMSAT: ${p.publicId}', style: TextStyle(
+          color: Colors.white.withValues(alpha: .55), fontSize: 11,
+        )),
+      ],
+      if (p.bio.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text(p.bio, textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.5)),
+      ],
+      if (p.country.isNotEmpty) ...[
+        const SizedBox(height: 7),
+        Text(p.country, style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 11)),
+      ],
+    ]),
+  );
+
+  Widget _walletCard(int balance) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211A12),
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .23)),
+    ),
+    child: Row(children: [
+      const Icon(Icons.account_balance_wallet_rounded, color: HamsatColors.gold, size: 28),
+      const SizedBox(width: 12),
+      const Expanded(child: Text('رصيد محفظتك', style: TextStyle(color: Color(0xFFE9DFC9)))),
+      Text(balance.toString(), style: const TextStyle(
+        color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 20,
+      )),
+    ]),
+  );
+
+  Widget _levelsCard(_ProfileData p) => Container(
+    padding: const EdgeInsets.all(15),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211A12),
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
+    ),
+    child: Row(children: [
+      _level('VIP', p.vip),
+      _level('الثروة', p.wealth),
+      _level('الكاريزما', p.charisma),
+    ]),
+  );
+
+  Widget _level(String label, int value) => Expanded(child: Column(children: [
+    Text(value.toString(), style: const TextStyle(
+      color: HamsatColors.gold, fontSize: 20, fontWeight: FontWeight.w800,
+    )),
+    const SizedBox(height: 4),
+    Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+  ]));
+
+  Widget _serviceTile(IconData icon, String title, String subtitle, String route) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211A12),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
+    ),
+    child: ListTile(
+      leading: Icon(icon, color: HamsatColors.gold),
+      title: Text(title, style: const TextStyle(color: Color(0xFFF4E7CC))),
+      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+      trailing: const Icon(Icons.chevron_left_rounded, color: HamsatColors.gold),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => HamsatWebApp(session: widget.session, initialRoute: route),
+      )),
+    ),
+  );
+}
+
+class _ProfileData {
+  const _ProfileData({
+    required this.displayName, required this.handle, required this.publicId,
+    required this.bio, required this.country, required this.avatarUrl,
+    required this.coverUrl, required this.vip, required this.wealth,
+    required this.charisma, required this.balance,
+  });
+  final String displayName, handle, publicId, bio, country;
+  final String? avatarUrl, coverUrl;
+  final int vip, wealth, charisma, balance;
+}
