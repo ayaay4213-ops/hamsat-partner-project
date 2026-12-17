@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
-import '../../web_shell/presentation/hamsat_web_app.dart';
+import '../../home/presentation/hamsat_home_screen.dart';
 import 'auth_screen.dart';
 
 class AuthGate extends StatefulWidget {
@@ -33,7 +33,7 @@ class _AuthGateState extends State<AuthGate> {
             final session = authSnapshot.data?.session ??
                 HamsatSupabase.client.auth.currentSession;
             if (session == null) return const AuthScreen();
-            return HamsatWebApp(session: session);
+            return const HamsatHomeScreen();
           },
         );
       },
