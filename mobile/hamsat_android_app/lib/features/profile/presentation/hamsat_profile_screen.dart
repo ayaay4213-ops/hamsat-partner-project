@@ -6,6 +6,7 @@ import '../../../core/theme/hamsat_theme.dart';
 import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../wallet/presentation/hamsat_wallet_screen.dart';
 import '../../shop/presentation/hamsat_shop_screen.dart';
+import '../../agency/presentation/hamsat_agency_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -164,6 +165,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               const SizedBox(height: 9),
               _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop'),
               _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet'),
+              _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency'),
               _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings'),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -295,6 +297,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         }
         if (route == '/shop') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatShopScreen()));
+          return;
+        }
+        if (route == '/agency') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAgencyScreen()));
           return;
         }
         Navigator.of(context).push(MaterialPageRoute(
