@@ -138,7 +138,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     _voiceRoom = room;
     _canPublish = credentials['can_publish'] == true;
     if (_canPublish) {
-      await room.localParticipant.setMicrophoneEnabled(true);
+      await room.localParticipant!.setMicrophoneEnabled(true);
     }
     room.addListener(_onVoiceRoomChanged);
     if (mounted) setState(() {
@@ -164,7 +164,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         return;
       }
       final room = _voiceRoom!;
-      await room.localParticipant.setMicrophoneEnabled(false);
+      await room.localParticipant!.setMicrophoneEnabled(false);
       await room.disconnect();
       final refreshed = await _getVoiceCredentials();
       await room.connect(
@@ -222,7 +222,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     }
     try {
       final next = !_muted;
-      await room.localParticipant.setMicrophoneEnabled(!next);
+      await room.localParticipant!.setMicrophoneEnabled(!next);
       if (mounted) setState(() {
         _muted = next;
         _status = next ? 'الميكروفون مكتوم' : 'الميكروفون يعمل';
