@@ -17,6 +17,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   final _composer = TextEditingController();
   late Future<List<_Moment>> _feed;
   bool _publishing = false;
+  final Set<String> _likedMomentIds = {};
 
   @override
   void initState() {
@@ -37,6 +38,22 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           .order('created_at', ascending: false).limit(50),
     );
     if (rows.isEmpty) return [];
+    final momentIds = rows.map((row) => row['id'].toString()).toList();
+    final currentUserId = client.auth.currentUser?.id;
+    final likeRows = List<Map<String, dynamic>>.from(await client
+      .from('moment_likes')
+      .select('moment_id,user_id')
+      .inFilter('moment_id', momentIds));
+    final likeCounts = <String, int>{};
+    final likedIds = <String>{};
+    for (final like in likeRows) {
+      final momentId = like['moment_id'].toString();
+      likeCounts[momentId] = (likeCounts[momentId] ?? 0) + 1;
+      if (like['user_id'] == currentUserId) likedIds.add(momentId);
+    }
+    _likedMomentIds
+      ..clear()
+      ..addAll(likedIds);
     final ids = rows.map((row) => row['user_id']).whereType<String>().toSet().toList();
     final people = ids.isEmpty
         ? <Map<String, dynamic>>[]
@@ -57,6 +74,8 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         displayName: (person['display_name'] ?? 'عضو همسات').toString(),
         handle: (person['handle'] ?? '').toString(),
         avatarUrl: person['avatar_url']?.toString(),
+        likesCount: likeCounts[row['id'].toString()] ?? 0,
+        likedByMe: likedIds.contains(row['id'].toString()),
       );
     }).toList();
   }
@@ -90,6 +109,52 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     } finally {
       if (mounted) setState(() => _publishing = false);
     }
+  }
+
+  Future<void> _toggleLike(_Moment moment) async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    final wasLiked = _likedMomentIds.contains(moment.id);
+    setState(() {
+      if (wasLiked) {
+        _likedMomentIds.remove(moment.id);
+      } else {
+        _likedMomentIds.add(moment.id);
+      }
+    });
+    try {
+      if (wasLiked) {
+        await client.from('moment_likes').delete()
+          .eq('moment_id', moment.id).eq('user_id', user.id);
+      } else {
+        await client.from('moment_likes').insert({
+          'moment_id': moment.id,
+          'user_id': user.id,
+        });
+      }
+      await _refresh();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          if (wasLiked) {
+            _likedMomentIds.add(moment.id);
+          } else {
+            _likedMomentIds.remove(moment.id);
+          }
+        });
+        _notice('تعذر تحديث الإعجاب: $error');
+      }
+    }
+  }
+
+  Future<void> _openComments(_Moment moment) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF17120D),
+      builder: (_) => HamsatMomentCommentsSheet(momentId: moment.id),
+    );
   }
 
   void _notice(String message) {
@@ -239,6 +304,21 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             ),
           ),
         ],
+        const SizedBox(height: 10),
+        Row(children: [
+          TextButton.icon(
+            onPressed: () => _toggleLike(moment),
+            icon: Icon(moment.likedByMe ? Icons.favorite : Icons.favorite_border,
+              color: moment.likedByMe ? Colors.redAccent : HamsatColors.gold, size: 19),
+            label: Text('${moment.likesCount + (moment.likedByMe != _likedMomentIds.contains(moment.id) ? (_likedMomentIds.contains(moment.id) ? 1 : -1) : 0)}',
+              style: const TextStyle(color: Color(0xFFE9DFC9))),
+          ),
+          TextButton.icon(
+            onPressed: () => _openComments(moment),
+            icon: const Icon(Icons.mode_comment_outlined, color: HamsatColors.gold, size: 18),
+            label: const Text('التعليقات', style: TextStyle(color: Color(0xFFE9DFC9))),
+          ),
+        ]),
       ],
     ),
   );
@@ -274,9 +354,157 @@ class _Moment {
     required this.displayName,
     required this.handle,
     required this.avatarUrl,
+    required this.likesCount,
+    required this.likedByMe,
   });
 
   final String id, userId, body, displayName, handle;
   final String? imageUrl, avatarUrl;
   final DateTime createdAt;
+  final int likesCount;
+  final bool likedByMe;
+}
+
+class HamsatMomentCommentsSheet extends StatefulWidget {
+  const HamsatMomentCommentsSheet({super.key, required this.momentId});
+  final String momentId;
+
+  @override
+  State<HamsatMomentCommentsSheet> createState() => _HamsatMomentCommentsSheetState();
+}
+
+class _HamsatMomentCommentsSheetState extends State<HamsatMomentCommentsSheet> {
+  final _comment = TextEditingController();
+  late Future<List<Map<String, dynamic>>> _comments;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _comments = _loadComments();
+  }
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadComments() async {
+    final client = HamsatSupabase.client;
+    final rows = List<Map<String, dynamic>>.from(await client
+      .from('moment_comments')
+      .select('id,user_id,body,created_at')
+      .eq('moment_id', widget.momentId)
+      .order('created_at', ascending: true)
+      .limit(100));
+    final ids = rows.map((r) => r['user_id'].toString()).toSet().toList();
+    final profiles = ids.isEmpty ? <Map<String, dynamic>>[] :
+      List<Map<String, dynamic>>.from(await client.from('profiles')
+        .select('id,display_name,avatar_url')
+        .inFilter('id', ids));
+    final byId = {for (final p in profiles) p['id'].toString(): p};
+    return rows.map((r) => {...r, 'profile': byId[r['user_id'].toString()]}).toList();
+  }
+
+  Future<void> _send() async {
+    final body = _comment.text.trim();
+    final user = HamsatSupabase.client.auth.currentUser;
+    if (body.isEmpty || user == null || _sending) return;
+    if (body.length > 500) return;
+    setState(() => _sending = true);
+    try {
+      await HamsatSupabase.client.from('moment_comments').insert({
+        'moment_id': widget.momentId,
+        'user_id': user.id,
+        'body': body,
+      });
+      _comment.clear();
+      final next = _loadComments();
+      setState(() => _comments = next);
+      await next;
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إرسال التعليق: $error')));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: SizedBox(
+      height: MediaQuery.of(context).size.height * .72,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            const Expanded(child: Text('تعليقات اللحظة', style: TextStyle(
+              color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 17))),
+            IconButton(onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close, color: Colors.white70)),
+          ]),
+        ),
+        Expanded(child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _comments,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator(color: HamsatColors.gold));
+            }
+            if (snapshot.hasError) {
+              return Center(child: Text('تعذر تحميل التعليقات: ${snapshot.error}',
+                style: const TextStyle(color: Colors.white70)));
+            }
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const Center(child: Text('لا توجد تعليقات بعد',
+              style: TextStyle(color: Colors.white54)));
+            return ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              itemCount: rows.length,
+              itemBuilder: (context, index) {
+                final row = rows[index];
+                final profile = row['profile'] as Map<String, dynamic>?;
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: const Color(0xFF49371E),
+                    backgroundImage: profile?['avatar_url'] != null
+                      ? NetworkImage(profile!['avatar_url'].toString()) : null,
+                    child: profile?['avatar_url'] == null
+                      ? const Icon(Icons.person, color: HamsatColors.gold) : null,
+                  ),
+                  title: Text((profile?['display_name'] ?? 'عضو').toString(),
+                    style: const TextStyle(color: Color(0xFFF4E7CC))),
+                  subtitle: Text(row['body'].toString(),
+                    style: const TextStyle(color: Colors.white70)),
+                );
+              },
+            );
+          },
+        )),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+          child: Row(children: [
+            Expanded(child: TextField(
+              controller: _comment,
+              maxLength: 500,
+              maxLines: 2,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                hintText: 'اكتبي تعليقك...',
+                counterText: '',
+              ),
+            )),
+            IconButton(
+              onPressed: _sending ? null : _send,
+              icon: _sending
+                ? const SizedBox(width: 18, height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: HamsatColors.gold))
+                : const Icon(Icons.send_rounded, color: HamsatColors.gold),
+            ),
+          ]),
+        ),
+      ]),
+    ),
+  );
 }
