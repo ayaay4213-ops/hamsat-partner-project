@@ -163,6 +163,62 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
               ],
             ),
           ),
+          bottomNavigationBar: _bottomNavigation(),
         ),
       );
+}
+
+  Widget _bottomNavigation() {
+    final active = widget.initialRoute.replaceFirst('/', '').split('?').first;
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF17120D),
+        border: Border(top: BorderSide(color: HamsatColors.gold.withValues(alpha: .20))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: Row(children: [
+            _navItem(Icons.meeting_room_rounded, 'الغرف', 'home', active),
+            _navItem(Icons.auto_awesome_rounded, 'لحظات', 'moments', active),
+            _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', 'inbox', active),
+            _navItem(Icons.person_outline_rounded, 'خاصتي', 'me', active),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(IconData icon, String label, String route, String active) {
+    final selected = route == active;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: selected ? null : () async {
+          if (route == 'home') {
+            if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+            return;
+          }
+          final target = '$hamsatUrl#/$route';
+          await controller?.loadUrl(
+            urlRequest: URLRequest(url: WebUri(target)),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 22,
+              color: selected ? HamsatColors.gold : const Color(0xFF9D927F)),
+            const SizedBox(height: 3),
+            Text(label, style: TextStyle(
+              fontSize: 10,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? HamsatColors.gold : const Color(0xFFB8AA91),
+            )),
+          ]),
+        ),
+      ),
+    );
+  }
 }
