@@ -1,6 +1,8 @@
 name: HAMSAT Android APK
 on:
-  # APK builds are intentionally manual while the Flutter project is being organized.
+  push:
+    branches:
+      - flutter/android-migration
   workflow_dispatch:
 
 permissions:
