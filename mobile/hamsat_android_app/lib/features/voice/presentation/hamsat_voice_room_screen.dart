@@ -313,7 +313,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ),
                   itemBuilder: (context, index) {
                     final number = index + 1;
-                    final seat = _seats.where((s) => s['seat_no'] == number).firstOrNull;
+                    final matchingSeats = _seats.where((s) => s['seat_no'] == number).toList();
+                    final seat = matchingSeats.isEmpty ? null : matchingSeats.first;
                     final profile = seat?['profile'] as Map<String, dynamic>?;
                     final occupied = seat != null;
                     final mine = seat?['user_id'] == _userId;
