@@ -158,8 +158,11 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
     final players=List<Map<String,dynamic>>.from(s['players'] as List? ?? const []);
     final q=s['question'] is Map?Map<String,dynamic>.from(s['question'] as Map):null;
     final options=List<dynamic>.from(q?['options'] as List? ?? const []);
-    final answered=s['my_answer']!=null||_answerResult!=null;
+    final myAnswer=s['my_answer'];
+    final answered=myAnswer!=null||_answerResult!=null;
+    final isPlayer=players.any((p)=>p['user_id']?.toString()==_uid);
     final host=s['host_id']?.toString()==_uid;
+    final answerCorrect=(_answerResult?['is_correct'] ?? (myAnswer is Map ? myAnswer['is_correct'] : null))==true;
     final index=(s['current_question_index'] as num?)?.toInt()??0;
     final total=(s['question_count'] as num?)?.toInt()??0;
     return [
@@ -173,7 +176,8 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
             trailing:Text('${p['score']??0} نقطة',style:const TextStyle(color:HamsatColors.gold)))),
           if(_status=='lobby') ...[
             const Text('يجب وجود لاعبين على الأقل لبدء الجولة.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white60,fontSize:12)),
-            if(!host) FilledButton(onPressed:_busy?null:_join,child:const Text('انضم إلى الجولة')),
+            if(!host&&!isPlayer) FilledButton(onPressed:_busy?null:_join,child:const Text('انضم إلى الجولة')),
+            if(!host&&isPlayer) const Text('أنتِ ضمن اللاعبين. بانتظار المضيف لبدء الجولة.',textDirection:TextDirection.rtl,style:TextStyle(color:HamsatColors.gold,fontSize:12)),
             if(host) FilledButton(onPressed:_busy||players.length<2?null:_start,child:const Text('ابدأ الجولة')),
             if(host) TextButton(onPressed:_busy?null:_cancel,child:const Text('إلغاء الجولة')),
           ],
@@ -189,8 +193,7 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
             ...List.generate(options.length,(i)=>Padding(padding:const EdgeInsets.only(bottom:8),child:OutlinedButton(
               onPressed:_busy||answered?null:()=>_answer(i),style:OutlinedButton.styleFrom(foregroundColor:HamsatColors.gold,side:BorderSide(color:HamsatColors.gold.withValues(alpha:.4))),
               child:Text(options[i].toString(),style:const TextStyle(color:Color(0xFFE9DFC9)))))),
-            if(_answerResult!=null) Text(_answerResult!['is_correct']==true?'إجابة صحيحة! +1 نقطة':'إجابة غير صحيحة',textDirection:TextDirection.rtl,style:const TextStyle(color:HamsatColors.gold,fontWeight:FontWeight.bold))
-            else if(answered) const Text('تم تسجيل إجابتك. انتظري السؤال التالي.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white60)),
+            if(answered) Text(answerCorrect?'إجابة صحيحة! +1 نقطة':'إجابة غير صحيحة',textDirection:TextDirection.rtl,style:TextStyle(color:answerCorrect?HamsatColors.gold:Colors.orangeAccent,fontWeight:FontWeight.bold)),
             if(host) Padding(padding:const EdgeInsets.only(top:10),child:FilledButton(onPressed:_busy?null:_next,child:const Text('السؤال التالي / إنهاء'))),
           ])),
       ],
