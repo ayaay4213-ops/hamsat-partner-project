@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import '../../../core/network/supabase_service.dart';
+import '../../../core/theme/hamsat_theme.dart';
+
+class HamsatShopScreen extends StatefulWidget {
+  const HamsatShopScreen({super.key});
+  @override
+  State<HamsatShopScreen> createState() => _HamsatShopScreenState();
+}
+
+class _HamsatShopScreenState extends State<HamsatShopScreen> {
+  late Future<_ShopData> _data;
+  final Set<String> _busyItems = {};
+
+  static const _equippableTypes = {
+    'frame','profile_frame','entrance','chat_bubble','special_id',
+    'sound_frame','voice_wave','emoji_pack',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _data = _load();
+  }
+
+  Future<_ShopData> _load() async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+    final items = List<Map<String, dynamic>>.from(await client
+      .from('shop_items')
+      .select('id,name,item_type,price,rarity,description,image_url,animation_url,duration_days')
+      .eq('active', true)
+      .order('price'));
+    final inventory = List<Map<String, dynamic>>.from(await client
+      .from('user_inventory')
+      .select('item_id,expires_at')
+      .eq('user_id', user.id));
+    final now = DateTime.now().toUtc();
+    final owned = <String>{};
+    for (final row in inventory) {
+      final expiry = DateTime.tryParse(row['expires_at']?.toString() ?? '');
+      if (expiry == null || expiry.isAfter(now)) owned.add(row['item_id'].toString());
+    }
+    return _ShopData(items: items, ownedIds: owned);
+  }
+
+  Future<void> _refresh() async {
+    final next = _load();
+    setState(() => _data = next);
+    await next;
+  }
+
+  Future<void> _buy(Map<String, dynamic> item) async {
+    final id = item['id'].toString();
+    if (_busyItems.contains(id)) return;
+    setState(() => _busyItems.add(id));
+    try {
+      final result = await HamsatSupabase.client.rpc('purchase_shop_item', params: {
+        'p_item_id': id,
+      });
+      await _refresh();
+      if (mounted) {
+        final data = Map<String, dynamic>.from(result as Map);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(data['owned'] == true ? 'هذا العنصر موجود في مقتنياتك.' : 'تم شراء العنصر بنجاح.')));
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إتمام الشراء: $error')));
+    } finally {
+      if (mounted) setState(() => _busyItems.remove(id));
+    }
+  }
+
+  Future<void> _equip(Map<String, dynamic> item) async {
+    final id = item['id'].toString();
+    final type = item['item_type'].toString();
+    if (!_equippableTypes.contains(type) || _busyItems.contains(id)) return;
+    setState(() => _busyItems.add(id));
+    try {
+      await HamsatSupabase.client.rpc('equip_shop_item', params: {'p_item_id': id});
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تجهيز العنصر في حسابك.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تجهيز العنصر: $error')));
+    } finally {
+      if (mounted) setState(() => _busyItems.remove(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: HamsatColors.background,
+    appBar: AppBar(
+      backgroundColor: HamsatColors.background,
+      foregroundColor: HamsatColors.gold,
+      title: const Text('متجر همسات'),
+    ),
+    body: RefreshIndicator(
+      color: HamsatColors.gold,
+      onRefresh: _refresh,
+      child: FutureBuilder<_ShopData>(
+        future: _data,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator(color: HamsatColors.gold));
+          }
+          if (snapshot.hasError) return ListView(children: [
+            const SizedBox(height: 100),
+            Center(child: Text('تعذر تحميل المتجر\n${snapshot.error}',
+              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70))),
+          ]);
+          final data = snapshot.data!;
+          if (data.items.isEmpty) return const Center(child: Text('المتجر فارغ حالياً',
+            style: TextStyle(color: Colors.white54)));
+          return GridView.builder(
+            padding: const EdgeInsets.all(14),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11,
+              childAspectRatio: .70,
+            ),
+            itemCount: data.items.length,
+            itemBuilder: (context, index) {
+              final item = data.items[index];
+              final id = item['id'].toString();
+              final owned = data.ownedIds.contains(id);
+              final type = item['item_type'].toString();
+              final equipable = _equippableTypes.contains(type);
+              final busy = _busyItems.contains(id);
+              final image = item['image_url']?.toString();
+              return Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF211A12),
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .20)),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                    child: image != null && image.isNotEmpty
+                      ? Image.network(image, fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _placeholder(item))
+                      : _placeholder(item),
+                  )),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(item['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 3),
+                      Text('${item['price']} • ${item['rarity']}',
+                        style: const TextStyle(color: HamsatColors.gold, fontSize: 11)),
+                      const SizedBox(height: 7),
+                      if (owned && equipable)
+                        OutlinedButton(
+                          onPressed: busy ? null : () => _equip(item),
+                          child: Text(busy ? '...' : 'تجهيز'),
+                        )
+                      else if (owned)
+                        const Text('في مقتنياتك', textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white54, fontSize: 11))
+                      else
+                        FilledButton(
+                          onPressed: busy ? null : () => _buy(item),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: HamsatColors.gold,
+                            foregroundColor: const Color(0xFF171109),
+                          ),
+                          child: Text(busy ? 'جارٍ التنفيذ...' : 'شراء'),
+                        ),
+                    ]),
+                  ),
+                ]),
+              );
+            },
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget _placeholder(Map<String, dynamic> item) => Container(
+    color: const Color(0xFF17120D),
+    child: Center(child: Icon(
+      item['item_type'] == 'entrance' ? Icons.video_library_outlined : Icons.auto_awesome,
+      color: HamsatColors.gold, size: 42)),
+  );
+}
+
+class _ShopData {
+  const _ShopData({required this.items, required this.ownedIds});
+  final List<Map<String, dynamic>> items;
+  final Set<String> ownedIds;
+}
