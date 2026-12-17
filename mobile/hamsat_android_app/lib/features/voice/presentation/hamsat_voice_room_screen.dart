@@ -174,7 +174,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       );
       _canPublish = refreshed['can_publish'] == true;
       _muted = !_canPublish;
-      if (_canPublish) await room.localParticipant.setMicrophoneEnabled(true);
+      if (_canPublish) await room.localParticipant!.setMicrophoneEnabled(true);
       await _loadRoomPeople();
       if (mounted) setState(() {
         _status = _canPublish
