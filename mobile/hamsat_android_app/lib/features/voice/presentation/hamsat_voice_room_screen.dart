@@ -30,11 +30,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Room? _voiceRoom;
   RealtimeChannel? _seatChannel;
   RealtimeChannel? _activityChannel;
+  RealtimeChannel? _chatChannel;
   Timer? _heartbeat;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
   List<Map<String, dynamic>> _incomingInvites = [];
   List<Map<String, dynamic>> _activity = [];
+  List<Map<String, dynamic>> _roomMessages = [];
+  List<Map<String, dynamic>> _giftCatalog = [];
+  final TextEditingController _chatController = TextEditingController();
+  bool _sendingChat = false;
   bool _joining = true;
   bool _connected = false;
   bool _canPublish = false;
@@ -57,7 +62,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomPeople();
-      await _loadActivity();
+      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog()]);
+      _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
+          callback: (_) => _loadRoomMessages(),
+        )
+        ..subscribe();
       _activityChannel = _client.channel('flutter-room-activity-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -141,6 +159,152 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'profile': byId[invite['inviter_id'].toString()],
       }).toList();
     });
+  }
+
+  Future<void> _loadRoomMessages() async {
+    try {
+      final rows = List<Map<String, dynamic>>.from(await _client
+        .from('room_messages')
+        .select('id,user_id,body,created_at')
+        .eq('room_id', widget.roomId)
+        .order('created_at', ascending: false)
+        .limit(60));
+      final ids = rows.map((r) => r['user_id'].toString()).toSet().toList();
+      final profiles = ids.isEmpty ? <Map<String, dynamic>>[] :
+        List<Map<String, dynamic>>.from(await _client.from('profiles')
+          .select('id,display_name,avatar_url')
+          .inFilter('id', ids));
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      if (mounted) setState(() => _roomMessages = rows.reversed.map((r) => {
+        ...r,
+        'profile': byId[r['user_id'].toString()],
+      }).toList());
+    } catch (_) {}
+  }
+
+  Future<void> _loadGiftCatalog() async {
+    try {
+      final rows = List<Map<String, dynamic>>.from(await _client
+        .from('gifts')
+        .select('id,name,price,icon,category,image_url,animation_url')
+        .eq('active', true)
+        .order('price'));
+      if (mounted) setState(() => _giftCatalog = rows);
+    } catch (_) {}
+  }
+
+  Future<void> _sendRoomMessage() async {
+    final body = _chatController.text.trim();
+    final userId = _userId;
+    if (body.isEmpty || userId == null || _sendingChat) return;
+    if (body.length > 1000) {
+      _notice('الرسالة لا تتجاوز 1000 حرف.');
+      return;
+    }
+    setState(() => _sendingChat = true);
+    try {
+      await _client.from('room_messages').insert({
+        'room_id': widget.roomId,
+        'user_id': userId,
+        'body': body,
+      });
+      _chatController.clear();
+      await _loadRoomMessages();
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال الرسالة: $error');
+    } finally {
+      if (mounted) setState(() => _sendingChat = false);
+    }
+  }
+
+  Future<void> _sendGift(String recipientId, String giftId, int quantity) async {
+    try {
+      final result = await _client.rpc('send_room_gift', params: {
+        'p_room_id': widget.roomId,
+        'p_recipient': recipientId,
+        'p_gift_id': giftId,
+        'p_quantity': quantity,
+      });
+      await _loadActivity();
+      if (mounted) {
+        final data = Map<String, dynamic>.from(result as Map);
+        _notice('تم إرسال الهدية. الإجمالي: ${data['total_price'] ?? ''}');
+      }
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال الهدية: $error');
+    }
+  }
+
+  Future<void> _sendGiftToAll(String giftId, int quantity) async {
+    try {
+      final result = await _client.rpc('send_room_gift_to_all', params: {
+        'p_room_id': widget.roomId,
+        'p_gift_id': giftId,
+        'p_quantity': quantity,
+      });
+      await _loadActivity();
+      if (mounted) {
+        final data = Map<String, dynamic>.from(result as Map);
+        _notice('أُرسلت الهدية إلى ${data['recipients_count'] ?? 0} أعضاء.');
+      }
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال الهدية للجميع: $error');
+    }
+  }
+
+  Future<void> _openGiftPicker({String? recipientId, String? recipientName}) async {
+    if (_giftCatalog.isEmpty) {
+      await _loadGiftCatalog();
+    }
+    if (!mounted || _giftCatalog.isEmpty) {
+      _notice('لا توجد هدايا متاحة حالياً.');
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF17120D),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .65,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                recipientId == null ? 'إهداء جميع الجالسين' : 'إرسال هدية إلى ${recipientName ?? 'عضو'}',
+                style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 17),
+              ),
+            ),
+            Expanded(child: ListView.separated(
+              itemCount: _giftCatalog.length,
+              separatorBuilder: (_, __) => Divider(color: HamsatColors.gold.withValues(alpha: .12)),
+              itemBuilder: (context, index) {
+                final gift = _giftCatalog[index];
+                return ListTile(
+                  leading: gift['image_url'] != null
+                    ? CircleAvatar(backgroundImage: NetworkImage(gift['image_url'].toString()))
+                    : CircleAvatar(
+                        backgroundColor: const Color(0xFF49371E),
+                        child: Text((gift['icon'] ?? '🎁').toString(), style: const TextStyle(fontSize: 21))),
+                  title: Text(gift['name'].toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+                  subtitle: Text('${gift['price']} • ${gift['category']}',
+                    style: const TextStyle(color: Colors.white54)),
+                  trailing: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    if (recipientId == null) {
+                      await _sendGiftToAll(gift['id'].toString(), 1);
+                    } else {
+                      await _sendGift(recipientId, gift['id'].toString(), 1);
+                    }
+                  },
+                );
+              },
+            )),
+          ]),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadActivity() async {
@@ -377,6 +541,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (channel != null) await _client.removeChannel(channel);
     final activityChannel = _activityChannel;
     if (activityChannel != null) await _client.removeChannel(activityChannel);
+    final chatChannel = _chatChannel;
+    if (chatChannel != null) await _client.removeChannel(chatChannel);
     final room = _voiceRoom;
     if (room != null) {
       room.removeListener(_onVoiceRoomChanged);
@@ -395,6 +561,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (channel != null) _client.removeChannel(channel);
     final activityChannel = _activityChannel;
     if (activityChannel != null) _client.removeChannel(activityChannel);
+    final chatChannel = _chatChannel;
+    if (chatChannel != null) _client.removeChannel(chatChannel);
+    _chatController.dispose();
     final room = _voiceRoom;
     if (room != null) {
       room.removeListener(_onVoiceRoomChanged);
@@ -526,7 +695,17 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ),
                 const SizedBox(height: 18),
                 Row(children: [
-                  const Expanded(child: Text('تفاعلات الغرفة', textDirection: TextDirection.rtl,
+                  const Expanded(child: Text('هدايا الغرفة', textDirection: TextDirection.rtl,
+                    style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
+                  TextButton.icon(
+                    onPressed: _giftCatalog.isEmpty ? null : () => _openGiftPicker(),
+                    icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                    label: const Text('للجميع', style: TextStyle(color: HamsatColors.gold)),
+                  ),
+                ]),
+                const SizedBox(height: 18),
+                Row(children: [
+                  const Expanded(child: Text('دردشة الغرفة', textDirection: TextDirection.rtl,
                     style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
                   if (_userId == widget.ownerId)
                     TextButton.icon(
@@ -568,6 +747,75 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         );
                       }).toList()),
                 ),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF211A12),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
+                  ),
+                  child: Column(children: [
+                    if (_roomMessages.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Text('ابدئي الحديث مع أعضاء الغرفة', style: TextStyle(color: Colors.white54)),
+                      )
+                    else
+                      ..._roomMessages.take(30).map((message) {
+                        final profile = message['profile'] as Map<String, dynamic>?;
+                        final mine = message['user_id'] == _userId;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CircleAvatar(
+                                radius: 13,
+                                backgroundColor: const Color(0xFF49371E),
+                                backgroundImage: profile?['avatar_url'] != null
+                                  ? NetworkImage(profile!['avatar_url'].toString()) : null,
+                                child: profile?['avatar_url'] == null
+                                  ? const Icon(Icons.person, size: 14, color: HamsatColors.gold) : null,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(mine ? 'أنتِ' : (profile?['display_name'] ?? 'عضو').toString(),
+                                    style: const TextStyle(color: HamsatColors.gold, fontSize: 10)),
+                                  Text(message['body'].toString(), textDirection: TextDirection.rtl,
+                                    style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 13)),
+                                ],
+                              )),
+                            ],
+                          ),
+                        );
+                      }),
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      Expanded(child: TextField(
+                        controller: _chatController,
+                        maxLength: 1000,
+                        maxLines: 2,
+                        minLines: 1,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: const InputDecoration(
+                          hintText: 'اكتبي رسالة للغرفة...',
+                          counterText: '',
+                          filled: true,
+                        ),
+                      )),
+                      IconButton(
+                        onPressed: _sendingChat ? null : _sendRoomMessage,
+                        icon: _sendingChat
+                          ? const SizedBox(width: 18, height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: HamsatColors.gold))
+                          : const Icon(Icons.send_rounded, color: HamsatColors.gold),
+                      ),
+                    ]),
+                  ]),
+                ),
                 const SizedBox(height: 18),
                 const Text('الحاضرون', textDirection: TextDirection.rtl,
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
@@ -586,6 +834,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     title: Text((profile?['display_name'] ?? 'عضو').toString(),
                       style: const TextStyle(color: Color(0xFFF4E7CC))),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        tooltip: 'إرسال هدية',
+                        onPressed: () => _openGiftPicker(
+                          recipientId: member['user_id'].toString(),
+                          recipientName: (profile?['display_name'] ?? 'عضو').toString(),
+                        ),
+                        icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                      ),
                       if (_userId == widget.ownerId &&
                           member['user_id'] != widget.ownerId &&
                           !_seats.any((seat) => seat['user_id'] == member['user_id']))
