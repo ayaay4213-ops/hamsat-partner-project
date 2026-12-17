@@ -7,6 +7,7 @@ import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../wallet/presentation/hamsat_wallet_screen.dart';
 import '../../shop/presentation/hamsat_shop_screen.dart';
 import '../../agency/presentation/hamsat_agency_screen.dart';
+import '../../admin/presentation/hamsat_admin_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -36,6 +37,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     if (profile == null) throw Exception('لم يتم العثور على ملف الحساب.');
     final wallet = await client.from('wallets').select('balance')
         .eq('user_id', user.id).maybeSingle();
+    final isAdmin = await client.rpc('is_admin') == true;
     return _ProfileData(
       displayName: (profile['display_name'] ?? 'عضو همسات').toString(),
       handle: (profile['handle'] ?? '').toString(),
@@ -48,6 +50,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       wealth: (profile['wealth_level'] as num?)?.toInt() ?? 1,
       charisma: (profile['charisma_level'] as num?)?.toInt() ?? 1,
       balance: (wallet?['balance'] as num?)?.toInt() ?? 0,
+      isAdmin: isAdmin,
     );
   }
 
@@ -166,6 +169,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop'),
               _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet'),
               _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency'),
+              if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin'),
               _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings'),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -303,6 +307,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAgencyScreen()));
           return;
         }
+        if (route == '/admin') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAdminScreen()));
+          return;
+        }
         Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => HamsatWebApp(session: widget.session, initialRoute: route),
         ));
@@ -316,9 +324,10 @@ class _ProfileData {
     required this.displayName, required this.handle, required this.publicId,
     required this.bio, required this.country, required this.avatarUrl,
     required this.coverUrl, required this.vip, required this.wealth,
-    required this.charisma, required this.balance,
+    required this.charisma, required this.balance, required this.isAdmin,
   });
   final String displayName, handle, publicId, bio, country;
   final String? avatarUrl, coverUrl;
   final int vip, wealth, charisma, balance;
+  final bool isAdmin;
 }
