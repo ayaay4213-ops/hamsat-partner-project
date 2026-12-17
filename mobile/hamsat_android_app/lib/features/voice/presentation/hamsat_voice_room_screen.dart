@@ -597,11 +597,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _connectAudio() async {
-    final permission = await Permission.microphone.request();
-    if (!permission.isGranted) {
-      throw Exception('يجب السماح باستخدام الميكروفون حتى تتمكني من التحدث.');
-    }
+    // Listening does not require Android microphone permission. Ask only
+    // when the server confirms that this participant may publish audio.
     final credentials = await _getVoiceCredentials();
+    final hasPublishSeat = credentials['can_publish'] == true;
+    final permission = hasPublishSeat
+      ? await Permission.microphone.request()
+      : PermissionStatus.granted;
+    final microphoneAllowed = !hasPublishSeat || permission.isGranted;
     final room = Room();
     await room.connect(
       credentials['url'].toString(),
@@ -609,7 +612,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
     );
     _voiceRoom = room;
-    _canPublish = credentials['can_publish'] == true;
+    _canPublish = hasPublishSeat && microphoneAllowed;
     if (_canPublish) {
       await room.localParticipant!.setMicrophoneEnabled(true);
     }
@@ -619,7 +622,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       _muted = !_canPublish;
       _status = _canPublish
         ? 'اتصلتِ بالغرفة والميكروفون يعمل'
-        : 'أنتِ مستمعة الآن. احجزي مقعداً للتحدث.';
+        : hasPublishSeat && !microphoneAllowed
+          ? 'أنتِ متصلة كمستمعة. اسمحي باستخدام الميكروفون للتحدث.'
+          : 'أنتِ مستمعة الآن. احجزي مقعداً للتحدث.';
     });
   }
 
@@ -638,6 +643,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (nextCanPublish == _canPublish) {
         await _loadRoomPeople();
         return;
+      }
+      if (nextCanPublish) {
+        final permission = await Permission.microphone.request();
+        if (!permission.isGranted) {
+          if (mounted) setState(() {
+            _status = 'تم حجز صلاحية المايك، لكن يلزم السماح للهمسات باستخدام الميكروفون.';
+          });
+          return;
+        }
       }
       final room = _voiceRoom!;
       final wasMuted = _muted;
