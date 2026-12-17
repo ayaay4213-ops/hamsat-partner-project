@@ -32,6 +32,31 @@ jobs:
           cd mobile/hamsat_android_app
           flutter create --org com.hamsat.app --project-name hamsat .
 
+      - name: Pin Android compatibility target
+        working-directory: mobile/hamsat_android_app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          for path in candidates:
+              if not path.exists():
+                  continue
+              source = path.read_text()
+              old = "targetSdk = flutter.targetSdkVersion"
+              if old in source:
+                  source = source.replace(old, "targetSdk = 35")
+              else:
+                  old_groovy = "targetSdkVersion flutter.targetSdkVersion"
+                  if old_groovy not in source:
+                      raise SystemExit(f"Could not find generated targetSdk setting in {path}")
+                  source = source.replace(old_groovy, "targetSdkVersion 35")
+              path.write_text(source)
+              print(f"Pinned target SDK 35 in {path}")
+              break
+          else:
+              raise SystemExit("Generated Android app Gradle file was not found")
+          PY
+
       - name: Restore Hamsat app source
         run: |
           cp /tmp/hamsat-pubspec.yaml mobile/hamsat_android_app/pubspec.yaml
