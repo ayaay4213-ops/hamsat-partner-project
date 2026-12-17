@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import '../../web_shell/presentation/hamsat_web_app.dart';
 
 class HamsatHomeScreen extends StatefulWidget {
-  const HamsatHomeScreen({super.key});
+  const HamsatHomeScreen({super.key, this.session});
+
+  final Session? session;
 
   @override
   State<HamsatHomeScreen> createState() => _HamsatHomeScreenState();
@@ -187,6 +191,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           ],
         ),
         const Spacer(),
+        IconButton(
+          tooltip: 'خدمات همسات الحالية',
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => HamsatWebApp(session: widget.session),
+          )),
+          icon: const Icon(Icons.apps_rounded, color: Color(0xFFD8C69F)),
+        ),
         IconButton(
           tooltip: 'تحديث الغرف',
           onPressed: _refresh,
