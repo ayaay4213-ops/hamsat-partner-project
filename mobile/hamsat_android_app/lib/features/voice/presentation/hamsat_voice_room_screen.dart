@@ -205,7 +205,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (bomb == null || _bombThreshold <= 0) return const SizedBox.shrink();
     final level = (bomb['level'] as num?)?.toInt() ?? 1;
     final progress = (bomb['progress'] as num?)?.toInt() ?? 0;
-    final ratio = (progress / _bombThreshold).clamp(0.0, 1.0);
+    final ratio = (progress / _bombThreshold).clamp(0.0, 1.0).toDouble();
     final endsAt = DateTime.tryParse(bomb['ends_at']?.toString() ?? '');
     return Container(
       margin: const EdgeInsets.only(top: 14),
