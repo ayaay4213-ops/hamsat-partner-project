@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 import 'hamsat_room_games_screen.dart';
+import 'hamsat_room_background_screen.dart';
 
 class HamsatVoiceRoomScreen extends StatefulWidget {
   const HamsatVoiceRoomScreen({
@@ -42,6 +43,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   List<Map<String, dynamic>> _roomMessages = [];
   List<Map<String, dynamic>> _giftCatalog = [];
   Map<String, dynamic>? _bomb;
+  String? _roomBackgroundUrl;
+  String? _roomBackgroundItemId;
   int _bombThreshold = 0;
   final TextEditingController _chatController = TextEditingController();
   bool _sendingChat = false;
@@ -67,7 +70,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomPeople();
-      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb()]);
+      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb(), _loadRoomBackground()]);
       _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -247,6 +250,80 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       ]),
     );
   }
+
+  Future<void> _loadRoomBackground() async {
+    try {
+      final room = await _client.from('rooms')
+          .select('background_item_id,cover_url')
+          .eq('id', widget.roomId)
+          .maybeSingle();
+      if (room == null) return;
+      final itemId = room['background_item_id']?.toString();
+      String? imageUrl = room['cover_url']?.toString();
+      if (itemId != null && itemId.isNotEmpty) {
+        final item = await _client.from('shop_items')
+            .select('image_url')
+            .eq('id', itemId)
+            .maybeSingle();
+        imageUrl = item?['image_url']?.toString() ?? imageUrl;
+      }
+      if (mounted) setState(() {
+        _roomBackgroundItemId = itemId;
+        _roomBackgroundUrl = imageUrl;
+      });
+    } catch (_) {
+      // Background decoration must never block room entry or voice.
+    }
+  }
+
+  Widget _roomBackgroundCard() => InkWell(
+    borderRadius: BorderRadius.circular(18),
+    onTap: _userId == widget.ownerId ? () async {
+      final changed = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: HamsatColors.background,
+        builder: (sheetContext) => SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .86,
+          child: HamsatRoomBackgroundScreen(
+            roomId: widget.roomId,
+            ownerId: widget.ownerId,
+          ),
+        ),
+      );
+      if (changed == true) await _loadRoomBackground();
+    } : null,
+    child: Container(
+      height: 116,
+      decoration: BoxDecoration(
+        color: const Color(0xFF211A12),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
+        image: _roomBackgroundUrl != null && _roomBackgroundUrl!.isNotEmpty
+          ? DecorationImage(image: NetworkImage(_roomBackgroundUrl!), fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .42), BlendMode.darken))
+          : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          const Icon(Icons.wallpaper_rounded, color: HamsatColors.gold, size: 28),
+          const SizedBox(width: 10),
+          Expanded(child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('خلفية الغرفة', style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 15)),
+              const SizedBox(height: 4),
+              Text(_userId == widget.ownerId ? 'اختاري خلفية مجانية أو مميزة' : 'خلفية الغرفة الحالية',
+                style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            ],
+          )),
+          if (_userId == widget.ownerId) const Icon(Icons.chevron_left, color: HamsatColors.gold),
+        ]),
+      ),
+    ),
+  );
 
   Future<void> _loadRoomMessages() async {
     try {
@@ -707,6 +784,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 _roomStatus(),
+                _roomBackgroundCard(),
+                const SizedBox(height: 12),
                 _roomBombCard(),
                 if (_incomingInvites.isNotEmpty) ...[
                   const SizedBox(height: 14),
