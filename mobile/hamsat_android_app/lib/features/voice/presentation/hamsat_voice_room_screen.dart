@@ -44,7 +44,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   List<Map<String, dynamic>> _giftCatalog = [];
   Map<String, dynamic>? _bomb;
   String? _roomBackgroundUrl;
-  String? _roomBackgroundItemId;
   int _bombThreshold = 0;
   final TextEditingController _chatController = TextEditingController();
   bool _sendingChat = false;
@@ -268,7 +267,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         imageUrl = item?['image_url']?.toString() ?? imageUrl;
       }
       if (mounted) setState(() {
-        _roomBackgroundItemId = itemId;
         _roomBackgroundUrl = imageUrl;
       });
     } catch (_) {
