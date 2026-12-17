@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -193,3 +193,16 @@ jobs:
           path: mobile/hamsat_android_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish direct APK download
+        working-directory: mobile/hamsat_android_app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          TAG="hamsat-android-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK#HAMSAT-Android.apk" \
+            --title "HAMSAT Android build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automated HAMSAT Android APK build from flutter/android-migration. Install the APK directly; no ZIP extraction is needed." \
+            --latest=false
