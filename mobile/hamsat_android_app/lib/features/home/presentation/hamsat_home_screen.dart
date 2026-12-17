@@ -7,6 +7,7 @@ import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
 import '../../messages/presentation/hamsat_inbox_screen.dart';
 import '../../profile/presentation/hamsat_profile_screen.dart';
+import '../../voice/presentation/hamsat_voice_room_screen.dart';
 
 class HamsatHomeScreen extends StatefulWidget {
   const HamsatHomeScreen({super.key, this.session});
@@ -66,6 +67,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       final owner = profiles[row['owner_id']] ?? <String, dynamic>{};
       return _Room(
         id: row['id']?.toString() ?? '',
+        ownerId: row['owner_id']?.toString() ?? '',
         publicId: 'ROOM-${(row['public_id'] ?? '').toString().padLeft(6, '0')}',
         title: (row['title'] ?? 'غرفة همسات').toString(),
         topic: (row['topic'] ?? 'عام').toString(),
@@ -332,7 +334,14 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .22)),
       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 16, offset: const Offset(0, 7))],
     ),
-    child: Column(
+    child: InkWell(
+      borderRadius: BorderRadius.circular(19),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => HamsatVoiceRoomScreen(
+          roomId: room.id, title: room.title, ownerId: room.ownerId, seatLimit: room.seats,
+        ),
+      )),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ClipRRect(
@@ -374,6 +383,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           ),
         ),
       ],
+    ),
     ),
   );
 
@@ -420,12 +430,12 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
 class _Room {
   const _Room({
-    required this.id, required this.publicId, required this.title, required this.topic,
+    required this.id, required this.ownerId, required this.publicId, required this.title, required this.topic,
     required this.description, required this.coverUrl, required this.emoji,
     required this.seats, required this.members, required this.ownerName, required this.ownerAvatar,
   });
 
-  final String id, publicId, title, topic, description, emoji, ownerName;
+  final String id, ownerId, publicId, title, topic, description, emoji, ownerName;
   final String? coverUrl, ownerAvatar;
   final int seats, members;
 }
