@@ -37,7 +37,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
           path = next((p for p in candidates if p.exists()), None)
@@ -45,17 +44,21 @@ jobs:
               raise SystemExit("Generated Android app Gradle file was not found")
 
           source = path.read_text()
-          if path.suffix == ".kts":
-              source, min_count = re.subn(r"minSdk\\s*=\\s*flutter\\.minSdkVersion", "minSdk = 23", source, count=1)
-              source, target_count = re.subn(r"targetSdk\\s*=\\s*flutter\\.targetSdkVersion", "targetSdk = 35", source, count=1)
-          else:
-              source, min_count = re.subn(r"minSdkVersion\\s+flutter\\.minSdkVersion", "minSdkVersion 23", source, count=1)
-              source, target_count = re.subn(r"targetSdkVersion\\s+flutter\\.targetSdkVersion", "targetSdkVersion 35", source, count=1)
-
-          if min_count != 1 or target_count != 1:
-              raise SystemExit(f"Could not pin SDK values in {path}: min={min_count}, target={target_count}")
+          replacements = [
+              ("minSdk = flutter.minSdkVersion", "minSdk = 24"),
+              ("targetSdk = flutter.targetSdkVersion", "targetSdk = 35"),
+              ("minSdkVersion flutter.minSdkVersion", "minSdkVersion 24"),
+              ("targetSdkVersion flutter.targetSdkVersion", "targetSdkVersion 35"),
+          ]
+          for old, new in replacements:
+              if old in source:
+                  source = source.replace(old, new, 1)
+          if "targetSdk = 35" not in source and "targetSdkVersion 35" not in source:
+              raise SystemExit(f"Could not set targetSdk=35 in {path}")
+          if "minSdk = 24" not in source and "minSdkVersion 24" not in source:
+              raise SystemExit(f"Could not set minSdk=24 in {path}")
           path.write_text(source)
-          print(f"Pinned minSdk=23 and targetSdk=35 in {path}")
+          print(f"Android SDK levels pinned: minSdk=24, targetSdk=35 ({path})")
           PY
 
       - name: Restore Hamsat app source
