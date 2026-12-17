@@ -23,7 +23,6 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
   String? _error;
   String? get _uid => _db.auth.currentUser?.id;
   String? get _sid => _session?['id']?.toString();
-  bool get _host => _state?['host_id']?.toString() == _uid || (_state == null && _session?['host_id']?.toString() == _uid);
   String get _status => (_state?['status'] ?? _session?['status'] ?? '').toString();
 
   @override
@@ -84,6 +83,8 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
       final value = await _db.rpc('room_game_state',params: {'p_session_id':id});
       if (!mounted) return;
       final data = Map<String,dynamic>.from(value as Map);
+      final oldQuestion = _state?['current_question_index'];
+      if (oldQuestion != data['current_question_index']) _answerResult = null;
       setState(() { _state = data; _session = {...?_session,'status':data['status']}; });
       if (data['status'] == 'completed' || data['status'] == 'cancelled') _poller?.cancel();
     } catch (e) { if (mounted && _error == null) setState(() => _error = _friendly(e)); }
