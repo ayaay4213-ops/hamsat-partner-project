@@ -56,6 +56,60 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     await next;
   }
 
+  Future<void> _editProfile(_ProfileData profile) async {
+    final name = TextEditingController(text: profile.displayName);
+    final bio = TextEditingController(text: profile.bio);
+    final country = TextEditingController(text: profile.country);
+    final values = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF211A12),
+        title: const Text('تعديل الملف الشخصي', style: TextStyle(color: HamsatColors.gold)),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, maxLength: 40, textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(labelText: 'الاسم الظاهر')),
+          TextField(controller: bio, maxLength: 240, maxLines: 3, textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(labelText: 'نبذة عنك')),
+          TextField(controller: country, maxLength: 60, textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(labelText: 'البلد')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, [
+            name.text.trim(), bio.text.trim(), country.text.trim(),
+          ]), child: const Text('حفظ')),
+        ],
+      ),
+    );
+    name.dispose();
+    bio.dispose();
+    country.dispose();
+    if (values == null) return;
+    if (values[0].isEmpty) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الاسم الظاهر مطلوب.')));
+      return;
+    }
+    try {
+      final user = HamsatSupabase.client.auth.currentUser;
+      if (user == null) throw Exception('انتهت جلسة الدخول.');
+      await HamsatSupabase.client.from('profiles').update({
+        'display_name': values[0],
+        'bio': values[1],
+        'country': values[2],
+      }).eq('id', user.id);
+      await _refresh();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث الملف الشخصي.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر حفظ التعديلات: $error')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
@@ -68,6 +122,14 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           tooltip: 'تحديث الملف',
           onPressed: _refresh,
           icon: const Icon(Icons.refresh_rounded),
+        ),
+        IconButton(
+          tooltip: 'تعديل الملف الشخصي',
+          onPressed: () async {
+            final data = await _profile;
+            if (mounted) await _editProfile(data);
+          },
+          icon: const Icon(Icons.edit_outlined),
         ),
       ],
     ),
