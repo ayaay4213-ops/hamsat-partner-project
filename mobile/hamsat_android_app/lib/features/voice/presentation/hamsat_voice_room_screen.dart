@@ -640,22 +640,40 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         return;
       }
       final room = _voiceRoom!;
-      await room.localParticipant!.setMicrophoneEnabled(false);
-      await room.disconnect();
-      await room.connect(
-        credentials['url'].toString(),
-        credentials['token'].toString(),
-        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
-      );
-      _canPublish = nextCanPublish;
-      _muted = !_canPublish;
-      if (_canPublish) await room.localParticipant!.setMicrophoneEnabled(true);
-      await _loadRoomPeople();
-      if (mounted) setState(() {
-        _status = _canPublish
-          ? 'تم تفعيل الميكروفون بعد حجز المقعد'
-          : 'تم إيقاف الميكروفون. ما زلتِ تستمعين.';
-      });
+      final wasMuted = _muted;
+      var disconnectedForRefresh = false;
+      try {
+        await room.localParticipant!.setMicrophoneEnabled(false);
+        await room.disconnect();
+        disconnectedForRefresh = true;
+        if (!mounted || !identical(_voiceRoom, room)) return;
+        await room.connect(
+          credentials['url'].toString(),
+          credentials['token'].toString(),
+          roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+        );
+        if (!mounted || !identical(_voiceRoom, room)) {
+          await room.disconnect();
+          return;
+        }
+        _canPublish = nextCanPublish;
+        _muted = nextCanPublish ? wasMuted : true;
+        if (_canPublish) {
+          await room.localParticipant!.setMicrophoneEnabled(!wasMuted);
+        }
+        await _loadRoomPeople();
+        if (mounted) setState(() {
+          _status = _canPublish
+            ? (_muted ? 'تم تفعيل صلاحية المايك، والميكروفون مكتوم' : 'تم تفعيل الميكروفون بعد حجز المقعد')
+            : 'تم إيقاف الميكروفون. ما زلتِ تستمعين.';
+        });
+      } catch (error) {
+        if (mounted) setState(() {
+          if (disconnectedForRefresh) _connected = false;
+          _status = 'تعذّر تحديث صلاحية المايك: $error';
+        });
+        rethrow;
+      }
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذّر تحديث صلاحية المايك: $error');
     } finally {
