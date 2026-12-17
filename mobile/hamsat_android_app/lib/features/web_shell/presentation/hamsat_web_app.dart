@@ -38,10 +38,12 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
   InAppWebViewController? controller;
   bool loading = true;
   String? error;
+  late String activeRoute;
 
   @override
   void initState() {
     super.initState();
+    activeRoute = widget.initialRoute.replaceFirst('/', '').split('?').first;
     _requestDevicePermissions();
   }
 
@@ -169,7 +171,7 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
 }
 
   Widget _bottomNavigation() {
-    final active = widget.initialRoute.replaceFirst('/', '').split('?').first;
+    final active = activeRoute;
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF17120D),
@@ -200,6 +202,7 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
             if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
             return;
           }
+          setState(() => activeRoute = route);
           final target = '$hamsatUrl#/$route';
           await controller?.loadUrl(
             urlRequest: URLRequest(url: WebUri(target)),
