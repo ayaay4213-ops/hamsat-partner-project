@@ -1,0 +1,431 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:livekit_client/livekit_client.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/network/supabase_service.dart';
+import '../../../core/theme/hamsat_theme.dart';
+
+class HamsatVoiceRoomScreen extends StatefulWidget {
+  const HamsatVoiceRoomScreen({
+    super.key,
+    required this.roomId,
+    required this.title,
+    required this.ownerId,
+    required this.seatLimit,
+  });
+
+  final String roomId;
+  final String title;
+  final String ownerId;
+  final int seatLimit;
+
+  @override
+  State<HamsatVoiceRoomScreen> createState() => _HamsatVoiceRoomScreenState();
+}
+
+class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
+  Room? _voiceRoom;
+  RealtimeChannel? _seatChannel;
+  Timer? _heartbeat;
+  List<Map<String, dynamic>> _seats = [];
+  List<Map<String, dynamic>> _members = [];
+  bool _joining = true;
+  bool _connected = false;
+  bool _canPublish = false;
+  bool _muted = false;
+  bool _busy = false;
+  String _status = 'جارٍ الانضمام إلى الغرفة...';
+  String? _error;
+
+  SupabaseClient get _client => HamsatSupabase.client;
+  String? get _userId => _client.auth.currentUser?.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _enterRoom();
+  }
+
+  Future<void> _enterRoom() async {
+    try {
+      if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+      await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+      await _loadRoomPeople();
+      _seatChannel = _client.channel('flutter-room-seats-${widget.roomId}')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'room_seats',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
+          callback: (_) => _refreshPublishPermission(),
+        )
+        ..subscribe();
+      _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
+        _client.rpc('heartbeat_room_presence', params: {'p_room_id': widget.roomId});
+      });
+      await _connectAudio();
+    } catch (error) {
+      if (mounted) setState(() {
+        _error = error.toString();
+        _status = 'تعذّر دخول الغرفة';
+      });
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  Future<void> _loadRoomPeople() async {
+    final seats = List<Map<String, dynamic>>.from(
+      await _client.from('room_seats')
+        .select('seat_no,user_id,seated_at')
+        .eq('room_id', widget.roomId)
+        .order('seat_no'),
+    );
+    final members = List<Map<String, dynamic>>.from(
+      await _client.from('room_members')
+        .select('user_id,joined_at')
+        .eq('room_id', widget.roomId)
+        .order('joined_at'),
+    );
+    final ids = <String>{
+      ...seats.map((e) => e['user_id'].toString()),
+      ...members.map((e) => e['user_id'].toString()),
+    }.toList();
+    final profiles = ids.isEmpty
+      ? <Map<String, dynamic>>[]
+      : List<Map<String, dynamic>>.from(await _client.from('profiles')
+          .select('id,display_name,handle,avatar_url,vip_level')
+          .inFilter('id', ids));
+    final byId = {for (final p in profiles) p['id'].toString(): p};
+    if (!mounted) return;
+    setState(() {
+      _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
+      _members = members.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
+    });
+  }
+
+  Future<Map<String, dynamic>> _getVoiceCredentials() async {
+    final response = await _client.functions.invoke(
+      'livekit-token',
+      body: {'room_id': widget.roomId},
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    if (response.status != 200 || data['url'] == null || data['token'] == null) {
+      throw Exception(data['error'] ?? 'خادم الصوت لم يُرجع بيانات اتصال صالحة.');
+    }
+    return data;
+  }
+
+  Future<void> _connectAudio() async {
+    final permission = await Permission.microphone.request();
+    if (!permission.isGranted) {
+      throw Exception('يجب السماح باستخدام الميكروفون حتى تتمكني من التحدث.');
+    }
+    final credentials = await _getVoiceCredentials();
+    final room = Room();
+    await room.connect(
+      credentials['url'].toString(),
+      credentials['token'].toString(),
+      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+    );
+    _voiceRoom = room;
+    _canPublish = credentials['can_publish'] == true;
+    if (_canPublish) {
+      await room.localParticipant.setMicrophoneEnabled(true);
+    }
+    room.addListener(_onVoiceRoomChanged);
+    if (mounted) setState(() {
+      _connected = true;
+      _muted = !_canPublish;
+      _status = _canPublish
+        ? 'اتصلتِ بالغرفة والميكروفون يعمل'
+        : 'أنتِ مستمعة الآن. احجزي مقعداً للتحدث.';
+    });
+  }
+
+  void _onVoiceRoomChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _refreshPublishPermission() async {
+    if (_voiceRoom == null || !_connected || _busy) return;
+    try {
+      final credentials = await _getVoiceCredentials();
+      final nextCanPublish = credentials['can_publish'] == true;
+      if (nextCanPublish == _canPublish) {
+        await _loadRoomPeople();
+        return;
+      }
+      final room = _voiceRoom!;
+      await room.localParticipant.setMicrophoneEnabled(false);
+      await room.disconnect();
+      final refreshed = await _getVoiceCredentials();
+      await room.connect(
+        refreshed['url'].toString(),
+        refreshed['token'].toString(),
+        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+      );
+      _canPublish = refreshed['can_publish'] == true;
+      _muted = !_canPublish;
+      if (_canPublish) await room.localParticipant.setMicrophoneEnabled(true);
+      await _loadRoomPeople();
+      if (mounted) setState(() {
+        _status = _canPublish
+          ? 'تم تفعيل الميكروفون بعد حجز المقعد'
+          : 'تم إيقاف الميكروفون. ما زلتِ تستمعين.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _status = 'تعذّر تحديث صلاحية المايك: $error');
+    }
+  }
+
+  Future<void> _reserveSeat(int seatNo) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await _client.rpc('request_room_seat', params: {
+        'p_room_id': widget.roomId,
+        'p_seat_no': seatNo,
+      });
+      await _loadRoomPeople();
+      await _refreshPublishPermission();
+      if (mounted) _notice('تم حجز المقعد');
+    } catch (error) {
+      if (mounted) _notice(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _leaveSeat() async {
+    try {
+      await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId});
+      await _loadRoomPeople();
+      await _refreshPublishPermission();
+    } catch (error) {
+      if (mounted) _notice(error.toString());
+    }
+  }
+
+  Future<void> _toggleMute() async {
+    final room = _voiceRoom;
+    if (room == null || !_connected || !_canPublish) {
+      _notice('احجزي مقعداً على المايك أولاً.');
+      return;
+    }
+    try {
+      final next = !_muted;
+      await room.localParticipant.setMicrophoneEnabled(!next);
+      if (mounted) setState(() {
+        _muted = next;
+        _status = next ? 'الميكروفون مكتوم' : 'الميكروفون يعمل';
+      });
+    } catch (error) {
+      if (mounted) _notice('تعذّر تغيير حالة الميكروفون: $error');
+    }
+  }
+
+  void _notice(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _leaveRoom() async {
+    _heartbeat?.cancel();
+    final channel = _seatChannel;
+    if (channel != null) await _client.removeChannel(channel);
+    final room = _voiceRoom;
+    if (room != null) {
+      room.removeListener(_onVoiceRoomChanged);
+      await room.disconnect();
+      await room.dispose();
+    }
+    try {
+      await _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _heartbeat?.cancel();
+    final channel = _seatChannel;
+    if (channel != null) _client.removeChannel(channel);
+    final room = _voiceRoom;
+    if (room != null) {
+      room.removeListener(_onVoiceRoomChanged);
+      room.disconnect();
+      room.dispose();
+    }
+    _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    onPopInvokedWithResult: (didPop, result) async {
+      if (didPop) return;
+      await _leaveRoom();
+      if (mounted) Navigator.of(context).pop();
+    },
+    child: Scaffold(
+      backgroundColor: HamsatColors.background,
+      appBar: AppBar(
+        backgroundColor: HamsatColors.background,
+        foregroundColor: HamsatColors.gold,
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'مغادرة الغرفة',
+            onPressed: () async {
+              await _leaveRoom();
+              if (mounted) Navigator.of(context).pop();
+            },
+            icon: const Icon(Icons.exit_to_app_rounded),
+          ),
+        ],
+      ),
+      body: _joining
+        ? const Center(child: CircularProgressIndicator(color: HamsatColors.gold))
+        : RefreshIndicator(
+            color: HamsatColors.gold,
+            onRefresh: _loadRoomPeople,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _roomStatus(),
+                const SizedBox(height: 18),
+                const Text('مقاعد المايك', textDirection: TextDirection.rtl,
+                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 18)),
+                const SizedBox(height: 10),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: widget.seatLimit.clamp(1, 15),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10,
+                    childAspectRatio: 1.05,
+                  ),
+                  itemBuilder: (context, index) {
+                    final number = index + 1;
+                    final seat = _seats.where((s) => s['seat_no'] == number).firstOrNull;
+                    final profile = seat?['profile'] as Map<String, dynamic>?;
+                    final occupied = seat != null;
+                    final mine = seat?['user_id'] == _userId;
+                    final isHostSeat = number == 1;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: !occupied && !isHostSeat && !_busy
+                        ? () => _reserveSeat(number)
+                        : mine ? _leaveSeat : null,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: occupied ? const Color(0xFF49371E) : const Color(0xFF211A12),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: occupied
+                            ? HamsatColors.gold.withValues(alpha: .7)
+                            : HamsatColors.gold.withValues(alpha: .18)),
+                        ),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: const Color(0xFF5A4322),
+                            backgroundImage: profile?['avatar_url'] != null
+                              ? NetworkImage(profile!['avatar_url'].toString()) : null,
+                            child: profile?['avatar_url'] == null
+                              ? Icon(isHostSeat ? Icons.workspace_premium : Icons.mic_none,
+                                  color: HamsatColors.gold, size: 20) : null,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(occupied
+                            ? (profile?['display_name'] ?? 'عضو').toString()
+                            : isHostSeat ? 'المضيف' : 'مقعد $number',
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 10)),
+                          if (mine) const Text('اضغطي للمغادرة',
+                            style: TextStyle(color: HamsatColors.gold, fontSize: 8)),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
+                const Text('الحاضرون', textDirection: TextDirection.rtl,
+                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 8),
+                ..._members.map((member) {
+                  final profile = member['profile'] as Map<String, dynamic>?;
+                  return ListTile(
+                    dense: true,
+                    leading: CircleAvatar(
+                      backgroundColor: const Color(0xFF49371E),
+                      backgroundImage: profile?['avatar_url'] != null
+                        ? NetworkImage(profile!['avatar_url'].toString()) : null,
+                      child: profile?['avatar_url'] == null
+                        ? const Icon(Icons.person, color: HamsatColors.gold) : null,
+                    ),
+                    title: Text((profile?['display_name'] ?? 'عضو').toString(),
+                      style: const TextStyle(color: Color(0xFFF4E7CC))),
+                    trailing: _voiceRoom?.remoteParticipants.values.any(
+                      (p) => p.identity == member['user_id'].toString(),
+                    ) == true
+                      ? const Icon(Icons.graphic_eq, color: HamsatColors.gold)
+                      : const Icon(Icons.headphones, color: Colors.white38),
+                  );
+                }),
+              ],
+            ),
+          ),
+    ),
+  );
+
+  Widget _roomStatus() => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211A12),
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .22)),
+    ),
+    child: Column(children: [
+      Icon(_connected ? Icons.graphic_eq_rounded : Icons.wifi_off_rounded,
+        size: 32, color: HamsatColors.gold),
+      const SizedBox(height: 8),
+      Text(_status, textAlign: TextAlign.center,
+        style: const TextStyle(color: Color(0xFFE9DFC9), fontWeight: FontWeight.w600)),
+      if (_error != null) ...[
+        const SizedBox(height: 8),
+        Text(_error!, textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+      ],
+      const SizedBox(height: 12),
+      Wrap(alignment: WrapAlignment.center, spacing: 10, children: [
+        FilledButton.icon(
+          onPressed: _connected && _canPublish ? _toggleMute : null,
+          icon: Icon(_muted ? Icons.mic_off : Icons.mic),
+          label: Text(_muted ? 'تشغيل المايك' : 'كتم المايك'),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF49371E),
+            foregroundColor: HamsatColors.gold,
+          ),
+        ),
+        OutlinedButton.icon(
+          onPressed: _loadRoomPeople,
+          icon: const Icon(Icons.refresh),
+          label: const Text('تحديث'),
+          style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+        ),
+      ]),
+      if (!_canPublish && _connected)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('أنتِ تستمعين فقط حتى تحجزي مقعد مايك.',
+            style: TextStyle(color: Colors.white54, fontSize: 11)),
+        ),
+    ]),
+  );
+}
