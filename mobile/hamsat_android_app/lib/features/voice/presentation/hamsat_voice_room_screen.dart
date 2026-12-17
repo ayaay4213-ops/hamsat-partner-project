@@ -32,6 +32,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   RealtimeChannel? _seatChannel;
   RealtimeChannel? _activityChannel;
   RealtimeChannel? _chatChannel;
+  RealtimeChannel? _bombChannel;
   Timer? _heartbeat;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
@@ -39,6 +40,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   List<Map<String, dynamic>> _activity = [];
   List<Map<String, dynamic>> _roomMessages = [];
   List<Map<String, dynamic>> _giftCatalog = [];
+  Map<String, dynamic>? _bomb;
+  int _bombThreshold = 0;
   final TextEditingController _chatController = TextEditingController();
   bool _sendingChat = false;
   bool _joining = true;
@@ -63,7 +66,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomPeople();
-      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog()]);
+      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb()]);
       _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -75,6 +78,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             value: widget.roomId,
           ),
           callback: (_) => _loadRoomMessages(),
+        )
+        ..subscribe();
+      _bombChannel = _client.channel('flutter-room-bomb-${widget.roomId}')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'room_bombs',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
+          callback: (_) => _loadBomb(),
         )
         ..subscribe();
       _activityChannel = _client.channel('flutter-room-activity-${widget.roomId}')
@@ -160,6 +176,75 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'profile': byId[invite['inviter_id'].toString()],
       }).toList();
     });
+  }
+
+  Future<void> _loadBomb() async {
+    try {
+      await _client.rpc('refresh_room_bomb', params: {'p_room_id': widget.roomId});
+      final rows = await _client.from('room_bombs')
+          .select('level,progress,ends_at')
+          .eq('room_id', widget.roomId)
+          .maybeSingle();
+      final level = (rows?['level'] as num?)?.toInt() ?? 1;
+      final config = await _client.from('room_bomb_levels')
+          .select('threshold')
+          .eq('level', level)
+          .maybeSingle();
+      if (!mounted) return;
+      setState(() {
+        _bomb = rows == null ? null : Map<String, dynamic>.from(rows);
+        _bombThreshold = (config?['threshold'] as num?)?.toInt() ?? 0;
+      });
+    } catch (_) {
+      // Keep the room usable if this optional legacy feature is unavailable.
+    }
+  }
+
+  Widget _roomBombCard() {
+    final bomb = _bomb;
+    if (bomb == null || _bombThreshold <= 0) return const SizedBox.shrink();
+    final level = (bomb['level'] as num?)?.toInt() ?? 1;
+    final progress = (bomb['progress'] as num?)?.toInt() ?? 0;
+    final ratio = (progress / _bombThreshold).clamp(0.0, 1.0);
+    final endsAt = DateTime.tryParse(bomb['ends_at']?.toString() ?? '');
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF211A12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.local_fire_department_rounded, color: HamsatColors.gold),
+          const SizedBox(width: 8),
+          Text('قنبلة الغرفة • المستوى $level / 5',
+            style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800)),
+          const Spacer(),
+          Text('${(ratio * 100).round()}%',
+            style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 9,
+            backgroundColor: Colors.white12,
+            valueColor: const AlwaysStoppedAnimation<Color>(HamsatColors.gold),
+          ),
+        ),
+        const SizedBox(height: 7),
+        Text('$progress / $_bombThreshold نقطة',
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        if (endsAt != null)
+          Text('تنتهي: ${endsAt.toLocal().toString().substring(0, 16)}',
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white38, fontSize: 10)),
+      ]),
+    );
   }
 
   Future<void> _loadRoomMessages() async {
@@ -575,6 +660,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (activityChannel != null) _client.removeChannel(activityChannel);
     final chatChannel = _chatChannel;
     if (chatChannel != null) _client.removeChannel(chatChannel);
+    final bombChannel = _bombChannel;
+    if (bombChannel != null) _client.removeChannel(bombChannel);
     _chatController.dispose();
     final room = _voiceRoom;
     if (room != null) {
@@ -619,6 +706,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 _roomStatus(),
+                _roomBombCard(),
                 if (_incomingInvites.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   ..._incomingInvites.map((invite) {
