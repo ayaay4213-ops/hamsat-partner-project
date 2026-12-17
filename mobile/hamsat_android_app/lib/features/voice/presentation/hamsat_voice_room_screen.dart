@@ -32,6 +32,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Timer? _heartbeat;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
+  List<Map<String, dynamic>> _incomingInvites = [];
   bool _joining = true;
   bool _connected = false;
   bool _canPublish = false;
@@ -94,9 +95,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         .eq('room_id', widget.roomId)
         .order('joined_at'),
     );
+    final inviteRows = _userId == null
+      ? <Map<String, dynamic>>[]
+      : List<Map<String, dynamic>>.from(await _client
+          .from('room_seat_invitations')
+          .select('id,inviter_id,invitee_id,seat_no,expires_at')
+          .eq('room_id', widget.roomId)
+          .eq('invitee_id', _userId!)
+          .eq('status', 'pending')
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+          .order('created_at', ascending: false));
     final ids = <String>{
       ...seats.map((e) => e['user_id'].toString()),
       ...members.map((e) => e['user_id'].toString()),
+      ...inviteRows.map((e) => e['inviter_id'].toString()),
     }.toList();
     final profiles = ids.isEmpty
       ? <Map<String, dynamic>>[]
@@ -108,7 +120,53 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     setState(() {
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
       _members = members.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
+      _incomingInvites = inviteRows.map((invite) => {
+        ...invite,
+        'profile': byId[invite['inviter_id'].toString()],
+      }).toList();
     });
+  }
+
+  Future<void> _inviteMember(String targetUserId) async {
+    if (_userId != widget.ownerId || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await _client.rpc('invite_room_member_to_seat', params: {
+        'p_room_id': widget.roomId,
+        'p_target_user': targetUserId,
+      });
+      await _loadRoomPeople();
+      if (mounted) _notice('تم إرسال دعوة المايك لمدة 30 ثانية.');
+    } catch (error) {
+      if (mounted) _notice(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _respondToInvite(String invitationId, bool accept) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _client.rpc('respond_room_seat_invitation', params: {
+        'p_invitation_id': invitationId,
+        'p_accept': accept,
+      });
+      await _loadRoomPeople();
+      if (accept) await _refreshPublishPermission();
+      if (mounted) {
+        final data = Map<String, dynamic>.from(result as Map);
+        _notice(data['status'] == 'accepted'
+          ? 'تم قبول الدعوة وحجز المقعد.'
+          : data['status'] == 'declined'
+            ? 'تم رفض الدعوة.'
+            : (data['message'] ?? 'انتهت الدعوة.').toString());
+      }
+    } catch (error) {
+      if (mounted) _notice(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<Map<String, dynamic>> _getVoiceCredentials() async {
@@ -299,6 +357,36 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 _roomStatus(),
+                if (_incomingInvites.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  ..._incomingInvites.map((invite) {
+                    final inviter = invite['profile'] as Map<String, dynamic>?;
+                    final inviterName = (inviter?['display_name'] ?? 'مضيفة الغرفة').toString();
+                    return Card(
+                      color: const Color(0xFF49371E),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Text('$inviterName تدعوك للصعود إلى المايك',
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          Row(children: [
+                            Expanded(child: OutlinedButton(
+                              onPressed: _busy ? null : () => _respondToInvite(invite['id'].toString(), false),
+                              child: const Text('رفض'),
+                            )),
+                            const SizedBox(width: 8),
+                            Expanded(child: FilledButton(
+                              onPressed: _busy ? null : () => _respondToInvite(invite['id'].toString(), true),
+                              child: const Text('قبول الدعوة'),
+                            )),
+                          ]),
+                        ]),
+                      ),
+                    );
+                  }),
+                ],
                 const SizedBox(height: 18),
                 const Text('مقاعد المايك', textDirection: TextDirection.rtl,
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 18)),
@@ -372,11 +460,21 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ),
                     title: Text((profile?['display_name'] ?? 'عضو').toString(),
                       style: const TextStyle(color: Color(0xFFF4E7CC))),
-                    trailing: _voiceRoom?.remoteParticipants.values.any(
-                      (p) => p.identity == member['user_id'].toString(),
-                    ) == true
-                      ? const Icon(Icons.graphic_eq, color: HamsatColors.gold)
-                      : const Icon(Icons.headphones, color: Colors.white38),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (_userId == widget.ownerId &&
+                          member['user_id'] != widget.ownerId &&
+                          !_seats.any((seat) => seat['user_id'] == member['user_id']))
+                        IconButton(
+                          tooltip: 'دعوة إلى المايك',
+                          onPressed: _busy ? null : () => _inviteMember(member['user_id'].toString()),
+                          icon: const Icon(Icons.mic_external_on_rounded, color: HamsatColors.gold),
+                        ),
+                      _voiceRoom?.remoteParticipants.values.any(
+                        (p) => p.identity == member['user_id'].toString(),
+                      ) == true
+                        ? const Icon(Icons.graphic_eq, color: HamsatColors.gold)
+                        : const Icon(Icons.headphones, color: Colors.white38),
+                    ]),
                   );
                 }),
               ],
