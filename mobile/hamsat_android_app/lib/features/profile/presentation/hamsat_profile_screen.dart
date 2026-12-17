@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
@@ -58,6 +61,31 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     final next = _loadProfile();
     setState(() => _profile = next);
     await next;
+  }
+
+  Future<void> _pickAvatar() async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 82,
+        maxWidth: 1200,
+      );
+      if (image == null) return;
+      final user = HamsatSupabase.client.auth.currentUser;
+      if (user == null) throw Exception('انتهت جلسة الدخول.');
+      final path = '${user.id}/profile/avatar_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      await HamsatSupabase.client.storage.from('hamsat-media').upload(
+        path,
+        File(image.path),
+        fileOptions: const FileOptions(contentType: 'image/jpeg'),
+      );
+      final url = HamsatSupabase.client.storage.from('hamsat-media').getPublicUrl(path);
+      await HamsatSupabase.client.from('profiles').update({'avatar_url': url}).eq('id', user.id);
+      await _refresh();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تحديث الصورة: $error')));
+    }
   }
 
   Future<void> _editProfile(_ProfileData profile) async {
@@ -217,7 +245,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         child: p.avatarUrl == null
             ? const Icon(Icons.person_rounded, size: 42, color: HamsatColors.gold) : null,
       ),
-      const SizedBox(height: 11),
+      TextButton.icon(
+        onPressed: _pickAvatar,
+        icon: const Icon(Icons.photo_camera_outlined, size: 17),
+        label: const Text('تغيير الصورة'),
+        style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
+      ),
+      const SizedBox(height: 4),
       Text(p.displayName, style: const TextStyle(
         color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 19,
       )),
