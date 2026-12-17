@@ -25,9 +25,10 @@ String _sessionBootstrap(Session session) {
 }
 
 class HamsatWebApp extends StatefulWidget {
-  const HamsatWebApp({super.key, this.session});
+  const HamsatWebApp({super.key, this.session, this.initialRoute = '/home'});
 
   final Session? session;
+  final String initialRoute;
 
   @override
   State<HamsatWebApp> createState() => _HamsatWebAppState();
@@ -70,7 +71,9 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
             child: Stack(
               children: [
                 InAppWebView(
-                  initialUrlRequest: URLRequest(url: WebUri(hamsatUrl)),
+                  initialUrlRequest: URLRequest(
+                    url: WebUri('$hamsatUrl#${widget.initialRoute}'),
+                  ),
                   initialUserScripts: UnmodifiableListView<UserScript>([
                     if (widget.session != null)
                       UserScript(
