@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
@@ -17,6 +20,8 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   final _composer = TextEditingController();
   late Future<List<_Moment>> _feed;
   bool _publishing = false;
+  XFile? _pickedImage;
+  final ImagePicker _imagePicker = ImagePicker();
   final Set<String> _likedMomentIds = {};
 
   @override
@@ -88,7 +93,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
 
   Future<void> _publish() async {
     final body = _composer.text.trim();
-    if (body.isEmpty || _publishing) return;
+    if ((body.isEmpty && _pickedImage == null) || _publishing) return;
     if (body.length > 500) {
       _notice('اللحظة يجب ألا تتجاوز 500 حرف.');
       return;
@@ -97,17 +102,43 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     try {
       final user = HamsatSupabase.client.auth.currentUser;
       if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+      String? imageUrl;
+      final selectedImage = _pickedImage;
+      if (selectedImage != null) {
+        final storagePath = '${user.id}/moments/${DateTime.now().microsecondsSinceEpoch}.jpg';
+        await HamsatSupabase.client.storage.from('hamsat-media').upload(
+          storagePath,
+          File(selectedImage.path),
+          fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: false),
+        );
+        imageUrl = HamsatSupabase.client.storage.from('hamsat-media').getPublicUrl(storagePath);
+      }
       await HamsatSupabase.client.from('moments').insert({
         'user_id': user.id,
         'body': body,
+        if (imageUrl != null) 'image_url': imageUrl,
       });
       _composer.clear();
+      setState(() => _pickedImage = null);
       await _refresh();
       if (mounted) _notice('تم نشر لحظتك.');
     } catch (error) {
       if (mounted) _notice('تعذر نشر اللحظة: $error');
     } finally {
       if (mounted) setState(() => _publishing = false);
+    }
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final image = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 78,
+        maxWidth: 1440,
+      );
+      if (image != null && mounted) setState(() => _pickedImage = image);
+    } catch (error) {
+      if (mounted) _notice('تعذر اختيار الصورة: $error');
     }
   }
 
@@ -236,9 +267,31 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
           ),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+        if (_pickedImage != null) ...[
+          const SizedBox(height: 9),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(File(_pickedImage!.path), height: 150,
+              width: double.infinity, fit: BoxFit.cover),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _pickedImage = null),
+              icon: const Icon(Icons.close, size: 16),
+              label: const Text('إزالة الصورة'),
+            ),
+          ),
+        ],
+        Row(children: [
+          OutlinedButton.icon(
+            onPressed: _publishing ? null : _pickImage,
+            icon: const Icon(Icons.image_outlined),
+            label: const Text('إرفاق صورة'),
+            style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+          ),
+          const Spacer(),
+          FilledButton.icon(
             onPressed: _publishing ? null : _publish,
             icon: _publishing
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -249,7 +302,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
               foregroundColor: const Color(0xFF171109),
             ),
           ),
-        ),
+        ]),
       ],
     ),
   );
