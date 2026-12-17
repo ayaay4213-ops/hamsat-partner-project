@@ -32,6 +32,7 @@ class HamsatVoiceRoomScreen extends StatefulWidget {
 class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Room? _voiceRoom;
   RealtimeChannel? _seatChannel;
+  RealtimeChannel? _inviteChannel;
   RealtimeChannel? _activityChannel;
   RealtimeChannel? _chatChannel;
   RealtimeChannel? _bombChannel;
@@ -121,6 +122,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             value: widget.roomId,
           ),
           callback: (_) => _refreshPublishPermission(),
+        )
+        ..subscribe();
+      _inviteChannel = _client.channel('flutter-room-invites-${widget.roomId}')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'room_seat_invitations',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
+          callback: (_) => _loadRoomPeople(),
         )
         ..subscribe();
       _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
@@ -751,6 +765,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (channel != null) await _client.removeChannel(channel);
     final activityChannel = _activityChannel;
     if (activityChannel != null) await _client.removeChannel(activityChannel);
+    final inviteChannel = _inviteChannel;
+    if (inviteChannel != null) await _client.removeChannel(inviteChannel);
     final chatChannel = _chatChannel;
     if (chatChannel != null) await _client.removeChannel(chatChannel);
     final room = _voiceRoom;
@@ -771,6 +787,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (channel != null) _client.removeChannel(channel);
     final activityChannel = _activityChannel;
     if (activityChannel != null) _client.removeChannel(activityChannel);
+    final inviteChannel = _inviteChannel;
+    if (inviteChannel != null) _client.removeChannel(inviteChannel);
     final chatChannel = _chatChannel;
     if (chatChannel != null) _client.removeChannel(chatChannel);
     final bombChannel = _bombChannel;
