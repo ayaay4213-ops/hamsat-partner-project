@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -176,15 +177,33 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
   final _scroll = ScrollController();
   late Future<List<_DirectMessage>> _messages;
   bool _sending = false;
+  RealtimeChannel? _messageChannel;
 
   @override
   void initState() {
     super.initState();
     _messages = _loadMessages();
+    _messageChannel = HamsatSupabase.client.channel('flutter-dm-${widget.conversationId}')
+      ..onPostgresChanges(
+        event: PostgresChangeEvent.insert,
+        schema: 'public',
+        table: 'dm_messages',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'conversation_id',
+          value: widget.conversationId,
+        ),
+        callback: (_) {
+          if (mounted) _refresh();
+        },
+      )
+      ..subscribe();
   }
 
   @override
   void dispose() {
+    final channel = _messageChannel;
+    if (channel != null) HamsatSupabase.client.removeChannel(channel);
     _message.dispose();
     _scroll.dispose();
     super.dispose();
