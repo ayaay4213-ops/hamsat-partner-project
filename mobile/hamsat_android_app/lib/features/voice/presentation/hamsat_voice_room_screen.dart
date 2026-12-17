@@ -29,10 +29,12 @@ class HamsatVoiceRoomScreen extends StatefulWidget {
 class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Room? _voiceRoom;
   RealtimeChannel? _seatChannel;
+  RealtimeChannel? _activityChannel;
   Timer? _heartbeat;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
   List<Map<String, dynamic>> _incomingInvites = [];
+  List<Map<String, dynamic>> _activity = [];
   bool _joining = true;
   bool _connected = false;
   bool _canPublish = false;
@@ -55,6 +57,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
       await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       await _loadRoomPeople();
+      await _loadActivity();
+      _activityChannel = _client.channel('flutter-room-activity-${widget.roomId}')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_activity_events',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: widget.roomId,
+          ),
+          callback: (_) => _loadActivity(),
+        )
+        ..subscribe();
       _seatChannel = _client.channel('flutter-room-seats-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.all,
@@ -125,6 +141,67 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'profile': byId[invite['inviter_id'].toString()],
       }).toList();
     });
+  }
+
+  Future<void> _loadActivity() async {
+    try {
+      final rows = List<Map<String, dynamic>>.from(await _client
+        .from('room_activity_events')
+        .select('id,actor_id,target_user_id,event_type,payload,created_at')
+        .eq('room_id', widget.roomId)
+        .order('created_at', ascending: false)
+        .limit(30));
+      if (mounted) setState(() => _activity = rows.reversed.toList());
+    } catch (_) {}
+  }
+
+  Future<void> _sendRoomEmoji(String emoji) async {
+    if (_busy) return;
+    try {
+      await _client.rpc('send_room_emoji', params: {
+        'p_room_id': widget.roomId,
+        'p_emoji': emoji,
+      });
+    } catch (error) {
+      if (mounted) _notice(error.toString());
+    }
+  }
+
+  Future<void> _announceToRoom() async {
+    if (_userId != widget.ownerId) return;
+    final controller = TextEditingController();
+    final message = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF211A12),
+        title: const Text('إعلان الغرفة', style: TextStyle(color: HamsatColors.gold)),
+        content: TextField(
+          controller: controller,
+          maxLength: 160,
+          maxLines: 3,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'اكتبي إعلاناً قصيراً'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('نشر')),
+        ],
+      ),
+    );
+    final text = message?.trim() ?? '';
+    if (text.isEmpty) return;
+    try {
+      await _client.from('room_activity_events').insert({
+        'room_id': widget.roomId,
+        'actor_id': _userId,
+        'event_type': 'system',
+        'payload': {'message': text},
+      });
+      await _loadActivity();
+    } catch (error) {
+      if (mounted) _notice(error.toString());
+    }
   }
 
   Future<void> _inviteMember(String targetUserId) async {
@@ -298,6 +375,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     _heartbeat?.cancel();
     final channel = _seatChannel;
     if (channel != null) await _client.removeChannel(channel);
+    final activityChannel = _activityChannel;
+    if (activityChannel != null) await _client.removeChannel(activityChannel);
     final room = _voiceRoom;
     if (room != null) {
       room.removeListener(_onVoiceRoomChanged);
@@ -314,6 +393,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     _heartbeat?.cancel();
     final channel = _seatChannel;
     if (channel != null) _client.removeChannel(channel);
+    final activityChannel = _activityChannel;
+    if (activityChannel != null) _client.removeChannel(activityChannel);
     final room = _voiceRoom;
     if (room != null) {
       room.removeListener(_onVoiceRoomChanged);
@@ -442,6 +523,50 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ),
                     );
                   },
+                ),
+                const SizedBox(height: 18),
+                Row(children: [
+                  const Expanded(child: Text('تفاعلات الغرفة', textDirection: TextDirection.rtl,
+                    style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
+                  if (_userId == widget.ownerId)
+                    TextButton.icon(
+                      onPressed: _announceToRoom,
+                      icon: const Icon(Icons.campaign_outlined, color: HamsatColors.gold),
+                      label: const Text('إعلان', style: TextStyle(color: HamsatColors.gold)),
+                    ),
+                ]),
+                Wrap(spacing: 8, children: ['👏','❤️','🔥','😂','🎉','🌹'].map((emoji) =>
+                  ActionChip(
+                    label: Text(emoji, style: const TextStyle(fontSize: 18)),
+                    backgroundColor: const Color(0xFF211A12),
+                    onPressed: _sendRoomEmoji,
+                  ),
+                ).toList()),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: const Color(0xFF211A12), borderRadius: BorderRadius.circular(14)),
+                  child: _activity.isEmpty
+                    ? const Text('لا توجد تفاعلات بعد', textDirection: TextDirection.rtl,
+                        style: TextStyle(color: Colors.white54, fontSize: 12))
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _activity.map((event) {
+                        final payload = event['payload'] is Map
+                          ? Map<String, dynamic>.from(event['payload'] as Map)
+                          : <String, dynamic>{};
+                        final type = event['event_type'].toString();
+                        final label = type == 'emoji'
+                          ? '${payload['emoji'] ?? '✨'} تفاعل جديد'
+                          : type == 'system'
+                            ? '📢 ${payload['message'] ?? 'إعلان الغرفة'}'
+                            : type == 'gift'
+                              ? '🎁 ${payload['gift_name'] ?? 'هدية'}'
+                              : type == 'game' ? '🎮 نشاط لعبة' : 'نشاط في الغرفة';
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(label, textDirection: TextDirection.rtl,
+                            style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 12)),
+                        );
+                      }).toList()),
                 ),
                 const SizedBox(height: 18),
                 const Text('الحاضرون', textDirection: TextDirection.rtl,
