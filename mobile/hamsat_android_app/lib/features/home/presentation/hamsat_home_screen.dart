@@ -6,6 +6,7 @@ import '../../../core/theme/hamsat_theme.dart';
 import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
 import '../../messages/presentation/hamsat_inbox_screen.dart';
+import '../../profile/presentation/hamsat_profile_screen.dart';
 
 class HamsatHomeScreen extends StatefulWidget {
   const HamsatHomeScreen({super.key, this.session});
@@ -202,6 +203,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   return HamsatMomentsScreen(session: widget.session);
                 }
                 if (route == '/inbox') return const HamsatInboxScreen();
+                if (route == '/me') return HamsatProfileScreen(session: widget.session);
                 return HamsatWebApp(
                   session: widget.session,
                   initialRoute: route,
