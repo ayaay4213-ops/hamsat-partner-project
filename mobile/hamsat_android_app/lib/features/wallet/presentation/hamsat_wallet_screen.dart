@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import '../../../core/network/supabase_service.dart';
+import '../../../core/theme/hamsat_theme.dart';
+
+class HamsatWalletScreen extends StatefulWidget {
+  const HamsatWalletScreen({super.key});
+  @override
+  State<HamsatWalletScreen> createState() => _HamsatWalletScreenState();
+}
+
+class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
+  late Future<_WalletData> _data;
+  bool _claiming = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _data = _load();
+  }
+
+  Future<_WalletData> _load() async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+    final wallet = await client.from('wallets').select('balance,daily_claimed_at')
+      .eq('user_id', user.id).maybeSingle();
+    final rows = List<Map<String, dynamic>>.from(await client
+      .from('wallet_transactions')
+      .select('id,amount,transaction_type,label,created_at')
+      .eq('user_id', user.id)
+      .order('created_at', ascending: false)
+      .limit(100));
+    final claimedAt = DateTime.tryParse(wallet?['daily_claimed_at']?.toString() ?? '');
+    final now = DateTime.now().toUtc();
+    final claimedToday = claimedAt != null &&
+      claimedAt.year == now.year && claimedAt.month == now.month && claimedAt.day == now.day;
+    return _WalletData(
+      balance: (wallet?['balance'] as num?)?.toInt() ?? 0,
+      claimedToday: claimedToday,
+      transactions: rows,
+    );
+  }
+
+  Future<void> _refresh() async {
+    final next = _load();
+    setState(() => _data = next);
+    await next;
+  }
+
+  Future<void> _claimDaily() async {
+    if (_claiming) return;
+    setState(() => _claiming = true);
+    try {
+      final balance = await HamsatSupabase.client.rpc('claim_daily_reward');
+      await _refresh();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم استلام المكافأة اليومية. رصيدك الآن: $balance')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _claiming = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: HamsatColors.background,
+    appBar: AppBar(
+      backgroundColor: HamsatColors.background,
+      foregroundColor: HamsatColors.gold,
+      title: const Text('المحفظة والسجل'),
+    ),
+    body: RefreshIndicator(
+      color: HamsatColors.gold,
+      onRefresh: _refresh,
+      child: FutureBuilder<_WalletData>(
+        future: _data,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator(color: HamsatColors.gold));
+          }
+          if (snapshot.hasError) return ListView(children: [
+            const SizedBox(height: 100),
+            Center(child: Text('تعذر تحميل المحفظة\n${snapshot.error}',
+              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70))),
+          ]);
+          final data = snapshot.data!;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF5A4322), Color(0xFF211A12), Color(0xFF17120D)],
+                    begin: Alignment.topRight, end: Alignment.bottomLeft,
+                  ),
+                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
+                ),
+                child: Column(children: [
+                  const Icon(Icons.account_balance_wallet_rounded, color: HamsatColors.gold, size: 34),
+                  const SizedBox(height: 9),
+                  const Text('رصيدك الحالي', style: TextStyle(color: Color(0xFFE9DFC9))),
+                  const SizedBox(height: 5),
+                  Text(data.balance.toString(), style: const TextStyle(
+                    color: HamsatColors.gold, fontSize: 30, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 4),
+                  const Text('رصيد همسات', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: data.claimedToday || _claiming ? null : _claimDaily,
+                icon: _claiming
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.card_giftcard_rounded),
+                label: Text(data.claimedToday ? 'استلمتِ المكافأة اليومية' : 'استلام المكافأة اليومية'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: HamsatColors.gold,
+                  foregroundColor: const Color(0xFF171109),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text('آخر الحركات', textDirection: TextDirection.rtl,
+                style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 9),
+              if (data.transactions.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: Text('لا توجد حركات مالية بعد', style: TextStyle(color: Colors.white54))),
+                )
+              else
+                ...data.transactions.map((tx) {
+                  final amount = (tx['amount'] as num?)?.toInt() ?? 0;
+                  final positive = amount >= 0;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF211A12),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: HamsatColors.gold.withValues(alpha: .12)),
+                    ),
+                    child: ListTile(
+                      leading: Icon(positive ? Icons.add_circle_outline : Icons.remove_circle_outline,
+                        color: positive ? Colors.greenAccent : Colors.orangeAccent),
+                      title: Text((tx['label'] ?? tx['transaction_type'] ?? 'حركة رصيد').toString(),
+                        style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 13)),
+                      subtitle: Text(_date(tx['created_at']?.toString()),
+                        style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                      trailing: Text('${positive ? '+' : ''}$amount',
+                        style: TextStyle(color: positive ? Colors.greenAccent : Colors.orangeAccent,
+                          fontWeight: FontWeight.w800)),
+                    ),
+                  );
+                }),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  String _date(String? value) {
+    final date = DateTime.tryParse(value ?? '')?.toLocal();
+    if (date == null) return '';
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}  ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _WalletData {
+  const _WalletData({required this.balance, required this.claimedToday, required this.transactions});
+  final int balance;
+  final bool claimedToday;
+  final List<Map<String, dynamic>> transactions;
+}
