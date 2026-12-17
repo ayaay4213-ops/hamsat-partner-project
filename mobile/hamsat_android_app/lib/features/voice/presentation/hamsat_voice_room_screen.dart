@@ -705,7 +705,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ]),
                 const SizedBox(height: 18),
                 Row(children: [
-                  const Expanded(child: Text('دردشة الغرفة', textDirection: TextDirection.rtl,
+                  const Expanded(child: Text('تفاعلات الغرفة', textDirection: TextDirection.rtl,
                     style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
                   if (_userId == widget.ownerId)
                     TextButton.icon(
@@ -747,6 +747,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         );
                       }).toList()),
                 ),
+                const SizedBox(height: 18),
+                const Text('دردشة الغرفة', textDirection: TextDirection.rtl,
+                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
