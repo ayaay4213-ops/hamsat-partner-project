@@ -33,7 +33,7 @@ class _AuthGateState extends State<AuthGate> {
             final session = authSnapshot.data?.session ??
                 HamsatSupabase.client.auth.currentSession;
             if (session == null) return const AuthScreen();
-            return const HamsatHomeScreen();
+            return HamsatHomeScreen(session: session);
           },
         );
       },
