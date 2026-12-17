@@ -168,7 +168,6 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
           bottomNavigationBar: _bottomNavigation(),
         ),
       );
-}
 
   Widget _bottomNavigation() {
     final active = activeRoute;
