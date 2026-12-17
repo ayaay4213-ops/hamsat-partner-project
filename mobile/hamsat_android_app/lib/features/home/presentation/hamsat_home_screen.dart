@@ -23,7 +23,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   final _search = TextEditingController();
   String _topic = 'الكل';
 
-  static const _topics = ['الكل', 'عام', 'تعارف', 'دردشة', 'ألعاب', 'موسيقى'];
+  static const _topics = ['الكل', 'عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
 
   @override
   void initState() {
@@ -42,42 +42,31 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
   Future<List<_Room>> _loadRooms() async {
     final client = HamsatSupabase.client;
-    final response = await client.from('rooms').select('*')
-        .order('created_at', ascending: false).limit(200);
-    final rows = List<Map<String, dynamic>>.from(response);
-    if (rows.isEmpty) return [];
-
-    final ownerIds = rows.map((r) => r['owner_id']).whereType<String>().toSet().toList();
-    final profilesResponse = ownerIds.isEmpty
-        ? <Map<String, dynamic>>[]
-        : List<Map<String, dynamic>>.from(await client.from('profiles')
-            .select('id,public_id,display_name,handle,avatar_url,country,vip_level')
-            .inFilter('id', ownerIds));
-    final profiles = {for (final p in profilesResponse) p['id']: p};
-
-    final presenceResponse = await client.rpc('get_public_room_presence');
-    final presenceRows = presenceResponse is List
-        ? List<Map<String, dynamic>>.from(presenceResponse)
-        : <Map<String, dynamic>>[];
-    final presence = {
-      for (final p in presenceRows) p['room_id']: (p['active_count'] as num?)?.toInt() ?? 0,
-    };
+    final rows = <Map<String, dynamic>>[];
+    const pageSize = 500;
+    for (var offset = 0;; offset += pageSize) {
+      final page = await client
+          .from('rooms')
+          .select('id,owner_id,public_id,title,topic,description,cover_url,room_emoji,seat_limit,created_at')
+          .order('created_at', ascending: false)
+          .range(offset, offset + pageSize - 1);
+      final batch = List<Map<String, dynamic>>.from(page);
+      rows.addAll(batch);
+      if (batch.length < pageSize) break;
+    }
 
     return rows.map((row) {
-      final owner = profiles[row['owner_id']] ?? <String, dynamic>{};
+      final publicNumber = row['public_id']?.toString() ?? '';
       return _Room(
         id: row['id']?.toString() ?? '',
         ownerId: row['owner_id']?.toString() ?? '',
-        publicId: 'ROOM-${(row['public_id'] ?? '').toString().padLeft(6, '0')}',
+        publicId: 'ROOM-${publicNumber.padLeft(6, '0')}',
         title: (row['title'] ?? 'غرفة همسات').toString(),
         topic: (row['topic'] ?? 'عام').toString(),
         description: (row['description'] ?? '').toString(),
         coverUrl: row['cover_url']?.toString(),
         emoji: (row['room_emoji'] ?? '🎙️').toString(),
         seats: (row['seat_limit'] as num?)?.toInt() ?? 12,
-        members: presence[row['id']] ?? 0,
-        ownerName: (owner['display_name'] ?? 'عضو').toString(),
-        ownerAvatar: owner['avatar_url']?.toString(),
       );
     }).toList();
   }
@@ -328,62 +317,83 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(19),
       gradient: const LinearGradient(
-        begin: Alignment.topRight, end: Alignment.bottomLeft,
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
         colors: [Color(0xFF302416), Color(0xFF19140F)],
       ),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .22)),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 16, offset: const Offset(0, 7))],
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: .18),
+          blurRadius: 16,
+          offset: const Offset(0, 7),
+        ),
+      ],
     ),
     child: InkWell(
       borderRadius: BorderRadius.circular(19),
       onTap: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => HamsatVoiceRoomScreen(
-          roomId: room.id, title: room.title, ownerId: room.ownerId, seatLimit: room.seats,
+          roomId: room.id,
+          title: room.title,
+          ownerId: room.ownerId,
+          seatLimit: room.seats,
         ),
       )),
       child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-          child: SizedBox(
-            height: 132,
-            child: room.coverUrl != null && room.coverUrl!.startsWith('https://')
-              ? Image.network(room.coverUrl!, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _coverFallback(room))
-              : _coverFallback(room),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            child: SizedBox(
+              height: 132,
+              child: room.coverUrl != null && room.coverUrl!.startsWith('https://')
+                  ? Image.network(
+                      room.coverUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _coverFallback(room),
+                    )
+                  : _coverFallback(room),
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: const Color(0xFF49371E),
-                backgroundImage: room.ownerAvatar != null ? NetworkImage(room.ownerAvatar!) : null,
-                child: room.ownerAvatar == null ? const Icon(Icons.person, color: HamsatColors.gold, size: 19) : null,
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(room.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 15)),
-                  const SizedBox(height: 3),
-                  Text('${room.ownerName}  •  ${room.publicId}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 10)),
-                ]),
-              ),
-              const SizedBox(width: 8),
-              _pill(Icons.headphones_rounded, '${room.members}'),
-              const SizedBox(width: 6),
-              _pill(Icons.mic_none_rounded, '${room.seats}'),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    room.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFF4E7CC),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: HamsatColors.gold.withValues(alpha: .14),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: HamsatColors.gold.withValues(alpha: .55),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.login_rounded,
+                    color: HamsatColors.gold,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
     ),
   );
 
@@ -430,12 +440,24 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
 class _Room {
   const _Room({
-    required this.id, required this.ownerId, required this.publicId, required this.title, required this.topic,
-    required this.description, required this.coverUrl, required this.emoji,
-    required this.seats, required this.members, required this.ownerName, required this.ownerAvatar,
+    required this.id,
+    required this.ownerId,
+    required this.publicId,
+    required this.title,
+    required this.topic,
+    required this.description,
+    required this.coverUrl,
+    required this.emoji,
+    required this.seats,
   });
 
-  final String id, ownerId, publicId, title, topic, description, emoji, ownerName;
-  final String? coverUrl, ownerAvatar;
-  final int seats, members;
+  final String id;
+  final String ownerId;
+  final String publicId;
+  final String title;
+  final String topic;
+  final String description;
+  final String emoji;
+  final String? coverUrl;
+  final int seats;
 }
