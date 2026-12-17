@@ -52,6 +52,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _canPublish = false;
   bool _muted = false;
   bool _busy = false;
+  bool _refreshingPublishPermission = false;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
   String? _error;
 
@@ -627,7 +628,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _refreshPublishPermission() async {
-    if (_voiceRoom == null || !_connected || _busy) return;
+    // Seat actions set _busy while they run; permission refresh must still
+    // execute before that action completes or the newly reserved mic stays off.
+    if (_voiceRoom == null || !_connected || _refreshingPublishPermission) return;
+    _refreshingPublishPermission = true;
     try {
       final credentials = await _getVoiceCredentials();
       final nextCanPublish = credentials['can_publish'] == true;
@@ -638,13 +642,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       final room = _voiceRoom!;
       await room.localParticipant!.setMicrophoneEnabled(false);
       await room.disconnect();
-      final refreshed = await _getVoiceCredentials();
       await room.connect(
-        refreshed['url'].toString(),
-        refreshed['token'].toString(),
+        credentials['url'].toString(),
+        credentials['token'].toString(),
         roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
       );
-      _canPublish = refreshed['can_publish'] == true;
+      _canPublish = nextCanPublish;
       _muted = !_canPublish;
       if (_canPublish) await room.localParticipant!.setMicrophoneEnabled(true);
       await _loadRoomPeople();
@@ -655,6 +658,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       });
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذّر تحديث صلاحية المايك: $error');
+    } finally {
+      _refreshingPublishPermission = false;
     }
   }
 
