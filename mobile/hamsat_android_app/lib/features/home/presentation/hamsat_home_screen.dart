@@ -163,8 +163,62 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           ),
         ),
       ),
+      bottomNavigationBar: _bottomNavigation(),
     );
   }
+
+  Widget _bottomNavigation() => Container(
+    decoration: BoxDecoration(
+      color: const Color(0xFF17120D),
+      border: Border(top: BorderSide(color: HamsatColors.gold.withValues(alpha: .20))),
+    ),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        child: Row(
+          children: [
+            _navItem(Icons.meeting_room_rounded, 'الغرف', true, null),
+            _navItem(Icons.auto_awesome_rounded, 'لحظات', false, '/moments'),
+            _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', false, '/inbox'),
+            _navItem(Icons.person_outline_rounded, 'خاصتي', false, '/me'),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _navItem(IconData icon, String label, bool active, String? route) =>
+      Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: active ? null : () {
+            if (route == null) return;
+            Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => HamsatWebApp(
+                session: widget.session,
+                initialRoute: route,
+              ),
+            ));
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 22,
+                  color: active ? HamsatColors.gold : const Color(0xFF9D927F)),
+                const SizedBox(height: 3),
+                Text(label, style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? HamsatColors.gold : const Color(0xFFB8AA91),
+                )),
+              ],
+            ),
+          ),
+        ),
+      );
 
   Widget _header() => Padding(
     padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
