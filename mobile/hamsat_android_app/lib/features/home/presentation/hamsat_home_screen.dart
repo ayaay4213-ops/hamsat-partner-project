@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -161,6 +162,143 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     );
   }
 
+
+  Future<void> _createRoom() async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      _showNotice('يرجى تسجيل الدخول أولاً.');
+      return;
+    }
+    try {
+      final owned = await client.from('rooms').select('id').eq('owner_id', user.id).limit(1);
+      if (owned.isNotEmpty) {
+        _showNotice('يمكن لكل عضو إنشاء غرفة واحدة فقط. يمكنك إدارة غرفتك الحالية.');
+        return;
+      }
+    } catch (error) {
+      _showNotice('تعذّر التحقق من غرفتك الآن: $error');
+      return;
+    }
+
+    final title = TextEditingController();
+    final description = TextEditingController();
+    String topic = 'دردشة';
+    XFile? cover;
+    bool busy = false;
+    String? errorText;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF19140F),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 22, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              const Text('غرفة جديدة', textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 20, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 18),
+              TextField(controller: title, maxLength: 50, textDirection: TextDirection.rtl,
+                style: const TextStyle(color: Colors.white), decoration: _roomInputDecoration('عنوان الغرفة')),
+              DropdownButtonFormField<String>(
+                value: topic, dropdownColor: const Color(0xFF211A12),
+                style: const TextStyle(color: Color(0xFFF4E7CC)),
+                decoration: _roomInputDecoration('الموضوع'),
+                items: _topics.skip(1).map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+                onChanged: busy ? null : (value) { if (value != null) setSheetState(() => topic = value); },
+              ),
+              const SizedBox(height: 12),
+              TextField(controller: description, maxLength: 160, maxLines: 3, textDirection: TextDirection.rtl,
+                style: const TextStyle(color: Colors.white), decoration: _roomInputDecoration('وصف قصير (اختياري)')),
+              OutlinedButton.icon(
+                onPressed: busy ? null : () async {
+                  final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88);
+                  if (picked == null) return;
+                  final ext = picked.name.split('.').last.toLowerCase();
+                  if (!['jpg', 'jpeg', 'png', 'webp'].contains(ext)) {
+                    setSheetState(() => errorText = 'الصيغ المدعومة JPG وPNG وWEBP فقط.');
+                    return;
+                  }
+                  if ((await picked.length()) > 5 * 1024 * 1024) {
+                    setSheetState(() => errorText = 'حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+                    return;
+                  }
+                  setSheetState(() { cover = picked; errorText = null; });
+                },
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(cover == null ? 'اختيار غلاف من الهاتف' : 'تم اختيار ' + cover!.name),
+                style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+              ),
+              if (errorText != null) Padding(padding: const EdgeInsets.only(bottom: 10),
+                child: Text(errorText!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent))),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: busy ? null : () async {
+                  if (title.text.trim().isEmpty) {
+                    setSheetState(() => errorText = 'اسم الغرفة مطلوب.');
+                    return;
+                  }
+                  setSheetState(() { busy = true; errorText = null; });
+                  try {
+                    String? coverUrl;
+                    if (cover != null) {
+                      final bytes = await cover!.readAsBytes();
+                      final ext = cover!.name.split('.').last.toLowerCase();
+                      final normalized = ext == 'jpeg' ? 'jpg' : ext;
+                      final mime = normalized == 'png' ? 'image/png' : normalized == 'webp' ? 'image/webp' : 'image/jpeg';
+                      final storagePath = user.id + '/rooms/' + DateTime.now().microsecondsSinceEpoch.toString() + '.' + normalized;
+                      final uploaded = await client.storage.from('hamsat-media').uploadBinary(
+                        storagePath, bytes, fileOptions: FileOptions(contentType: mime, upsert: false));
+                      coverUrl = client.storage.from('hamsat-media').getPublicUrl(uploaded);
+                    }
+                    await client.rpc('create_owned_room', params: {
+                      'p_title': title.text.trim(),
+                      'p_topic': topic,
+                      'p_description': description.text.trim(),
+                      'p_cover_url': coverUrl,
+                    });
+                    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                    await _refresh();
+                    _showNotice('تم إنشاء الغرفة بنجاح.');
+                  } catch (error) {
+                    setSheetState(() { busy = false; errorText = error.toString(); });
+                  }
+                },
+                style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold,
+                  foregroundColor: const Color(0xFF171109), padding: const EdgeInsets.symmetric(vertical: 14)),
+                child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('إنشاء الغرفة', style: TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    title.dispose();
+    description.dispose();
+  }
+
+  InputDecoration _roomInputDecoration(String label) => InputDecoration(
+    labelText: label, labelStyle: const TextStyle(color: Color(0xFFB8AA91)),
+    filled: true, fillColor: const Color(0xFF211A12),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .25))),
+    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .25))),
+    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: HamsatColors.gold)),
+  );
+
+  void _showNotice(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message, textDirection: TextDirection.rtl),
+      backgroundColor: const Color(0xFF302416),
+    ));
+  }
+
   Widget _bottomNavigation() => Container(
     decoration: BoxDecoration(
       color: const Color(0xFF17120D),
@@ -252,6 +390,11 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             builder: (_) => HamsatWebApp(session: widget.session),
           )),
           icon: const Icon(Icons.apps_rounded, color: Color(0xFFD8C69F)),
+        ),
+        IconButton(
+          tooltip: 'إنشاء غرفة',
+          onPressed: _createRoom,
+          icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFFD8C69F)),
         ),
         IconButton(
           tooltip: 'تحديث الغرف',
