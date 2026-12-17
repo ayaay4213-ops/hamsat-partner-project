@@ -2,6 +2,12 @@ name: HAMSAT Android APK
 on:
   # APK builds are intentionally manual while the Flutter project is being organized.
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch containing the Flutter Android app'
+        required: true
+        default: 'flutter/android-migration'
+        type: string
 
 permissions:
   contents: read
@@ -12,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
