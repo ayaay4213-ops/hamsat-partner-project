@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 import '../../web_shell/presentation/hamsat_web_app.dart';
+import '../../wallet/presentation/hamsat_wallet_screen.dart';
+import '../../shop/presentation/hamsat_shop_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -224,9 +226,19 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       title: Text(title, style: const TextStyle(color: Color(0xFFF4E7CC))),
       subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 11)),
       trailing: const Icon(Icons.chevron_left_rounded, color: HamsatColors.gold),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => HamsatWebApp(session: widget.session, initialRoute: route),
-      )),
+      onTap: () {
+        if (route == '/wallet') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatWalletScreen()));
+          return;
+        }
+        if (route == '/shop') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatShopScreen()));
+          return;
+        }
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => HamsatWebApp(session: widget.session, initialRoute: route),
+        ));
+      },
     ),
   );
 }
