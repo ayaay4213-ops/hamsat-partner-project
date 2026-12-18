@@ -14,6 +14,7 @@ dependencies:
   livekit_client: ^2.15.0
   permission_handler: ^12.0.1
   supabase_flutter: ^2.9.1
+  video_player: ^2.10.0
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +23,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/auth/hamsat-welcome.mp4
+    - assets/auth/hamsat-logo.png
