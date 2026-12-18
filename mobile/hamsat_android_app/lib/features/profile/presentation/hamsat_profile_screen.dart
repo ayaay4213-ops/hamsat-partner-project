@@ -124,7 +124,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     final values = await showDialog<List<String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF211A12),
+        backgroundColor: HamsatColors.surface,
         title: const Text('تعديل الملف الشخصي', style: TextStyle(color: HamsatColors.gold)),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: name, maxLength: 40, textDirection: TextDirection.rtl,
@@ -175,7 +175,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
     appBar: AppBar(
-      backgroundColor: HamsatColors.background,
+      backgroundColor: HamsatColors.scaffoldTop,
       foregroundColor: HamsatColors.gold,
       title: const Text('خاصتي'),
       actions: [
@@ -255,7 +255,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       borderRadius: BorderRadius.circular(20),
       gradient: const LinearGradient(
         begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF49371E), Color(0xFF211A12), Color(0xFF17120D)],
+        colors: [HamsatColors.scaffoldTop, HamsatColors.surface, HamsatColors.surfaceDeep],
       ),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
     ),
@@ -318,7 +318,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   Widget _walletCard(int balance) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(17),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .23)),
     ),
@@ -335,7 +335,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   Widget _levelsCard(_ProfileData p) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(17),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
     ),
@@ -357,7 +357,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   Widget _serviceTile(IconData icon, String title, String subtitle, String route) => Container(
     margin: const EdgeInsets.only(bottom: 8),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
     ),
