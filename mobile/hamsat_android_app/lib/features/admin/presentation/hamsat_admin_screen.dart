@@ -178,7 +178,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           backgroundColor: HamsatColors.surface,
-          title: const Text('تعديل الهدية', style: TextStyle(color: HamsatColors.gold)),
+          title: Text(gift['id'] == null ? 'إضافة هدية جديدة' : 'تعديل الهدية', style: const TextStyle(color: HamsatColors.gold)),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الهدية')),
             TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر Coins')),
@@ -211,12 +211,13 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         _showNotice('تحققي من اسم الهدية وسعرها.');
       } else {
         try {
-          await HamsatSupabase.client.from('gifts').update({
+          await HamsatSupabase.client.from('gifts').upsert({
+            'id': gift['id'] ?? _giftRequestId(),
             'name': name.text.trim(), 'price': parsedPrice, 'category': category,
             'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
             'animation_url': animation.text.trim().isEmpty ? null : animation.text.trim(),
             'description': description.text.trim(), 'active': active,
-          }).eq('id', gift['id'].toString());
+          }, onConflict: 'id');
           await _loadAdminCatalog();
           _showNotice('تم حفظ تعديلات الهدية.');
         } catch (error) { _showNotice('تعذر حفظ الهدية: ' + error.toString()); }
@@ -306,6 +307,16 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   );
 
   Widget _adminCatalogManager() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: FilledButton.icon(
+        onPressed: () => _editAdminGift({}),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('إضافة هدية جديدة'),
+        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+      ),
+    ),
+    const SizedBox(height: 8),
     _adminSectionCard(title: 'كتالوج الهدايا', icon: const HamsatSvgIcon(name: 'gift', size: 22),
       child: _adminGifts.isEmpty
         ? const Text('لا توجد هدايا مسجلة حالياً.', style: TextStyle(color: Colors.white54))
