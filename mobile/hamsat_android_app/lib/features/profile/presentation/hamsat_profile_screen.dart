@@ -413,7 +413,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .23)),
     ),
     child: Row(children: [
-      const Icon(Icons.account_balance_wallet_rounded, color: HamsatColors.gold, size: 28),
+      const HamsatSvgIcon(name: 'coins', size: 28),
       const SizedBox(width: 12),
       const Expanded(child: Text('رصيد محفظتك', style: TextStyle(color: Color(0xFFE9DFC9)))),
       Text(balance.toString(), style: const TextStyle(
@@ -430,13 +430,15 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
     ),
     child: Row(children: [
-      _level('VIP', p.vip),
-      _level('الثروة', p.wealth),
-      _level('الكاريزما', p.charisma),
+      _level('VIP', p.vip, 'vip'),
+      _level('الثروة', p.wealth, 'diamond'),
+      _level('الكاريزما', p.charisma, 'mic'),
     ]),
   );
 
-  Widget _level(String label, int value) => Expanded(child: Column(children: [
+  Widget _level(String label, int value, String iconName) => Expanded(child: Column(children: [
+    HamsatSvgIcon(name: iconName, size: 28),
+    const SizedBox(height: 5),
     Text(value.toString(), style: const TextStyle(
       color: HamsatColors.gold, fontSize: 20, fontWeight: FontWeight.w800,
     )),
