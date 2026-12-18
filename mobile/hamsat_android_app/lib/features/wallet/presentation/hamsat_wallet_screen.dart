@@ -76,7 +76,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
     appBar: AppBar(
-      backgroundColor: HamsatColors.background,
+      backgroundColor: HamsatColors.scaffoldTop,
       foregroundColor: HamsatColors.gold,
       title: const Text('المحفظة والسجل'),
     ),
@@ -103,7 +103,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF5A4322), Color(0xFF211A12), Color(0xFF17120D)],
+                    colors: [Color(0xFF5A4322), HamsatColors.surface, HamsatColors.surfaceDeep],
                     begin: Alignment.topRight, end: Alignment.bottomLeft,
                   ),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
@@ -159,7 +159,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF211A12),
+                      color: HamsatColors.surface,
                       borderRadius: BorderRadius.circular(13),
                       border: Border.all(color: HamsatColors.gold.withValues(alpha: .12)),
                     ),
