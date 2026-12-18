@@ -23,6 +23,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   late Future<List<_Room>> _roomsFuture;
   final _search = TextEditingController();
   String _topic = 'الكل';
+  int _selectedTab = 0;
 
   static const _topics = ['الكل', 'عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
 
@@ -82,7 +83,21 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: HamsatColors.background,
-      body: SafeArea(
+      body: IndexedStack(
+        index: _selectedTab,
+        children: [
+          _roomsPage(),
+          HamsatMomentsScreen(session: widget.session),
+          const HamsatInboxScreen(),
+          HamsatProfileScreen(session: widget.session),
+        ],
+      ),
+      bottomNavigationBar: _bottomNavigation(),
+    );
+  }
+
+
+  Widget _roomsPage() => SafeArea(
         child: RefreshIndicator(
           color: HamsatColors.gold,
           backgroundColor: const Color(0xFF211A12),
@@ -157,11 +172,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: _bottomNavigation(),
-    );
-  }
-
+      );
 
   Future<void> _createRoom() async {
     final client = HamsatSupabase.client;
@@ -310,10 +321,10 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(
           children: [
-            _navItem(Icons.meeting_room_rounded, 'الغرف', true, null),
-            _navItem(Icons.auto_awesome_rounded, 'لحظات', false, '/moments'),
-            _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', false, '/inbox'),
-            _navItem(Icons.person_outline_rounded, 'خاصتي', false, '/me'),
+            _navItem(Icons.meeting_room_rounded, 'الغرف', _selectedTab == 0, null),
+            _navItem(Icons.auto_awesome_rounded, 'لحظات', _selectedTab == 1, '/moments'),
+            _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', _selectedTab == 2, '/inbox'),
+            _navItem(Icons.person_outline_rounded, 'خاصتي', _selectedTab == 3, '/me'),
           ],
         ),
       ),
@@ -324,21 +335,16 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       Expanded(
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: active ? null : () {
-            if (route == null) return;
-            Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) {
-                if (route == '/moments') {
-                  return HamsatMomentsScreen(session: widget.session);
-                }
-                if (route == '/inbox') return const HamsatInboxScreen();
-                if (route == '/me') return HamsatProfileScreen(session: widget.session);
-                return HamsatWebApp(
-                  session: widget.session,
-                  initialRoute: route,
-                );
-              },
-            ));
+          onTap: () {
+            final nextTab = switch (route) {
+              '/moments' => 1,
+              '/inbox' => 2,
+              '/me' => 3,
+              _ => 0,
+            };
+            if (_selectedTab != nextTab) {
+              setState(() => _selectedTab = nextTab);
+            }
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),
