@@ -38,6 +38,14 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       'id,public_id,handle,display_name,bio,country,age,vip_level,wealth_level,charisma_level,avatar_url,cover_url',
     ).eq('id', user.id).maybeSingle();
     if (profile == null) throw Exception('لم يتم العثور على ملف الحساب.');
+    final equippedFrameId = profile['equipped_profile_frame_id']?.toString();
+    final frameItem = equippedFrameId == null || equippedFrameId.isEmpty
+        ? null
+        : await client.from('shop_items')
+            .select('image_url')
+            .eq('id', equippedFrameId)
+            .eq('item_type', 'profile_frame')
+            .maybeSingle();
     final wallet = await client.from('wallets').select('balance')
         .eq('user_id', user.id).maybeSingle();
     final isAdmin = await client.rpc('is_admin') == true;
@@ -49,6 +57,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       country: (profile['country'] ?? '').toString(),
       avatarUrl: profile['avatar_url']?.toString(),
       coverUrl: profile['cover_url']?.toString(),
+      profileFrameUrl: frameItem?['image_url']?.toString(),
       vip: (profile['vip_level'] as num?)?.toInt() ?? 0,
       wealth: (profile['wealth_level'] as num?)?.toInt() ?? 1,
       charisma: (profile['charisma_level'] as num?)?.toInt() ?? 1,
@@ -276,12 +285,26 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         ),
       ),
       const SizedBox(height: 10),
-      CircleAvatar(
-        radius: 42,
-        backgroundColor: const Color(0xFF5A4322),
-        backgroundImage: p.avatarUrl != null ? NetworkImage(p.avatarUrl!) : null,
-        child: p.avatarUrl == null
-            ? const Icon(Icons.person_rounded, size: 42, color: HamsatColors.gold) : null,
+      Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
+            radius: 42,
+            backgroundColor: const Color(0xFF5A4322),
+            backgroundImage: p.avatarUrl != null ? NetworkImage(p.avatarUrl!) : null,
+            child: p.avatarUrl == null
+                ? const Icon(Icons.person_rounded, size: 42, color: HamsatColors.gold) : null,
+          ),
+          if (p.profileFrameUrl != null && p.profileFrameUrl!.isNotEmpty)
+            Image.network(
+              p.profileFrameUrl!,
+              width: 112,
+              height: 112,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+        ],
       ),
       TextButton.icon(
         onPressed: _pickAvatar,
@@ -395,11 +418,11 @@ class _ProfileData {
   const _ProfileData({
     required this.displayName, required this.handle, required this.publicId,
     required this.bio, required this.country, required this.avatarUrl,
-    required this.coverUrl, required this.vip, required this.wealth,
+    required this.coverUrl, required this.profileFrameUrl, required this.vip, required this.wealth,
     required this.charisma, required this.balance, required this.isAdmin,
   });
   final String displayName, handle, publicId, bio, country;
-  final String? avatarUrl, coverUrl;
+  final String? avatarUrl, coverUrl, profileFrameUrl;
   final int vip, wealth, charisma, balance;
   final bool isAdmin;
 }
