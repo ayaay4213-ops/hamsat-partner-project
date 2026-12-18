@@ -370,9 +370,30 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       final ids = rows.map((r) => r['user_id'].toString()).toSet().toList();
       final profiles = ids.isEmpty ? <Map<String, dynamic>>[] :
         List<Map<String, dynamic>>.from(await _client.from('profiles')
-          .select('id,display_name,avatar_url')
+          .select('id,display_name,avatar_url,equipped_profile_frame_id')
           .inFilter('id', ids));
-      final byId = {for (final p in profiles) p['id'].toString(): p};
+      final frameIds = profiles
+          .map((p) => p['equipped_profile_frame_id']?.toString() ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+      final frameRows = frameIds.isEmpty
+          ? <Map<String, dynamic>>[]
+          : List<Map<String, dynamic>>.from(await _client.from('shop_items')
+              .select('id,image_url')
+              .eq('item_type', 'profile_frame')
+              .inFilter('id', frameIds));
+      final frameUrls = {
+        for (final row in frameRows)
+          row['id'].toString(): row['image_url']?.toString(),
+      };
+      final byId = {
+        for (final p in profiles)
+          p['id'].toString(): {
+            ...p,
+            'profile_frame_url': frameUrls[p['equipped_profile_frame_id']?.toString()],
+          },
+      };
       if (mounted) setState(() => _roomMessages = rows.reversed.map((r) => {
         ...r,
         'profile': byId[r['user_id'].toString()],
@@ -1256,14 +1277,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CircleAvatar(
-                                radius: 13,
-                                backgroundColor: const Color(0xFF49371E),
-                                backgroundImage: profile?['avatar_url'] != null
-                                  ? NetworkImage(profile!['avatar_url'].toString()) : null,
-                                child: profile?['avatar_url'] == null
-                                  ? const Icon(Icons.person, size: 14, color: HamsatColors.gold) : null,
-                              ),
+                              _profileAvatar(profile, radius: 13),
                               const SizedBox(width: 8),
                               Expanded(child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1311,13 +1325,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   final profile = member['profile'] as Map<String, dynamic>?;
                   return ListTile(
                     dense: true,
-                    leading: CircleAvatar(
-                      backgroundColor: const Color(0xFF49371E),
-                      backgroundImage: profile?['avatar_url'] != null
-                        ? NetworkImage(profile!['avatar_url'].toString()) : null,
-                      child: profile?['avatar_url'] == null
-                        ? const Icon(Icons.person, color: HamsatColors.gold) : null,
-                    ),
+                    leading: _profileAvatar(profile, radius: 20),
                     title: Text((profile?['display_name'] ?? 'عضو').toString(),
                       style: const TextStyle(color: Color(0xFFF4E7CC))),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1382,6 +1390,39 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           );
         },
       );
+
+  Widget _profileAvatar(Map<String, dynamic>? profile, {double radius = 20}) {
+    final avatarUrl = profile?['avatar_url']?.toString();
+    final frameUrl = profile?['profile_frame_url']?.toString();
+    final size = (radius + 6) * 2;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CircleAvatar(
+            radius: radius,
+            backgroundColor: const Color(0xFF49371E),
+            backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                ? NetworkImage(avatarUrl)
+                : null,
+            child: avatarUrl == null || avatarUrl.isEmpty
+                ? Icon(Icons.person, size: radius, color: HamsatColors.gold)
+                : null,
+          ),
+          if (frameUrl != null && frameUrl.isNotEmpty)
+            Image.network(
+              frameUrl,
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _roomSeatTile(int number, {bool hostSeat = false}) {
     final matching = _seats.where((seat) => seat['seat_no'] == number).toList();
