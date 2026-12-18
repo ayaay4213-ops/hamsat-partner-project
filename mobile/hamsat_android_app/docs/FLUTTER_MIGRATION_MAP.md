@@ -2,28 +2,30 @@
 
 ## Guiding approach
 
-This is a controlled native migration, not a blind copy of web files and not a rebuild of the backend. The web branch is the reference implementation. Flutter owns the Android UI as native screens are migrated.
+This is a controlled native migration, not a blind copy of web files and not a rebuild of the backend. The web branch is the reference implementation. Work only on `flutter/android-migration`; keep `hamsat-official` untouched.
 
-Keep the existing Supabase project, schema, authentication rules, storage and realtime behavior. Keep the existing LiveKit project and validate its current token/room flow before changing any audio integration.
+Keep the existing Supabase project, schema, authentication rules, storage and realtime behavior. Keep the existing LiveKit project and validate its current token/room flow before changing any audio integration. Keep the WebView compatibility shell until each native replacement passes its acceptance checks.
 
-## Planned feature boundaries
+## Current implementation snapshot — 2026-12-18
 
-| Order | Flutter feature | Scope to compare with the web source |
+The Flutter app currently starts through `AuthGate`, which restores the Supabase session and routes signed-in users to the native `HamsatHomeScreen`. The WebView is retained as a compatibility route/fallback; it is not accurate to describe the entire app entry point as a WebView shell.
+
+| Feature | Current Flutter implementation | Still required before calling it migrated |
 |---|---|---|
-| 0 | Foundation | App theme, navigation, configuration, error handling, logging and test conventions |
-| 1 | Auth | Welcome, registration, login, session restore and account state |
-| 2 | Home | Main navigation, room discovery, announcements and daily entry points |
-| 3 | Rooms | Room view, members, 12 seats, host controls, chat, invitations and permissions |
-| 4 | Voice | LiveKit connection, microphone, mute, reconnect, audio lifecycle and minimize behavior |
-| 5 | Gifts and games | Gift catalog, sending, effects, lucky/fixed gifts, room games and bomb levels |
-| 6 | Messages | Conversations, text, media, voice messages and notifications |
-| 7 | Moments | Upload, playback, reactions and comments |
-| 8 | Profile | User data, appearance, frames, entrances and profile settings |
-| 9 | Wallet and store | Balances, transaction history, recharge, inventory, backgrounds and purchases |
-| 10 | Agencies | Agency information, members, commission-related screens and recharge workflows |
-| 11 | Admin | Owner-only access, roles, moderation, room tools, catalog tools and reports |
+| Auth | Email/password sign-in, registration, password reset and session restore | Verify registration/confirmation/reset and session behavior on a real device |
+| Home/navigation | Native rooms list, topic/search filters, create-room flow, four-tab IndexedStack | Compare all room discovery/announcement behavior with web; test create-room upload/RPC against live account |
+| Rooms/voice | Native voice-room screen; seats, presence, chat, invitations, room events, LiveKit join/mute/reconnect paths | Two-device tests for microphone, mute, reconnect, seat/invite permissions and minimize/audio lifecycle |
+| Gifts/games | Gift sending/effects and room game/background screens exist | Compare fixed/lucky/custom/luxury catalog, ordering, prices and effects against web; verify bomb levels and do not regress luxury gifts |
+| Messages | Native inbox and text conversations/realtime | Test two accounts; media/voice messages are not implemented and require approved DB changes |
+| Moments | Native feed and image publishing/interactions | Test image upload, feed refresh, reactions and comments on a real account; video is not supported by current live schema |
+| Profile | Native profile, edit name/bio/country, avatar and cover upload, level display | Test uploads and updates; frames, entrances, full appearance/settings still outstanding |
+| Wallet | Native balance, daily reward RPC and transaction list | Verify balance/ledger/RLS with real account; recharge/purchase integration and all transaction types remain to verify |
+| Store | Native catalog, inventory, purchase/equip/unequip RPC calls | Verify server RPC contracts, item types, expiry and purchase/equip behavior with test account |
+| Agencies | Native agency members, ledger, commission wallet/stats and recharge actions | Test owner/manager/agent/host permissions; live top-up package table was empty at last check |
+| Admin | Native reports, user directory and room moderation via deployed Edge Functions | Verify owner-only access and each moderation action using a real authorized admin account |
+| Branding/assets | Dark/gold theme and navigation implemented | Flutter assets folder currently contains README only; approved icon, welcome videos, entrance videos, gift media and room backgrounds are not yet confirmed as packaged in Flutter |
 
-The order may be adjusted only after dependencies in the existing web source are inspected. Do not implement finance rules from assumptions; verify the existing server-side rules first.
+The current live database does not expose message media/audio columns or a moments video URL. Do not claim these features are migrated, and do not apply schema migrations without explicit approval. The top-up package table was empty at the last check; do not invent or create recharge packages.
 
 ## Required structure for a feature
 
@@ -40,9 +42,9 @@ Do not create empty layers just for ceremony. Start small and split when the fea
 
 - Shared Supabase setup belongs in `lib/core/`; screens must not create independent clients.
 - LiveKit connection and audio lifecycle belong behind a shared voice service/repository, not inside room widgets.
-- Permissions are requested at the point of need and handled consistently.
+- Request device permissions at the point of need and handle denial consistently.
 - Secrets and service-role keys must never be placed in Flutter source code.
-- Existing web asset files should be catalogued and reused where suitable; do not redraw or replace approved HAMSAT branding without approval.
+- Reuse approved HAMSAT assets; do not redraw or replace branding without approval.
 
 ## Completion gate for each feature
 
@@ -53,6 +55,10 @@ Do not create empty layers just for ceremony. Start small and split when the fea
 5. Run formatter, analyzer and tests in CI.
 6. Only then mark the feature migrated and move to the next one.
 
-## Explicitly not complete yet
+## Latest CI verification
 
-The current Flutter entry point is a WebView shell. No feature in the table above should be marked as natively migrated until its Flutter implementation and behavior have been verified.
+Commit `3b3e6643913adc81720d8945bd22fae21b47e7dd` passed the Flutter formatting/analyzer workflow and the signed release APK workflow on 2026-12-18. This proves the source analyzed and an APK was built/signed; it does not prove real-account, two-device, audio, backend-permission or feature acceptance tests passed.
+
+## Not yet complete
+
+The Flutter feature screens are a partial native migration, not a complete replacement of the original web application. Keep the original web implementation available until each feature above has passed its own acceptance checks.
