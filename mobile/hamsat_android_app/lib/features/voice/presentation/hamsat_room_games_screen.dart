@@ -132,7 +132,7 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
       actions:[IconButton(onPressed:_loading||_busy?null:_load,icon:const Icon(Icons.refresh))]),
     body:_loading?const Center(child:CircularProgressIndicator(color:HamsatColors.gold)):
       RefreshIndicator(color:HamsatColors.gold,onRefresh:_load,child:ListView(padding:const EdgeInsets.all(16),children:[
-        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFF211A12),borderRadius:BorderRadius.circular(16)),
+        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:HamsatColors.surface,borderRadius:BorderRadius.circular(16)),
           child:Column(children:[const Icon(Icons.sports_esports,color:HamsatColors.gold,size:32),const SizedBox(height:8),
             Text(widget.roomTitle,style:const TextStyle(color:Color(0xFFF4E7CC),fontWeight:FontWeight.bold)),
             const Text('مسابقة مباشرة ومتزامنة لأعضاء الغرفة',style:TextStyle(color:Colors.white60,fontSize:12))])),
@@ -146,8 +146,8 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
     if(_uid!=widget.ownerId) return [const Padding(padding:EdgeInsets.only(top:18),child:Text('لا توجد جولة مفتوحة. مضيف الغرفة يستطيع بدء لعبة.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70)))];
     if(_games.isEmpty) return [const Padding(padding:EdgeInsets.only(top:18),child:Text('لا توجد ألعاب أسئلة متاحة حالياً.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70)))];
     return [const Padding(padding:EdgeInsets.only(top:18),child:Text('اختاري لعبة لبدء جولة',textDirection:TextDirection.rtl,style:TextStyle(color:Color(0xFFF4E7CC),fontWeight:FontWeight.bold,fontSize:17))),
-      ..._games.map((g)=>Card(color:const Color(0xFF211A12),child:ListTile(
-        leading:CircleAvatar(backgroundColor:const Color(0xFF49371E),child:Text((g['icon']??'🎮').toString())),
+      ..._games.map((g)=>Card(color:HamsatColors.surface,child:ListTile(
+        leading:CircleAvatar(backgroundColor:HamsatColors.scaffoldTop,child:Text((g['icon']??'🎮').toString())),
         title:Text(g['name'].toString(),style:const TextStyle(color:Color(0xFFF4E7CC))),
         subtitle:Text((g['description']??'').toString(),style:const TextStyle(color:Colors.white54)),
         trailing:const Icon(Icons.play_circle,color:HamsatColors.gold),onTap:_busy?null:()=>_create(g['id'].toString()))))];
@@ -167,7 +167,7 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
     final total=(s['question_count'] as num?)?.toInt()??0;
     return [
       const SizedBox(height:16),
-      Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF211A12),borderRadius:BorderRadius.circular(16)),
+      Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:HamsatColors.surface,borderRadius:BorderRadius.circular(16)),
         child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Row(children:[const Icon(Icons.people,color:HamsatColors.gold),const SizedBox(width:8),Expanded(child:Text('اللاعبون (${players.length})',style:const TextStyle(color:Color(0xFFF4E7CC),fontWeight:FontWeight.bold))),
             Text(_status=='lobby'?'انتظار':_status=='active'?'مباشرة':'منتهية',style:const TextStyle(color:HamsatColors.gold))]),
@@ -186,7 +186,7 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
         const SizedBox(height:16),
         Text('السؤال ${index+1} من $total',textDirection:TextDirection.rtl,style:const TextStyle(color:HamsatColors.gold,fontWeight:FontWeight.bold)),
         const SizedBox(height:8),
-        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFF211A12),borderRadius:BorderRadius.circular(16)),
+        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:HamsatColors.surface,borderRadius:BorderRadius.circular(16)),
           child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             Text(q['question']?.toString()??'',textDirection:TextDirection.rtl,style:const TextStyle(color:Color(0xFFF4E7CC),fontSize:17,fontWeight:FontWeight.bold)),
             const SizedBox(height:12),
