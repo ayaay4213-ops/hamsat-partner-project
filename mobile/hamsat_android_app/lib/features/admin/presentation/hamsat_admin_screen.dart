@@ -11,12 +11,209 @@ class HamsatAdminScreen extends StatefulWidget {
 class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   late Future<_AdminData> _data;
   bool _creatingAgency = false;
+  final TextEditingController _userSearch = TextEditingController();
+  List<Map<String, dynamic>> _users = [];
+  bool _loadingUsers = false;
 
   @override
   void initState() {
     super.initState();
     _data = _load();
   }
+
+  @override
+  void dispose() {
+    _userSearch.dispose();
+    super.dispose();
+  }
+
+  Future<void> _searchUsers() async {
+    if (_loadingUsers) return;
+    setState(() => _loadingUsers = true);
+    try {
+      final response = await HamsatSupabase.client.functions.invoke(
+        'admin-user-directory',
+        body: {
+          'search': _userSearch.text.trim(),
+          'offset': 0,
+          'limit': 50,
+        },
+      );
+      final payload = Map<String, dynamic>.from(response.data as Map);
+      final rows = List<Map<String, dynamic>>.from(payload['users'] as List? ?? const []);
+      if (mounted) setState(() => _users = rows);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر البحث في دليل الأعضاء: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingUsers = false);
+    }
+  }
+
+  Future<void> _moderateUser(
+    Map<String, dynamic> user, {
+    required String action,
+    bool? banned,
+  }) async {
+    final reasonController = TextEditingController();
+    final label = action == 'kick'
+        ? 'إنهاء جلسة العضو'
+        : (banned == true ? 'حظر العضو' : 'رفع الحظر عن العضو');
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF211A12),
+        title: Text(label, style: const TextStyle(color: HamsatColors.gold)),
+        content: TextField(
+          controller: reasonController,
+          maxLength: 300,
+          maxLines: 3,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            labelText: 'السبب (اختياري)',
+            hintText: 'اكتبي سبب الإجراء',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(label),
+          ),
+        ],
+      ),
+    );
+    final reason = reasonController.text.trim();
+    reasonController.dispose();
+    if (confirmed != true) return;
+
+    try {
+      final response = await HamsatSupabase.client.functions.invoke(
+        'admin-user-moderate',
+        body: {
+          'user_id': user['id'].toString(),
+          'action': action,
+          'banned': banned ?? false,
+          'reason': reason,
+        },
+      );
+      final payload = response.data is Map
+          ? Map<String, dynamic>.from(response.data as Map)
+          : <String, dynamic>{};
+      await _searchUsers();
+      if (mounted) {
+        final warning = payload['warning']?.toString();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(warning?.isNotEmpty == true
+              ? warning!
+              : (action == 'kick' ? 'تم إنهاء جلسة العضو.' : 'تم تحديث حالة العضو.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر تنفيذ الإجراء: $error')),
+        );
+      }
+    }
+  }
+
+  Widget _userDirectory() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211A12),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('دليل الأعضاء وإدارة الحسابات',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 16)),
+        const SizedBox(height: 9),
+        Row(children: [
+          Expanded(child: TextField(
+            controller: _userSearch,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(
+              hintText: 'ابحثي بالاسم أو المعرّف العام',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _searchUsers(),
+          )),
+          const SizedBox(width: 8),
+          IconButton.filled(
+            onPressed: _loadingUsers ? null : _searchUsers,
+            icon: _loadingUsers
+                ? const SizedBox(width: 18, height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.search_rounded),
+            style: IconButton.styleFrom(
+              backgroundColor: HamsatColors.gold,
+              foregroundColor: const Color(0xFF171109),
+            ),
+          ),
+        ]),
+        if (_users.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          ..._users.map((user) {
+            final isBanned = user['is_banned'] == true;
+            final name = (user['display_name'] ?? 'عضو همسات').toString();
+            final publicId = (user['public_id'] ?? '—').toString();
+            return Container(
+              margin: const EdgeInsets.only(top: 7),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF17120D),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: HamsatColors.gold.withValues(alpha: .12)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(name, textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
+                  Text('ID $publicId • \${isBanned ? 'محظور' : 'نشط'}',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(color: isBanned ? Colors.orangeAccent : Colors.white54, fontSize: 11)),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => _moderateUser(user, action: 'moderate', banned: !isBanned),
+                        child: Text(isBanned ? 'رفع الحظر' : 'حظر'),
+                      ),
+                      OutlinedButton(
+                        onPressed: () => _moderateUser(user, action: 'kick'),
+                        child: const Text('إنهاء الجلسة'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }),
+        ] else if (!_loadingUsers) ...[
+          const SizedBox(height: 8),
+          const Text('اكتبي اسم العضو أو معرّفه ثم اضغطي بحث.',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: Colors.white54, fontSize: 11)),
+        ],
+      ],
+    ),
+  );
 
   Future<_AdminData> _load() async {
     final client = HamsatSupabase.client;
@@ -194,6 +391,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   ),
                 ]),
               ),
+              const SizedBox(height: 18),
+              _userDirectory(),
               const SizedBox(height: 22),
               const Text('بلاغات الأعضاء والغرف', textDirection: TextDirection.rtl,
                 style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
