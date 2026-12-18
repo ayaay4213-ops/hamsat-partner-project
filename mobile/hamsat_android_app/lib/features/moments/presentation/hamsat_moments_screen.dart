@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -21,6 +22,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   late Future<List<_Moment>> _feed;
   bool _publishing = false;
   XFile? _pickedImage;
+  XFile? _pickedVideo;
   final ImagePicker _imagePicker = ImagePicker();
   final Set<String> _likedMomentIds = {};
 
@@ -39,7 +41,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   Future<List<_Moment>> _loadFeed() async {
     final client = HamsatSupabase.client;
     final rows = List<Map<String, dynamic>>.from(
-      await client.from('moments').select('id,user_id,body,image_url,created_at')
+      await client.from('moments').select('id,user_id,body,image_url,video_url,created_at')
           .eq('is_hidden', false)
           .order('created_at', ascending: false).limit(50),
     );
@@ -76,6 +78,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         userId: row['user_id'].toString(),
         body: (row['body'] ?? '').toString(),
         imageUrl: row['image_url']?.toString(),
+        videoUrl: row['video_url']?.toString(),
         createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ?? DateTime.now(),
         displayName: (person['display_name'] ?? 'عضو همسات').toString(),
         handle: (person['handle'] ?? '').toString(),
@@ -94,7 +97,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
 
   Future<void> _publish() async {
     final body = _composer.text.trim();
-    if ((body.isEmpty && _pickedImage == null) || _publishing) return;
+    if ((body.isEmpty && _pickedImage == null && _pickedVideo == null) || _publishing) return;
     if (body.length > 500) {
       _notice('اللحظة يجب ألا تتجاوز 500 حرف.');
       return;
@@ -104,6 +107,29 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
       final user = HamsatSupabase.client.auth.currentUser;
       if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
       String? imageUrl;
+      String? videoUrl;
+      final selectedVideo = _pickedVideo;
+      if (selectedVideo != null) {
+        final bytes = await selectedVideo.length();
+        if (bytes <= 0 || bytes > 50 * 1024 * 1024) {
+          throw Exception('حجم الفيديو يجب ألا يتجاوز 50 ميغابايت.');
+        }
+        final extension = selectedVideo.path.split('.').last.toLowerCase();
+        final mimeType = selectedVideo.mimeType ?? switch (extension) {
+          'webm' => 'video/webm',
+          'mov' => 'video/quicktime',
+          _ => 'video/mp4',
+        };
+        if (!['video/mp4', 'video/webm', 'video/quicktime'].contains(mimeType)) {
+          throw Exception('صيغة الفيديو غير مدعومة. استخدمي MP4 أو WebM أو MOV.');
+        }
+        final storagePath = '${user.id}/moments/${DateTime.now().microsecondsSinceEpoch}.$extension';
+        await HamsatSupabase.client.storage.from('hamsat-media').upload(
+          storagePath, File(selectedVideo.path),
+          fileOptions: FileOptions(contentType: mimeType, upsert: false),
+        );
+        videoUrl = HamsatSupabase.client.storage.from('hamsat-media').getPublicUrl(storagePath);
+      }
       final selectedImage = _pickedImage;
       if (selectedImage != null) {
         final storagePath = '${user.id}/moments/${DateTime.now().microsecondsSinceEpoch}.jpg';
@@ -118,9 +144,10 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         'user_id': user.id,
         'body': body,
         if (imageUrl != null) 'image_url': imageUrl,
+        if (videoUrl != null) 'video_url': videoUrl,
       });
       _composer.clear();
-      setState(() => _pickedImage = null);
+      setState(() { _pickedImage = null; _pickedVideo = null; });
       await _refresh();
       if (mounted) _notice('تم نشر لحظتك.');
     } catch (error) {
@@ -137,9 +164,29 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         imageQuality: 78,
         maxWidth: 1440,
       );
-      if (image != null && mounted) setState(() => _pickedImage = image);
+      if (image != null && mounted) setState(() { _pickedImage = image; _pickedVideo = null; });
     } catch (error) {
       if (mounted) _notice('تعذر اختيار الصورة: $error');
+    }
+  }
+
+
+  Future<void> _pickVideo() async {
+    try {
+      final video = await _imagePicker.pickVideo(
+        source: ImageSource.gallery,
+        maxDuration: const Duration(minutes: 2),
+      );
+      if (video != null && mounted) {
+        final bytes = await video.length();
+        if (bytes > 50 * 1024 * 1024) {
+          _notice('حجم الفيديو أكبر من 50 ميغابايت.');
+          return;
+        }
+        setState(() { _pickedVideo = video; _pickedImage = null; });
+      }
+    } catch (error) {
+      if (mounted) _notice('تعذر اختيار الفيديو: $error');
     }
   }
 
@@ -268,6 +315,22 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
           ),
         ),
+        if (_pickedVideo != null) ...[
+          const SizedBox(height: 9),
+          Container(
+            height: 105, decoration: BoxDecoration(
+              color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(12)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.videocam_rounded, color: HamsatColors.gold, size: 30),
+              const SizedBox(width: 9),
+              Flexible(child: Text(_pickedVideo!.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xFFF4E7CC)))),
+            ]),
+          ),
+          Align(alignment: Alignment.centerRight, child: TextButton.icon(
+            onPressed: () => setState(() => _pickedVideo = null),
+            icon: const Icon(Icons.close, size: 16), label: const Text('إزالة الفيديو'))),
+        ],
         if (_pickedImage != null) ...[
           const SizedBox(height: 9),
           ClipRRect(
@@ -289,6 +352,13 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             onPressed: _publishing ? null : _pickImage,
             icon: const Icon(Icons.image_outlined),
             label: const Text('إرفاق صورة'),
+            style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+          ),
+          const SizedBox(width: 6),
+          OutlinedButton.icon(
+            onPressed: _publishing ? null : _pickVideo,
+            icon: const Icon(Icons.videocam_outlined),
+            label: const Text('فيديو'),
             style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
           ),
           const Spacer(),
@@ -347,6 +417,10 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           Text(moment.body, textDirection: TextDirection.rtl,
               style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.6)),
         ],
+        if (moment.videoUrl != null && moment.videoUrl!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _MomentVideoPlayer(url: moment.videoUrl!),
+        ],
         if (moment.imageUrl != null && moment.imageUrl!.isNotEmpty) ...[
           const SizedBox(height: 12),
           ClipRRect(
@@ -398,12 +472,78 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   }
 }
 
+
+class _MomentVideoPlayer extends StatefulWidget {
+  const _MomentVideoPlayer({required this.url});
+  final String url;
+
+  @override
+  State<_MomentVideoPlayer> createState() => _MomentVideoPlayerState();
+}
+
+class _MomentVideoPlayerState extends State<_MomentVideoPlayer> {
+  late final VideoPlayerController _controller;
+  late final Future<void> _initialized;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _initialized = _controller.initialize().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(13),
+    child: FutureBuilder<void>(
+      future: _initialized,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done || !_controller.value.isInitialized) {
+          return const SizedBox(height: 190, child: Center(
+            child: CircularProgressIndicator(color: HamsatColors.gold)));
+        }
+        return AspectRatio(
+          aspectRatio: _controller.value.aspectRatio,
+          child: Stack(alignment: Alignment.center, children: [
+            VideoPlayer(_controller),
+            IconButton.filled(
+              onPressed: () => setState(() {
+                _controller.value.isPlaying ? _controller.pause() : _controller.play();
+              }),
+              icon: Icon(_controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.black.withValues(alpha: .58),
+                foregroundColor: HamsatColors.gold,
+              ),
+            ),
+            Positioned(
+              left: 8, right: 8, bottom: 8,
+              child: VideoProgressIndicator(_controller, allowScrubbing: true,
+                colors: const VideoProgressColors(playedColor: HamsatColors.gold,
+                  bufferedColor: Colors.white38, backgroundColor: Colors.white12)),
+            ),
+          ]),
+        );
+      },
+    ),
+  );
+}
+
 class _Moment {
   const _Moment({
     required this.id,
     required this.userId,
     required this.body,
     required this.imageUrl,
+    required this.videoUrl,
     required this.createdAt,
     required this.displayName,
     required this.handle,
@@ -413,7 +553,7 @@ class _Moment {
   });
 
   final String id, userId, body, displayName, handle;
-  final String? imageUrl, avatarUrl;
+  final String? imageUrl, videoUrl, avatarUrl;
   final DateTime createdAt;
   final int likesCount;
   final bool likedByMe;
