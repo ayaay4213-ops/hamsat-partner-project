@@ -132,7 +132,7 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
     appBar: AppBar(
-      backgroundColor: HamsatColors.background,
+      backgroundColor: HamsatColors.scaffoldTop,
       foregroundColor: HamsatColors.gold,
       title: const Text('متجر همسات'),
     ),
@@ -171,7 +171,7 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
               final image = item['image_url']?.toString();
               return Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF211A12),
+                  color: HamsatColors.surface,
                   borderRadius: BorderRadius.circular(17),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .20)),
                 ),
@@ -227,7 +227,7 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
   );
 
   Widget _placeholder(Map<String, dynamic> item) => Container(
-    color: const Color(0xFF17120D),
+    color: HamsatColors.surfaceDeep,
     child: Center(child: Icon(
       item['item_type'] == 'entrance' ? Icons.video_library_outlined : Icons.auto_awesome,
       color: HamsatColors.gold, size: 42)),
