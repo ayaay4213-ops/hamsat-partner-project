@@ -88,13 +88,13 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     role=choices.first;
     final confirmed=await showDialog<bool>(context:context,builder:(dialogContext)=>StatefulBuilder(
       builder:(context,setDialogState)=>AlertDialog(
-        backgroundColor:const Color(0xFF211A12),
+        backgroundColor:HamsatColors.surface,
         title:const Text('إضافة عضو للوكالة',style:TextStyle(color:HamsatColors.gold)),
         content:Column(mainAxisSize:MainAxisSize.min,children:[
           TextField(controller:publicIdController,keyboardType:TextInputType.number,
             decoration:const InputDecoration(labelText:'المعرّف العام للعضو',hintText:'Public ID')),
           const SizedBox(height:12),
-          DropdownButtonFormField<String>(value:role,dropdownColor:const Color(0xFF211A12),
+          DropdownButtonFormField<String>(value:role,dropdownColor:HamsatColors.surface,
             decoration:const InputDecoration(labelText:'الدور'),
             items:choices.map((v)=>DropdownMenuItem(value:v,child:Text(_role(v)))).toList(),
             onChanged:(v){if(v!=null)setDialogState(()=>role=v);}),
@@ -129,7 +129,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     if(publicId==null)return;
     final name=(profile?['display_name']??'هذا العضو').toString();
     final confirm=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-      backgroundColor:const Color(0xFF211A12),
+      backgroundColor:HamsatColors.surface,
       title:const Text('إزالة عضو',style:TextStyle(color:HamsatColors.gold)),
       content:Text('هل تريدين إزالة $name من الوكالة؟',style:const TextStyle(color:Color(0xFFF4E7CC))),
       actions:[
@@ -162,7 +162,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     String packageId=packages.first['id'].toString();
     final confirmed=await showDialog<bool>(context:context,builder:(dialogContext)=>StatefulBuilder(
       builder:(context,setDialogState)=>AlertDialog(
-        backgroundColor:const Color(0xFF211A12),
+        backgroundColor:HamsatColors.surface,
         title:const Text('شحن رصيد عضو',style:TextStyle(color:HamsatColors.gold)),
         content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
           TextField(controller:targetController,keyboardType:TextInputType.number,
@@ -170,7 +170,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
           const SizedBox(height:10),
           DropdownButtonFormField<String>(
             value:packageId,
-            dropdownColor:const Color(0xFF211A12),
+            dropdownColor:HamsatColors.surface,
             decoration:const InputDecoration(labelText:'باقة الشحن'),
             items:packages.map((p)=>DropdownMenuItem(
               value:p['id'].toString(),
@@ -243,7 +243,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
           const Text('سجل عمليات الشحن',textDirection:TextDirection.rtl,style:TextStyle(color:Color(0xFFF4E7CC),fontSize:17,fontWeight:FontWeight.w800)),
           const SizedBox(height:8),
           if(data.recharges.isEmpty)const Padding(padding:EdgeInsets.all(20),child:Center(child:Text('لا توجد عمليات شحن مسجلة',style:TextStyle(color:Colors.white54))))
-          else ...data.recharges.map((row)=>Container(margin:const EdgeInsets.only(bottom:8),decoration:BoxDecoration(color:const Color(0xFF211A12),borderRadius:BorderRadius.circular(13),border:Border.all(color:HamsatColors.gold.withValues(alpha:.12))),child:ListTile(
+          else ...data.recharges.map((row)=>Container(margin:const EdgeInsets.only(bottom:8),decoration:BoxDecoration(color:HamsatColors.surface,borderRadius:BorderRadius.circular(13),border:Border.all(color:HamsatColors.gold.withValues(alpha:.12))),child:ListTile(
             title:Text('${row['coins']} رصيد',style:const TextStyle(color:Color(0xFFF4E7CC))),
             subtitle:Text('${row['payment_method']} • ${_date(row['created_at']?.toString())}',style:const TextStyle(color:Colors.white54,fontSize:10)),
             trailing:Text('${row['price_dzd']} دج',style:const TextStyle(color:HamsatColors.gold,fontWeight:FontWeight.w800)),
@@ -263,7 +263,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     final canRecharge=(agency['agency_type']=='recharge'||agency['agency_type']=='both')
       && ['owner','manager','agent'].contains(memberRole);
     return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(15),
-      decoration:BoxDecoration(color:const Color(0xFF211A12),borderRadius:BorderRadius.circular(15),border:Border.all(color:HamsatColors.gold.withValues(alpha:.2))),
+      decoration:BoxDecoration(color:HamsatColors.surface,borderRadius:BorderRadius.circular(15),border:Border.all(color:HamsatColors.gold.withValues(alpha:.2))),
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Text(agency['name'].toString(),textDirection:TextDirection.rtl,style:const TextStyle(color:HamsatColors.gold,fontWeight:FontWeight.w800,fontSize:16)),
         const SizedBox(height:6),
@@ -308,7 +308,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
             final canRemove=!isSelf&&memberRole!='owner'&&(membership['member_role']=='owner'||memberRole!='manager');
             return ListTile(
               dense:true,contentPadding:EdgeInsets.zero,
-              leading:CircleAvatar(radius:17,backgroundColor:const Color(0xFF49371E),
+              leading:CircleAvatar(radius:17,backgroundColor:HamsatColors.scaffoldTop,
                 backgroundImage:(profile?['avatar_url']!=null)?NetworkImage(profile!['avatar_url'].toString()):null,
                 child:profile?['avatar_url']==null?const Icon(Icons.person,color:HamsatColors.gold,size:17):null),
               title:Text(profile?['display_name']?.toString()??'عضو',style:const TextStyle(color:Color(0xFFE9DFC9))),
