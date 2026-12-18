@@ -67,7 +67,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
         'packages':packages,
         'members':memberRows.map((m)=>({...m,'profile':profileById[m['user_id'].toString()]})).toList(),
         'hostStats':stats.map((row)=>({...row,'profile':profileById[row['host_id'].toString()]})).toList(),
-        'agentCommissionBalance':agentWallet['balance_dzd']??0,
+        'agentCommissionBalance':agentWallet?['balance_dzd']??0,
         'agencyBalance':agencyWallet?['balance_dzd']??0,
       });
     }
