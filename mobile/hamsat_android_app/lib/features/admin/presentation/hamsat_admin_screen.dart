@@ -70,7 +70,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF211A12),
+        backgroundColor: HamsatColors.surface,
         title: Text(label, style: const TextStyle(color: HamsatColors.gold)),
         content: TextField(
           controller: reasonController,
@@ -133,7 +133,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Widget _userDirectory() => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
     ),
@@ -179,7 +179,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               margin: const EdgeInsets.only(top: 7),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF17120D),
+                color: HamsatColors.surfaceDeep,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .12)),
               ),
@@ -278,7 +278,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF211A12),
+        backgroundColor: HamsatColors.surface,
         title: Text(label, style: const TextStyle(color: HamsatColors.gold)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('العضو: $memberName',
@@ -341,7 +341,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Widget _roomModeration() => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
     ),
@@ -403,7 +403,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               margin: const EdgeInsets.only(top: 7),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF17120D),
+                color: HamsatColors.surfaceDeep,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -500,7 +500,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF211A12),
+          backgroundColor: HamsatColors.surface,
           title: const Text('إنشاء وكالة', style: TextStyle(color: HamsatColors.gold)),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: name, textDirection: TextDirection.rtl,
@@ -511,7 +511,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               decoration: const InputDecoration(labelText: 'معرّف صاحب الوكالة')),
             DropdownButtonFormField<String>(
               value: type,
-              dropdownColor: const Color(0xFF211A12),
+              dropdownColor: HamsatColors.surface,
               decoration: const InputDecoration(labelText: 'نوع الوكالة'),
               items: const [
                 DropdownMenuItem(value: 'recharge', child: Text('شحن')),
@@ -570,7 +570,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
     appBar: AppBar(
-      backgroundColor: HamsatColors.background,
+      backgroundColor: HamsatColors.scaffoldTop,
       foregroundColor: HamsatColors.gold,
       title: const Text('لوحة الإدارة'),
       actions: [
@@ -598,7 +598,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF211A12),
+                  color: HamsatColors.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
                 ),
@@ -638,7 +638,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 9),
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: const Color(0xFF211A12),
+                    decoration: BoxDecoration(color: HamsatColors.surface,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: HamsatColors.gold.withValues(alpha: .14))),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
