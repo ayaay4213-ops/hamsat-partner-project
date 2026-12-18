@@ -13,7 +13,7 @@ The Flutter app currently starts through `AuthGate`, which restores the Supabase
 | Feature | Current Flutter implementation | Still required before calling it migrated |
 |---|---|---|
 | Auth | Email/password sign-in, registration, password reset and session restore | Verify registration/confirmation/reset and session behavior on a real device |
-| Home/navigation | Native rooms list, topic/search filters, create-room flow, four-tab IndexedStack | Compare all room discovery/announcement behavior with web; test create-room upload/RPC against live account |
+| Home/navigation | Native rooms list, topic/search filters, create-room flow, four-tab IndexedStack; first visual port adds responsive two-column room cards and the floating bronze/gold four-tab navigation from the web CSS | Continue comparing room metadata/announcements and visual details; test create-room upload/RPC against live account |
 | Rooms/voice | Native voice-room screen; seats, presence, chat, invitations, room events, LiveKit join/mute/reconnect paths | Two-device tests for microphone, mute, reconnect, seat/invite permissions and minimize/audio lifecycle |
 | Gifts/games | Gift sending/effects and room game/background screens exist | Compare fixed/lucky/custom/luxury catalog, ordering, prices and effects against web; verify bomb levels and do not regress luxury gifts |
 | Messages | Native inbox and text conversations/realtime | Test two accounts; media/voice messages are not implemented and require approved DB changes |
@@ -26,6 +26,12 @@ The Flutter app currently starts through `AuthGate`, which restores the Supabase
 | Branding/assets | Dark/gold theme and navigation implemented | Flutter assets folder currently contains README only; approved icon, welcome videos, entrance videos, gift media and room backgrounds are not yet confirmed as packaged in Flutter |
 
 The current live database does not expose message media/audio columns or a moments video URL. Do not claim these features are migrated, and do not apply schema migrations without explicit approval. The top-up package table was empty at the last check; do not invent or create recharge packages.
+
+## Visual migration progress
+
+The first native visual pass now follows the original web design tokens: deep warm background, bronze room surfaces, the web gold gradient palette, outlined chips and fields, and the floating rounded four-item bottom navigation. The home room list now uses responsive two-column image cards with topic and room-ID labels, dark lower gradients and seat-capacity text. These are native Flutter widgets; the web branch remains unchanged.
+
+This is a first-screen design pass, not a claim that all pages or media assets have been visually migrated. Continue page-by-page comparison for login, moments, inbox, profile, wallet/store, agency, admin and the voice room. The approved Cairo font and branded media must be packaged only after their exact source assets are located and verified.
 
 ## Required structure for a feature
 
