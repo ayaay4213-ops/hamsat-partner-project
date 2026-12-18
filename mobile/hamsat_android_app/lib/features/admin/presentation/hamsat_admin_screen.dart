@@ -14,6 +14,10 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   final TextEditingController _userSearch = TextEditingController();
   List<Map<String, dynamic>> _users = [];
   bool _loadingUsers = false;
+  final TextEditingController _roomSearch = TextEditingController();
+  Map<String, dynamic>? _selectedRoom;
+  List<Map<String, dynamic>> _roomMembers = [];
+  bool _loadingRoom = false;
 
   @override
   void initState() {
@@ -24,6 +28,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   @override
   void dispose() {
     _userSearch.dispose();
+    _roomSearch.dispose();
     super.dispose();
   }
 
@@ -215,6 +220,228 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     ),
   );
 
+  Future<void> _searchRoom() async {
+    final publicId = int.tryParse(_roomSearch.text.trim().replaceFirst(RegExp(r'^(ROOM-|#)', caseSensitive: false), ''));
+    if (publicId == null || publicId <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أدخلي معرّف الغرفة الرقمي بشكل صحيح.')),
+      );
+      return;
+    }
+    if (_loadingRoom) return;
+    setState(() => _loadingRoom = true);
+    try {
+      final room = await HamsatSupabase.client.from('rooms')
+          .select('id,public_id,title,owner_id')
+          .eq('public_id', publicId)
+          .maybeSingle();
+      if (room == null) throw Exception('لم يتم العثور على الغرفة.');
+      final response = await HamsatSupabase.client.functions.invoke(
+        'admin-room-moderation',
+        body: {'action': 'list', 'room_id': room['id'].toString()},
+      );
+      final payload = Map<String, dynamic>.from(response.data as Map);
+      final members = List<Map<String, dynamic>>.from(payload['members'] as List? ?? const []);
+      if (mounted) {
+        setState(() {
+          _selectedRoom = Map<String, dynamic>.from(room);
+          _roomMembers = members;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر تحميل أعضاء الغرفة: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingRoom = false);
+    }
+  }
+
+  Future<void> _roomMemberAction(
+    Map<String, dynamic> member,
+    String action,
+  ) async {
+    final room = _selectedRoom;
+    if (room == null) return;
+    final profile = member['profile'] is Map
+        ? Map<String, dynamic>.from(member['profile'] as Map)
+        : <String, dynamic>{};
+    final memberName = (profile['display_name'] ?? 'العضو').toString();
+    final reasonController = TextEditingController();
+    final label = switch (action) {
+      'mute' => 'كتم المايك',
+      'unmute' => 'إلغاء الكتم',
+      _ => 'طرد من الغرفة',
+    };
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF211A12),
+        title: Text(label, style: const TextStyle(color: HamsatColors.gold)),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('العضو: $memberName',
+            style: const TextStyle(color: Color(0xFFF4E7CC))),
+          TextField(
+            controller: reasonController,
+            maxLength: 300,
+            maxLines: 2,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(labelText: 'السبب (اختياري)'),
+          ),
+        ]),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(label),
+          ),
+        ],
+      ),
+    );
+    final reason = reasonController.text.trim();
+    reasonController.dispose();
+    if (confirmed != true) return;
+    try {
+      final response = await HamsatSupabase.client.functions.invoke(
+        'admin-room-moderation',
+        body: {
+          'action': action,
+          'room_id': room['id'].toString(),
+          'participant_id': member['user_id'].toString(),
+          'reason': reason,
+        },
+      );
+      final payload = response.data is Map
+          ? Map<String, dynamic>.from(response.data as Map)
+          : <String, dynamic>{};
+      await _searchRoom();
+      if (mounted) {
+        final warning = payload['warning']?.toString();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(warning?.isNotEmpty == true
+              ? warning!
+              : (action == 'kick' ? 'تم طرد العضو من الغرفة.' : 'تم تحديث حالة المايك.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر تنفيذ الإجراء: $error')),
+        );
+      }
+    }
+  }
+
+  Widget _roomModeration() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: const Color(0xFF211A12),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('إدارة الغرف والأعضاء',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 16)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: TextField(
+            controller: _roomSearch,
+            keyboardType: TextInputType.number,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(
+              hintText: 'معرّف الغرفة ROOM-...',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _searchRoom(),
+          )),
+          const SizedBox(width: 8),
+          IconButton.filled(
+            onPressed: _loadingRoom ? null : _searchRoom,
+            icon: _loadingRoom
+                ? const SizedBox(width: 18, height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.search_rounded),
+            style: IconButton.styleFrom(
+              backgroundColor: HamsatColors.gold,
+              foregroundColor: const Color(0xFF171109),
+            ),
+          ),
+        ]),
+        if (_selectedRoom != null) ...[
+          const SizedBox(height: 10),
+          Text('غرفة \${_selectedRoom!['public_id']} • \${_selectedRoom!['title']}',
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
+          if (_roomMembers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text('لا يوجد أعضاء متصلون حالياً.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white54)),
+            ),
+          ..._roomMembers.map((member) {
+            final profile = member['profile'] is Map
+                ? Map<String, dynamic>.from(member['profile'] as Map)
+                : <String, dynamic>{};
+            final name = (profile['display_name'] ?? 'عضو همسات').toString();
+            final publicId = (profile['public_id'] ?? '—').toString();
+            final isOwner = member['is_room_owner'] == true;
+            final muted = member['muted'] == true;
+            final seat = member['seat_no'] == null ? 'مستمع' : 'مقعد \${member['seat_no']}';
+            return Container(
+              margin: const EdgeInsets.only(top: 7),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF17120D),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(name, textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
+                  Text('ID $publicId • $seat\${muted ? ' • مكتوم' : ''}',
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                  if (!isOwner)
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 6,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => _roomMemberAction(member, muted ? 'unmute' : 'mute'),
+                          child: Text(muted ? 'إلغاء الكتم' : 'كتم المايك'),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => _roomMemberAction(member, 'kick'),
+                          child: const Text('طرد'),
+                        ),
+                      ],
+                    )
+                  else
+                    const Text('مضيفة الغرفة',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(color: HamsatColors.gold, fontSize: 11)),
+                ],
+              ),
+            );
+          }),
+        ],
+      ],
+    ),
+  );
+
   Future<_AdminData> _load() async {
     final client = HamsatSupabase.client;
     final allowed = await client.rpc('is_admin') == true;
@@ -393,6 +620,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               ),
               const SizedBox(height: 18),
               _userDirectory(),
+              const SizedBox(height: 16),
+              _roomModeration(),
               const SizedBox(height: 22),
               const Text('بلاغات الأعضاء والغرف', textDirection: TextDirection.rtl,
                 style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
