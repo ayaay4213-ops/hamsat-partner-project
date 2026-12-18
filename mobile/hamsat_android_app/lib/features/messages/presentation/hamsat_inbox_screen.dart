@@ -407,6 +407,7 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
       _recordStartedAt = null;
       if (path == null || !await File(path).exists()) throw Exception('لم يتم حفظ التسجيل.');
       if (duration < 700) throw Exception('التسجيل قصير جداً.');
+      if (duration > 300000) throw Exception('الحد الأقصى للرسالة الصوتية 5 دقائق.');
       final file = File(path);
       final size = await file.length();
       if (size <= 0 || size > 25 * 1024 * 1024) throw Exception('حجم التسجيل غير صالح.');
