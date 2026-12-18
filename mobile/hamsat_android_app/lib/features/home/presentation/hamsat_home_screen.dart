@@ -23,6 +23,8 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   late Future<List<_Room>> _roomsFuture;
   final _search = TextEditingController();
   String _topic = 'الكل';
+  String _country = 'all';
+  String _roomSort = 'popular';
   int _selectedTab = 0;
 
   static const _topics = ['الكل', 'عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
@@ -57,11 +59,41 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       if (batch.length < pageSize) break;
     }
 
+    final ownerIds = rows
+        .map((row) => row['owner_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final ownersById = <String, Map<String, dynamic>>{};
+    if (ownerIds.isNotEmpty) {
+      final owners = await client
+          .from('profiles')
+          .select('id,display_name,handle,avatar_url,country')
+          .inFilter('id', ownerIds);
+      for (final owner in List<Map<String, dynamic>>.from(owners)) {
+        ownersById[owner['id'].toString()] = owner;
+      }
+    }
+
+    final presenceByRoom = <String, int>{};
+    try {
+      final presence = await client.rpc('get_public_room_presence');
+      for (final item in List<Map<String, dynamic>>.from(presence)) {
+        presenceByRoom[item['room_id'].toString()] =
+            (item['active_count'] as num?)?.toInt() ?? 0;
+      }
+    } catch (_) {
+      // Room discovery remains available if public presence is temporarily unavailable.
+    }
+
     return rows.map((row) {
       final publicNumber = row['public_id']?.toString() ?? '';
+      final roomId = row['id']?.toString() ?? '';
+      final ownerId = row['owner_id']?.toString() ?? '';
+      final owner = ownersById[ownerId] ?? const <String, dynamic>{};
       return _Room(
-        id: row['id']?.toString() ?? '',
-        ownerId: row['owner_id']?.toString() ?? '',
+        id: roomId,
+        ownerId: ownerId,
         publicId: 'ROOM-${publicNumber.padLeft(6, '0')}',
         title: (row['title'] ?? 'غرفة همسات').toString(),
         topic: (row['topic'] ?? 'عام').toString(),
@@ -69,6 +101,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         coverUrl: row['cover_url']?.toString(),
         emoji: (row['room_emoji'] ?? '🎙️').toString(),
         seats: (row['seat_limit'] as num?)?.toInt() ?? 12,
+        createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '')
+                ?.millisecondsSinceEpoch ??
+            0,
+        ownerName: (owner['display_name'] ?? owner['handle'] ?? 'عضو').toString(),
+        ownerAvatarUrl: owner['avatar_url']?.toString(),
+        ownerCountry: (owner['country'] ?? '').toString(),
+        memberCount: presenceByRoom[roomId] ?? 0,
       );
     }).toList();
   }
@@ -108,6 +147,8 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             slivers: [
               SliverToBoxAdapter(child: _header()),
               SliverToBoxAdapter(child: _searchBox()),
+              SliverToBoxAdapter(child: _roomSortPicker()),
+              SliverToBoxAdapter(child: _countryPicker()),
               SliverToBoxAdapter(child: _topicPicker()),
               SliverToBoxAdapter(
                 child: Padding(
@@ -147,12 +188,18 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   final query = _search.text.trim().toLowerCase();
                   final rooms = (snapshot.data ?? []).where((room) {
                     final topicMatches = _topic == 'الكل' || room.topic == _topic;
+                    final countryMatches = _country == 'all' ||
+                        room.ownerCountry.trim().toLowerCase() == _country.toLowerCase();
                     final textMatches = query.isEmpty ||
                         room.title.toLowerCase().contains(query) ||
                         room.topic.toLowerCase().contains(query) ||
-                        room.publicId.toLowerCase().contains(query);
-                    return topicMatches && textMatches;
-                  }).toList();
+                        room.publicId.toLowerCase().contains(query) ||
+                        room.ownerName.toLowerCase().contains(query);
+                    return topicMatches && countryMatches && textMatches;
+                  }).toList()
+                    ..sort((a, b) => _roomSort == 'new'
+                        ? b.createdAt.compareTo(a.createdAt)
+                        : b.memberCount.compareTo(a.memberCount));
                   if (rooms.isEmpty) {
                     return SliverFillRemaining(
                       hasScrollBody: false,
@@ -170,7 +217,10 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                         mainAxisSpacing: 11,
                       ),
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => _roomCard(rooms[index]),
+                        (context, index) => _roomCard(
+                          rooms[index],
+                          rank: _roomSort == 'popular' && index < 3 ? index + 1 : 0,
+                        ),
                         childCount: rooms.length,
                       ),
                     ),
@@ -470,6 +520,82 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     ),
   );
 
+  Widget _roomSortPicker() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Row(
+          children: [
+            _sortChip('الكل', 'all'),
+            const SizedBox(width: 7),
+            _sortChip('الأكثر نشاطاً', 'popular'),
+            const SizedBox(width: 7),
+            _sortChip('الأحدث', 'new'),
+          ],
+        ),
+      );
+
+  Widget _sortChip(String label, String value) {
+    final active = _roomSort == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: active,
+      onSelected: (_) => setState(() => _roomSort = value),
+      selectedColor: HamsatColors.gold,
+      backgroundColor: const Color(0xFF251D13),
+      labelStyle: TextStyle(
+        color: active ? const Color(0xFF171109) : const Color(0xFFA8987E),
+        fontSize: 10,
+        fontWeight: FontWeight.w800,
+      ),
+      side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
+      showCheckmark: false,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+    );
+  }
+
+  Widget _countryPicker() {
+    return FutureBuilder<List<_Room>>(
+      future: _roomsFuture,
+      builder: (context, snapshot) {
+        final countries = (snapshot.data ?? [])
+            .map((room) => room.ownerCountry.trim())
+            .where((country) => country.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+        if (countries.isEmpty) return const SizedBox(height: 8);
+        final options = ['all', ...countries];
+        return SizedBox(
+          height: 43,
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            scrollDirection: Axis.horizontal,
+            itemCount: options.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final country = options[index];
+              final active = _country == country;
+              return ChoiceChip(
+                label: Text(country == 'all' ? 'كل الدول' : country),
+                selected: active,
+                onSelected: (_) => setState(() => _country = country),
+                selectedColor: HamsatColors.gold,
+                backgroundColor: const Color(0xFF251D13),
+                labelStyle: TextStyle(
+                  color: active ? const Color(0xFF171109) : const Color(0xFFA8987E),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+                side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
+                showCheckmark: false,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
   Widget _topicPicker() => SizedBox(
     height: 54,
     child: ListView.separated(
@@ -498,7 +624,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     ),
   );
 
-  Widget _roomCard(_Room room) => Material(
+  Widget _roomCard(_Room room, {int rank = 0}) => Material(
         color: const Color(0xFF251D13),
         borderRadius: BorderRadius.circular(17),
         clipBehavior: Clip.antiAlias,
@@ -559,14 +685,18 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xE6251D13),
+                      color: rank > 0
+                          ? const Color(0xFFE4B849)
+                          : const Color(0xE6251D13),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: const Color(0xCCFFE08F)),
                     ),
                     child: Text(
-                      room.publicId,
-                      style: const TextStyle(
-                        color: Color(0xFFFFE08F),
+                      rank > 0 ? '♛ $rank' : room.publicId,
+                      style: TextStyle(
+                        color: rank > 0
+                            ? const Color(0xFF171109)
+                            : const Color(0xFFFFE08F),
                         fontSize: 8,
                         fontWeight: FontWeight.w900,
                       ),
@@ -601,7 +731,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'حتى ${room.seats} مقعداً',
+                              '${room.memberCount} متواجد · حتى ${room.seats} مقعداً',
                               style: const TextStyle(
                                 color: Color(0xFFF4E7CE),
                                 fontSize: 9,
@@ -609,6 +739,32 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                               ),
                             ),
                           ),
+                          if (room.ownerAvatarUrl != null &&
+                              room.ownerAvatarUrl!.startsWith('https://'))
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 5),
+                              child: CircleAvatar(
+                                radius: 12,
+                                backgroundColor: HamsatColors.gold,
+                                backgroundImage: NetworkImage(room.ownerAvatarUrl!),
+                              ),
+                            )
+                          else
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 5),
+                              child: CircleAvatar(
+                                radius: 12,
+                                backgroundColor: const Color(0xFF49371E),
+                                child: Text(
+                                  room.ownerName.isNotEmpty ? room.ownerName.characters.first : 'ع',
+                                  style: const TextStyle(
+                                    color: HamsatColors.gold,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                            ),
                           const Icon(Icons.arrow_forward_rounded,
                               size: 15, color: Color(0xFFF3B73F)),
                         ],
@@ -674,6 +830,11 @@ class _Room {
     required this.coverUrl,
     required this.emoji,
     required this.seats,
+    required this.createdAt,
+    required this.ownerName,
+    required this.ownerAvatarUrl,
+    required this.ownerCountry,
+    required this.memberCount,
   });
 
   final String id;
@@ -685,4 +846,9 @@ class _Room {
   final String emoji;
   final String? coverUrl;
   final int seats;
+  final int createdAt;
+  final String ownerName;
+  final String? ownerAvatarUrl;
+  final String ownerCountry;
+  final int memberCount;
 }
