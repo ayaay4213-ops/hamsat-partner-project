@@ -23,13 +23,13 @@ The Flutter app currently starts through `AuthGate`, which restores the Supabase
 | Store | Native catalog, inventory, purchase/equip/unequip RPC calls | Verify server RPC contracts, item types, expiry and purchase/equip behavior with test account |
 | Agencies | Native agency members, ledger, commission wallet/stats and recharge actions | Test owner/manager/agent/host permissions; live top-up package table was empty at last check |
 | Admin | Native reports, user directory and room moderation via deployed Edge Functions | Verify owner-only access and each moderation action using a real authorized admin account |
-| Branding/assets | Shared bronze/gold theme, floating navigation, approved HAMSAT logo and selected welcome video are now packaged in Flutter | Cairo font, entrance videos, gift media, room backgrounds and remaining branded assets still need page-specific integration |
+| Branding/assets | Shared bronze/gold theme, floating navigation, approved HAMSAT logo and selected welcome video are packaged in Flutter; APK workflow now generates Android launcher icons from the approved logo | Cairo font, entrance videos, gift media, room backgrounds and remaining branded assets still need page-specific integration |
 
 The current live database does not expose message media/audio columns or a moments video URL. Do not claim these features are migrated, and do not apply schema migrations without explicit approval. The top-up package table was empty at the last check; do not invent or create recharge packages.
 
 ## Visual migration progress
 
-The native visual pass now follows the original web bronze/gold tokens: warm dark backgrounds, bronze surfaces, gold borders and gradients, outlined fields, and floating four-item navigation. The home screen uses responsive two-column image cards with topic and room-ID labels. Auth now includes the approved logo and the original second welcome video with audio. The room seats now place the host in a centered first seat followed by a responsive four/five-column seat layout. These are native Flutter widgets; the web branch remains unchanged.
+The native visual pass now follows the original web bronze/gold tokens: warm dark backgrounds, bronze surfaces, gold borders and gradients, outlined fields, and floating four-item navigation. The home screen uses responsive two-column image cards with topic and room-ID labels and the approved brand mark. Auth now includes the approved logo and the original second welcome video with audio. The room seats place the host in a centered first seat followed by a responsive four/five-column seat layout. Profile, moments, inbox, wallet, store, agency, admin, room games and room backgrounds have also been aligned to the shared bronze/gold surfaces. The APK workflow now generates the approved Android launcher icon. These are native Flutter widgets; the web branch remains unchanged.
 
 This remains a page-by-page migration. Moments, inbox, profile, wallet/store, agency and admin still need detailed visual matching. The approved Cairo font has not yet been found in the source tree, so it is not claimed as embedded.
 
