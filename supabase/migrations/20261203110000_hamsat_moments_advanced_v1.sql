@@ -95,7 +95,7 @@ create policy "Staff manage Moments moderation settings" on public.moment_modera
 
 create or replace function public.hamsat_apply_moment_report_threshold()
 returns trigger language plpgsql security definer set search_path=public,private
-as $
+as $$
 declare v_threshold integer; v_enabled boolean; v_count integer;
 begin
   select auto_hide_enabled,auto_hide_threshold into v_enabled,v_threshold
@@ -109,7 +109,7 @@ begin
     end if;
   end if;
   return new;
-end $;
+end $$;
 revoke all on function public.hamsat_apply_moment_report_threshold() from public,anon,authenticated;
 drop trigger if exists moment_report_auto_hide on public.moment_reports;
 create trigger moment_report_auto_hide after insert on public.moment_reports
@@ -117,7 +117,7 @@ for each row execute function public.hamsat_apply_moment_report_threshold();
 
 create or replace function public.hamsat_notify_moment_activity()
 returns trigger language plpgsql security definer set search_path=public,private
-as $
+as $$
 declare v_owner uuid; v_actor_name text; v_type text; v_title text; v_body text;
 begin
   if tg_table_name='moment_likes' then
@@ -133,7 +133,7 @@ begin
     values(v_owner,new.user_id,v_type,v_title,coalesce(v_actor_name,'عضو')||': '||v_body,'#/moments');
   end if;
   return new;
-end $;
+end $$;
 revoke all on function public.hamsat_notify_moment_activity() from public,anon,authenticated;
 drop trigger if exists moment_like_notification on public.moment_likes;
 create trigger moment_like_notification after insert on public.moment_likes
@@ -322,14 +322,14 @@ create policy "Staff update moment reports" on public.moment_reports for update 
 
 create or replace function public.admin_set_moment_visibility(p_moment_id uuid,p_hidden boolean)
 returns boolean language plpgsql security definer set search_path=public,private
-as $
+as $$
 begin
   if not public.is_admin() then raise exception 'غير مصرح'; end if;
   update public.moments set is_hidden=p_hidden,hidden_at=case when p_hidden then coalesce(hidden_at,now()) else null end
   where id=p_moment_id;
   if not found then raise exception 'اللحظة غير موجودة'; end if;
   return true;
-end $;
+end $$;
 revoke all on function public.admin_set_moment_visibility(uuid,boolean) from public,anon;
 grant execute on function public.admin_set_moment_visibility(uuid,boolean) to authenticated;
 
