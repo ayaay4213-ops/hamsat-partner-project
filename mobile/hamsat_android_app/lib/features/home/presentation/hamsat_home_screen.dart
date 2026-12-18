@@ -524,8 +524,6 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Row(
           children: [
-            _sortChip('الكل', 'all'),
-            const SizedBox(width: 7),
             _sortChip('الأكثر نشاطاً', 'popular'),
             const SizedBox(width: 7),
             _sortChip('الأحدث', 'new'),
@@ -756,7 +754,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                                 radius: 12,
                                 backgroundColor: const Color(0xFF49371E),
                                 child: Text(
-                                  room.ownerName.isNotEmpty ? room.ownerName.characters.first : 'ع',
+                                  room.ownerName.isNotEmpty ? room.ownerName.substring(0, 1) : 'ع',
                                   style: const TextStyle(
                                     color: HamsatColors.gold,
                                     fontSize: 10,
