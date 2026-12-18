@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -18,6 +20,12 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Map<String, dynamic>? _selectedRoom;
   List<Map<String, dynamic>> _roomMembers = [];
   bool _loadingRoom = false;
+  final TextEditingController _giftPublicId = TextEditingController();
+  final TextEditingController _giftReason = TextEditingController();
+  List<Map<String, dynamic>> _giftItems = [];
+  String? _selectedGiftItemId;
+  bool _grantingGift = false;
+  bool _loadingGiftItems = false;
 
   @override
   void initState() {
@@ -29,8 +37,195 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   void dispose() {
     _userSearch.dispose();
     _roomSearch.dispose();
+    _giftPublicId.dispose();
+    _giftReason.dispose();
     super.dispose();
   }
+
+  Future<void> _loadGiftItems() async {
+    if (_loadingGiftItems) return;
+    _loadingGiftItems = true;
+    try {
+      final client = HamsatSupabase.client;
+      final activeItems = List<Map<String, dynamic>>.from(
+        await client.from('shop_items')
+            .select('id,name,item_type,active,duration_days,image_url,animation_url')
+            .eq('active', true)
+            .neq('item_type', 'entrance'),
+      );
+      final videoEntrances = List<Map<String, dynamic>>.from(
+        await client.from('shop_items')
+            .select('id,name,item_type,active,duration_days,image_url,animation_url')
+            .eq('item_type', 'entrance')
+            .not('animation_url', 'is', null),
+      );
+      final items = [...activeItems, ...videoEntrances]
+        ..sort((a, b) =>
+          (a['item_type'] ?? '').toString().compareTo((b['item_type'] ?? '').toString()) != 0
+            ? (a['item_type'] ?? '').toString().compareTo((b['item_type'] ?? '').toString())
+            : (a['name'] ?? '').toString().compareTo((b['name'] ?? '').toString()));
+      if (!mounted) return;
+      setState(() {
+        _giftItems = items;
+        if (!_giftItems.any((item) => item['id'].toString() == _selectedGiftItemId)) {
+          _selectedGiftItemId = _giftItems.isEmpty ? null : _giftItems.first['id'].toString();
+        }
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر تحميل كتالوج الإهداء: $error')),
+        );
+      }
+    } finally {
+      _loadingGiftItems = false;
+    }
+  }
+
+  String _giftRequestId() {
+    final random = math.Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((value) => value.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+
+  Future<void> _grantShopItem() async {
+    if (_grantingGift) return;
+    final raw = _giftPublicId.text.trim().toUpperCase();
+    final digits = raw.replaceFirst(RegExp(r'^HAMSAT-'), '');
+    final publicId = int.tryParse(digits);
+    if (publicId == null || publicId <= 0) {
+      _showNotice('أدخلي معرّفاً صحيحاً مثل HAMSAT-000007.');
+      return;
+    }
+    final itemId = _selectedGiftItemId;
+    final item = _giftItems.where((entry) => entry['id'].toString() == itemId).firstOrNull;
+    if (item == null) {
+      _showNotice('اختاري عنصراً متاحاً من الكتالوج.');
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: HamsatColors.surface,
+        title: const Text('تأكيد الإهداء الإداري', style: TextStyle(color: HamsatColors.gold)),
+        content: Text(
+          'إرسال «${item['name']}» إلى HAMSAT-${digits.padLeft(6, '0')}؟ سيضاف إلى حقيبة العضو دون خصم Coins.',
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Color(0xFFF4E7CC)),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+            child: const Text('إرسال الهدية'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _grantingGift = true);
+    try {
+      final result = await HamsatSupabase.client.rpc('admin_grant_shop_item', params: {
+        'p_public_id': publicId,
+        'p_item_id': itemId,
+        'p_request_id': _giftRequestId(),
+        'p_reason': _giftReason.text.trim().isEmpty ? null : _giftReason.text.trim(),
+      });
+      final payload = Map<String, dynamic>.from(result as Map);
+      if (payload['success'] != true) {
+        throw Exception('لم يؤكد الخادم إتمام الإهداء.');
+      }
+      _giftPublicId.clear();
+      _giftReason.clear();
+      _showNotice('تم إرسال «${payload['item_name'] ?? item['name']}» إلى HAMSAT-${digits.padLeft(6, '0')} دون خصم Coins.');
+    } catch (error) {
+      _showNotice('تعذّر إرسال الهدية: $error');
+    } finally {
+      if (mounted) setState(() => _grantingGift = false);
+    }
+  }
+
+  Widget _adminItemGiftGrant() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: HamsatColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .22)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Row(children: [
+          Icon(Icons.card_giftcard_rounded, color: HamsatColors.gold, size: 23),
+          SizedBox(width: 8),
+          Text('إهداء العناصر والدخوليات بالـ ID',
+            style: TextStyle(color: HamsatColors.gold, fontSize: 16, fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 6),
+        const Text('يصل العنصر إلى حقيبة العضو دون خصم Coins من رصيده.',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: Colors.white54, fontSize: 11)),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _giftPublicId,
+          textDirection: TextDirection.ltr,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(labelText: 'معرّف العضو (HAMSAT-000007)', border: OutlineInputBorder()),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          value: _selectedGiftItemId,
+          isExpanded: true,
+          dropdownColor: HamsatColors.surface,
+          decoration: const InputDecoration(labelText: 'العنصر من الكتالوج', border: OutlineInputBorder()),
+          items: _giftItems.map((item) => DropdownMenuItem<String>(
+            value: item['id'].toString(),
+            child: Text('${item['name']} · ${item['item_type']}',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFFF4E7CC))),
+          )).toList(),
+          onChanged: _loadingGiftItems ? null : (value) => setState(() => _selectedGiftItemId = value),
+        ),
+        if (_giftItems.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text('لا توجد عناصر نشطة أو دخوليات فيديو متاحة للإهداء حالياً.',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+          ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _giftReason,
+          maxLength: 300,
+          maxLines: 2,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(labelText: 'سبب الإهداء (اختياري)', border: OutlineInputBorder()),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          onPressed: _grantingGift || _loadingGiftItems || _giftItems.isEmpty ? null : _grantShopItem,
+          icon: _grantingGift
+            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.send_rounded),
+          label: Text(_grantingGift ? 'جارٍ الإرسال...' : 'إرسال الهدية'),
+          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: _loadingGiftItems ? null : _loadGiftItems,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: const Text('تحديث الكتالوج'),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _searchUsers() async {
     if (_loadingUsers) return;
@@ -446,6 +641,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     final client = HamsatSupabase.client;
     final allowed = await client.rpc('is_admin') == true;
     if (!allowed) throw Exception('هذه الصفحة مخصصة للسوبر أدمن فقط.');
+    await _loadGiftItems();
     final reports = List<Map<String, dynamic>>.from(await client
       .from('user_reports')
       .select('id,reporter_id,subject_user_id,room_id,reason,details,status,created_at')
@@ -619,6 +815,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 ]),
               ),
               const SizedBox(height: 18),
+              _adminItemGiftGrant(),
+              const SizedBox(height: 16),
               _userDirectory(),
               const SizedBox(height: 16),
               _roomModeration(),
