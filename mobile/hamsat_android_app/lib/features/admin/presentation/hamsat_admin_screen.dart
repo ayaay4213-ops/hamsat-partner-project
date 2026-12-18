@@ -27,6 +27,27 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   bool _grantingGift = false;
   bool _loadingGiftItems = false;
 
+  List<Map<String, dynamic>> _adminGifts = [];
+  List<Map<String, dynamic>> _adminShopItems = [];
+  List<Map<String, dynamic>> _topupPackages = [];
+  List<Map<String, dynamic>> _staffRoles = [];
+  List<Map<String, dynamic>> _staffCatalog = [];
+  final TextEditingController _topupId = TextEditingController();
+  final TextEditingController _topupName = TextEditingController();
+  final TextEditingController _topupCoins = TextEditingController();
+  final TextEditingController _topupPrice = TextEditingController();
+  final TextEditingController _topupSort = TextEditingController(text: '0');
+  final TextEditingController _staffPublicId = TextEditingController();
+  final Set<String> _staffPermissions = {};
+  final Set<String> _staffAllowedItems = {};
+  bool _topupActive = true;
+  bool _staffActive = true;
+  bool _savingTopup = false;
+  bool _savingStaff = false;
+  String? _topupLoadError;
+  String? _staffLoadError;
+
+
   @override
   void initState() {
     super.initState();
@@ -39,6 +60,12 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     _roomSearch.dispose();
     _giftPublicId.dispose();
     _giftReason.dispose();
+    _topupId.dispose();
+    _topupName.dispose();
+    _topupCoins.dispose();
+    _topupPrice.dispose();
+    _topupSort.dispose();
+    _staffPublicId.dispose();
     super.dispose();
   }
 
@@ -88,6 +115,312 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _loadingGiftItems = false;
     }
   }
+
+
+  Future<void> _loadAdminCatalog() async {
+    final client = HamsatSupabase.client;
+    try {
+      _adminGifts = List<Map<String, dynamic>>.from(await client.from('gifts')
+        .select('id,name,price,category,active,icon,image_url,animation_url,description').order('price'));
+    } catch (_) { _adminGifts = []; }
+    try {
+      _adminShopItems = List<Map<String, dynamic>>.from(await client.from('shop_items')
+        .select('id,name,item_type,price,active,image_url,animation_url').order('item_type').order('name'));
+    } catch (_) { _adminShopItems = []; }
+    try {
+      _topupPackages = List<Map<String, dynamic>>.from(await client.from('topup_packages')
+        .select('id,name,coins,price_dzd,sort_order,active').order('sort_order'));
+      _topupLoadError = null;
+    } catch (error) { _topupPackages = []; _topupLoadError = error.toString(); }
+    try {
+      _staffRoles = List<Map<String, dynamic>>.from(await client.from('staff_roles')
+        .select('user_id,permissions,active,allowed_catalog_items,updated_at').order('updated_at', ascending: false));
+      final ids = _staffRoles.map((row) => row['user_id'].toString()).toList();
+      if (ids.isNotEmpty) {
+        final profiles = List<Map<String, dynamic>>.from(await client.from('profiles')
+          .select('id,public_id,display_name,handle,role').inFilter('id', ids));
+        final byId = {for (final profile in profiles) profile['id'].toString(): profile};
+        _staffRoles = _staffRoles.map((row) => {...row, 'profile': byId[row['user_id'].toString()]}).toList();
+      }
+      _staffLoadError = null;
+    } catch (error) { _staffRoles = []; _staffLoadError = error.toString(); }
+    _staffCatalog = _adminShopItems.where((item) =>
+      item['active'] == true && ['profile_frame', 'entrance'].contains(item['item_type'])).toList();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleAdminRecord(String table, String id, bool active, {String? itemType, bool hasImage = true}) async {
+    if (table == 'shop_items' && !active &&
+        ['profile_frame', 'room_background'].contains(itemType) && !hasImage) {
+      _showNotice('لا يمكن نشر إطار أو خلفية قبل ربط صورته.');
+      return;
+    }
+    try {
+      final payload = <String, dynamic>{'active': !active};
+      if (table == 'shop_items') payload['updated_at'] = DateTime.now().toUtc().toIso8601String();
+      await HamsatSupabase.client.from(table).update(payload).eq('id', id);
+      await _loadAdminCatalog();
+      _showNotice('تم تحديث حالة العنصر.');
+    } catch (error) { _showNotice('تعذر تحديث العنصر: ' + error.toString()); }
+  }
+
+  Future<void> _editAdminGift(Map<String, dynamic> gift) async {
+    final name = TextEditingController(text: (gift['name'] ?? '').toString());
+    final price = TextEditingController(text: (gift['price'] ?? '').toString());
+    final image = TextEditingController(text: (gift['image_url'] ?? '').toString());
+    final animation = TextEditingController(text: (gift['animation_url'] ?? '').toString());
+    final description = TextEditingController(text: (gift['description'] ?? '').toString());
+    var category = (gift['category'] ?? 'app').toString();
+    var active = gift['active'] == true;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: HamsatColors.surface,
+          title: const Text('تعديل الهدية', style: TextStyle(color: HamsatColors.gold)),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الهدية')),
+            TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر Coins')),
+            DropdownButtonFormField<String>(
+              value: category, dropdownColor: HamsatColors.surface,
+              decoration: const InputDecoration(labelText: 'الفئة'),
+              items: const [
+                DropdownMenuItem(value: 'app', child: Text('ثابتة')),
+                DropdownMenuItem(value: 'lucky', child: Text('الحظ')),
+                DropdownMenuItem(value: 'event', child: Text('مناسبات')),
+                DropdownMenuItem(value: 'special', child: Text('فخمة')),
+              ],
+              onChanged: (value) { if (value != null) setDialogState(() => category = value); },
+            ),
+            TextField(controller: image, decoration: const InputDecoration(labelText: 'رابط الصورة')),
+            TextField(controller: animation, decoration: const InputDecoration(labelText: 'رابط الحركة')),
+            TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'الوصف')),
+            SwitchListTile(value: active, onChanged: (value) => setDialogState(() => active = value), title: const Text('منشورة')),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final parsedPrice = int.tryParse(price.text.trim());
+      if (name.text.trim().isEmpty || parsedPrice == null || parsedPrice < 0) {
+        _showNotice('تحققي من اسم الهدية وسعرها.');
+      } else {
+        try {
+          await HamsatSupabase.client.from('gifts').update({
+            'name': name.text.trim(), 'price': parsedPrice, 'category': category,
+            'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
+            'animation_url': animation.text.trim().isEmpty ? null : animation.text.trim(),
+            'description': description.text.trim(), 'active': active,
+          }).eq('id', gift['id'].toString());
+          await _loadAdminCatalog();
+          _showNotice('تم حفظ تعديلات الهدية.');
+        } catch (error) { _showNotice('تعذر حفظ الهدية: ' + error.toString()); }
+      }
+    }
+    name.dispose(); price.dispose(); image.dispose(); animation.dispose(); description.dispose();
+  }
+
+  Future<void> _saveTopupPackage() async {
+    if (_savingTopup) return;
+    final id = _topupId.text.trim();
+    final name = _topupName.text.trim();
+    final coins = int.tryParse(_topupCoins.text.trim());
+    final price = int.tryParse(_topupPrice.text.trim());
+    final sort = int.tryParse(_topupSort.text.trim()) ?? 0;
+    if (id.isEmpty || name.isEmpty || coins == null || coins <= 0 || price == null || price <= 0) {
+      _showNotice('أدخلي رمز الباقة واسمها وعدد العملات والسعر بشكل صحيح.');
+      return;
+    }
+    setState(() => _savingTopup = true);
+    try {
+      await HamsatSupabase.client.from('topup_packages').upsert({
+        'id': id, 'name': name, 'coins': coins, 'price_dzd': price,
+        'sort_order': sort, 'active': _topupActive,
+      }, onConflict: 'id');
+      _topupId.clear(); _topupName.clear(); _topupCoins.clear(); _topupPrice.clear(); _topupSort.text = '0';
+      await _loadAdminCatalog();
+      _showNotice('تم حفظ باقة الشحن.');
+    } catch (error) { _showNotice('تعذر حفظ باقة الشحن: ' + error.toString()); }
+    finally { if (mounted) setState(() => _savingTopup = false); }
+  }
+
+  Future<void> _saveStaffPermissions() async {
+    if (_savingStaff) return;
+    final publicId = int.tryParse(_staffPublicId.text.trim());
+    if (publicId == null || publicId <= 0) { _showNotice('أدخلي المعرّف العام الصحيح للمسؤول.'); return; }
+    if (_staffPermissions.isEmpty) { _showNotice('اختاري صلاحية واحدة على الأقل.'); return; }
+    if (_staffPermissions.contains('catalog_grant') && _staffAllowedItems.isEmpty) {
+      _showNotice('اختاري إطاراً أو دخولية مسموحة لهذه الصلاحية.'); return;
+    }
+    setState(() => _savingStaff = true);
+    try {
+      final lookup = await HamsatSupabase.client.functions.invoke(
+        'admin-user-directory', body: {'search': publicId.toString(), 'offset': 0, 'limit': 1});
+      final directory = Map<String, dynamic>.from(lookup.data as Map);
+      if (directory['error'] != null) throw Exception(directory['error']);
+      final users = List<Map<String, dynamic>>.from(directory['users'] ?? []);
+      final matches = users.where((user) => int.tryParse(user['public_id'].toString()) == publicId);
+      if (matches.isEmpty) throw Exception('لم يتم العثور على عضو بهذا المعرّف.');
+      final target = matches.first;
+      if (target['role'] == 'admin') throw Exception('لا يمكن تعيين صلاحيات مساعدة لحساب المديرة.');
+      await HamsatSupabase.client.rpc('assign_staff_permissions_v2', params: {
+        'p_user_id': target['id'],
+        'p_permissions': _staffPermissions.toList(),
+        'p_allowed_catalog_items': _staffPermissions.contains('catalog_grant') ? _staffAllowedItems.toList() : <String>[],
+        'p_active': _staffActive,
+      });
+      _staffPublicId.clear(); _staffPermissions.clear(); _staffAllowedItems.clear();
+      await _loadAdminCatalog();
+      _showNotice('تم حفظ صلاحيات المسؤول المساعد.');
+    } catch (error) { _showNotice('تعذر حفظ الصلاحيات: ' + error.toString()); }
+    finally { if (mounted) setState(() => _savingStaff = false); }
+  }
+
+  Future<void> _toggleStaff(Map<String, dynamic> row, {required bool revoke}) async {
+    try {
+      await HamsatSupabase.client.rpc('assign_staff_permissions', params: {
+        'p_user_id': row['user_id'].toString(),
+        'p_permissions': revoke ? <String>[] : List<String>.from(row['permissions'] ?? []),
+        'p_active': revoke ? false : !(row['active'] == true),
+      });
+      await _loadAdminCatalog();
+      _showNotice(revoke ? 'تم سحب جميع صلاحيات المسؤول.' : 'تم تحديث حالة المسؤول.');
+    } catch (error) { _showNotice('تعذر تحديث صلاحيات المسؤول: ' + error.toString()); }
+  }
+
+  Widget _adminSectionCard({required String title, required IconData icon, required Widget child}) => Container(
+    margin: const EdgeInsets.only(bottom: 2), padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: HamsatColors.surface, borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .2))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [Icon(icon, color: HamsatColors.gold, size: 21), const SizedBox(width: 8),
+        Expanded(child: Text(title, textDirection: TextDirection.rtl,
+          style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 15)))]),
+      const SizedBox(height: 10), child,
+    ]),
+  );
+
+  Widget _adminCatalogManager() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _adminSectionCard(title: 'كتالوج الهدايا', icon: Icons.card_giftcard_rounded,
+      child: _adminGifts.isEmpty
+        ? const Text('لا توجد هدايا مسجلة حالياً.', style: TextStyle(color: Colors.white54))
+        : Column(children: _adminGifts.map((gift) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: gift['image_url'] != null
+              ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(gift['image_url'].toString(), width: 44, height: 44, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.card_giftcard, color: HamsatColors.gold)))
+              : const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+            title: Text((gift['name'] ?? 'هدية').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+            subtitle: Text(gift['price'].toString() + ' Coins · ' + gift['category'].toString() + ' · ' + (gift['active'] == true ? 'منشورة' : 'مخفية'),
+              style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            trailing: Wrap(children: [
+              IconButton(onPressed: () => _editAdminGift(gift), icon: const Icon(Icons.edit_outlined, color: HamsatColors.gold)),
+              IconButton(onPressed: () => _toggleAdminRecord('gifts', gift['id'].toString(), gift['active'] == true),
+                icon: Icon(gift['active'] == true ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: HamsatColors.gold)),
+            ]),
+          )).toList())),
+    const SizedBox(height: 12),
+    _adminSectionCard(title: 'المتجر والإطارات والدخوليات', icon: Icons.storefront_outlined,
+      child: _adminShopItems.isEmpty
+        ? const Text('لا توجد عناصر متجر مسجلة حالياً.', style: TextStyle(color: Colors.white54))
+        : Column(children: _adminShopItems.map((item) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: item['image_url'] != null
+              ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(item['image_url'].toString(), width: 44, height: 44, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.inventory_2_outlined, color: HamsatColors.gold)))
+              : const Icon(Icons.inventory_2_outlined, color: HamsatColors.gold),
+            title: Text((item['name'] ?? 'عنصر').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+            subtitle: Text(item['item_type'].toString() + ' · ' + item['price'].toString() + ' Coins · ' + (item['active'] == true ? 'منشور' : 'مخفي'),
+              style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            trailing: IconButton(onPressed: () => _toggleAdminRecord('shop_items', item['id'].toString(), item['active'] == true,
+              itemType: item['item_type']?.toString(), hasImage: (item['image_url'] ?? '').toString().isNotEmpty),
+              icon: Icon(item['active'] == true ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: HamsatColors.gold)),
+          )).toList())),
+  ]);
+
+  Widget _adminTopupManager() => _adminSectionCard(title: 'باقات الشحن', icon: Icons.account_balance_wallet_outlined,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_topupLoadError != null) Text('جدول الباقات غير متاح: ' + _topupLoadError!,
+        style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+      ..._topupPackages.map((pack) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text((pack['name'] ?? '').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+        subtitle: Text(pack['coins'].toString() + ' Coins · ' + pack['price_dzd'].toString() + ' دج · ' + (pack['active'] == true ? 'نشطة' : 'متوقفة'),
+          style: const TextStyle(color: Colors.white54, fontSize: 11)),
+        trailing: IconButton(onPressed: () => _toggleAdminRecord('topup_packages', pack['id'].toString(), pack['active'] == true),
+          icon: Icon(pack['active'] == true ? Icons.pause_circle_outline : Icons.play_circle_outline, color: HamsatColors.gold)),
+      )),
+      const Divider(color: Color(0x336E5630)),
+      const Text('إضافة أو تحديث باقة', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+      TextField(controller: _topupId, decoration: const InputDecoration(labelText: 'رمز الباقة')),
+      TextField(controller: _topupName, decoration: const InputDecoration(labelText: 'اسم الباقة')),
+      TextField(controller: _topupCoins, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد Coins')),
+      TextField(controller: _topupPrice, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بالدينار الجزائري')),
+      TextField(controller: _topupSort, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ترتيب العرض')),
+      SwitchListTile(value: _topupActive, onChanged: (v) => setState(() => _topupActive = v), title: const Text('تفعيل الباقة')),
+      FilledButton(onPressed: _savingTopup ? null : _saveTopupPackage,
+        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+        child: Text(_savingTopup ? 'جارٍ الحفظ...' : 'حفظ الباقة')),
+    ]));
+
+  Widget _adminStaffManager() => _adminSectionCard(title: 'المسؤولون المساعدون والصلاحيات', icon: Icons.admin_panel_settings_outlined,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_staffLoadError != null) Text('تعذر تحميل المسؤولين: ' + _staffLoadError!,
+        style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+      ..._staffRoles.map((row) {
+        final profile = row['profile'] as Map<String, dynamic>?;
+        final name = (profile?['display_name'] ?? profile?['handle'] ?? 'عضو فريق').toString();
+        final permissions = List<String>.from(row['permissions'] ?? []);
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(name, style: const TextStyle(color: Color(0xFFF4E7CC))),
+          subtitle: Text('ID ' + (profile?['public_id'] ?? '—').toString() + ' · ' + permissions.join('، ') + ' · ' + (row['active'] == true ? 'نشط' : 'متوقف'),
+            style: const TextStyle(color: Colors.white54, fontSize: 10)),
+          trailing: PopupMenuButton<String>(color: HamsatColors.surface,
+            onSelected: (value) => _toggleStaff(row, revoke: value == 'revoke'),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'toggle', child: Text('تفعيل / إيقاف')),
+              PopupMenuItem(value: 'revoke', child: Text('سحب الصلاحيات')),
+            ]),
+        );
+      }),
+      const Divider(color: Color(0x336E5630)),
+      const Text('تعيين مسؤول مساعد بالـ ID', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+      TextField(controller: _staffPublicId, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المعرّف العام للعضو')),
+      ...const [
+        ('room_moderation', 'إدارة الغرف'),
+        ('report_review', 'مراجعة البلاغات'),
+        ('catalog_grant', 'إهداء عناصر محددة من الكتالوج'),
+        ('user_ban', 'حظر المستخدمين'),
+        ('moment_moderation', 'إدارة اللحظات والتعليقات'),
+      ].map((entry) => CheckboxListTile(
+        dense: true, contentPadding: EdgeInsets.zero,
+        value: _staffPermissions.contains(entry.$1),
+        onChanged: (value) => setState(() {
+          if (value == true) { _staffPermissions.add(entry.$1); } else { _staffPermissions.remove(entry.$1); }
+        }),
+        title: Text(entry.$2, style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 12)),
+      )),
+      if (_staffPermissions.contains('catalog_grant')) ...[
+        const Text('العناصر المسموح بإهدائها', style: TextStyle(color: Colors.white70, fontSize: 12)),
+        ..._staffCatalog.map((item) => CheckboxListTile(
+          dense: true, contentPadding: EdgeInsets.zero,
+          value: _staffAllowedItems.contains(item['id'].toString()),
+          onChanged: (value) => setState(() {
+            if (value == true) { _staffAllowedItems.add(item['id'].toString()); } else { _staffAllowedItems.remove(item['id'].toString()); }
+          }),
+          title: Text((item['name'] ?? '').toString(), style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 12)),
+        )),
+      ],
+      SwitchListTile(value: _staffActive, onChanged: (v) => setState(() => _staffActive = v), title: const Text('تفعيل المسؤول بعد الحفظ')),
+      FilledButton(onPressed: _savingStaff ? null : _saveStaffPermissions,
+        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+        child: Text(_savingStaff ? 'جارٍ الحفظ...' : 'حفظ الصلاحيات')),
+    ]));
 
   String _giftRequestId() {
     final random = math.Random.secure();
@@ -650,6 +983,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     final allowed = await client.rpc('is_admin') == true;
     if (!allowed) throw Exception('هذه الصفحة مخصصة للسوبر أدمن فقط.');
     await _loadGiftItems();
+    await _loadAdminCatalog();
     final reports = List<Map<String, dynamic>>.from(await client
       .from('user_reports')
       .select('id,reporter_id,subject_user_id,room_id,reason,details,status,created_at')
@@ -824,6 +1158,12 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               ),
               const SizedBox(height: 18),
               _adminItemGiftGrant(),
+              const SizedBox(height: 16),
+              _adminCatalogManager(),
+              const SizedBox(height: 14),
+              _adminTopupManager(),
+              const SizedBox(height: 14),
+              _adminStaffManager(),
               const SizedBox(height: 16),
               _userDirectory(),
               const SizedBox(height: 16),
