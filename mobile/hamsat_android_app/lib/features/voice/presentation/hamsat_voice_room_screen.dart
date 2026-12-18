@@ -487,52 +487,259 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       _notice('لا توجد هدايا متاحة حالياً.');
       return;
     }
+
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF17120D),
-      builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .65,
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Text(
-                recipientId == null ? 'إهداء جميع الجالسين' : 'إرسال هدية إلى ${recipientName ?? 'عضو'}',
-                style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 17),
-              ),
-            ),
-            Expanded(child: ListView.separated(
-              itemCount: _giftCatalog.length,
-              separatorBuilder: (_, __) => Divider(color: HamsatColors.gold.withValues(alpha: .12)),
-              itemBuilder: (context, index) {
-                final gift = _giftCatalog[index];
-                return ListTile(
-                  leading: gift['image_url'] != null
-                    ? CircleAvatar(backgroundImage: NetworkImage(gift['image_url'].toString()))
-                    : CircleAvatar(
-                        backgroundColor: const Color(0xFF49371E),
-                        child: Text((gift['icon'] ?? '🎁').toString(), style: const TextStyle(fontSize: 21))),
-                  title: Text(gift['name'].toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
-                  subtitle: Text(
-                    '${gift['price']} • ${_giftCategoryLabel(gift['category']?.toString())}',
-                    style: const TextStyle(color: Colors.white54),
-                  ),
-                  trailing: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
-                  onTap: () async {
-                    Navigator.pop(sheetContext);
-                    if (recipientId == null) {
-                      await _sendGiftToAll(gift['id'].toString(), 1);
-                    } else {
-                      await _sendGift(recipientId, gift['id'].toString(), 1);
-                    }
-                  },
-                );
-              },
-            )),
-          ]),
-        ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: HamsatColors.border),
       ),
+      builder: (sheetContext) {
+        String activeCategory = 'all';
+        String? selectedGiftId;
+        int quantity = 1;
+        const quantities = [1, 10, 66, 99, 520, 1314];
+        final categories = <String>[
+          'all',
+          ..._giftCatalog
+              .map((gift) => gift['category']?.toString() ?? '')
+              .where((category) => category.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort((a, b) => _giftCategoryOrder(a).compareTo(_giftCategoryOrder(b))),
+        ];
+
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final visibleGifts = _giftCatalog.where((gift) {
+              return activeCategory == 'all' ||
+                  gift['category']?.toString() == activeCategory;
+            }).toList();
+            final selectedGift = _giftCatalog.where(
+              (gift) => gift['id'].toString() == selectedGiftId,
+            ).firstOrNull;
+
+            return SafeArea(
+              child: SizedBox(
+                height: MediaQuery.of(sheetContext).size.height * .84,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              recipientId == null
+                                  ? 'إهداء جميع الجالسين'
+                                  : 'إهداء إلى ${recipientName ?? 'عضو'}',
+                              style: const TextStyle(
+                                color: Color(0xFFF4E7CC),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.pop(sheetContext),
+                            icon: const Icon(Icons.close, color: Colors.white70),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 44,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: categories.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final category = categories[index];
+                          final active = category == activeCategory;
+                          return ChoiceChip(
+                            label: Text(category == 'all'
+                                ? 'الكل'
+                                : _giftCategoryLabel(category)),
+                            selected: active,
+                            onSelected: (_) => setSheetState(() {
+                              activeCategory = category;
+                              selectedGiftId = null;
+                            }),
+                            selectedColor: HamsatColors.gold,
+                            backgroundColor: const Color(0xFF2B2116),
+                            labelStyle: TextStyle(
+                              color: active ? const Color(0xFF21170A) : const Color(0xFFE8D7B7),
+                              fontWeight: FontWeight.w700,
+                            ),
+                            side: BorderSide(
+                              color: active ? HamsatColors.gold : HamsatColors.border,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                        itemCount: visibleGifts.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 9,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: .78,
+                        ),
+                        itemBuilder: (context, index) {
+                          final gift = visibleGifts[index];
+                          final giftId = gift['id'].toString();
+                          final selected = giftId == selectedGiftId;
+                          final imageUrl = gift['image_url']?.toString();
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(13),
+                            onTap: () => setSheetState(() => selectedGiftId = giftId),
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? HamsatColors.gold.withValues(alpha: .13)
+                                    : const Color(0xFF241B12),
+                                borderRadius: BorderRadius.circular(13),
+                                border: Border.all(
+                                  color: selected ? HamsatColors.gold : HamsatColors.border,
+                                  width: selected ? 1.6 : .8,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: imageUrl != null && imageUrl.isNotEmpty
+                                        ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (_, __, ___) => Center(
+                                              child: Text(
+                                                (gift['icon'] ?? '🎁').toString(),
+                                                style: const TextStyle(fontSize: 27),
+                                              ),
+                                            ),
+                                          )
+                                        : Center(
+                                            child: Text(
+                                              (gift['icon'] ?? '🎁').toString(),
+                                              style: const TextStyle(fontSize: 27),
+                                            ),
+                                          ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    gift['name'].toString(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFFF4E7CC),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    gift['price'].toString(),
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      color: HamsatColors.gold,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF21180F),
+                        border: Border(top: BorderSide(color: HamsatColors.border)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const Text('الكمية', style: TextStyle(color: Colors.white70)),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Wrap(
+                                  spacing: 5,
+                                  runSpacing: 4,
+                                  children: quantities.map((value) {
+                                    final active = quantity == value;
+                                    return ChoiceChip(
+                                      label: Text(value.toString()),
+                                      selected: active,
+                                      onSelected: (_) => setSheetState(() => quantity = value),
+                                      selectedColor: HamsatColors.gold,
+                                      backgroundColor: const Color(0xFF302416),
+                                      labelStyle: TextStyle(
+                                        color: active ? const Color(0xFF21170A) : Colors.white70,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      padding: EdgeInsets.zero,
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 9),
+                          FilledButton(
+                            onPressed: selectedGift == null
+                                ? null
+                                : () async {
+                                    final giftId = selectedGift['id'].toString();
+                                    Navigator.pop(sheetContext);
+                                    if (recipientId == null) {
+                                      await _sendGiftToAll(giftId, quantity);
+                                    } else {
+                                      await _sendGift(recipientId, giftId, quantity);
+                                    }
+                                  },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: HamsatColors.gold,
+                              foregroundColor: const Color(0xFF21170A),
+                              disabledBackgroundColor: const Color(0xFF4A3B27),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                            ),
+                            child: Text(
+                              selectedGift == null
+                                  ? 'اختر هدية'
+                                  : 'إرسال الهدية • ${selectedGift['price']} × $quantity',
+                              style: const TextStyle(fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
