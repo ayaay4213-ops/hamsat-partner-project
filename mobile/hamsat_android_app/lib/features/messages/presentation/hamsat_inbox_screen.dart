@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:record/record.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
@@ -37,7 +42,7 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
     ).toSet().toList();
     final messages = List<Map<String, dynamic>>.from(
       await client.from('dm_messages')
-          .select('id,conversation_id,sender_id,body,created_at,read_at')
+          .select('id,conversation_id,sender_id,body,message_type,created_at,read_at')
           .inFilter('conversation_id', ids)
           .order('created_at', ascending: false).limit(500),
     );
@@ -89,11 +94,23 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
         handle: (person['handle'] ?? '').toString(),
         avatarUrl: person['avatar_url']?.toString(),
         frameUrl: person['profile_frame_url']?.toString(),
-        preview: (last?['body'] ?? 'ابدئي المحادثة').toString(),
+        preview: _messagePreview(last),
         unread: unread[row['id'].toString()] ?? 0,
         updatedAt: DateTime.tryParse(row['updated_at']?.toString() ?? '') ?? DateTime.now(),
       );
     }).toList();
+  }
+
+  String _messagePreview(Map<String, dynamic>? row) {
+    if (row == null) return 'ابدئي المحادثة';
+    final body = (row['body'] ?? '').toString();
+    if (body.isNotEmpty) return body;
+    return switch ((row['message_type'] ?? 'text').toString()) {
+      'image' => '📷 صورة',
+      'voice' => '🎤 رسالة صوتية',
+      'video' => '🎬 فيديو',
+      _ => 'رسالة جديدة',
+    };
   }
 
   Future<void> _refresh() async {
@@ -214,6 +231,10 @@ class HamsatConversationScreen extends StatefulWidget {
 class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
   final _message = TextEditingController();
   final _scroll = ScrollController();
+  final _imagePicker = ImagePicker();
+  final _recorder = AudioRecorder();
+  DateTime? _recordStartedAt;
+  bool _recording = false;
   late Future<List<_DirectMessage>> _messages;
   bool _sending = false;
   RealtimeChannel? _messageChannel;
@@ -245,6 +266,7 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
     if (channel != null) HamsatSupabase.client.removeChannel(channel);
     _message.dispose();
     _scroll.dispose();
+    _recorder.dispose();
     super.dispose();
   }
 
@@ -254,19 +276,38 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
     if (user == null) throw Exception('انتهت جلسة الدخول.');
     final rows = List<Map<String, dynamic>>.from(
       await client.from('dm_messages')
-          .select('id,sender_id,body,created_at,read_at')
+          .select('id,sender_id,body,message_type,media_path,media_type,media_size,voice_duration_ms,is_deleted,deleted_for,created_at,read_at')
           .eq('conversation_id', widget.conversationId)
           .order('created_at', ascending: true).limit(200),
     );
     await client.from('dm_messages').update({'read_at': DateTime.now().toUtc().toIso8601String()})
         .eq('conversation_id', widget.conversationId)
         .neq('sender_id', user.id).isFilter('read_at', null);
-    return rows.map((row) => _DirectMessage(
-      id: row['id'].toString(),
-      senderId: row['sender_id'].toString(),
-      body: row['body'].toString(),
-      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ?? DateTime.now(),
-    )).toList();
+    final visibleRows = rows.where((row) {
+      final deletedFor = List<String>.from(row['deleted_for'] ?? const []);
+      return !deletedFor.contains(user.id);
+    }).toList();
+    final result = <_DirectMessage>[];
+    for (final row in visibleRows) {
+      String? mediaUrl;
+      final mediaPath = row['media_path']?.toString();
+      if (mediaPath != null && mediaPath.isNotEmpty && row['is_deleted'] != true) {
+        try {
+          mediaUrl = await client.storage.from('hamsat-private-dm').createSignedUrl(mediaPath, 3600);
+        } catch (_) {}
+      }
+      result.add(_DirectMessage(
+        id: row['id'].toString(),
+        senderId: row['sender_id'].toString(),
+        body: row['body'].toString(),
+        messageType: (row['message_type'] ?? 'text').toString(),
+        mediaUrl: mediaUrl,
+        isDeleted: row['is_deleted'] == true,
+        voiceDurationMs: (row['voice_duration_ms'] as num?)?.toInt(),
+        createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ?? DateTime.now(),
+      ));
+    }
+    return result;
   }
 
   Future<void> _refresh() async {
@@ -290,11 +331,131 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
         'conversation_id': widget.conversationId,
         'sender_id': user.id,
         'body': body,
+        'message_type': 'text',
       });
       _message.clear();
       await _refresh();
     } catch (error) {
       if (mounted) _notice('تعذر إرسال الرسالة: $error');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+
+  Future<void> _pickAndSendImage() async {
+    try {
+      final image = await _imagePicker.pickImage(
+        source: ImageSource.gallery, imageQuality: 85, maxWidth: 1600,
+      );
+      if (image == null || !mounted) return;
+      final size = await image.length();
+      if (size <= 0 || size > 25 * 1024 * 1024) {
+        _notice('حجم الصورة يجب ألا يتجاوز 25 ميغابايت.');
+        return;
+      }
+      final extension = image.path.split('.').last.toLowerCase();
+      final mimeType = image.mimeType ?? switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+      if (!['image/jpeg', 'image/png', 'image/webp'].contains(mimeType)) {
+        _notice('صيغة الصورة غير مدعومة.');
+        return;
+      }
+      await _sendPrivateMedia(
+        file: File(image.path),
+        extension: extension,
+        mimeType: mimeType,
+        messageType: 'image',
+        size: size,
+      );
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال الصورة: $error');
+    }
+  }
+
+  Future<void> _startRecording() async {
+    try {
+      final permitted = await _recorder.hasPermission();
+      if (!permitted) {
+        _notice('يجب السماح باستخدام المايك لتسجيل الرسالة الصوتية.');
+        return;
+      }
+      final path = '${Directory.systemTemp.path}/hamsat_voice_${DateTime.now().microsecondsSinceEpoch}.m4a';
+      await _recorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 64000, sampleRate: 44100),
+        path: path,
+      );
+      if (mounted) setState(() {
+        _recording = true;
+        _recordStartedAt = DateTime.now();
+      });
+    } catch (error) {
+      if (mounted) _notice('تعذر بدء التسجيل: $error');
+    }
+  }
+
+  Future<void> _stopAndSendVoice() async {
+    if (!_recording || _sending) return;
+    final started = _recordStartedAt;
+    setState(() { _recording = false; _sending = true; });
+    try {
+      final path = await _recorder.stop();
+      final duration = started == null ? 0 : DateTime.now().difference(started).inMilliseconds;
+      _recordStartedAt = null;
+      if (path == null || !await File(path).exists()) throw Exception('لم يتم حفظ التسجيل.');
+      if (duration < 700) throw Exception('التسجيل قصير جداً.');
+      final file = File(path);
+      final size = await file.length();
+      if (size <= 0 || size > 25 * 1024 * 1024) throw Exception('حجم التسجيل غير صالح.');
+      await _sendPrivateMedia(
+        file: file,
+        extension: 'm4a',
+        mimeType: 'audio/mp4',
+        messageType: 'voice',
+        size: size,
+        voiceDurationMs: duration,
+      );
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال الرسالة الصوتية: $error');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _sendPrivateMedia({
+    required File file,
+    required String extension,
+    required String mimeType,
+    required String messageType,
+    required int size,
+    int? voiceDurationMs,
+  }) async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      final user = HamsatSupabase.client.auth.currentUser;
+      if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+      final storagePath = '${user.id}/${widget.conversationId}/${DateTime.now().microsecondsSinceEpoch}.$extension';
+      await HamsatSupabase.client.storage.from('hamsat-private-dm').upload(
+        storagePath, file,
+        fileOptions: FileOptions(contentType: mimeType, upsert: false),
+      );
+      await HamsatSupabase.client.from('dm_messages').insert({
+        'conversation_id': widget.conversationId,
+        'sender_id': user.id,
+        'body': '',
+        'message_type': messageType,
+        'media_path': storagePath,
+        'media_type': mimeType,
+        'media_size': size,
+        if (voiceDurationMs != null) 'voice_duration_ms': voiceDurationMs,
+      });
+      await _refresh();
+    } catch (error) {
+      if (mounted) _notice('تعذر رفع المرفق: $error');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -350,8 +511,26 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
                       ),
-                      child: Text(rows[index].body, textDirection: TextDirection.rtl,
-                          style: const TextStyle(color: Color(0xFFF4E7CC), height: 1.5)),
+                      child: rows[index].isDeleted
+                        ? const Text('تم حذف هذه الرسالة', style: TextStyle(color: Colors.white54, fontStyle: FontStyle.italic))
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (rows[index].messageType == 'image' && rows[index].mediaUrl != null)
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.network(rows[index].mediaUrl!, width: 230,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Text('تعذر عرض الصورة', style: TextStyle(color: Colors.white70))),
+                                ),
+                              if (rows[index].messageType == 'voice' && rows[index].mediaUrl != null)
+                                _VoiceMessagePlayer(url: rows[index].mediaUrl!, durationMs: rows[index].voiceDurationMs ?? 0),
+                              if (rows[index].body.isNotEmpty)
+                                Text(rows[index].body, textDirection: TextDirection.rtl,
+                                  style: const TextStyle(color: Color(0xFFF4E7CC), height: 1.5)),
+                            ],
+                          ),
                     ),
                   );
                 },
@@ -365,6 +544,17 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
           child: Row(children: [
+            IconButton(
+              tooltip: 'إرفاق صورة',
+              onPressed: _sending || _recording ? null : _pickAndSendImage,
+              icon: const Icon(Icons.image_outlined, color: HamsatColors.gold),
+            ),
+            IconButton(
+              tooltip: _recording ? 'إيقاف التسجيل وإرساله' : 'تسجيل رسالة صوتية',
+              onPressed: _sending ? null : (_recording ? _stopAndSendVoice : _startRecording),
+              icon: Icon(_recording ? Icons.stop_circle_rounded : Icons.mic_none_rounded,
+                color: _recording ? Colors.redAccent : HamsatColors.gold),
+            ),
             Expanded(
               child: TextField(
                 controller: _message,
@@ -409,7 +599,96 @@ class _Conversation {
 }
 
 class _DirectMessage {
-  const _DirectMessage({required this.id, required this.senderId, required this.body, required this.createdAt});
-  final String id, senderId, body;
+  const _DirectMessage({
+    required this.id, required this.senderId, required this.body,
+    required this.messageType, required this.mediaUrl, required this.isDeleted,
+    required this.voiceDurationMs, required this.createdAt,
+  });
+  final String id, senderId, body, messageType;
+  final String? mediaUrl;
+  final bool isDeleted;
+  final int? voiceDurationMs;
   final DateTime createdAt;
+}
+
+class _VoiceMessagePlayer extends StatefulWidget {
+  const _VoiceMessagePlayer({required this.url, required this.durationMs});
+  final String url;
+  final int durationMs;
+
+  @override
+  State<_VoiceMessagePlayer> createState() => _VoiceMessagePlayerState();
+}
+
+class _VoiceMessagePlayerState extends State<_VoiceMessagePlayer> {
+  final AudioPlayer _player = AudioPlayer();
+  bool _loading = false;
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle() async {
+    if (_loading) return;
+    try {
+      if (_player.playing) {
+        await _player.pause();
+      } else {
+        setState(() => _loading = true);
+        if (_player.processingState == ProcessingState.idle) {
+          await _player.setUrl(widget.url);
+        }
+        if (_player.processingState == ProcessingState.completed) {
+          await _player.seek(Duration.zero);
+        }
+        if (mounted) setState(() => _loading = false);
+        await _player.play();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر تشغيل الرسالة الصوتية.')),
+        );
+      }
+    }
+  }
+
+  String _durationLabel(int ms) {
+    final seconds = (ms / 1000).round();
+    return '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 190,
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      IconButton(
+        visualDensity: VisualDensity.compact,
+        onPressed: _toggle,
+        icon: _loading
+          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: HamsatColors.gold))
+          : Icon(_player.playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
+              color: HamsatColors.gold, size: 32),
+      ),
+      Expanded(child: StreamBuilder<Duration>(
+        stream: _player.positionStream,
+        builder: (context, snapshot) {
+          final position = snapshot.data ?? Duration.zero;
+          final total = Duration(milliseconds: widget.durationMs);
+          final progress = total.inMilliseconds <= 0 ? 0.0 :
+            (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+          return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            LinearProgressIndicator(value: progress, minHeight: 3,
+              backgroundColor: Colors.white24, color: HamsatColors.gold),
+            const SizedBox(height: 5),
+            Text(_durationLabel(widget.durationMs),
+              style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ]);
+        },
+      )),
+    ]),
+  );
 }
