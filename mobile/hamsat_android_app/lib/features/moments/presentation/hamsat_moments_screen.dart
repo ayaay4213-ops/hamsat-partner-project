@@ -40,6 +40,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     final client = HamsatSupabase.client;
     final rows = List<Map<String, dynamic>>.from(
       await client.from('moments').select('id,user_id,body,image_url,created_at')
+          .eq('is_hidden', false)
           .order('created_at', ascending: false).limit(50),
     );
     if (rows.isEmpty) return [];
