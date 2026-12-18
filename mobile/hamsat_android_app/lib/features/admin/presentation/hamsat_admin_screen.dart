@@ -168,6 +168,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Future<void> _editAdminGift(Map<String, dynamic> gift) async {
     final name = TextEditingController(text: (gift['name'] ?? '').toString());
     final price = TextEditingController(text: (gift['price'] ?? '').toString());
+    final icon = TextEditingController(text: (gift['icon'] ?? '🎁').toString());
     final image = TextEditingController(text: (gift['image_url'] ?? '').toString());
     final animation = TextEditingController(text: (gift['animation_url'] ?? '').toString());
     final description = TextEditingController(text: (gift['description'] ?? '').toString());
@@ -182,6 +183,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الهدية')),
             TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر Coins')),
+            TextField(controller: icon, decoration: const InputDecoration(labelText: 'الرمز الاحتياطي')),
             DropdownButtonFormField<String>(
               value: category, dropdownColor: HamsatColors.surface,
               decoration: const InputDecoration(labelText: 'الفئة'),
@@ -207,13 +209,13 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     );
     if (saved == true) {
       final parsedPrice = int.tryParse(price.text.trim());
-      if (name.text.trim().isEmpty || parsedPrice == null || parsedPrice < 0) {
+      if (name.text.trim().isEmpty || icon.text.trim().isEmpty || parsedPrice == null || parsedPrice <= 0) {
         _showNotice('تحققي من اسم الهدية وسعرها.');
       } else {
         try {
           await HamsatSupabase.client.from('gifts').upsert({
             'id': gift['id'] ?? _giftRequestId(),
-            'name': name.text.trim(), 'price': parsedPrice, 'category': category,
+            'name': name.text.trim(), 'price': parsedPrice, 'icon': icon.text.trim(), 'category': category,
             'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
             'animation_url': animation.text.trim().isEmpty ? null : animation.text.trim(),
             'description': description.text.trim(), 'active': active,
@@ -223,7 +225,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         } catch (error) { _showNotice('تعذر حفظ الهدية: ' + error.toString()); }
       }
     }
-    name.dispose(); price.dispose(); image.dispose(); animation.dispose(); description.dispose();
+    name.dispose(); price.dispose(); icon.dispose(); image.dispose(); animation.dispose(); description.dispose();
   }
 
   Future<void> _saveTopupPackage() async {
