@@ -24,20 +24,29 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
     if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
     final wallet = await client.from('wallets').select('balance,daily_claimed_at')
       .eq('user_id', user.id).maybeSingle();
-    final rows = List<Map<String, dynamic>>.from(await client
-      .from('wallet_transactions')
-      .select('id,amount,transaction_type,label,created_at')
-      .eq('user_id', user.id)
-      .order('created_at', ascending: false)
-      .limit(100));
-    final claimedAt = DateTime.tryParse(wallet?['daily_claimed_at']?.toString() ?? '');
+    List<Map<String, dynamic>> rows = [];
+    String? transactionsError;
+    try {
+      rows = List<Map<String, dynamic>>.from(await client
+        .from('wallet_transactions')
+        .select('id,amount,transaction_type,label,created_at')
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false)
+        .limit(100));
+    } catch (error) {
+      // Keep the wallet balance visible if transaction history is temporarily unavailable.
+      transactionsError = error.toString();
+    }
+    final claimedAt = DateTime.tryParse(wallet?['daily_claimed_at']?.toString() ?? '')?.toUtc();
     final now = DateTime.now().toUtc();
-    final claimedToday = claimedAt != null &&
-      claimedAt.year == now.year && claimedAt.month == now.month && claimedAt.day == now.day;
+    final nextDailyAt = claimedAt?.add(const Duration(hours: 24));
+    final claimedRecently = nextDailyAt != null && now.isBefore(nextDailyAt);
     return _WalletData(
       balance: (wallet?['balance'] as num?)?.toInt() ?? 0,
-      claimedToday: claimedToday,
+      claimedRecently: claimedRecently,
+      nextDailyAt: nextDailyAt,
       transactions: rows,
+      transactionsError: transactionsError,
     );
   }
 
@@ -112,11 +121,11 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
-                onPressed: data.claimedToday || _claiming ? null : _claimDaily,
+                onPressed: data.claimedRecently || _claiming ? null : _claimDaily,
                 icon: _claiming
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.card_giftcard_rounded),
-                label: Text(data.claimedToday ? 'استلمتِ المكافأة اليومية' : 'استلام المكافأة اليومية'),
+                label: Text(data.claimedRecently ? 'المكافأة التالية بعد ${_remaining(data.nextDailyAt!)}' : 'استلام المكافأة اليومية (+20)'),
                 style: FilledButton.styleFrom(
                   backgroundColor: HamsatColors.gold,
                   foregroundColor: const Color(0xFF171109),
@@ -124,6 +133,17 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 ),
               ),
               const SizedBox(height: 22),
+              if (data.transactionsError != null)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(color: const Color(0xFF39251A), borderRadius: BorderRadius.circular(12)),
+                  child: const Text(
+                    'الرصيد متاح، لكن تعذر تحميل سجل الحركات حالياً. لم نغيّر صلاحيات قاعدة البيانات.',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(color: Color(0xFFFFD7A8), fontSize: 12),
+                  ),
+                ),
               const Text('آخر الحركات', textDirection: TextDirection.rtl,
                 style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 9),
@@ -163,6 +183,14 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
     ),
   );
 
+  String _remaining(DateTime next) {
+    final difference = next.difference(DateTime.now().toUtc());
+    if (difference.isNegative) return 'الآن';
+    final hours = difference.inHours;
+    final minutes = difference.inMinutes.remainder(60);
+    return hours > 0 ? '${hours}س ${minutes}د' : '${minutes}د';
+  }
+
   String _date(String? value) {
     final date = DateTime.tryParse(value ?? '')?.toLocal();
     if (date == null) return '';
@@ -171,8 +199,16 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
 }
 
 class _WalletData {
-  const _WalletData({required this.balance, required this.claimedToday, required this.transactions});
+  const _WalletData({
+    required this.balance,
+    required this.claimedRecently,
+    required this.nextDailyAt,
+    required this.transactions,
+    required this.transactionsError,
+  });
   final int balance;
-  final bool claimedToday;
+  final bool claimedRecently;
+  final DateTime? nextDailyAt;
   final List<Map<String, dynamic>> transactions;
+  final String? transactionsError;
 }
