@@ -70,6 +70,10 @@ jobs:
         working-directory: mobile/hamsat_android_app
         run: flutter pub get
 
+      - name: Generate approved HAMSAT launcher icons
+        working-directory: mobile/hamsat_android_app
+        run: dart run flutter_launcher_icons
+
       - name: Patch Android WebView plugin for current Android Gradle Plugin
         run: |
           PLUGIN_GRADLE="$HOME/.pub-cache/hosted/pub.dev/flutter_inappwebview_android-1.1.3/android/build.gradle"
