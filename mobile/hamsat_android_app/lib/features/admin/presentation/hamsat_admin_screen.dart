@@ -52,6 +52,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   List<Map<String, dynamic>> _bombLevels = [];
   List<Map<String, dynamic>> _adminGames = [];
   List<Map<String, dynamic>> _adminAgencies = [];
+  List<Map<String, dynamic>> _feedbackRows = [];
+  List<Map<String, dynamic>> _externalOrders = [];
+  List<Map<String, dynamic>> _staffAuditRows = [];
 
 
   @override
@@ -163,6 +166,27 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       final byId = {for (final p in profiles) p['id'].toString(): p};
       _adminAgencies = agencies.map((row) => {...row, 'owner': byId[row['owner_id'].toString()]}).toList();
     } catch (_) { _adminAgencies = []; }
+    try {
+      final feedback = List<Map<String, dynamic>>.from(await client.from('user_feedback').select('id,user_id,feedback_type,body,status,created_at').order('created_at', ascending: false).limit(100));
+      final ids = feedback.map((row) => row['user_id'].toString()).toSet().toList();
+      final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles').select('id,public_id,display_name').inFilter('id', ids));
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      _feedbackRows = feedback.map((row) => {...row, 'profile': byId[row['user_id'].toString()]}).toList();
+    } catch (_) { _feedbackRows = []; }
+    try {
+      final orders = List<Map<String, dynamic>>.from(await client.from('external_topup_orders').select('id,user_id,package_id,payment_provider,coins,price_dzd,provider_reference,status,created_at,verified_at').order('created_at', ascending: false).limit(100));
+      final ids = orders.map((row) => row['user_id'].toString()).toSet().toList();
+      final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles').select('id,public_id,display_name').inFilter('id', ids));
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      _externalOrders = orders.map((row) => {...row, 'profile': byId[row['user_id'].toString()]}).toList();
+    } catch (_) { _externalOrders = []; }
+    try {
+      _staffAuditRows = List<Map<String, dynamic>>.from(await client.from('staff_audit_log').select('id,staff_user_id,action,target_type,target_id,reason,metadata,created_at').order('created_at', ascending: false).limit(40));
+      final ids = _staffAuditRows.map((row) => row['staff_user_id'].toString()).toSet().toList();
+      final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles').select('id,public_id,display_name').inFilter('id', ids));
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      _staffAuditRows = _staffAuditRows.map((row) => {...row, 'profile': byId[row['staff_user_id'].toString()]}).toList();
+    } catch (_) { _staffAuditRows = []; }
     await _loadMomentModeration();
     if (mounted) setState(() {});
   }
@@ -495,6 +519,73 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     }
   }
 
+
+
+
+  Future<void> _updateFeedback(Map<String, dynamic> row, String status) async {
+    try {
+      await HamsatSupabase.client.rpc('admin_update_user_feedback', params: {
+        'p_feedback_id': row['id'], 'p_status': status,
+      });
+      await _loadAdminCatalog();
+      _showNotice('تم تحديث حالة الملاحظة.');
+    } catch (error) { _showNotice('تعذر تحديث الملاحظة: ' + error.toString()); }
+  }
+
+  Widget _adminOperationsHistory() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _adminSectionCard(title: 'ملاحظات الأعضاء', icon: const HamsatSvgIcon(name: 'tasks', size: 22),
+      child: _feedbackRows.isEmpty
+        ? const Text('لا توجد ملاحظات واردة.', style: TextStyle(color: Colors.white54))
+        : Column(children: _feedbackRows.map((row) {
+            final profile = row['profile'] as Map<String, dynamic>?;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(12)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(row['feedback_type'].toString() + ' · ' + row['status'].toString(),
+                  style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+                Text('العضو ID ' + (profile?['public_id'] ?? '—').toString() + ' · ' + (profile?['display_name'] ?? 'عضو').toString(),
+                  style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text((row['body'] ?? '').toString(), style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 12)),
+                Wrap(spacing: 5, children: [
+                  TextButton(onPressed: () => _updateFeedback(row, 'reviewing'), child: const Text('مراجعة')),
+                  TextButton(onPressed: () => _updateFeedback(row, 'resolved'), child: const Text('تم الحل')),
+                  TextButton(onPressed: () => _updateFeedback(row, 'dismissed'), child: const Text('إغلاق')),
+                ]),
+              ]),
+            );
+          }).toList())),
+    const SizedBox(height: 12),
+    _adminSectionCard(title: 'طلبات الشحن الخارجية · عرض فقط', icon: const HamsatSvgIcon(name: 'coins', size: 22),
+      child: _externalOrders.isEmpty
+        ? const Text('لا توجد طلبات شحن خارجية حالياً.', style: TextStyle(color: Colors.white54))
+        : Column(children: _externalOrders.map((row) {
+            final profile = row['profile'] as Map<String, dynamic>?;
+            final status = (row['status'] ?? '').toString();
+            final statusLabel = {'pending':'بانتظار التحقق','paid':'مدفوع','failed':'فشل الدفع','cancelled':'ملغى'}[status] ?? status;
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('طلب ' + row['id'].toString().substring(0, 8), style: const TextStyle(color: Color(0xFFF4E7CC))),
+              subtitle: Text('ID ' + (profile?['public_id'] ?? '—').toString() + ' · ' + row['coins'].toString() + ' Coins · ' + row['price_dzd'].toString() + ' دج · ' + row['payment_provider'].toString() + ' · ' + statusLabel,
+                style: const TextStyle(color: Colors.white54, fontSize: 10)),
+            );
+          }).toList()),
+    ),
+    const SizedBox(height: 12),
+    _adminSectionCard(title: 'سجل إجراءات المسؤولين', icon: const HamsatSvgIcon(name: 'medal', size: 22),
+      child: _staffAuditRows.isEmpty
+        ? const Text('لا توجد إجراءات مسجلة بعد.', style: TextStyle(color: Colors.white54))
+        : Column(children: _staffAuditRows.map((row) {
+            final profile = row['profile'] as Map<String, dynamic>?;
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text((row['action'] ?? '').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+              subtitle: Text((profile?['display_name'] ?? 'مسؤول').toString() + ' · ID ' + (profile?['public_id'] ?? '—').toString() + ' · ' + (row['target_type'] ?? '').toString() + ' ' + (row['target_id'] ?? '').toString(),
+                style: const TextStyle(color: Colors.white54, fontSize: 10)),
+            );
+          }).toList()),
+    ),
+  ]);
 
 
   Future<void> _toggleAdminAgency(Map<String, dynamic> agency) async {
@@ -1487,6 +1578,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               _adminRoomSystems(),
               const SizedBox(height: 14),
               _adminAgencyManager(),
+              const SizedBox(height: 14),
+              _adminOperationsHistory(),
               const SizedBox(height: 16),
               _userDirectory(),
               const SizedBox(height: 16),
