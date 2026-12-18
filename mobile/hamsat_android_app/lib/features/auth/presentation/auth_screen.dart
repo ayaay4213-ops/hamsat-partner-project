@@ -339,7 +339,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 decoration: _decoration('البريد الإلكتروني', Icons.mail_outline),
                                 validator: (value) {
                                   final text = (value ?? '').trim();
-                                  return RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$').hasMatch(text)
+                                  return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)
                                       ? null
                                       : 'أدخلي بريداً إلكترونياً صحيحاً';
                                 },
