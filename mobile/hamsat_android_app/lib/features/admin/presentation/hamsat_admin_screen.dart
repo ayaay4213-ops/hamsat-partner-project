@@ -42,6 +42,13 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     super.dispose();
   }
 
+  void _showNotice(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message, textDirection: TextDirection.rtl)),
+    );
+  }
+
   Future<void> _loadGiftItems() async {
     if (_loadingGiftItems) return;
     _loadingGiftItems = true;
@@ -101,7 +108,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       return;
     }
     final itemId = _selectedGiftItemId;
-    final item = _giftItems.where((entry) => entry['id'].toString() == itemId).firstOrNull;
+    final matchingItems = _giftItems.where((entry) => entry['id'].toString() == itemId);
+    final item = matchingItems.isEmpty ? null : matchingItems.first;
     if (item == null) {
       _showNotice('اختاري عنصراً متاحاً من الكتالوج.');
       return;
