@@ -35,7 +35,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     final user = client.auth.currentUser;
     if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
     final profile = await client.from('profiles').select(
-      'id,public_id,handle,display_name,bio,country,age,vip_level,wealth_level,charisma_level,avatar_url,cover_url',
+      'id,public_id,handle,display_name,bio,country,age,vip_level,wealth_level,charisma_level,avatar_url,cover_url,equipped_profile_frame_id',
     ).eq('id', user.id).maybeSingle();
     if (profile == null) throw Exception('لم يتم العثور على ملف الحساب.');
     final equippedFrameId = profile['equipped_profile_frame_id']?.toString();
@@ -55,6 +55,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       publicId: (profile['public_id'] ?? '').toString(),
       bio: (profile['bio'] ?? '').toString(),
       country: (profile['country'] ?? '').toString(),
+      age: (profile['age'] as num?)?.toInt(),
       avatarUrl: profile['avatar_url']?.toString(),
       coverUrl: profile['cover_url']?.toString(),
       profileFrameUrl: frameItem?['image_url']?.toString(),
@@ -331,9 +332,12 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         Text(p.bio, textAlign: TextAlign.center,
             style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.5)),
       ],
-      if (p.country.isNotEmpty) ...[
+      if (p.country.isNotEmpty || p.age != null) ...[
         const SizedBox(height: 7),
-        Text(p.country, style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 11)),
+        Text([
+          if (p.country.isNotEmpty) p.country,
+          if (p.age != null) p.age.toString() + ' سنة',
+        ].join(' • '), style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 11)),
       ],
     ]),
   );
@@ -417,11 +421,12 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
 class _ProfileData {
   const _ProfileData({
     required this.displayName, required this.handle, required this.publicId,
-    required this.bio, required this.country, required this.avatarUrl,
+    required this.bio, required this.country, required this.age, required this.avatarUrl,
     required this.coverUrl, required this.profileFrameUrl, required this.vip, required this.wealth,
     required this.charisma, required this.balance, required this.isAdmin,
   });
   final String displayName, handle, publicId, bio, country;
+  final int? age;
   final String? avatarUrl, coverUrl, profileFrameUrl;
   final int vip, wealth, charisma, balance;
   final bool isAdmin;
