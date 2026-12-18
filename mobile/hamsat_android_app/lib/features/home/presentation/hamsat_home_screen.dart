@@ -403,7 +403,16 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             color: HamsatColors.gold.withValues(alpha: .12),
             border: Border.all(color: HamsatColors.gold.withValues(alpha: .42)),
           ),
-          child: const Icon(Icons.graphic_eq_rounded, color: HamsatColors.gold, size: 25),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            'assets/auth/hamsat-logo.png',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.graphic_eq_rounded,
+              color: HamsatColors.gold,
+              size: 25,
+            ),
+          ),
         ),
         const SizedBox(width: 12),
         const Column(
