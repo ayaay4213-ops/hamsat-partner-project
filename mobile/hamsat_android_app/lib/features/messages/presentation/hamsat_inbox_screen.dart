@@ -400,7 +400,7 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
   Future<void> _stopAndSendVoice() async {
     if (!_recording || _sending) return;
     final started = _recordStartedAt;
-    setState(() { _recording = false; _sending = true; });
+    setState(() => _recording = false);
     try {
       final path = await _recorder.stop();
       final duration = started == null ? 0 : DateTime.now().difference(started).inMilliseconds;
@@ -420,8 +420,6 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
       );
     } catch (error) {
       if (mounted) _notice('تعذر إرسال الرسالة الصوتية: $error');
-    } finally {
-      if (mounted) setState(() => _sending = false);
     }
   }
 
