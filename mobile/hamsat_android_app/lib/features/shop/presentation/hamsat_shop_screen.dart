@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -228,9 +229,9 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
 
   Widget _placeholder(Map<String, dynamic> item) => Container(
     color: HamsatColors.surfaceDeep,
-    child: Center(child: Icon(
-      item['item_type'] == 'entrance' ? Icons.video_library_outlined : Icons.auto_awesome,
-      color: HamsatColors.gold, size: 42)),
+    child: Center(child: item['item_type'] == 'entrance'
+      ? const HamsatSvgIcon(name: 'vehicle', size: 42)
+      : const HamsatSvgIcon(name: 'bag', size: 42)),
   );
 }
 

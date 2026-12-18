@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -234,7 +235,7 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
         if(snapshot.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator(color:HamsatColors.gold));
         if(snapshot.hasError)return ListView(children:[const SizedBox(height:100),Center(child:Text('تعذر تحميل بيانات الوكالة\n${snapshot.error}',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)))]);
         final data=snapshot.data!;
-        if(data.agencies.isEmpty)return ListView(children:const [SizedBox(height:120),Icon(Icons.groups_rounded,color:HamsatColors.gold,size:44),SizedBox(height:14),Center(child:Text('لا يوجد انتساب وكالة نشط لهذا الحساب',style:TextStyle(color:Color(0xFFF4E7CC))))]);
+        if(data.agencies.isEmpty)return ListView(children:const [SizedBox(height:120),HamsatSvgIcon(name:'agency',size:44),SizedBox(height:14),Center(child:Text('لا يوجد انتساب وكالة نشط لهذا الحساب',style:TextStyle(color:Color(0xFFF4E7CC))))]);
         return ListView(padding:const EdgeInsets.all(16),children:[
           const Text('انتساباتك',textDirection:TextDirection.rtl,style:TextStyle(color:Color(0xFFF4E7CC),fontSize:17,fontWeight:FontWeight.w800)),
           const SizedBox(height:10),

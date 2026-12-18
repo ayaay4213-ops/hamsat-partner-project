@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -109,7 +110,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
                 ),
                 child: Column(children: [
-                  const Icon(Icons.account_balance_wallet_rounded, color: HamsatColors.gold, size: 34),
+                  const HamsatSvgIcon(name: 'coins', size: 34),
                   const SizedBox(height: 9),
                   const Text('رصيدك الحالي', style: TextStyle(color: Color(0xFFE9DFC9))),
                   const SizedBox(height: 5),
@@ -124,7 +125,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 onPressed: data.claimedRecently || _claiming ? null : _claimDaily,
                 icon: _claiming
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.card_giftcard_rounded),
+                  : const HamsatSvgIcon(name: 'gift', size: 22),
                 label: Text(data.claimedRecently ? 'المكافأة التالية بعد ${_remaining(data.nextDailyAt!)}' : 'استلام المكافأة اليومية (+20)'),
                 style: FilledButton.styleFrom(
                   backgroundColor: HamsatColors.gold,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -292,12 +293,12 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     } catch (error) { _showNotice('تعذر تحديث صلاحيات المسؤول: ' + error.toString()); }
   }
 
-  Widget _adminSectionCard({required String title, required IconData icon, required Widget child}) => Container(
+  Widget _adminSectionCard({required String title, required Widget icon, required Widget child}) => Container(
     margin: const EdgeInsets.only(bottom: 2), padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: HamsatColors.surface, borderRadius: BorderRadius.circular(16),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .2))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [Icon(icon, color: HamsatColors.gold, size: 21), const SizedBox(width: 8),
+      Row(children: [icon, const SizedBox(width: 8),
         Expanded(child: Text(title, textDirection: TextDirection.rtl,
           style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 15)))]),
       const SizedBox(height: 10), child,
@@ -305,7 +306,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   );
 
   Widget _adminCatalogManager() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _adminSectionCard(title: 'كتالوج الهدايا', icon: Icons.card_giftcard_rounded,
+    _adminSectionCard(title: 'كتالوج الهدايا', icon: const HamsatSvgIcon(name: 'gift', size: 22),
       child: _adminGifts.isEmpty
         ? const Text('لا توجد هدايا مسجلة حالياً.', style: TextStyle(color: Colors.white54))
         : Column(children: _adminGifts.map((gift) => ListTile(
@@ -324,7 +325,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             ]),
           )).toList())),
     const SizedBox(height: 12),
-    _adminSectionCard(title: 'المتجر والإطارات والدخوليات', icon: Icons.storefront_outlined,
+    _adminSectionCard(title: 'المتجر والإطارات والدخوليات', icon: const HamsatSvgIcon(name: 'shop', size: 22),
       child: _adminShopItems.isEmpty
         ? const Text('لا توجد عناصر متجر مسجلة حالياً.', style: TextStyle(color: Colors.white54))
         : Column(children: _adminShopItems.map((item) => ListTile(
@@ -342,7 +343,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
           )).toList())),
   ]);
 
-  Widget _adminTopupManager() => _adminSectionCard(title: 'باقات الشحن', icon: Icons.account_balance_wallet_outlined,
+  Widget _adminTopupManager() => _adminSectionCard(title: 'باقات الشحن', icon: const HamsatSvgIcon(name: 'coins', size: 22),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_topupLoadError != null) Text('جدول الباقات غير متاح: ' + _topupLoadError!,
         style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
@@ -367,7 +368,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         child: Text(_savingTopup ? 'جارٍ الحفظ...' : 'حفظ الباقة')),
     ]));
 
-  Widget _adminStaffManager() => _adminSectionCard(title: 'المسؤولون المساعدون والصلاحيات', icon: Icons.admin_panel_settings_outlined,
+  Widget _adminStaffManager() => _adminSectionCard(title: 'المسؤولون المساعدون والصلاحيات', icon: const HamsatSvgIcon(name: 'castle', size: 22),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_staffLoadError != null) Text('تعذر تحميل المسؤولين: ' + _staffLoadError!,
         style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
@@ -501,7 +502,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Row(children: [
-          Icon(Icons.card_giftcard_rounded, color: HamsatColors.gold, size: 23),
+          const HamsatSvgIcon(name: 'gift', size: 23),
           SizedBox(width: 8),
           Text('إهداء العناصر والدخوليات بالـ ID',
             style: TextStyle(color: HamsatColors.gold, fontSize: 16, fontWeight: FontWeight.w800)),
@@ -1141,7 +1142,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
                 ),
                 child: Row(children: [
-                  const Icon(Icons.admin_panel_settings, color: HamsatColors.gold, size: 30),
+                  const HamsatSvgIcon(name: 'castle', size: 30),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const Text('Super Admin', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800)),

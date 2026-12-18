@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -572,7 +573,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
                       child: Row(
                         children: [
-                          const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                          const HamsatSvgIcon(name: 'gift', size: 23),
                           const SizedBox(width: 9),
                           Expanded(
                             child: Text(
@@ -1490,11 +1491,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         ? NetworkImage(avatarUrl)
                         : null,
                     child: avatarUrl == null || avatarUrl.isEmpty
-                        ? Icon(
-                            hostSeat ? Icons.workspace_premium_rounded : Icons.mic_none_rounded,
-                            color: const Color(0xFFF3B73F),
-                            size: hostSeat ? 25 : 21,
-                          )
+                        ? (hostSeat ? const HamsatSvgIcon(name: 'crown', size: 25) : const HamsatSvgIcon(name: 'mic', size: 21))
                         : null,
                   ),
                   if (profile?['profile_frame_url'] != null &&
