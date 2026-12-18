@@ -19,10 +19,15 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     final client = HamsatSupabase.client;
     final user = client.auth.currentUser;
     if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+    final packages = List<Map<String,dynamic>>.from(await client
+      .from('topup_packages')
+      .select('id,name,coins,price_dzd')
+      .eq('active',true)
+      .order('sort_order'));
     final memberships = List<Map<String,dynamic>>.from(await client
       .from('agency_members').select('agency_id,member_role,status,joined_at')
       .eq('user_id',user.id).eq('status','active'));
-    if (memberships.isEmpty) return const _AgencyData(agencies:[],recharges:[]);
+    if (memberships.isEmpty) return _AgencyData(agencies:[],recharges:[],packages:packages);
     final ids = memberships.map((m)=>m['agency_id'].toString()).toList();
     final agencies = List<Map<String,dynamic>>.from(await client.from('agencies')
       .select('id,name,agency_type,status,commission_percent,agent_commission_percent')
@@ -41,9 +46,32 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
       final profiles=userIds.isEmpty?<Map<String,dynamic>>[]:List<Map<String,dynamic>>.from(await client.from('profiles')
         .select('id,public_id,display_name,avatar_url').inFilter('id',userIds));
       final profileById={for(final p in profiles)p['id'].toString():p};
-      joined.add({...membership,'agency':agency,'members':memberRows.map((m)=>({...m,'profile':profileById[m['user_id'].toString()]})).toList()});
+      final role=membership['member_role'].toString();
+      final canManage=role=='owner'||role=='manager';
+      final canViewHostStats=canManage||role=='host';
+      final stats=canViewHostStats
+        ? List<Map<String,dynamic>>.from(await client.from('agency_host_daily_stats')
+            .select('host_id,stat_date,live_seconds,gift_coins,session_count')
+            .eq('agency_id',membership['agency_id'])
+            .order('stat_date',ascending:false).limit(60))
+        : <Map<String,dynamic>>[];
+      final agentWallet=await client.from('agent_commission_wallets')
+        .select('balance_dzd').eq('user_id',user.id).maybeSingle();
+      final agencyWallet=canManage
+        ? await client.from('agency_wallets').select('balance_dzd')
+            .eq('agency_id',membership['agency_id']).maybeSingle()
+        : null;
+      joined.add({
+        ...membership,
+        'agency':agency,
+        'packages':packages,
+        'members':memberRows.map((m)=>({...m,'profile':profileById[m['user_id'].toString()]})).toList(),
+        'hostStats':stats.map((row)=>({...row,'profile':profileById[row['host_id'].toString()]})).toList(),
+        'agentCommissionBalance':agentWallet['balance_dzd']??0,
+        'agencyBalance':agencyWallet?['balance_dzd']??0,
+      });
     }
-    return _AgencyData(agencies:joined,recharges:recharges);
+    return _AgencyData(agencies:joined,recharges:recharges,packages:packages);
   }
 
   Future<void> _refresh() async { final next=_load();setState(()=>_data=next);await next; }
@@ -120,6 +148,75 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     });
   }
 
+  Future<void> _recharge(Map<String,dynamic> membership) async {
+    final agency=Map<String,dynamic>.from(membership['agency'] as Map);
+    final packages=List<Map<String,dynamic>>.from(membership['packages'] as List? ?? const []);
+    if(packages.isEmpty){
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content:Text('لا توجد باقات شحن مفعّلة حالياً.')));
+      return;
+    }
+    final targetController=TextEditingController();
+    final methodController=TextEditingController(text:'نقداً');
+    final referenceController=TextEditingController();
+    String packageId=packages.first['id'].toString();
+    final confirmed=await showDialog<bool>(context:context,builder:(dialogContext)=>StatefulBuilder(
+      builder:(context,setDialogState)=>AlertDialog(
+        backgroundColor:const Color(0xFF211A12),
+        title:const Text('شحن رصيد عضو',style:TextStyle(color:HamsatColors.gold)),
+        content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+          TextField(controller:targetController,keyboardType:TextInputType.number,
+            decoration:const InputDecoration(labelText:'المعرّف العام للمستلم')),
+          const SizedBox(height:10),
+          DropdownButtonFormField<String>(
+            value:packageId,
+            dropdownColor:const Color(0xFF211A12),
+            decoration:const InputDecoration(labelText:'باقة الشحن'),
+            items:packages.map((p)=>DropdownMenuItem(
+              value:p['id'].toString(),
+              child:Text('${p['name']} • ${p['coins']} رصيد • ${p['price_dzd']} دج'),
+            )).toList(),
+            onChanged:(value){if(value!=null)setDialogState(()=>packageId=value);},
+          ),
+          const SizedBox(height:10),
+          TextField(controller:methodController,decoration:const InputDecoration(labelText:'طريقة استلام الدفع')),
+          const SizedBox(height:10),
+          TextField(controller:referenceController,decoration:const InputDecoration(labelText:'رقم مرجع الدفع')),
+        ])),
+        actions:[
+          TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('إلغاء')),
+          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('تأكيد الشحن')),
+        ],
+      ),
+    ));
+    final publicId=int.tryParse(targetController.text.trim());
+    final paymentMethod=methodController.text.trim();
+    final paymentReference=referenceController.text.trim();
+    targetController.dispose();
+    methodController.dispose();
+    referenceController.dispose();
+    if(confirmed!=true)return;
+    if(publicId==null||publicId<=0||paymentMethod.length<2||paymentReference.length<4){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content:Text('تحققي من المعرّف وطريقة الدفع ورقم المرجع.')));
+      return;
+    }
+    final id=agency['id'].toString();
+    await _perform('recharge-$id',()async{
+      final result=await HamsatSupabase.client.rpc('agent_recharge_user',params:{
+        'p_agency_id':id,
+        'p_target_public_id':publicId,
+        'p_package_id':packageId,
+        'p_payment_method':paymentMethod,
+        'p_payment_reference':paymentReference,
+      });
+      await _refresh();
+      final response=Map<String,dynamic>.from(result as Map);
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content:Text('تم الشحن: ${response['coins']} رصيد. عمولتك: ${response['commission_dzd']} دج.')));
+    });
+  }
+
   Future<void> _perform(String key,Future<void> Function() action)async{
     if(_busy.contains(key))return;
     setState(()=>_busy.add(key));
@@ -159,7 +256,12 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
   Widget _agencyCard(Map<String,dynamic> membership){
     final agency=Map<String,dynamic>.from(membership['agency'] as Map);
     final members=List<Map<String,dynamic>>.from(membership['members'] as List? ?? const []);
-    final canManage=membership['member_role']=='owner'||membership['member_role']=='manager';
+    final hostStats=List<Map<String,dynamic>>.from(membership['hostStats'] as List? ?? const []);
+    final packages=List<Map<String,dynamic>>.from(membership['packages'] as List? ?? const []);
+    final memberRole=membership['member_role'].toString();
+    final canManage=memberRole=='owner'||memberRole=='manager';
+    final canRecharge=(agency['agency_type']=='recharge'||agency['agency_type']=='both')
+      && ['owner','manager','agent'].contains(memberRole);
     return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(15),
       decoration:BoxDecoration(color:const Color(0xFF211A12),borderRadius:BorderRadius.circular(15),border:Border.all(color:HamsatColors.gold.withValues(alpha:.2))),
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
@@ -168,6 +270,31 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
         Text('الدور: ${_role(membership['member_role'].toString())}',style:const TextStyle(color:Color(0xFFE9DFC9))),
         Text('النوع: ${agency['agency_type']} • الحالة: ${agency['status']}',style:const TextStyle(color:Colors.white54,fontSize:11)),
         if(canManage)Text('عمولة الوكالة: ${agency['commission_percent']}% • عمولة الوكيل: ${agency['agent_commission_percent']}%',style:const TextStyle(color:Colors.white60,fontSize:11)),
+        if(canManage)Text('رصيد الوكالة: ${membership['agencyBalance']} دج',style:const TextStyle(color:HamsatColors.gold,fontSize:12,fontWeight:FontWeight.w700)),
+        Text('رصيد عمولتك: ${membership['agentCommissionBalance']} دج',style:const TextStyle(color:Color(0xFFE9DFC9),fontSize:12)),
+        if(canRecharge)...[
+          const SizedBox(height:10),
+          FilledButton.icon(
+            onPressed:_busy.contains('recharge-${agency['id']}')||packages.isEmpty?null:()=>_recharge(membership),
+            icon:const Icon(Icons.add_card),
+            label:Text(packages.isEmpty?'لا توجد باقات شحن مفعّلة':'شحن رصيد لعضو'),
+            style:FilledButton.styleFrom(backgroundColor:HamsatColors.gold,foregroundColor:const Color(0xFF171109)),
+          ),
+        ],
+        if(hostStats.isNotEmpty)...[
+          const Divider(color:Colors.white12,height:22),
+          const Text('إحصائيات المضيفين',style:TextStyle(color:Color(0xFFF4E7CC),fontWeight:FontWeight.w800)),
+          ...hostStats.map((row){
+            final profile=row['profile'] as Map<String,dynamic>?;
+            final minutes=((row['live_seconds'] as num?)?.toInt()??0)~/60;
+            return ListTile(
+              dense:true,contentPadding:EdgeInsets.zero,
+              title:Text(profile?['display_name']?.toString()??'مضيف',style:const TextStyle(color:Color(0xFFE9DFC9),fontSize:12)),
+              subtitle:Text('${row['stat_date']} • ${minutes} دقيقة • ${row['session_count']} جلسات',style:const TextStyle(color:Colors.white54,fontSize:10)),
+              trailing:Text('${row['gift_coins']} هدايا',style:const TextStyle(color:HamsatColors.gold,fontSize:11)),
+            );
+          }),
+        ],
         if(canManage)...[
           const Divider(color:Colors.white12,height:22),
           Row(children:[
@@ -204,7 +331,8 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
 }
 
 class _AgencyData{
-  const _AgencyData({required this.agencies,required this.recharges});
+  const _AgencyData({required this.agencies,required this.recharges,required this.packages});
   final List<Map<String,dynamic>> agencies;
   final List<Map<String,dynamic>> recharges;
+  final List<Map<String,dynamic>> packages;
 }
