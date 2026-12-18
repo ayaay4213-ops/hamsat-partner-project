@@ -47,6 +47,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   bool _savingStaff = false;
   String? _topupLoadError;
   String? _staffLoadError;
+  List<Map<String, dynamic>> _momentReports = [];
+  List<Map<String, dynamic>> _momentCommentReports = [];
 
 
   @override
@@ -147,6 +149,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     } catch (error) { _staffRoles = []; _staffLoadError = error.toString(); }
     _staffCatalog = _adminShopItems.where((item) =>
       item['active'] == true && ['profile_frame', 'entrance'].contains(item['item_type'])).toList();
+    await _loadMomentModeration();
     if (mounted) setState(() {});
   }
 
@@ -435,6 +438,167 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
         child: Text(_savingStaff ? 'جارٍ الحفظ...' : 'حفظ الصلاحيات')),
     ]));
+
+
+  Future<void> _loadMomentModeration() async {
+    final client = HamsatSupabase.client;
+    try {
+      final reports = List<Map<String, dynamic>>.from(await client.from('moment_reports')
+        .select('id,moment_id,reporter_id,reported_user_id,reason,details,status,created_at').order('created_at', ascending: false).limit(100));
+      final commentReports = List<Map<String, dynamic>>.from(await client.from('moment_comment_reports')
+        .select('id,comment_id,reporter_id,reported_user_id,reason,details,status,created_at').order('created_at', ascending: false).limit(100));
+      final profileIds = <String>{
+        ...reports.expand((r) => [r['reporter_id'].toString(), r['reported_user_id'].toString()]),
+        ...commentReports.expand((r) => [r['reporter_id'].toString(), r['reported_user_id'].toString()]),
+      }.toList();
+      final profiles = profileIds.isEmpty ? <Map<String, dynamic>>[] :
+        List<Map<String, dynamic>>.from(await client.from('profiles')
+          .select('id,public_id,display_name,handle').inFilter('id', profileIds));
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      final momentIds = reports.map((r) => r['moment_id'].toString()).toSet().toList();
+      final moments = momentIds.isEmpty ? <Map<String, dynamic>>[] :
+        List<Map<String, dynamic>>.from(await client.from('moments').select('id,is_hidden').inFilter('id', momentIds));
+      final byMoment = {for (final m in moments) m['id'].toString(): m};
+      final commentIds = commentReports.map((r) => r['comment_id']).toSet().toList();
+      final comments = commentIds.isEmpty ? <Map<String, dynamic>>[] :
+        List<Map<String, dynamic>>.from(await client.from('moment_comments')
+          .select('id,moment_id,body,user_id').inFilter('id', commentIds));
+      final byComment = {for (final c in comments) c['id'].toString(): c};
+      _momentReports = reports.map((r) => {
+        ...r,
+        'reporter': byId[r['reporter_id'].toString()],
+        'reported': byId[r['reported_user_id'].toString()],
+        'moment': byMoment[r['moment_id'].toString()],
+      }).toList();
+      _momentCommentReports = commentReports.map((r) => {
+        ...r,
+        'reporter': byId[r['reporter_id'].toString()],
+        'reported': byId[r['reported_user_id'].toString()],
+        'comment': byComment[r['comment_id'].toString()],
+      }).toList();
+    } catch (error) {
+      _showNotice('تعذر تحميل بلاغات اللحظات: ' + error.toString());
+    }
+  }
+
+  Future<void> _setMomentReportStatus(Map<String, dynamic> report, String status) async {
+    try {
+      await HamsatSupabase.client.rpc('staff_update_moment_report', params: {
+        'p_report_id': report['id'], 'p_status': status,
+      });
+      await _loadMomentModeration();
+      if (mounted) setState(() {});
+    } catch (error) { _showNotice('تعذر تحديث بلاغ اللحظة: ' + error.toString()); }
+  }
+
+  Future<void> _setMomentVisibility(Map<String, dynamic> report, bool hidden) async {
+    try {
+      await HamsatSupabase.client.rpc('staff_set_moment_visibility', params: {
+        'p_moment_id': report['moment_id'].toString(), 'p_hidden': hidden,
+      });
+      await _loadMomentModeration();
+      if (mounted) setState(() {});
+      _showNotice(hidden ? 'تم إخفاء اللحظة.' : 'تم إظهار اللحظة.');
+    } catch (error) { _showNotice('تعذر تحديث ظهور اللحظة: ' + error.toString()); }
+  }
+
+  Future<void> _setMomentCommentStatus(Map<String, dynamic> report, String status) async {
+    try {
+      await HamsatSupabase.client.rpc('staff_update_moment_comment_report', params: {
+        'p_report_id': report['id'], 'p_status': status,
+      });
+      await _loadMomentModeration();
+      if (mounted) setState(() {});
+    } catch (error) { _showNotice('تعذر تحديث بلاغ التعليق: ' + error.toString()); }
+  }
+
+  Future<void> _deleteMomentComment(Map<String, dynamic> report) async {
+    final comment = report['comment'] as Map<String, dynamic>?;
+    if (comment == null) { _showNotice('التعليق غير موجود أو حُذف مسبقاً.'); return; }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: HamsatColors.surface,
+        title: const Text('حذف التعليق المخالف', style: TextStyle(color: HamsatColors.gold)),
+        content: const Text('سيتم حذف التعليق وتسجيل الإجراء الإداري.', style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await HamsatSupabase.client.rpc('staff_delete_moment_comment', params: {
+        'p_comment_id': comment['id'],
+      });
+      await _loadMomentModeration();
+      if (mounted) setState(() {});
+      _showNotice('تم حذف التعليق وتسجيل الإجراء.');
+    } catch (error) { _showNotice('تعذر حذف التعليق: ' + error.toString()); }
+  }
+
+  Widget _adminMomentModeration() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _adminSectionCard(title: 'بلاغات اللحظات', icon: const HamsatSvgIcon(name: 'calendar', size: 22),
+      child: _momentReports.isEmpty
+        ? const Text('لا توجد بلاغات لحظات حالياً.', style: TextStyle(color: Colors.white54))
+        : Column(children: _momentReports.map((report) {
+            final reporter = report['reporter'] as Map<String, dynamic>?;
+            final reported = report['reported'] as Map<String, dynamic>?;
+            final moment = report['moment'] as Map<String, dynamic>?;
+            final hidden = moment?['is_hidden'] == true;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(12)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('بلاغ #' + report['id'].toString() + ' · ' + report['status'].toString(),
+                  style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+                Text('صاحب اللحظة: ' + (reported?['display_name'] ?? 'عضو').toString() +
+                  ' · المبلّغ ID: ' + (reporter?['public_id'] ?? '—').toString(),
+                  style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                Text(report['reason'].toString() + ' · ' + (report['details'] ?? 'لا توجد تفاصيل').toString(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Wrap(spacing: 5, children: [
+                  TextButton(onPressed: () => _setMomentReportStatus(report, 'reviewing'), child: const Text('مراجعة')),
+                  TextButton(onPressed: () => _setMomentReportStatus(report, 'resolved'), child: const Text('حل')),
+                  TextButton(onPressed: () => _setMomentReportStatus(report, 'dismissed'), child: const Text('إغلاق')),
+                  TextButton(onPressed: () => _setMomentVisibility(report, !hidden), child: Text(hidden ? 'إظهار اللحظة' : 'إخفاء اللحظة')),
+                ]),
+              ]),
+            );
+          }).toList())),
+    const SizedBox(height: 12),
+    _adminSectionCard(title: 'بلاغات تعليقات اللحظات', icon: const HamsatSvgIcon(name: 'tasks', size: 22),
+      child: _momentCommentReports.isEmpty
+        ? const Text('لا توجد بلاغات تعليقات حالياً.', style: TextStyle(color: Colors.white54))
+        : Column(children: _momentCommentReports.map((report) {
+            final reporter = report['reporter'] as Map<String, dynamic>?;
+            final reported = report['reported'] as Map<String, dynamic>?;
+            final comment = report['comment'] as Map<String, dynamic>?;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(12)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('بلاغ تعليق #' + report['id'].toString() + ' · ' + report['status'].toString(),
+                  style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+                Text('صاحب التعليق: ' + (reported?['display_name'] ?? 'عضو').toString() +
+                  ' · المبلّغ ID: ' + (reporter?['public_id'] ?? '—').toString(),
+                  style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                Text('التعليق: ' + (comment?['body'] ?? 'تم حذف التعليق').toString(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(report['reason'].toString() + ' · ' + (report['details'] ?? '').toString(),
+                  style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Wrap(spacing: 5, children: [
+                  TextButton(onPressed: () => _setMomentCommentStatus(report, 'reviewing'), child: const Text('مراجعة')),
+                  TextButton(onPressed: () => _setMomentCommentStatus(report, 'resolved'), child: const Text('حل')),
+                  TextButton(onPressed: () => _setMomentCommentStatus(report, 'dismissed'), child: const Text('إغلاق')),
+                  if (comment != null) TextButton(onPressed: () => _deleteMomentComment(report), child: const Text('حذف التعليق')),
+                ]),
+              ]),
+            );
+          }).toList())),
+  ]);
+
 
   String _giftRequestId() {
     final random = math.Random.secure();
@@ -1178,6 +1342,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               _adminTopupManager(),
               const SizedBox(height: 14),
               _adminStaffManager(),
+              const SizedBox(height: 14),
+              _adminMomentModeration(),
               const SizedBox(height: 16),
               _userDirectory(),
               const SizedBox(height: 16),
