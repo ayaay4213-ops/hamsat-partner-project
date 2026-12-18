@@ -82,7 +82,7 @@ class _HamsatRoomBackgroundScreenState extends State<HamsatRoomBackgroundScreen>
         padding:const EdgeInsets.all(14),
         children:[
           if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent)),
-          if(_isOwner)Card(color:const Color(0xFF211A12),child:ListTile(
+          if(_isOwner)Card(color:HamsatColors.surface,child:ListTile(
             leading:const Icon(Icons.wallpaper,color:HamsatColors.gold),
             title:const Text('الخلفية الافتراضية',style:TextStyle(color:Color(0xFFF4E7CC))),
             subtitle:const Text('استخدام خلفية الغرفة الأساسية',style:TextStyle(color:Colors.white54,fontSize:11)),
@@ -95,7 +95,7 @@ class _HamsatRoomBackgroundScreenState extends State<HamsatRoomBackgroundScreen>
             final selected=_selected==id;
             final image=item['image_url']?.toString();
             final busy=_busy.contains(id)||_busy.contains('apply');
-            return Card(color:const Color(0xFF211A12),clipBehavior:Clip.antiAlias,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            return Card(color:HamsatColors.surface,clipBehavior:Clip.antiAlias,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               SizedBox(height:132,child:image!=null&&image.isNotEmpty?Image.network(image,fit:BoxFit.cover,errorBuilder:(_,__,___)=>_imagePlaceholder()):_imagePlaceholder()),
               Padding(padding:const EdgeInsets.fromLTRB(12,9,12,10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
                 Row(children:[
@@ -116,5 +116,5 @@ class _HamsatRoomBackgroundScreenState extends State<HamsatRoomBackgroundScreen>
     ]),
   );
 
-  Widget _imagePlaceholder()=>Container(color:const Color(0xFF17120D),child:const Center(child:Icon(Icons.image_outlined,color:HamsatColors.gold,size:38)));
+  Widget _imagePlaceholder()=>Container(color:HamsatColors.surfaceDeep,child:const Center(child:Icon(Icons.image_outlined,color:HamsatColors.gold,size:38)));
 }
