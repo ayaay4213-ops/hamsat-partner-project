@@ -165,7 +165,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       'entrance_warrior',
     };
     _staffCatalog = _adminShopItems.where((item) =>
-      item['active'] == true && allowedStaffCatalogIds.contains(item['id'].toString())).toList();
+      allowedStaffCatalogIds.contains(item['id'].toString()) &&
+      (item['active'] == true ||
+        (item['item_type'] == 'entrance' && (item['animation_url'] ?? '').toString().isNotEmpty))).toList();
     try { _bombLevels = List<Map<String, dynamic>>.from(await client.from('room_bomb_levels').select('*').order('level')); } catch (_) { _bombLevels = []; }
     try { _adminGames = List<Map<String, dynamic>>.from(await client.from('games').select('id,name,game_type,icon,active,sort_order').order('sort_order')); } catch (_) { _adminGames = []; }
     try {
