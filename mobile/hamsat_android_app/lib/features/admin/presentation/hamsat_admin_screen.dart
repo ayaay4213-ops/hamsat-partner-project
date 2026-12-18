@@ -188,7 +188,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 children: [
                   Text(name, textDirection: TextDirection.rtl,
                     style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
-                  Text('ID $publicId • \${isBanned ? 'محظور' : 'نشط'}',
+                  Text('ID $publicId • ${isBanned ? 'محظور' : 'نشط'}',
                     textDirection: TextDirection.rtl,
                     style: TextStyle(color: isBanned ? Colors.orangeAccent : Colors.white54, fontSize: 11)),
                   Wrap(
@@ -359,7 +359,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             textDirection: TextDirection.rtl,
             style: const TextStyle(color: Colors.white),
             decoration: const InputDecoration(
-              hintText: 'معرّف الغرفة ROOM-...',
+              hintText: 'رقم الغرفة (بدون ROOM-)',
               isDense: true,
               border: OutlineInputBorder(),
             ),
@@ -380,7 +380,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         ]),
         if (_selectedRoom != null) ...[
           const SizedBox(height: 10),
-          Text('غرفة \${_selectedRoom!['public_id']} • \${_selectedRoom!['title']}',
+          Text('غرفة ${_selectedRoom!['public_id']} • ${_selectedRoom!['title']}',
             textDirection: TextDirection.rtl,
             style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
           if (_roomMembers.isEmpty)
@@ -398,7 +398,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             final publicId = (profile['public_id'] ?? '—').toString();
             final isOwner = member['is_room_owner'] == true;
             final muted = member['muted'] == true;
-            final seat = member['seat_no'] == null ? 'مستمع' : 'مقعد \${member['seat_no']}';
+            final seat = member['seat_no'] == null ? 'مستمع' : 'مقعد ${member['seat_no']}';
             return Container(
               margin: const EdgeInsets.only(top: 7),
               padding: const EdgeInsets.all(10),
@@ -411,7 +411,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 children: [
                   Text(name, textDirection: TextDirection.rtl,
                     style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
-                  Text('ID $publicId • $seat\${muted ? ' • مكتوم' : ''}',
+                  Text('ID $publicId • $seat${muted ? ' • مكتوم' : ''}',
                     textDirection: TextDirection.rtl,
                     style: const TextStyle(color: Colors.white54, fontSize: 11)),
                   if (!isOwner)
