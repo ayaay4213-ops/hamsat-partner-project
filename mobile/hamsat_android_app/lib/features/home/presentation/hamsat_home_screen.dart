@@ -82,6 +82,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       backgroundColor: HamsatColors.background,
       body: IndexedStack(
         index: _selectedTab,
@@ -160,11 +161,18 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                     );
                   }
                   return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                    sliver: SliverList.separated(
-                      itemCount: rooms.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 13),
-                      itemBuilder: (context, index) => _roomCard(rooms[index]),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 112),
+                    sliver: SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: MediaQuery.of(context).size.width >= 620 ? 3 : 2,
+                        childAspectRatio: .94,
+                        crossAxisSpacing: 11,
+                        mainAxisSpacing: 11,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => _roomCard(rooms[index]),
+                        childCount: rooms.length,
+                      ),
                     ),
                   );
                 },
@@ -310,60 +318,79 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     ));
   }
 
-  Widget _bottomNavigation() => Container(
-    decoration: BoxDecoration(
-      color: const Color(0xFF17120D),
-      border: Border(top: BorderSide(color: HamsatColors.gold.withValues(alpha: .20))),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        child: Row(
-          children: [
-            _navItem(Icons.meeting_room_rounded, 'الغرف', _selectedTab == 0, null),
-            _navItem(Icons.auto_awesome_rounded, 'لحظات', _selectedTab == 1, '/moments'),
-            _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', _selectedTab == 2, '/inbox'),
-            _navItem(Icons.person_outline_rounded, 'خاصتي', _selectedTab == 3, '/me'),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  Widget _navItem(IconData icon, String label, bool active, String? route) =>
-      Expanded(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            final nextTab = switch (route) {
-              '/moments' => 1,
-              '/inbox' => 2,
-              '/me' => 3,
-              _ => 0,
-            };
-            if (_selectedTab != nextTab) {
-              setState(() => _selectedTab = nextTab);
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 22,
-                  color: active ? HamsatColors.gold : const Color(0xFF9D927F)),
-                const SizedBox(height: 3),
-                Text(label, style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? HamsatColors.gold : const Color(0xFFB8AA91),
-                )),
-              ],
-            ),
+  Widget _bottomNavigation() => SafeArea(
+        top: false,
+        child: Container(
+          height: 72,
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xF7251D13),
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: const Color(0xFF8E713B), width: 1.4),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .42),
+                blurRadius: 26,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: const Color(0xFFF3B73F).withValues(alpha: .08),
+                blurRadius: 12,
+                spreadRadius: -2,
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              _navItem(Icons.meeting_room_rounded, 'الغرف', 0),
+              _navItem(Icons.auto_awesome_rounded, 'لحظات', 1),
+              _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', 2),
+              _navItem(Icons.person_outline_rounded, 'خاصتي', 3),
+            ],
           ),
         ),
       );
+
+  Widget _navItem(IconData icon, String label, int tab) {
+    final active = _selectedTab == tab;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () {
+          if (_selectedTab != tab) setState(() => _selectedTab = tab);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 25,
+                color: active ? const Color(0xFFF3B73F) : const Color(0xFFA8987E),
+                shadows: active
+                    ? const [Shadow(color: Color(0x88F3B73F), blurRadius: 9)]
+                    : null,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 10,
+                  height: 1.1,
+                  fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+                  color: active ? const Color(0xFFF3B73F) : const Color(0xFFA8987E),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _header() => Padding(
     padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
@@ -462,89 +489,129 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     ),
   );
 
-  Widget _roomCard(_Room room) => Container(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(19),
-      gradient: const LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        colors: [Color(0xFF302416), Color(0xFF19140F)],
-      ),
-      border: Border.all(color: HamsatColors.gold.withValues(alpha: .22)),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: .18),
-          blurRadius: 16,
-          offset: const Offset(0, 7),
-        ),
-      ],
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(19),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => HamsatVoiceRoomScreen(
-          roomId: room.id,
-          title: room.title,
-          ownerId: room.ownerId,
-          seatLimit: room.seats,
-        ),
-      )),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-            child: SizedBox(
-              height: 132,
-              child: room.coverUrl != null && room.coverUrl!.startsWith('https://')
-                  ? Image.network(
-                      room.coverUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _coverFallback(room),
-                    )
-                  : _coverFallback(room),
+  Widget _roomCard(_Room room) => Material(
+        color: const Color(0xFF251D13),
+        borderRadius: BorderRadius.circular(17),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => HamsatVoiceRoomScreen(
+              roomId: room.id,
+              title: room.title,
+              ownerId: room.ownerId,
+              seatLimit: room.seats,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Row(
+          )),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: const Color(0xFFB18A43), width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .32),
+                  blurRadius: 15,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Expanded(
-                  child: Text(
-                    room.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFF4E7CC),
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                if (room.coverUrl != null && room.coverUrl!.startsWith('https://'))
+                  Image.network(
+                    room.coverUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _coverFallback(room),
+                  )
+                else
+                  _coverFallback(room),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: .16),
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: .88),
+                      ],
+                      stops: const [0, .38, 1],
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: HamsatColors.gold.withValues(alpha: .14),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: HamsatColors.gold.withValues(alpha: .55),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: _pill(Icons.graphic_eq_rounded, room.topic),
+                ),
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6251D13),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xCCFFE08F)),
+                    ),
+                    child: Text(
+                      room.publicId,
+                      style: const TextStyle(
+                        color: Color(0xFFFFE08F),
+                        fontSize: 8,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.login_rounded,
-                    color: HamsatColors.gold,
-                    size: 20,
+                ),
+                Positioned(
+                  left: 9,
+                  right: 9,
+                  bottom: 9,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        room.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          const Icon(Icons.event_seat_rounded,
+                              size: 12, color: Color(0xFFF4E7CE)),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'حتى ${room.seats} مقعداً',
+                              style: const TextStyle(
+                                color: Color(0xFFF4E7CE),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_rounded,
+                              size: 15, color: Color(0xFFF3B73F)),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _coverFallback(_Room room) => Container(
     decoration: const BoxDecoration(
