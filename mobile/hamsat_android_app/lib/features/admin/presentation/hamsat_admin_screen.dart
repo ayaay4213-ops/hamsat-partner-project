@@ -51,6 +51,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   List<Map<String, dynamic>> _momentCommentReports = [];
   List<Map<String, dynamic>> _bombLevels = [];
   List<Map<String, dynamic>> _adminGames = [];
+  List<Map<String, dynamic>> _adminAgencies = [];
 
 
   @override
@@ -153,6 +154,15 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       item['active'] == true && ['profile_frame', 'entrance'].contains(item['item_type'])).toList();
     try { _bombLevels = List<Map<String, dynamic>>.from(await client.from('room_bomb_levels').select('*').order('level')); } catch (_) { _bombLevels = []; }
     try { _adminGames = List<Map<String, dynamic>>.from(await client.from('games').select('id,name,game_type,icon,active,sort_order').order('sort_order')); } catch (_) { _adminGames = []; }
+    try {
+      final agencies = List<Map<String, dynamic>>.from(await client.from('agencies')
+        .select('id,name,agency_type,status,commission_percent,agent_commission_percent,owner_id,created_at').order('created_at', ascending: false));
+      final ownerIds = agencies.map((row) => row['owner_id'].toString()).toSet().toList();
+      final profiles = ownerIds.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles')
+        .select('id,public_id,display_name,handle').inFilter('id', ownerIds));
+      final byId = {for (final p in profiles) p['id'].toString(): p};
+      _adminAgencies = agencies.map((row) => {...row, 'owner': byId[row['owner_id'].toString()]}).toList();
+    } catch (_) { _adminAgencies = []; }
     await _loadMomentModeration();
     if (mounted) setState(() {});
   }
@@ -484,6 +494,46 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _showNotice('تعذر تحميل بلاغات اللحظات: ' + error.toString());
     }
   }
+
+
+
+  Future<void> _toggleAdminAgency(Map<String, dynamic> agency) async {
+    final active = agency['status'] == 'active';
+    try {
+      await HamsatSupabase.client.rpc('admin_update_agency', params: {
+        'p_agency_id': agency['id'].toString(),
+        'p_status': active ? 'suspended' : 'active',
+        'p_commission_percent': (agency['commission_percent'] as num?)?.toDouble() ?? 0,
+        'p_agent_commission_percent': (agency['agent_commission_percent'] as num?)?.toDouble() ?? 0,
+      });
+      await _loadAdminCatalog();
+      _showNotice(active ? 'تم إيقاف الوكالة.' : 'تم تفعيل الوكالة.');
+    } catch (error) { _showNotice('تعذر تحديث الوكالة: ' + error.toString()); }
+  }
+
+  Widget _adminAgencyManager() => _adminSectionCard(
+    title: 'إدارة الوكالات',
+    icon: const HamsatSvgIcon(name: 'agency', size: 22),
+    child: _adminAgencies.isEmpty
+      ? const Text('لا توجد وكالات مسجلة حالياً.', style: TextStyle(color: Colors.white54))
+      : Column(children: _adminAgencies.map((agency) {
+          final owner = agency['owner'] as Map<String, dynamic>?;
+          final active = agency['status'] == 'active';
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text((agency['name'] ?? 'وكالة').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+            subtitle: Text(
+              (agency['agency_type'] ?? '').toString() + ' · المالك ID ' + (owner?['public_id'] ?? '—').toString() +
+              ' · عمولة الوكالة ' + (agency['commission_percent'] ?? 0).toString() + '% · ' + (active ? 'نشطة' : 'متوقفة'),
+              style: const TextStyle(color: Colors.white54, fontSize: 10),
+            ),
+            trailing: TextButton(
+              onPressed: () => _toggleAdminAgency(agency),
+              child: Text(active ? 'إيقاف' : 'تفعيل'),
+            ),
+          );
+        }).toList()),
+  );
 
 
   Future<void> _editBombLevel(Map<String, dynamic> level) async {
@@ -1435,6 +1485,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               _adminMomentModeration(),
               const SizedBox(height: 14),
               _adminRoomSystems(),
+              const SizedBox(height: 14),
+              _adminAgencyManager(),
               const SizedBox(height: 16),
               _userDirectory(),
               const SizedBox(height: 16),
