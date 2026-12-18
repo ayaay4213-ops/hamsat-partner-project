@@ -260,85 +260,147 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   );
 
   Widget _profileHeader(_ProfileData p) => Container(
-    padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(20),
-      gradient: const LinearGradient(
-        begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [HamsatColors.scaffoldTop, HamsatColors.surface, HamsatColors.surfaceDeep],
-      ),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: .22),
+          blurRadius: 18,
+          offset: const Offset(0, 7),
+        ),
+      ],
     ),
     child: Column(children: [
-      if (p.coverUrl != null && p.coverUrl!.isNotEmpty)
-        ClipRRect(
-          borderRadius: BorderRadius.circular(13),
-          child: Image.network(p.coverUrl!, height: 90, width: double.infinity, fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const SizedBox(height: 12)),
-        ),
-      Align(
-        alignment: Alignment.centerRight,
-        child: TextButton.icon(
-          onPressed: _pickCover,
-          icon: const Icon(Icons.panorama_outlined, size: 17),
-          label: Text(p.coverUrl == null || p.coverUrl!.isEmpty ? 'إضافة صورة غلاف' : 'تغيير صورة الغلاف'),
-          style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
-        ),
-      ),
-      const SizedBox(height: 10),
       Stack(
-        alignment: Alignment.center,
         clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
         children: [
-          CircleAvatar(
-            radius: 42,
-            backgroundColor: const Color(0xFF5A4322),
-            backgroundImage: p.avatarUrl != null ? NetworkImage(p.avatarUrl!) : null,
-            child: p.avatarUrl == null
-                ? const Icon(Icons.person_rounded, size: 42, color: HamsatColors.gold) : null,
-          ),
-          if (p.profileFrameUrl != null && p.profileFrameUrl!.isNotEmpty)
-            Image.network(
-              p.profileFrameUrl!,
-              width: 112,
-              height: 112,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          Container(
+            height: 154,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
+              gradient: const LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color(0xFF49351C), Color(0xFF251D13), Color(0xFF18130C)],
+              ),
+              image: p.coverUrl != null && p.coverUrl!.isNotEmpty
+                  ? DecorationImage(
+                      image: NetworkImage(p.coverUrl!),
+                      fit: BoxFit.cover,
+                      colorFilter: ColorFilter.mode(
+                        Colors.black.withValues(alpha: .24),
+                        BlendMode.darken,
+                      ),
+                    )
+                  : null,
             ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: TextButton.icon(
+              onPressed: _pickCover,
+              icon: const Icon(Icons.panorama_outlined, size: 16),
+              label: const Text('تغيير الغلاف'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.black.withValues(alpha: .42),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -43,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: HamsatColors.background,
+                    border: Border.all(color: HamsatColors.gold, width: 1.6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: HamsatColors.gold.withValues(alpha: .22),
+                        blurRadius: 18,
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: 42,
+                    backgroundColor: const Color(0xFF5A4322),
+                    backgroundImage: p.avatarUrl != null && p.avatarUrl!.isNotEmpty
+                        ? NetworkImage(p.avatarUrl!)
+                        : null,
+                    child: p.avatarUrl == null || p.avatarUrl!.isEmpty
+                        ? const Icon(Icons.person_rounded, size: 42, color: HamsatColors.gold)
+                        : null,
+                  ),
+                ),
+                if (p.profileFrameUrl != null && p.profileFrameUrl!.isNotEmpty)
+                  Image.network(
+                    p.profileFrameUrl!,
+                    width: 118,
+                    height: 118,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
-      TextButton.icon(
-        onPressed: _pickAvatar,
-        icon: const Icon(Icons.photo_camera_outlined, size: 17),
-        label: const Text('تغيير الصورة'),
-        style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
+      const SizedBox(height: 51),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 17),
+        child: Column(children: [
+          Text(p.displayName, textAlign: TextAlign.center, style: const TextStyle(
+            color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 20,
+          )),
+          if (p.handle.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text('@${p.handle}', textDirection: TextDirection.ltr,
+              style: const TextStyle(color: HamsatColors.gold, fontSize: 12)),
+          ],
+          if (p.publicId.isNotEmpty) ...[
+            const SizedBox(height: 9),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+              decoration: BoxDecoration(
+                color: HamsatColors.gold.withValues(alpha: .08),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: HamsatColors.gold.withValues(alpha: .34)),
+              ),
+              child: Text('معرّف HAMSAT: ${p.publicId}',
+                style: const TextStyle(color: Color(0xFFE8D49B), fontSize: 11)),
+            ),
+          ],
+          if (p.bio.isNotEmpty) ...[
+            const SizedBox(height: 11),
+            Text(p.bio, textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.6)),
+          ],
+          if (p.country.isNotEmpty || p.age != null) ...[
+            const SizedBox(height: 9),
+            Text([
+              if (p.country.isNotEmpty) p.country,
+              if (p.age != null) p.age.toString() + ' سنة',
+            ].join(' • '), style: const TextStyle(color: Color(0xFFA8987E), fontSize: 11)),
+          ],
+          const SizedBox(height: 5),
+          TextButton.icon(
+            onPressed: _pickAvatar,
+            icon: const Icon(Icons.photo_camera_outlined, size: 16),
+            label: const Text('تغيير الصورة الشخصية'),
+            style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
+          ),
+        ]),
       ),
-      const SizedBox(height: 4),
-      Text(p.displayName, style: const TextStyle(
-        color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 19,
-      )),
-      if (p.handle.isNotEmpty) ...[
-        const SizedBox(height: 3),
-        Text('@${p.handle}', style: const TextStyle(color: Color(0xFFD5BE91))),
-      ],
-      if (p.publicId.isNotEmpty) ...[
-        const SizedBox(height: 5),
-        Text('معرّف HAMSAT: ${p.publicId}', style: TextStyle(
-          color: Colors.white.withValues(alpha: .55), fontSize: 11,
-        )),
-      ],
-      if (p.bio.isNotEmpty) ...[
-        const SizedBox(height: 12),
-        Text(p.bio, textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.5)),
-      ],
-      if (p.country.isNotEmpty || p.age != null) ...[
-        const SizedBox(height: 7),
-        Text([
-          if (p.country.isNotEmpty) p.country,
-          if (p.age != null) p.age.toString() + ' سنة',
-        ].join(' • '), style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 11)),
-      ],
     ]),
   );
 
