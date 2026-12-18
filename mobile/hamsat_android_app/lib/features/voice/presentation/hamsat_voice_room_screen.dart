@@ -359,6 +359,38 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     } catch (_) {}
   }
 
+  int _giftCategoryOrder(String? category) {
+    // Keep the catalog's existing server categories; only order them for the
+    // picker. No catalog rows, prices or activation flags are changed here.
+    switch (category) {
+      case 'app':
+        return 0;
+      case 'lucky':
+        return 1;
+      case 'event':
+        return 2;
+      case 'special':
+        return 3;
+      default:
+        return 4;
+    }
+  }
+
+  String _giftCategoryLabel(String? category) {
+    switch (category) {
+      case 'app':
+        return 'ثابتة';
+      case 'lucky':
+        return 'الحظ';
+      case 'event':
+        return 'مناسبات';
+      case 'special':
+        return 'فخمة';
+      default:
+        return category ?? 'هدية';
+    }
+  }
+
   Future<void> _loadGiftCatalog() async {
     try {
       final rows = List<Map<String, dynamic>>.from(await _client
@@ -366,6 +398,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         .select('id,name,price,icon,category,image_url,animation_url')
         .eq('active', true)
         .order('price'));
+      rows.sort((a, b) {
+        final categoryOrder = _giftCategoryOrder(a['category']?.toString())
+            .compareTo(_giftCategoryOrder(b['category']?.toString()));
+        if (categoryOrder != 0) return categoryOrder;
+        return ((a['price'] as num?)?.toInt() ?? 0)
+            .compareTo((b['price'] as num?)?.toInt() ?? 0);
+      });
       if (mounted) setState(() => _giftCatalog = rows);
     } catch (_) {}
   }
@@ -475,8 +514,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         backgroundColor: const Color(0xFF49371E),
                         child: Text((gift['icon'] ?? '🎁').toString(), style: const TextStyle(fontSize: 21))),
                   title: Text(gift['name'].toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
-                  subtitle: Text('${gift['price']} • ${gift['category']}',
-                    style: const TextStyle(color: Colors.white54)),
+                  subtitle: Text(
+                    '${gift['price']} • ${_giftCategoryLabel(gift['category']?.toString())}',
+                    style: const TextStyle(color: Colors.white54),
+                  ),
                   trailing: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
                   onTap: () async {
                     Navigator.pop(sheetContext);
