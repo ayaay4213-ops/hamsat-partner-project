@@ -182,9 +182,30 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final profiles = ids.isEmpty
       ? <Map<String, dynamic>>[]
       : List<Map<String, dynamic>>.from(await _client.from('profiles')
-          .select('id,display_name,handle,avatar_url,vip_level')
+          .select('id,display_name,handle,avatar_url,vip_level,equipped_profile_frame_id')
           .inFilter('id', ids));
-    final byId = {for (final p in profiles) p['id'].toString(): p};
+    final frameIds = profiles
+        .map((p) => p['equipped_profile_frame_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final frameRows = frameIds.isEmpty
+        ? <Map<String, dynamic>>[]
+        : List<Map<String, dynamic>>.from(await _client.from('shop_items')
+            .select('id,image_url')
+            .eq('item_type', 'profile_frame')
+            .inFilter('id', frameIds));
+    final frameUrls = {
+      for (final row in frameRows)
+        row['id'].toString(): row['image_url']?.toString(),
+    };
+    final byId = {
+      for (final p in profiles)
+        p['id'].toString(): {
+          ...p,
+          'profile_frame_url': frameUrls[p['equipped_profile_frame_id']?.toString()],
+        },
+    };
     if (!mounted) return;
     setState(() {
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
@@ -1417,19 +1438,34 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   width: 1.4,
                 ),
               ),
-              child: CircleAvatar(
-                radius: hostSeat ? 25 : 21,
-                backgroundColor: const Color(0xFF332615),
-                backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                    ? NetworkImage(avatarUrl)
-                    : null,
-                child: avatarUrl == null || avatarUrl.isEmpty
-                    ? Icon(
-                        hostSeat ? Icons.workspace_premium_rounded : Icons.mic_none_rounded,
-                        color: const Color(0xFFF3B73F),
-                        size: hostSeat ? 25 : 21,
-                      )
-                    : null,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  CircleAvatar(
+                    radius: hostSeat ? 25 : 21,
+                    backgroundColor: const Color(0xFF332615),
+                    backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                        ? NetworkImage(avatarUrl)
+                        : null,
+                    child: avatarUrl == null || avatarUrl.isEmpty
+                        ? Icon(
+                            hostSeat ? Icons.workspace_premium_rounded : Icons.mic_none_rounded,
+                            color: const Color(0xFFF3B73F),
+                            size: hostSeat ? 25 : 21,
+                          )
+                        : null,
+                  ),
+                  if (profile?['profile_frame_url'] != null &&
+                      profile!['profile_frame_url'].toString().isNotEmpty)
+                    Image.network(
+                      profile['profile_frame_url'].toString(),
+                      width: hostSeat ? 66 : 58,
+                      height: hostSeat ? 66 : 58,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 6),
