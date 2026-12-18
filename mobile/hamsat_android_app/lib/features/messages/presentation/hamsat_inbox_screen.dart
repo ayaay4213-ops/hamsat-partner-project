@@ -84,7 +84,7 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
     appBar: AppBar(
-      backgroundColor: HamsatColors.background,
+      backgroundColor: HamsatColors.scaffoldTop,
       foregroundColor: HamsatColors.gold,
       title: const Text('الرسائل الخاصة'),
     ),
@@ -125,7 +125,7 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                 leading: CircleAvatar(
                   radius: 23,
-                  backgroundColor: const Color(0xFF49371E),
+                  backgroundColor: HamsatColors.scaffoldTop,
                   backgroundImage: item.avatarUrl != null ? NetworkImage(item.avatarUrl!) : null,
                   child: item.avatarUrl == null
                       ? const Icon(Icons.person_rounded, color: HamsatColors.gold) : null,
@@ -307,7 +307,7 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
                       margin: const EdgeInsets.only(bottom: 9),
                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
                       decoration: BoxDecoration(
-                        color: own ? const Color(0xFF5A4322) : const Color(0xFF211A12),
+                        color: own ? const Color(0xFF5A4322) : HamsatColors.surface,
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
                       ),
@@ -337,7 +337,7 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
                   hintText: 'اكتبي رسالتك...',
                   hintStyle: const TextStyle(color: Colors.white54),
                   filled: true,
-                  fillColor: const Color(0xFF211A12),
+                  fillColor: HamsatColors.surface,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
                 ),
               ),
