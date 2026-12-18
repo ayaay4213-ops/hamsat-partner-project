@@ -501,15 +501,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         String? selectedGiftId;
         int quantity = 1;
         const quantities = [1, 10, 66, 99, 520, 1314];
-        final categories = <String>[
-          'all',
-          ..._giftCatalog
-              .map((gift) => gift['category']?.toString() ?? '')
-              .where((category) => category.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort((a, b) => _giftCategoryOrder(a).compareTo(_giftCategoryOrder(b))),
-        ];
+        final sortedCategories = _giftCatalog
+            .map((gift) => gift['category']?.toString() ?? '')
+            .where((category) => category.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort((a, b) => _giftCategoryOrder(a).compareTo(_giftCategoryOrder(b)));
+        final categories = <String>['all', ...sortedCategories];
 
         return StatefulBuilder(
           builder: (context, setSheetState) {
@@ -517,9 +515,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               return activeCategory == 'all' ||
                   gift['category']?.toString() == activeCategory;
             }).toList();
-            final selectedGift = _giftCatalog.where(
+            final selectedMatches = _giftCatalog.where(
               (gift) => gift['id'].toString() == selectedGiftId,
-            ).firstOrNull;
+            ).toList();
+            final selectedGift = selectedMatches.isEmpty ? null : selectedMatches.first;
 
             return SafeArea(
               child: SizedBox(
