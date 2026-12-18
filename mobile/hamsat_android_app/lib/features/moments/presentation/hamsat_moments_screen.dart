@@ -184,7 +184,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF17120D),
+      backgroundColor: HamsatColors.surfaceDeep,
       builder: (_) => HamsatMomentCommentsSheet(momentId: moment.id),
     );
   }
@@ -243,7 +243,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   Widget _composerCard() => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
     ),
@@ -264,7 +264,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             hintText: 'بماذا تفكرين اليوم؟',
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: .45)),
             filled: true,
-            fillColor: const Color(0xFF17120D),
+            fillColor: HamsatColors.surfaceDeep,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
           ),
         ),
@@ -311,7 +311,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   Widget _momentCard(_Moment moment) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
+      color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .18)),
     ),
@@ -322,7 +322,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           children: [
             CircleAvatar(
               radius: 19,
-              backgroundColor: const Color(0xFF49371E),
+              backgroundColor: HamsatColors.scaffoldTop,
               backgroundImage: moment.avatarUrl != null ? NetworkImage(moment.avatarUrl!) : null,
               child: moment.avatarUrl == null
                   ? const Icon(Icons.person_rounded, color: HamsatColors.gold)
@@ -520,7 +520,7 @@ class _HamsatMomentCommentsSheetState extends State<HamsatMomentCommentsSheet> {
                 final profile = row['profile'] as Map<String, dynamic>?;
                 return ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: const Color(0xFF49371E),
+                    backgroundColor: HamsatColors.scaffoldTop,
                     backgroundImage: profile?['avatar_url'] != null
                       ? NetworkImage(profile!['avatar_url'].toString()) : null,
                     child: profile?['avatar_url'] == null
