@@ -36,13 +36,32 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
       .from('user_inventory')
       .select('item_id,expires_at')
       .eq('user_id', user.id));
+    final profile = await client.from('profiles')
+      .select('equipped_frame_id,equipped_profile_frame_id,equipped_entrance_id,equipped_bubble_id,equipped_special_id,equipped_sound_frame_id,equipped_voice_wave_id,equipped_emoji_pack_id')
+      .eq('id', user.id)
+      .maybeSingle();
+    final equippedColumns = <String, String>{
+      'frame': 'equipped_frame_id',
+      'profile_frame': 'equipped_profile_frame_id',
+      'entrance': 'equipped_entrance_id',
+      'chat_bubble': 'equipped_bubble_id',
+      'special_id': 'equipped_special_id',
+      'sound_frame': 'equipped_sound_frame_id',
+      'voice_wave': 'equipped_voice_wave_id',
+      'emoji_pack': 'equipped_emoji_pack_id',
+    };
+    final equippedIds = <String, String>{
+      for (final entry in equippedColumns.entries)
+        if (profile?[entry.value] != null)
+          entry.key: profile![entry.value].toString(),
+    };
     final now = DateTime.now().toUtc();
     final owned = <String>{};
     for (final row in inventory) {
       final expiry = DateTime.tryParse(row['expires_at']?.toString() ?? '');
       if (expiry == null || expiry.isAfter(now)) owned.add(row['item_id'].toString());
     }
-    return _ShopData(items: items, ownedIds: owned);
+    return _ShopData(items: items, ownedIds: owned, equippedIds: equippedIds);
   }
 
   Future<void> _refresh() async {
@@ -80,11 +99,30 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
     setState(() => _busyItems.add(id));
     try {
       await HamsatSupabase.client.rpc('equip_shop_item', params: {'p_item_id': id});
+      await _refresh();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم تجهيز العنصر في حسابك.')));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('تعذر تجهيز العنصر: $error')));
+    } finally {
+      if (mounted) setState(() => _busyItems.remove(id));
+    }
+  }
+
+  Future<void> _unequip(Map<String, dynamic> item) async {
+    final id = item['id'].toString();
+    final type = item['item_type'].toString();
+    if (!_equippableTypes.contains(type) || _busyItems.contains(id)) return;
+    setState(() => _busyItems.add(id));
+    try {
+      await HamsatSupabase.client.rpc('unequip_shop_item', params: {'p_item_type': type});
+      await _refresh();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إلغاء تجهيز العنصر.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إلغاء التجهيز: $error')));
     } finally {
       if (mounted) setState(() => _busyItems.remove(id));
     }
@@ -128,6 +166,7 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
               final owned = data.ownedIds.contains(id);
               final type = item['item_type'].toString();
               final equipable = _equippableTypes.contains(type);
+              final equipped = data.equippedIds[type] == id;
               final busy = _busyItems.contains(id);
               final image = item['image_url']?.toString();
               return Container(
@@ -154,7 +193,12 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
                       Text('${item['price']} • ${item['rarity']}',
                         style: const TextStyle(color: HamsatColors.gold, fontSize: 11)),
                       const SizedBox(height: 7),
-                      if (owned && equipable)
+                      if (owned && equipable && equipped)
+                        OutlinedButton(
+                          onPressed: busy ? null : () => _unequip(item),
+                          child: Text(busy ? '...' : 'إلغاء التجهيز'),
+                        )
+                      else if (owned && equipable)
                         OutlinedButton(
                           onPressed: busy ? null : () => _equip(item),
                           child: Text(busy ? '...' : 'تجهيز'),
@@ -191,7 +235,12 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
 }
 
 class _ShopData {
-  const _ShopData({required this.items, required this.ownedIds});
+  const _ShopData({
+    required this.items,
+    required this.ownedIds,
+    required this.equippedIds,
+  });
   final List<Map<String, dynamic>> items;
   final Set<String> ownedIds;
+  final Map<String, String> equippedIds;
 }
