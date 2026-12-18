@@ -814,9 +814,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     child: Scaffold(
       backgroundColor: HamsatColors.background,
       appBar: AppBar(
-        backgroundColor: HamsatColors.background,
+        backgroundColor: HamsatColors.scaffoldTop,
         foregroundColor: HamsatColors.gold,
-        title: Text(widget.title),
+        elevation: 0,
+        title: Text(
+          widget.title,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+        ),
         actions: [
           IconButton(
             tooltip: 'مغادرة الغرفة',
@@ -903,58 +907,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 const Text('مقاعد المايك', textDirection: TextDirection.rtl,
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 18)),
                 const SizedBox(height: 10),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: widget.seatLimit.clamp(1, 15),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10,
-                    childAspectRatio: 1.05,
-                  ),
-                  itemBuilder: (context, index) {
-                    final number = index + 1;
-                    final matchingSeats = _seats.where((s) => s['seat_no'] == number).toList();
-                    final seat = matchingSeats.isEmpty ? null : matchingSeats.first;
-                    final profile = seat?['profile'] as Map<String, dynamic>?;
-                    final occupied = seat != null;
-                    final mine = seat?['user_id'] == _userId;
-                    final isHostSeat = number == 1;
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: !occupied && !isHostSeat && !_busy
-                        ? () => _reserveSeat(number)
-                        : mine ? _leaveSeat : null,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: occupied ? const Color(0xFF49371E) : const Color(0xFF211A12),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: occupied
-                            ? HamsatColors.gold.withValues(alpha: .7)
-                            : HamsatColors.gold.withValues(alpha: .18)),
-                        ),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: const Color(0xFF5A4322),
-                            backgroundImage: profile?['avatar_url'] != null
-                              ? NetworkImage(profile!['avatar_url'].toString()) : null,
-                            child: profile?['avatar_url'] == null
-                              ? Icon(isHostSeat ? Icons.workspace_premium : Icons.mic_none,
-                                  color: HamsatColors.gold, size: 20) : null,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(occupied
-                            ? (profile?['display_name'] ?? 'عضو').toString()
-                            : isHostSeat ? 'المضيف' : 'مقعد $number',
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 10)),
-                          if (mine) const Text('اضغطي للمغادرة',
-                            style: TextStyle(color: HamsatColors.gold, fontSize: 8)),
-                        ]),
-                      ),
-                    );
-                  },
-                ),
+                _roomSeatsGrid(),
                 const SizedBox(height: 18),
                 Row(children: [
                   const Expanded(child: Text('هدايا الغرفة', textDirection: TextDirection.rtl,
@@ -1129,6 +1082,141 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           ),
     ),
   );
+
+  Widget _roomSeatsGrid() => LayoutBuilder(
+        builder: (context, constraints) {
+          final count = constraints.maxWidth >= 430 ? 5 : 4;
+          final tileWidth = (constraints.maxWidth - (count - 1) * 9) / count;
+          return Column(
+            children: [
+              Center(
+                child: SizedBox(
+                  width: 116,
+                  height: 116,
+                  child: _roomSeatTile(1, hostSeat: true),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 9,
+                runSpacing: 10,
+                children: [
+                  for (var number = 2; number <= widget.seatLimit.clamp(1, 15); number++)
+                    SizedBox(
+                      width: tileWidth,
+                      height: 100,
+                      child: _roomSeatTile(number),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
+      );
+
+  Widget _roomSeatTile(int number, {bool hostSeat = false}) {
+    final matching = _seats.where((seat) => seat['seat_no'] == number).toList();
+    final seat = matching.isEmpty ? null : matching.first;
+    final profile = seat?['profile'] as Map<String, dynamic>?;
+    final occupied = seat != null;
+    final mine = seat?['user_id'] == _userId;
+    final avatarUrl = profile?['avatar_url']?.toString();
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: !occupied && !hostSeat && !_busy
+          ? () => _reserveSeat(number)
+          : mine
+              ? _leaveSeat
+              : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: occupied
+                ? const [Color(0xFF49351C), Color(0xFF251D13)]
+                : const [Color(0xFF30271B), Color(0xFF1C160F)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: occupied
+                ? const Color(0xFFF3B73F)
+                : const Color(0xFF6E5630).withValues(alpha: .8),
+            width: hostSeat ? 1.7 : 1.1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: hostSeat
+                  ? const Color(0x33F3B73F)
+                  : Colors.black.withValues(alpha: .24),
+              blurRadius: hostSeat ? 13 : 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: hostSeat || occupied
+                      ? const Color(0xFFF3B73F)
+                      : const Color(0xFF8E713B),
+                  width: 1.4,
+                ),
+              ),
+              child: CircleAvatar(
+                radius: hostSeat ? 25 : 21,
+                backgroundColor: const Color(0xFF332615),
+                backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                    ? NetworkImage(avatarUrl)
+                    : null,
+                child: avatarUrl == null || avatarUrl.isEmpty
+                    ? Icon(
+                        hostSeat ? Icons.workspace_premium_rounded : Icons.mic_none_rounded,
+                        color: const Color(0xFFF3B73F),
+                        size: hostSeat ? 25 : 21,
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              occupied
+                  ? (profile?['display_name'] ?? 'عضو').toString()
+                  : hostSeat
+                      ? 'المضيف'
+                      : 'مقعد $number',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: hostSeat ? const Color(0xFFFFD77B) : const Color(0xFFF4E7CE),
+                fontSize: hostSeat ? 11 : 9,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            if (mine)
+              const Text(
+                'اضغطي للمغادرة',
+                maxLines: 1,
+                style: TextStyle(color: Color(0xFFF3B73F), fontSize: 7),
+              )
+            else if (!occupied && !hostSeat)
+              const Text(
+                'متاح',
+                style: TextStyle(color: Color(0xFFA8987E), fontSize: 8),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _roomStatus() => Container(
     padding: const EdgeInsets.all(16),
