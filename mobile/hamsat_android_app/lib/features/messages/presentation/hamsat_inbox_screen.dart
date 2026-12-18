@@ -43,10 +43,31 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
     );
     final people = List<Map<String, dynamic>>.from(
       await client.from('profiles')
-          .select('id,display_name,handle,avatar_url')
+          .select('id,display_name,handle,avatar_url,equipped_profile_frame_id')
           .inFilter('id', otherIds),
     );
-    final byId = {for (final person in people) person['id']: person};
+    final frameIds = people
+        .map((person) => person['equipped_profile_frame_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final frameRows = frameIds.isEmpty
+        ? <Map<String, dynamic>>[]
+        : List<Map<String, dynamic>>.from(await client.from('shop_items')
+            .select('id,image_url')
+            .eq('item_type', 'profile_frame')
+            .inFilter('id', frameIds));
+    final frameUrls = {
+      for (final row in frameRows)
+        row['id'].toString(): row['image_url']?.toString(),
+    };
+    final byId = {
+      for (final person in people)
+        person['id']: {
+          ...person,
+          'profile_frame_url': frameUrls[person['equipped_profile_frame_id']?.toString()],
+        },
+    };
     final latest = <String, Map<String, dynamic>>{};
     final unread = <String, int>{};
     for (final message in messages) {
@@ -67,6 +88,7 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
         name: (person['display_name'] ?? person['handle'] ?? 'عضو همسات').toString(),
         handle: (person['handle'] ?? '').toString(),
         avatarUrl: person['avatar_url']?.toString(),
+        frameUrl: person['profile_frame_url']?.toString(),
         preview: (last?['body'] ?? 'ابدئي المحادثة').toString(),
         unread: unread[row['id'].toString()] ?? 0,
         updatedAt: DateTime.tryParse(row['updated_at']?.toString() ?? '') ?? DateTime.now(),
@@ -123,12 +145,29 @@ class _HamsatInboxScreenState extends State<HamsatInboxScreen> {
               final item = items[index];
               return ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                leading: CircleAvatar(
-                  radius: 23,
-                  backgroundColor: HamsatColors.scaffoldTop,
-                  backgroundImage: item.avatarUrl != null ? NetworkImage(item.avatarUrl!) : null,
-                  child: item.avatarUrl == null
-                      ? const Icon(Icons.person_rounded, color: HamsatColors.gold) : null,
+                leading: SizedBox(
+                  width: 58,
+                  height: 58,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 23,
+                        backgroundColor: HamsatColors.scaffoldTop,
+                        backgroundImage: item.avatarUrl != null ? NetworkImage(item.avatarUrl!) : null,
+                        child: item.avatarUrl == null
+                            ? const Icon(Icons.person_rounded, color: HamsatColors.gold) : null,
+                      ),
+                      if (item.frameUrl != null && item.frameUrl!.isNotEmpty)
+                        Image.network(
+                          item.frameUrl!,
+                          width: 58,
+                          height: 58,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                    ],
+                  ),
                 ),
                 title: Text(item.name, style: const TextStyle(
                   color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700,
@@ -360,11 +399,11 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
 class _Conversation {
   const _Conversation({
     required this.id, required this.otherUserId, required this.name,
-    required this.handle, required this.avatarUrl, required this.preview,
+    required this.handle, required this.avatarUrl, required this.frameUrl, required this.preview,
     required this.unread, required this.updatedAt,
   });
   final String id, otherUserId, name, handle, preview;
-  final String? avatarUrl;
+  final String? avatarUrl, frameUrl;
   final int unread;
   final DateTime updatedAt;
 }
