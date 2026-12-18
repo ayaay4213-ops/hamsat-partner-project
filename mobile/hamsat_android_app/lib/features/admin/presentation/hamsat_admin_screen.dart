@@ -153,8 +153,19 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       }
       _staffLoadError = null;
     } catch (error) { _staffRoles = []; _staffLoadError = error.toString(); }
+    const allowedStaffCatalogIds = <String>{
+      'profile_ref_01_royal_gold_crown',
+      'profile_orig_08_black_gold_royal',
+      'profile_ref_08_black_gold_rose',
+      'profile_ref_06_emerald_celestial_moon',
+      'profile_orig_07_ice_snowflake',
+      'entrance_elegance',
+      'entrance_pride',
+      'entrance_sparkling',
+      'entrance_warrior',
+    };
     _staffCatalog = _adminShopItems.where((item) =>
-      item['active'] == true && ['profile_frame', 'entrance'].contains(item['item_type'])).toList();
+      item['active'] == true && allowedStaffCatalogIds.contains(item['id'].toString())).toList();
     try { _bombLevels = List<Map<String, dynamic>>.from(await client.from('room_bomb_levels').select('*').order('level')); } catch (_) { _bombLevels = []; }
     try { _adminGames = List<Map<String, dynamic>>.from(await client.from('games').select('id,name,game_type,icon,active,sort_order').order('sort_order')); } catch (_) { _adminGames = []; }
     try {
