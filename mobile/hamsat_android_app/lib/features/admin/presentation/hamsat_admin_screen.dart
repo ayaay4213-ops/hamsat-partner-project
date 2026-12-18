@@ -49,6 +49,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   String? _staffLoadError;
   List<Map<String, dynamic>> _momentReports = [];
   List<Map<String, dynamic>> _momentCommentReports = [];
+  List<Map<String, dynamic>> _bombLevels = [];
+  List<Map<String, dynamic>> _adminGames = [];
 
 
   @override
@@ -149,6 +151,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     } catch (error) { _staffRoles = []; _staffLoadError = error.toString(); }
     _staffCatalog = _adminShopItems.where((item) =>
       item['active'] == true && ['profile_frame', 'entrance'].contains(item['item_type'])).toList();
+    try { _bombLevels = List<Map<String, dynamic>>.from(await client.from('room_bomb_levels').select('*').order('level')); } catch (_) { _bombLevels = []; }
+    try { _adminGames = List<Map<String, dynamic>>.from(await client.from('games').select('id,name,game_type,icon,active,sort_order').order('sort_order')); } catch (_) { _adminGames = []; }
     await _loadMomentModeration();
     if (mounted) setState(() {});
   }
@@ -480,6 +484,91 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _showNotice('تعذر تحميل بلاغات اللحظات: ' + error.toString());
     }
   }
+
+
+  Future<void> _editBombLevel(Map<String, dynamic> level) async {
+    final threshold = TextEditingController(text: level['threshold'].toString());
+    final minimum = TextEditingController(text: level['reward_min'].toString());
+    final maximum = TextEditingController(text: level['reward_max'].toString());
+    var active = level['active'] == true;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: HamsatColors.surface,
+          title: Text('إعداد LV.' + level['level'].toString(), style: const TextStyle(color: HamsatColors.gold)),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: threshold, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'نقاط الوصول')),
+            TextField(controller: minimum, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أقل مكافأة')),
+            TextField(controller: maximum, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أعلى مكافأة')),
+            SwitchListTile(value: active, onChanged: (v) => setDialogState(() => active = v), title: const Text('تفعيل المستوى')),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final t = int.tryParse(threshold.text.trim());
+      final min = int.tryParse(minimum.text.trim());
+      final max = int.tryParse(maximum.text.trim());
+      if (t == null || t <= 0 || min == null || min < 0 || max == null || max < min) {
+        _showNotice('تحققي من نقاط الوصول وقيم المكافأة.');
+      } else {
+        try {
+          await HamsatSupabase.client.from('room_bomb_levels').upsert({
+            'level': level['level'], 'threshold': t, 'reward_min': min,
+            'reward_max': max, 'active': active,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          }, onConflict: 'level');
+          await _loadAdminCatalog();
+          _showNotice('تم حفظ إعدادات القنبلة.');
+        } catch (error) { _showNotice('تعذر حفظ المستوى: ' + error.toString()); }
+      }
+    }
+    threshold.dispose(); minimum.dispose(); maximum.dispose();
+  }
+
+  Future<void> _toggleAdminGame(Map<String, dynamic> game) async {
+    try {
+      await HamsatSupabase.client.from('games').update({
+        'active': !(game['active'] == true),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', game['id'].toString());
+      await _loadAdminCatalog();
+      _showNotice('تم تحديث حالة اللعبة.');
+    } catch (error) { _showNotice('تعذر تحديث اللعبة: ' + error.toString()); }
+  }
+
+  Widget _adminRoomSystems() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _adminSectionCard(title: 'مستويات قنبلة الغرفة', icon: const HamsatSvgIcon(name: 'trophy', size: 22),
+      child: _bombLevels.isEmpty
+        ? const Text('لا توجد مستويات قنبلة مسجلة.', style: TextStyle(color: Colors.white54))
+        : Column(children: _bombLevels.map((level) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('LV.' + level['level'].toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+            subtitle: Text(level['threshold'].toString() + ' نقطة · مكافأة ' + level['reward_min'].toString() + '–' + level['reward_max'].toString() + ' · ' + (level['active'] == true ? 'مفعّل' : 'متوقف'),
+              style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            trailing: IconButton(onPressed: () => _editBombLevel(level),
+              icon: const Icon(Icons.edit_outlined, color: HamsatColors.gold)),
+          )).toList())),
+    const SizedBox(height: 12),
+    _adminSectionCard(title: 'الألعاب داخل الغرف', icon: const HamsatSvgIcon(name: 'trophy', size: 22),
+      child: _adminGames.isEmpty
+        ? const Text('لا توجد ألعاب مسجلة.', style: TextStyle(color: Colors.white54))
+        : Column(children: _adminGames.map((game) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Text((game['icon'] ?? '🎮').toString(), style: const TextStyle(fontSize: 22)),
+            title: Text((game['name'] ?? '').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+            subtitle: Text(game['game_type'].toString() + ' · ' + (game['active'] == true ? 'نشطة' : 'متوقفة'),
+              style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            trailing: IconButton(onPressed: () => _toggleAdminGame(game),
+              icon: Icon(game['active'] == true ? Icons.pause_circle_outline : Icons.play_circle_outline, color: HamsatColors.gold)),
+          )).toList())),
+  ]);
+
 
   Future<void> _setMomentReportStatus(Map<String, dynamic> report, String status) async {
     try {
@@ -1344,6 +1433,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               _adminStaffManager(),
               const SizedBox(height: 14),
               _adminMomentModeration(),
+              const SizedBox(height: 14),
+              _adminRoomSystems(),
               const SizedBox(height: 16),
               _userDirectory(),
               const SizedBox(height: 16),
