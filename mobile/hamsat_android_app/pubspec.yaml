@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_svg: ^2.0.10+1
   flutter_inappwebview: ^6.1.5
   image_picker: ^1.1.2
   livekit_client: ^2.15.0
@@ -25,6 +26,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/icons/
     - assets/auth/hamsat-welcome.mp4
     - assets/auth/hamsat-logo.png
 

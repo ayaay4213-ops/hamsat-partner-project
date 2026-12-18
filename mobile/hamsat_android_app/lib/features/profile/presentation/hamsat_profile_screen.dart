@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -233,11 +234,11 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               const Text('خدمات الحساب', textDirection: TextDirection.rtl,
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 9),
-              _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop'),
-              _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet'),
-              _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency'),
-              if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin'),
-              _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings'),
+              _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop', customIcon: 'shop'),
+              _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
+              _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
+              if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin', customIcon: 'castle'),
+              _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings', customIcon: 'settings'),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -443,7 +444,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11)),
   ]));
 
-  Widget _serviceTile(IconData icon, String title, String subtitle, String route) => Container(
+  Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) => Container(
     margin: const EdgeInsets.only(bottom: 8),
     decoration: BoxDecoration(
       color: HamsatColors.surface,
@@ -451,7 +452,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
     ),
     child: ListTile(
-      leading: Icon(icon, color: HamsatColors.gold),
+      leading: customIcon == null ? Icon(icon, color: HamsatColors.gold) : HamsatSvgIcon(name: customIcon, size: 30),
       title: Text(title, style: const TextStyle(color: Color(0xFFF4E7CC))),
       subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 11)),
       trailing: const Icon(Icons.chevron_left_rounded, color: HamsatColors.gold),
