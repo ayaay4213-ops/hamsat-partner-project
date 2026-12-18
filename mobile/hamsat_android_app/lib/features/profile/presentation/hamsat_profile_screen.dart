@@ -88,6 +88,35 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     }
   }
 
+  Future<void> _pickCover() async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 82,
+        maxWidth: 1600,
+      );
+      if (image == null) return;
+      final user = HamsatSupabase.client.auth.currentUser;
+      if (user == null) throw Exception('انتهت جلسة الدخول.');
+      final path = '${user.id}/profile/cover_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      await HamsatSupabase.client.storage.from('hamsat-media').upload(
+        path,
+        File(image.path),
+        fileOptions: const FileOptions(contentType: 'image/jpeg'),
+      );
+      final url = HamsatSupabase.client.storage.from('hamsat-media').getPublicUrl(path);
+      await HamsatSupabase.client.from('profiles').update({'cover_url': url}).eq('id', user.id);
+      await _refresh();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث صورة الغلاف.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تحديث صورة الغلاف: $error')),
+      );
+    }
+  }
+
   Future<void> _editProfile(_ProfileData profile) async {
     final name = TextEditingController(text: profile.displayName);
     final bio = TextEditingController(text: profile.bio);
@@ -237,6 +266,15 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           child: Image.network(p.coverUrl!, height: 90, width: double.infinity, fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => const SizedBox(height: 12)),
         ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          onPressed: _pickCover,
+          icon: const Icon(Icons.panorama_outlined, size: 17),
+          label: Text(p.coverUrl == null || p.coverUrl!.isEmpty ? 'إضافة صورة غلاف' : 'تغيير صورة الغلاف'),
+          style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
+        ),
+      ),
       const SizedBox(height: 10),
       CircleAvatar(
         radius: 42,
