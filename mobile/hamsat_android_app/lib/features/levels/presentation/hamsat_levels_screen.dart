@@ -29,7 +29,7 @@ class _HamsatLevelsScreenState extends State<HamsatLevelsScreen> {
       client.from('user_progress').select('xp,level')
           .eq('user_id', user.id).maybeSingle(),
     ]);
-    final profile = results[0] as Map<String, dynamic>;
+    final profile = results[0];
     final progress = results[1];
     return _LevelData(
       overall: (progress?['level'] as num?)?.toInt() ?? 1,
