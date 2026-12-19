@@ -1234,7 +1234,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           ),
         ],
       ),
-      body: _joining
+      body: Stack(
+        children: [
+          _joining
         ? const Center(child: CircularProgressIndicator(color: HamsatColors.gold))
         : RefreshIndicator(
             color: HamsatColors.gold,
