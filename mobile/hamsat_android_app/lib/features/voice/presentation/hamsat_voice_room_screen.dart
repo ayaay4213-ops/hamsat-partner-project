@@ -875,7 +875,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final url = gift?['animation_url']?.toString() ?? '';
     return _premiumVideoGiftIds.contains(giftId) &&
         url.startsWith('https://') &&
-        RegExp(r'\\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false).hasMatch(url);
+        RegExp(r'\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false).hasMatch(url);
   }
 
   void _finishGiftCelebration() {
