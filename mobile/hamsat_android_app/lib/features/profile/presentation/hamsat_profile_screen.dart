@@ -241,9 +241,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               const SizedBox(height: 14),
               _levelsCard(p),
               const SizedBox(height: 18),
-              const Text('خدمات الحساب', textDirection: TextDirection.rtl,
-                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 16)),
-              const SizedBox(height: 9),
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
