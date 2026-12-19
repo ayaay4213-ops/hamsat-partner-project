@@ -107,6 +107,14 @@ class _HamsatWebAppState extends State<HamsatWebApp> {
                   onLoadStop: (webController, url) {
                     if (mounted) setState(() => loading = false);
                   },
+                  onUpdateVisitedHistory: (webController, url, isReload) {
+                    final fragment = url?.fragment ?? '';
+                    final route = fragment.replaceFirst('/', '').split('?').first;
+                    final nextRoute = route.isEmpty ? 'home' : route.split('/').first;
+                    if (mounted && nextRoute != activeRoute) {
+                      setState(() => activeRoute = nextRoute);
+                    }
+                  },
                   onReceivedError: (webController, request, webError) {
                     if (request.isForMainFrame == true && mounted) {
                       setState(() {
