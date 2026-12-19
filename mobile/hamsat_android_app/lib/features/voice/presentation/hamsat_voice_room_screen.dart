@@ -49,6 +49,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   final List<Map<String, dynamic>> _giftCelebrationQueue = <Map<String, dynamic>>[];
   Map<String, dynamic>? _activeGiftCelebration;
   Timer? _giftCelebrationTimer;
+  Timer? _giftProjectileTimer;
+  Map<String, dynamic>? _activeGiftProjectile;
+  final GlobalKey _roomStageKey = GlobalKey();
+  final Map<int, GlobalKey> _seatTileKeys = <int, GlobalKey>{};
   bool _activityPrimed = false;
   Map<String, dynamic>? _bomb;
   String? _roomBackgroundUrl;
@@ -845,15 +849,146 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   void _playNextGiftCelebration() {
-    if (!mounted || _activeGiftCelebration != null || _giftCelebrationQueue.isEmpty) return;
+    if (!mounted ||
+        _activeGiftCelebration != null ||
+        _activeGiftProjectile != null ||
+        _giftCelebrationQueue.isEmpty) return;
     final event = _giftCelebrationQueue.removeAt(0);
-    setState(() => _activeGiftCelebration = event);
-    _giftCelebrationTimer?.cancel();
-    _giftCelebrationTimer = Timer(const Duration(milliseconds: 4300), () {
+    // Fire the gift from the room cannon before showing its celebration.
+    setState(() => _activeGiftProjectile = event);
+    _giftProjectileTimer?.cancel();
+    _giftProjectileTimer = Timer(const Duration(milliseconds: 1180), () {
       if (!mounted) return;
-      setState(() => _activeGiftCelebration = null);
-      _playNextGiftCelebration();
+      setState(() {
+        _activeGiftProjectile = null;
+        _activeGiftCelebration = event;
+      });
+      _giftCelebrationTimer?.cancel();
+      _giftCelebrationTimer = Timer(const Duration(milliseconds: 4300), () {
+        if (!mounted) return;
+        setState(() => _activeGiftCelebration = null);
+        _playNextGiftCelebration();
+      });
     });
+  }
+
+  Widget _giftProjectileOverlay() {
+    final event = _activeGiftProjectile!;
+    final payload = event['payload'] is Map
+        ? Map<String, dynamic>.from(event['payload'] as Map)
+        : <String, dynamic>{};
+    final giftId = payload['gift_id']?.toString();
+    final gift = _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull;
+    final imageUrl = gift?['image_url']?.toString();
+    final animationUrl = gift?['animation_url']?.toString();
+    final targetId = event['target_user_id']?.toString();
+    final targetSeat = _seats.where((seat) => seat['user_id']?.toString() == targetId).firstOrNull;
+    final seatNumber = (targetSeat?['seat_no'] as num?)?.toInt();
+    final targetContext = seatNumber == null ? null : _seatTileKeys[seatNumber]?.currentContext;
+    final targetBox = targetContext?.findRenderObject();
+    final stageBox = _roomStageKey.currentContext?.findRenderObject();
+    Offset? target;
+    if (targetBox is RenderBox && targetBox.hasSize && stageBox is RenderBox && stageBox.hasSize) {
+      target = stageBox.globalToLocal(targetBox.localToGlobal(targetBox.size.center(Offset.zero)));
+    }
+
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final size = Size(constraints.maxWidth, constraints.maxHeight);
+            final start = Offset(size.width - 72, size.height - 76);
+            final end = target == null
+                ? Offset(size.width * .5, size.height * .38)
+                : Offset(
+                    target.dx.clamp(30.0, size.width - 30.0),
+                    target.dy.clamp(30.0, size.height - 30.0),
+                  );
+            final control = Offset(
+              (start.dx + end.dx) / 2,
+              (start.dy < end.dy ? start.dy : end.dy) - 90,
+            );
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  right: 12,
+                  bottom: 18,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xF2291D10),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: HamsatColors.gold, width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: HamsatColors.gold.withValues(alpha: .32),
+                          blurRadius: 18,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.rocket_launch_rounded, color: HamsatColors.gold, size: 23),
+                      SizedBox(width: 7),
+                      Text('مدفع الهدايا', style: TextStyle(
+                        color: Color(0xFFFFE8B0), fontSize: 11, fontWeight: FontWeight.w900)),
+                    ]),
+                  ),
+                ),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 1180),
+                  curve: Curves.easeInOutCubic,
+                  builder: (context, progress, child) {
+                    final inverse = 1 - progress;
+                    final point = Offset(
+                      inverse * inverse * start.dx +
+                          2 * inverse * progress * control.dx +
+                          progress * progress * end.dx,
+                      inverse * inverse * start.dy +
+                          2 * inverse * progress * control.dy +
+                          progress * progress * end.dy,
+                    );
+                    return Positioned(
+                      left: point.dx - 28,
+                      top: point.dy - 28,
+                      child: Opacity(
+                        opacity: progress > .9 ? ((1 - progress) / .1).clamp(.25, 1) : 1,
+                        child: Transform.rotate(
+                          angle: progress * .55 - .25,
+                          child: Container(
+                            width: 56,
+                            height: 56,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF21170D),
+                              border: Border.all(color: HamsatColors.gold, width: 1.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: HamsatColors.gold.withValues(alpha: .55),
+                                  blurRadius: 22,
+                                  spreadRadius: 3,
+                                ),
+                              ],
+                            ),
+                            child: _RoomGiftActivityArt(
+                              animationUrl: animationUrl,
+                              imageUrl: imageUrl,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Widget _giftCelebrationOverlay() {
@@ -1335,6 +1470,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final bombChannel = _bombChannel;
     if (bombChannel != null) _client.removeChannel(bombChannel);
     _giftCelebrationTimer?.cancel();
+    _giftProjectileTimer?.cancel();
     _chatController.dispose();
     final room = _voiceRoom;
     if (room != null) {
@@ -1375,6 +1511,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         ],
       ),
       body: Stack(
+        key: _roomStageKey,
         children: [
           _joining
         ? const Center(child: CircularProgressIndicator(color: HamsatColors.gold))
@@ -1653,6 +1790,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ],
             ),
           ),
+          if (_activeGiftProjectile != null) _giftProjectileOverlay(),
           if (_activeGiftCelebration != null) _giftCelebrationOverlay(),
         ],
       ),
@@ -1735,6 +1873,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final mine = seat?['user_id'] == _userId;
     final avatarUrl = profile?['avatar_url']?.toString();
     return InkWell(
+      key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
       borderRadius: BorderRadius.circular(18),
       onTap: !occupied && !hostSeat && !_busy
           ? () => _reserveSeat(number)
