@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
