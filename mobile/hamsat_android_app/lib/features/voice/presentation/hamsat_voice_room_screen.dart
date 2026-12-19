@@ -45,6 +45,11 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   List<Map<String, dynamic>> _activity = [];
   List<Map<String, dynamic>> _roomMessages = [];
   List<Map<String, dynamic>> _giftCatalog = [];
+  final Set<String> _seenActivityIds = <String>{};
+  final List<Map<String, dynamic>> _giftCelebrationQueue = <Map<String, dynamic>>[];
+  Map<String, dynamic>? _activeGiftCelebration;
+  Timer? _giftCelebrationTimer;
+  bool _activityPrimed = false;
   Map<String, dynamic>? _bomb;
   String? _roomBackgroundUrl;
   int _bombThreshold = 0;
@@ -794,8 +799,113 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         .eq('room_id', widget.roomId)
         .order('created_at', ascending: false)
         .limit(30));
-      if (mounted) setState(() => _activity = rows.reversed.toList());
+      final ordered = rows.reversed.toList();
+      final freshEvents = <Map<String, dynamic>>[];
+      for (final event in ordered) {
+        final id = event['id']?.toString();
+        if (id == null || id.isEmpty || !_seenActivityIds.add(id)) continue;
+        if (_activityPrimed && event['event_type'] == 'gift') {
+          freshEvents.add(event);
+        }
+      }
+      _activityPrimed = true;
+      if (!mounted) return;
+      setState(() => _activity = ordered);
+      if (freshEvents.isNotEmpty) {
+        _giftCelebrationQueue.addAll(freshEvents);
+        _playNextGiftCelebration();
+      }
     } catch (_) {}
+  }
+
+  void _playNextGiftCelebration() {
+    if (!mounted || _activeGiftCelebration != null || _giftCelebrationQueue.isEmpty) return;
+    final event = _giftCelebrationQueue.removeAt(0);
+    setState(() => _activeGiftCelebration = event);
+    _giftCelebrationTimer?.cancel();
+    _giftCelebrationTimer = Timer(const Duration(milliseconds: 4300), () {
+      if (!mounted) return;
+      setState(() => _activeGiftCelebration = null);
+      _playNextGiftCelebration();
+    });
+  }
+
+  Widget _giftCelebrationOverlay() {
+    final event = _activeGiftCelebration!;
+    final payload = event['payload'] is Map
+        ? Map<String, dynamic>.from(event['payload'] as Map)
+        : <String, dynamic>{};
+    final giftId = payload['gift_id']?.toString();
+    final gift = _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull;
+    final actorId = event['actor_id']?.toString();
+    final targetId = event['target_user_id']?.toString();
+    final sender = _members.where((m) => m['user_id'].toString() == actorId)
+        .map((m) => (m['profile']?['display_name'] ?? '').toString())
+        .firstOrNull;
+    final recipient = _members.where((m) => m['user_id'].toString() == targetId)
+        .map((m) => (m['profile']?['display_name'] ?? '').toString())
+        .firstOrNull;
+    final allRecipients = payload['all_recipients'] == true;
+    final animationUrl = gift?['animation_url']?.toString();
+    final imageUrl = gift?['image_url']?.toString();
+    final quantity = (payload['quantity'] as num?)?.toInt() ?? 1;
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withValues(alpha: .78),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 26),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF49351C), Color(0xFF17120D)],
+                ),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: HamsatColors.gold, width: 1.5),
+                boxShadow: [
+                  BoxShadow(color: HamsatColors.gold.withValues(alpha: .28), blurRadius: 34, spreadRadius: 2),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('HAMSAT · GIFT CELEBRATION',
+                    style: TextStyle(color: HamsatColors.gold, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: 190,
+                    height: 190,
+                    child: animationUrl?.isNotEmpty == true || imageUrl?.isNotEmpty == true
+                        ? _RoomGiftActivityArt(animationUrl: animationUrl, imageUrl: imageUrl)
+                        : const Center(child: Text('🎁', style: TextStyle(fontSize: 100))),
+                  ),
+                  const SizedBox(height: 18),
+                  Text((gift?['name'] ?? payload['gift_name'] ?? 'هدية').toString(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 22, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 10),
+                  Text(
+                    allRecipients
+                        ? '${sender?.isNotEmpty == true ? sender : 'عضو'} أرسل هدية إلى جميع الجالسين على المايك'
+                        : '${sender?.isNotEmpty == true ? sender : 'عضو'} أرسل هدية إلى ${recipient?.isNotEmpty == true ? recipient : 'عضو'}',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(quantity > 1 ? '× $quantity' : 'هدية من القلب',
+                    style: const TextStyle(color: HamsatColors.gold, fontSize: 16, fontWeight: FontWeight.w900)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _sendRoomEmoji(String emoji) async {
@@ -1084,6 +1194,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (chatChannel != null) _client.removeChannel(chatChannel);
     final bombChannel = _bombChannel;
     if (bombChannel != null) _client.removeChannel(bombChannel);
+    _giftCelebrationTimer?.cancel();
     _chatController.dispose();
     final room = _voiceRoom;
     if (room != null) {
@@ -1400,6 +1511,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ],
             ),
           ),
+          if (_activeGiftCelebration != null) _giftCelebrationOverlay(),
+        ],
+      ),
     ),
   );
 
