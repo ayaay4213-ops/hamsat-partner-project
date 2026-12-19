@@ -590,7 +590,13 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             return ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('طلب ' + row['id'].toString().substring(0, 8), style: const TextStyle(color: Color(0xFFF4E7CC))),
-              subtitle: Text('ID ' + (profile?['public_id'] ?? '—').toString() + ' · ' + row['coins'].toString() + ' Coins · ' + row['price_dzd'].toString() + ' دج · ' + row['payment_provider'].toString() + ' · ' + statusLabel,
+              subtitle: Text(
+                'ID ' + (profile?['public_id'] ?? '—').toString() +
+                ' · ' + row['coins'].toString() + ' Coins · ' +
+                row['price_dzd'].toString() + ' دج · ' +
+                row['payment_provider'].toString() + ' · ' + statusLabel +
+                '\\nمرجع الدفع: ' + (row['provider_reference'] ?? 'غير متوفر').toString() +
+                ' · ' + (DateTime.tryParse((row['created_at'] ?? '').toString())?.toLocal().toString() ?? ''),
                 style: const TextStyle(color: Colors.white54, fontSize: 10)),
             );
           }).toList()),
