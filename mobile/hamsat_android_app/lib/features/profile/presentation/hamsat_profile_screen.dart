@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/hamsat_svg_icon.dart';
@@ -419,8 +420,24 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .34)),
               ),
-              child: Text('معرّف HAMSAT: ${p.publicId}',
-                style: const TextStyle(color: Color(0xFFE8D49B), fontSize: 11)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('ID: ${p.publicId}',
+                    style: const TextStyle(color: Color(0xFFE8D49B), fontSize: 11)),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'نسخ ID',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Clipboard.setData(
+                      ClipboardData(text: p.publicId),
+                    ),
+                    icon: const Icon(Icons.copy_rounded, size: 15, color: HamsatColors.gold),
+                  ),
+                ],
+              ),
             ),
           ],
           if (p.bio.isNotEmpty) ...[
