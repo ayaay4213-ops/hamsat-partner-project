@@ -408,16 +408,32 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     } catch (_) {}
   }
 
+  static const Set<String> _premiumVideoGiftIds = {
+    'luxury_spirit',
+    'luxury_queen',
+    'luxury_palace',
+    'luxury_cannon_gift',
+  };
+
+  String _giftPickerCategory(Map<String, dynamic> gift) {
+    final id = gift['id']?.toString() ?? '';
+    final category = gift['category']?.toString().toLowerCase() ?? '';
+    if (_premiumVideoGiftIds.contains(id) || id.startsWith('luxury_')) return 'premium';
+    if (id.startsWith('lucky_') || category == 'lucky') return 'lucky';
+    if (category == 'custom') return 'custom';
+    return 'fixed';
+  }
+
   int _giftCategoryOrder(String? category) {
-    // Keep the catalog's existing server categories; only order them for the
-    // picker. No catalog rows, prices or activation flags are changed here.
     switch (category) {
       case 'app':
+      case 'fixed':
         return 0;
       case 'lucky':
         return 1;
-      case 'event':
+      case 'custom':
         return 2;
+      case 'premium':
       case 'special':
         return 3;
       default:
@@ -428,11 +444,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   String _giftCategoryLabel(String? category) {
     switch (category) {
       case 'app':
+      case 'fixed':
         return 'ثابتة';
       case 'lucky':
         return 'الحظ';
-      case 'event':
-        return 'مناسبات';
+      case 'custom':
+        return 'مخصصة';
+      case 'premium':
       case 'special':
         return 'فخمة';
       default:
@@ -546,23 +564,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         side: BorderSide(color: HamsatColors.border),
       ),
       builder: (sheetContext) {
-        String activeCategory = 'all';
+        String activeCategory = 'fixed';
         String? selectedGiftId;
         int quantity = 1;
         const quantities = [1, 10, 66, 99, 520, 1314];
-        final sortedCategories = _giftCatalog
-            .map((gift) => gift['category']?.toString() ?? '')
-            .where((category) => category.isNotEmpty)
-            .toSet()
-            .toList()
-          ..sort((a, b) => _giftCategoryOrder(a).compareTo(_giftCategoryOrder(b)));
-        final categories = <String>['all', ...sortedCategories];
+        const categories = <String>['fixed', 'lucky', 'custom', 'premium'];
 
         return StatefulBuilder(
           builder: (context, setSheetState) {
             final visibleGifts = _giftCatalog.where((gift) {
-              return activeCategory == 'all' ||
-                  gift['category']?.toString() == activeCategory;
+              return _giftPickerCategory(gift) == activeCategory;
             }).toList();
             final selectedMatches = _giftCatalog.where(
               (gift) => gift['id'].toString() == selectedGiftId,
@@ -611,9 +622,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           final category = categories[index];
                           final active = category == activeCategory;
                           return ChoiceChip(
-                            label: Text(category == 'all'
-                                ? 'الكل'
-                                : _giftCategoryLabel(category)),
+                            label: Text(_giftCategoryLabel(category)),
                             selected: active,
                             onSelected: (_) => setSheetState(() {
                               activeCategory = category;
@@ -633,6 +642,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
+                    if (activeCategory == 'custom')
+                      const Expanded(
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Text(
+                              'الهدايا المخصصة ستظهر هنا عند توفرها.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white54, fontSize: 13),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
                     Expanded(
                       child: GridView.builder(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
