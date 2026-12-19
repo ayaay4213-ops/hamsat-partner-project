@@ -49,6 +49,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   String? _topupLoadError;
   String? _staffLoadError;
   List<Map<String, dynamic>> _momentReports = [];
+  bool _momentAutoHideEnabled = true;
+  double _momentAutoHideThreshold = 5;
+  bool _savingMomentSettings = false;
   List<Map<String, dynamic>> _momentCommentReports = [];
   List<Map<String, dynamic>> _bombLevels = [];
   List<Map<String, dynamic>> _adminGames = [];
@@ -500,6 +503,12 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         .select('id,moment_id,reporter_id,reported_user_id,reason,details,status,created_at').order('created_at', ascending: false).limit(100));
       final commentReports = List<Map<String, dynamic>>.from(await client.from('moment_comment_reports')
         .select('id,comment_id,reporter_id,reported_user_id,reason,details,status,created_at').order('created_at', ascending: false).limit(100));
+      final settings = await client.from('moment_moderation_settings')
+        .select('auto_hide_enabled,auto_hide_threshold').eq('id', true).maybeSingle();
+      if (settings != null) {
+        _momentAutoHideEnabled = settings['auto_hide_enabled'] == true;
+        _momentAutoHideThreshold = ((settings['auto_hide_threshold'] as num?)?.toDouble() ?? 5).clamp(2, 100).toDouble();
+      }
       final profileIds = <String>{
         ...reports.expand((r) => [r['reporter_id'].toString(), r['reported_user_id'].toString()]),
         ...commentReports.expand((r) => [r['reporter_id'].toString(), r['reported_user_id'].toString()]),
@@ -783,7 +792,63 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     } catch (error) { _showNotice('تعذر حذف التعليق: ' + error.toString()); }
   }
 
+  Future<void> _saveMomentModerationSettings() async {
+    if (_savingMomentSettings) return;
+    final user = HamsatSupabase.client.auth.currentUser;
+    if (user == null) { _showNotice('يرجى تسجيل الدخول أولاً.'); return; }
+    setState(() => _savingMomentSettings = true);
+    try {
+      await HamsatSupabase.client.from('moment_moderation_settings').upsert({
+        'id': true,
+        'auto_hide_enabled': _momentAutoHideEnabled,
+        'auto_hide_threshold': _momentAutoHideThreshold.round(),
+        'updated_by': user.id,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, onConflict: 'id');
+      _showNotice('تم حفظ إعدادات الإخفاء التلقائي للّحظات.');
+    } catch (error) {
+      _showNotice('تعذر حفظ إعدادات الإشراف: $error');
+    } finally {
+      if (mounted) setState(() => _savingMomentSettings = false);
+    }
+  }
+
+  Widget _momentModerationSettingsCard() => _adminSectionCard(
+    title: 'إعدادات الإخفاء التلقائي',
+    icon: const Icon(Icons.shield_outlined, color: HamsatColors.gold, size: 22),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: _momentAutoHideEnabled,
+        onChanged: (value) => setState(() => _momentAutoHideEnabled = value),
+        title: const Text('إخفاء اللحظة تلقائياً عند تكرار البلاغات',
+          style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 13)),
+      ),
+      Text('عدد البلاغات المطلوبة: ${_momentAutoHideThreshold.round()}',
+        textDirection: TextDirection.rtl,
+        style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      Slider(
+        min: 2, max: 100, divisions: 98,
+        value: _momentAutoHideThreshold,
+        onChanged: _momentAutoHideEnabled
+          ? (value) => setState(() => _momentAutoHideThreshold = value)
+          : null,
+        activeColor: HamsatColors.gold,
+      ),
+      Align(alignment: AlignmentDirectional.centerEnd,
+        child: FilledButton(
+          onPressed: _savingMomentSettings ? null : _saveMomentModerationSettings,
+          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold,
+            foregroundColor: const Color(0xFF171109)),
+          child: Text(_savingMomentSettings ? 'جارٍ الحفظ...' : 'حفظ إعدادات الإشراف'),
+        ),
+      ),
+    ]),
+  );
+
   Widget _adminMomentModeration() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _momentModerationSettingsCard(),
+    const SizedBox(height: 12),
     _adminSectionCard(title: 'بلاغات اللحظات', icon: const HamsatSvgIcon(name: 'calendar', size: 22),
       child: _momentReports.isEmpty
         ? const Text('لا توجد بلاغات لحظات حالياً.', style: TextStyle(color: Colors.white54))
