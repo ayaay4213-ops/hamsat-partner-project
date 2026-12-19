@@ -17,6 +17,7 @@ import '../../bookmarks/presentation/hamsat_bookmarks_screen.dart';
 import '../../settings/presentation/hamsat_settings_screen.dart';
 import '../../levels/presentation/hamsat_levels_screen.dart';
 import '../../cp/presentation/hamsat_cp_screen.dart';
+import '../../recent_rooms/presentation/hamsat_recent_rooms_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -243,6 +244,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
               _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة وVIP', '/levels'),
               _serviceTile(Icons.favorite_outline_rounded, 'مساحة CP', 'دعوات ومساحة CP مع الأصدقاء', '/cp'),
+              _serviceTile(Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها مؤخراً', '/recent-rooms'),
               _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop', customIcon: 'shop'),
               _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
               _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
@@ -490,6 +492,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         }
         if (route == '/admin') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAdminScreen()));
+          return;
+        }
+        if (route == '/recent-rooms') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatRecentRoomsScreen()));
           return;
         }
         if (route == '/cp') {
