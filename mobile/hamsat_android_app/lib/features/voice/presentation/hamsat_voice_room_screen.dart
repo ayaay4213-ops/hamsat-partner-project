@@ -856,7 +856,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       'luxury_cannon_gift',
     }.contains(giftId) &&
         animationUrl?.startsWith('https://') == true &&
-        RegExp(r'\\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false)
+        RegExp(r'\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false)
             .hasMatch(animationUrl!);
 
     return Positioned.fill(
