@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -31,7 +30,7 @@ class _HamsatLevelsScreenState extends State<HamsatLevelsScreen> {
           .eq('user_id', user.id).maybeSingle(),
     ]);
     final profile = results[0] as Map<String, dynamic>;
-    final progress = results[1] as Map<String, dynamic>?;
+    final progress = results[1];
     return _LevelData(
       overall: (progress?['level'] as num?)?.toInt() ?? 1,
       xp: (progress?['xp'] as num?)?.toInt() ?? 0,
