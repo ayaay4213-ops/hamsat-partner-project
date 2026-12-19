@@ -849,6 +849,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final animationUrl = gift?['animation_url']?.toString();
     final imageUrl = gift?['image_url']?.toString();
     final quantity = (payload['quantity'] as num?)?.toInt() ?? 1;
+    final isLuckyWin = payload['is_lucky'] == true;
+    final winMultiplier = (payload['win_multiplier'] as num?)?.toInt() ?? 0;
+    final winAmount = (payload['win_amount'] as num?)?.toInt() ?? 0;
     final premiumVideoGift = const {
       'luxury_spirit',
       'luxury_queen',
@@ -939,6 +942,46 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         const SizedBox(height: 8),
                         Text(quantity > 1 ? '× $quantity' : 'هدية من القلب',
                           style: const TextStyle(color: HamsatColors.gold, fontSize: 16, fontWeight: FontWeight.w900)),
+                        if (isLuckyWin && winMultiplier > 0 && winAmount > 0) ...[
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF3A2A12),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: HamsatColors.gold, width: 1.4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: HamsatColors.gold.withValues(alpha: .24),
+                                  blurRadius: 18,
+                                  spreadRadius: 1,
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  winMultiplier >= 20 ? '🎉 جاكبوت! ×$winMultiplier' : '✨ حظ سعيد! ×$winMultiplier',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color(0xFFFFE08A),
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  '+$winAmount Coins',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
