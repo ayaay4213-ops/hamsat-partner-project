@@ -887,7 +887,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final giftId = payload['gift_id']?.toString();
     final gift = _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull;
     final imageUrl = gift?['image_url']?.toString();
-    final animationUrl = gift?['animation_url']?.toString();
     final targetId = event['target_user_id']?.toString();
     final targetSeat = _seats.where((seat) => seat['user_id']?.toString() == targetId).firstOrNull;
     final seatNumber = (targetSeat?['seat_no'] as num?)?.toInt();
