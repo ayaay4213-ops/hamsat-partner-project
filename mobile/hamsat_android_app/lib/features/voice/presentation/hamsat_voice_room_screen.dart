@@ -525,6 +525,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'p_quantity': quantity,
         'p_request_id': _newGiftRequestId(),
       });
+      _startGiftProjectile({
+        'target_user_id': recipientId,
+        'payload': {'gift_id': giftId, 'quantity': quantity},
+      });
       await _loadActivity();
       if (mounted) {
         final data = Map<String, dynamic>.from(result as Map);
@@ -542,6 +546,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'p_gift_id': giftId,
         'p_quantity': quantity,
         'p_request_id': _newGiftRequestId(),
+      });
+      _startGiftProjectile({
+        'payload': {'gift_id': giftId, 'quantity': quantity, 'all_recipients': true},
       });
       await _loadActivity();
       if (mounted) {
@@ -848,27 +855,27 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     } catch (_) {}
   }
 
-  void _playNextGiftCelebration() {
-    if (!mounted ||
-        _activeGiftCelebration != null ||
-        _activeGiftProjectile != null ||
-        _giftCelebrationQueue.isEmpty) return;
-    final event = _giftCelebrationQueue.removeAt(0);
-    // Fire the gift from the room cannon before showing its celebration.
-    setState(() => _activeGiftProjectile = event);
+  void _startGiftProjectile(Map<String, dynamic> event) {
+    if (!mounted) return;
     _giftProjectileTimer?.cancel();
+    setState(() => _activeGiftProjectile = event);
     _giftProjectileTimer = Timer(const Duration(milliseconds: 1180), () {
       if (!mounted) return;
-      setState(() {
-        _activeGiftProjectile = null;
-        _activeGiftCelebration = event;
-      });
-      _giftCelebrationTimer?.cancel();
-      _giftCelebrationTimer = Timer(const Duration(milliseconds: 4300), () {
-        if (!mounted) return;
-        setState(() => _activeGiftCelebration = null);
-        _playNextGiftCelebration();
-      });
+      setState(() => _activeGiftProjectile = null);
+      _playNextGiftCelebration();
+    });
+  }
+
+  void _playNextGiftCelebration() {
+    if (!mounted || _activeGiftCelebration != null ||
+        _activeGiftProjectile != null || _giftCelebrationQueue.isEmpty) return;
+    final event = _giftCelebrationQueue.removeAt(0);
+    setState(() => _activeGiftCelebration = event);
+    _giftCelebrationTimer?.cancel();
+    _giftCelebrationTimer = Timer(const Duration(milliseconds: 4300), () {
+      if (!mounted) return;
+      setState(() => _activeGiftCelebration = null);
+      _playNextGiftCelebration();
     });
   }
 
