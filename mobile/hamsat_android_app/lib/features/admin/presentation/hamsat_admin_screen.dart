@@ -15,6 +15,7 @@ class HamsatAdminScreen extends StatefulWidget {
 class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   late Future<_AdminData> _data;
   bool _creatingAgency = false;
+  String _activeAdminSection = 'overview';
   final TextEditingController _userSearch = TextEditingController();
   List<Map<String, dynamic>> _users = [];
   bool _loadingUsers = false;
@@ -1662,6 +1663,101 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     }
   }
 
+  Widget _adminNavigation() {
+    const sections = <(String, String, IconData)>[
+      ('overview', 'الرئيسية', Icons.dashboard_rounded),
+      ('catalog', 'الكتالوج والشحن', Icons.inventory_2_rounded),
+      ('gifts', 'إهداء العناصر', Icons.card_giftcard_rounded),
+      ('rooms', 'الغرف', Icons.meeting_room_rounded),
+      ('moderation', 'الإشراف والبلاغات', Icons.shield_rounded),
+      ('agency', 'الوكالات والصلاحيات', Icons.apartment_rounded),
+      ('logs', 'السجلات', Icons.history_rounded),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: HamsatColors.surface,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .18)),
+      ),
+      child: Wrap(
+        spacing: 7,
+        runSpacing: 7,
+        children: sections.map((section) {
+          final selected = _activeAdminSection == section.$1;
+          return ChoiceChip(
+            selected: selected,
+            avatar: Icon(section.$3, size: 17,
+              color: selected ? const Color(0xFF171109) : HamsatColors.gold),
+            label: Text(section.$2),
+            onSelected: (_) => setState(() => _activeAdminSection = section.$1),
+            selectedColor: HamsatColors.gold,
+            backgroundColor: HamsatColors.surfaceDeep,
+            labelStyle: TextStyle(
+              color: selected ? const Color(0xFF171109) : const Color(0xFFF4E7CC),
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+            side: BorderSide(color: HamsatColors.gold.withValues(alpha: selected ? .8 : .2)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _adminReports(_AdminData data) => _adminSectionCard(
+    title: 'بلاغات الأعضاء والغرف',
+    icon: const Icon(Icons.flag_rounded, color: HamsatColors.gold, size: 22),
+    child: data.reports.isEmpty
+      ? const Padding(padding: EdgeInsets.all(18),
+          child: Center(child: Text('لا توجد بلاغات', style: TextStyle(color: Colors.white54))))
+      : Column(children: data.reports.map((r) {
+          final reporter = r['reporter'] as Map<String, dynamic>?;
+          final subject = r['subject'] as Map<String, dynamic>?;
+          final target = subject == null ? 'بلاغ غرفة: ${r['room_id']}' :
+            'المستخدم: ${subject['display_name']} • ID ${subject['public_id']}';
+          return Container(
+            margin: const EdgeInsets.only(bottom: 9),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: HamsatColors.surfaceDeep,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .12))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(target, textDirection: TextDirection.rtl,
+                style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
+              Text('من: ${reporter?['display_name'] ?? 'عضو'} • السبب: ${r['reason']}',
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(color: Colors.white60, fontSize: 11)),
+              if ((r['details'] ?? '').toString().isNotEmpty)
+                Text(r['details'].toString(), textDirection: TextDirection.rtl,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              const SizedBox(height: 7),
+              Wrap(spacing: 6, children: [
+                _statusButton(r, 'reviewing', 'مراجعة'),
+                _statusButton(r, 'resolved', 'حل'),
+                _statusButton(r, 'dismissed', 'رفض'),
+              ]),
+            ]),
+          );
+        }).toList()),
+  );
+
+  Widget _adminLogins(_AdminData data) => _adminSectionCard(
+    title: 'آخر تسجيلات الدخول',
+    icon: const Icon(Icons.login_rounded, color: HamsatColors.gold, size: 22),
+    child: data.logins.isEmpty
+      ? const Padding(padding: EdgeInsets.all(16),
+          child: Text('لا توجد تسجيلات دخول متاحة.', style: TextStyle(color: Colors.white54)))
+      : Column(children: data.logins.map((row) => ListTile(
+          dense: true,
+          leading: const Icon(Icons.login_rounded, color: HamsatColors.gold),
+          title: Text((row['display_name'] ?? 'عضو').toString(),
+            style: const TextStyle(color: Color(0xFFF4E7CC))),
+          subtitle: Text('ID ${row['public_id']} • ${_date(row['signed_in_at']?.toString())}',
+            style: const TextStyle(color: Colors.white54, fontSize: 10)),
+        )).toList()),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: HamsatColors.background,
@@ -1689,10 +1785,10 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
           ]);
           final data = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   color: HamsatColors.surface,
                   borderRadius: BorderRadius.circular(16),
@@ -1714,77 +1810,38 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   ),
                 ]),
               ),
-              const SizedBox(height: 18),
-              _adminItemGiftGrant(),
+              const SizedBox(height: 12),
+              _adminNavigation(),
               const SizedBox(height: 14),
-              _adminOverview(),
-              const SizedBox(height: 16),
-              _adminCatalogManager(),
-              const SizedBox(height: 14),
-              _adminTopupManager(),
-              const SizedBox(height: 14),
-              _adminStaffManager(),
-              const SizedBox(height: 14),
-              _adminMomentModeration(),
-              const SizedBox(height: 14),
-              _adminRoomSystems(),
-              const SizedBox(height: 14),
-              _adminAgencyManager(),
-              const SizedBox(height: 14),
-              _adminOperationsHistory(),
-              const SizedBox(height: 16),
-              _userDirectory(),
-              const SizedBox(height: 16),
-              _roomModeration(),
-              const SizedBox(height: 22),
-              const Text('بلاغات الأعضاء والغرف', textDirection: TextDirection.rtl,
-                style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              if (data.reports.isEmpty)
-                const Padding(padding: EdgeInsets.all(20),
-                  child: Center(child: Text('لا توجد بلاغات', style: TextStyle(color: Colors.white54))))
-              else
-                ...data.reports.map((r) {
-                  final reporter = r['reporter'] as Map<String, dynamic>?;
-                  final subject = r['subject'] as Map<String, dynamic>?;
-                  final target = subject == null ? 'بلاغ غرفة: ${r['room_id']}' :
-                    'المستخدم: ${subject['display_name']} • ID ${subject['public_id']}';
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 9),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: HamsatColors.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: HamsatColors.gold.withValues(alpha: .14))),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text(target, textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700)),
-                      Text('من: ${reporter?['display_name'] ?? 'عضو'} • السبب: ${r['reason']}',
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Colors.white60, fontSize: 11)),
-                      if ((r['details'] ?? '').toString().isNotEmpty)
-                        Text(r['details'].toString(), textDirection: TextDirection.rtl,
-                          style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                      const SizedBox(height: 7),
-                      Wrap(spacing: 6, children: [
-                        _statusButton(r, 'reviewing', 'مراجعة'),
-                        _statusButton(r, 'resolved', 'حل'),
-                        _statusButton(r, 'dismissed', 'رفض'),
-                      ]),
-                    ]),
-                  );
-                }),
-              const SizedBox(height: 22),
-              const Text('آخر تسجيلات الدخول', textDirection: TextDirection.rtl,
-                style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              ...data.logins.map((row) => ListTile(
-                dense: true,
-                leading: const Icon(Icons.login_rounded, color: HamsatColors.gold),
-                title: Text((row['display_name'] ?? 'عضو').toString(),
-                  style: const TextStyle(color: Color(0xFFF4E7CC))),
-                subtitle: Text('ID ${row['public_id']} • ${_date(row['signed_in_at']?.toString())}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 10)),
-              )),
+              if (_activeAdminSection == 'overview') ...[
+                _adminOverview(),
+              ] else if (_activeAdminSection == 'catalog') ...[
+                _adminCatalogManager(),
+                const SizedBox(height: 12),
+                _adminTopupManager(),
+              ] else if (_activeAdminSection == 'gifts') ...[
+                _adminItemGiftGrant(),
+                const SizedBox(height: 12),
+                _adminCatalogManager(),
+              ] else if (_activeAdminSection == 'rooms') ...[
+                _adminRoomSystems(),
+                const SizedBox(height: 12),
+                _roomModeration(),
+              ] else if (_activeAdminSection == 'moderation') ...[
+                _adminMomentModeration(),
+                const SizedBox(height: 12),
+                _userDirectory(),
+                const SizedBox(height: 12),
+                _adminReports(data),
+              ] else if (_activeAdminSection == 'agency') ...[
+                _adminAgencyManager(),
+                const SizedBox(height: 12),
+                _adminStaffManager(),
+              ] else if (_activeAdminSection == 'logs') ...[
+                _adminOperationsHistory(),
+                const SizedBox(height: 12),
+                _adminLogins(data),
+              ],
             ],
           );
         },
