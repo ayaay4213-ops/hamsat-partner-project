@@ -418,9 +418,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   String _giftPickerCategory(Map<String, dynamic> gift) {
     final id = gift['id']?.toString() ?? '';
     final category = gift['category']?.toString().toLowerCase() ?? '';
-    if (_premiumVideoGiftIds.contains(id) || id.startsWith('luxury_')) return 'premium';
+    if (_premiumVideoGiftIds.contains(id)) return 'premium';
     if (id.startsWith('lucky_') || category == 'lucky') return 'lucky';
     if (category == 'custom') return 'custom';
+    // The original web picker hides other luxury_ IDs unless they are one
+    // of its four approved premium-video gifts; do not mislabel them.
+    if (id.startsWith('luxury_')) return 'hidden';
     return 'fixed';
   }
 
