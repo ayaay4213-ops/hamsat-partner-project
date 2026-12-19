@@ -14,6 +14,7 @@ import '../../agency/presentation/hamsat_agency_screen.dart';
 import '../../admin/presentation/hamsat_admin_screen.dart';
 import '../../friends/presentation/hamsat_friends_screen.dart';
 import '../../bookmarks/presentation/hamsat_bookmarks_screen.dart';
+import '../../settings/presentation/hamsat_settings_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -485,6 +486,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         }
         if (route == '/admin') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAdminScreen()));
+          return;
+        }
+        if (route == '/settings') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatSettingsScreen()));
           return;
         }
         Navigator.of(context).push(MaterialPageRoute(
