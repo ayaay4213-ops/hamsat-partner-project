@@ -1607,16 +1607,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Widget _roomSeatsGrid() => LayoutBuilder(
         builder: (context, constraints) {
-          // Keep the five-column seat rhythm used by the original HAMSAT room
-          // on narrow phones as well as wider screens.
-          const count = 5;
-          const spacing = 6.0;
+          // Match the original room layouts: 9 seats use four columns;
+          // 10, 12 and 15 seats use five, with the host centered above.
+          final count = widget.seatLimit >= 10 ? 5 : 4;
+          const spacing = 8.0;
           final tileWidth = (constraints.maxWidth - (count - 1) * spacing) / count;
           return Column(
             children: [
               Center(
                 child: SizedBox(
-                  width: tileWidth,
+                  width: constraints.maxWidth.clamp(0, 112),
                   height: 100,
                   child: _roomSeatTile(1, hostSeat: true),
                 ),
