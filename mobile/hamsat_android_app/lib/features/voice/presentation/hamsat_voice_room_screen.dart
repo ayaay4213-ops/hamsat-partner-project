@@ -6,6 +6,7 @@ import '../../../core/widgets/hamsat_svg_icon.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -1245,10 +1246,52 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             : type == 'gift'
                               ? '🎁 ${payload['gift_name'] ?? 'هدية'}'
                               : type == 'game' ? '🎮 نشاط لعبة' : 'نشاط في الغرفة';
+                        final giftId = payload['gift_id']?.toString();
+                        final gift = type == 'gift'
+                            ? _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull
+                            : null;
+                        final animationUrl = gift?['animation_url']?.toString();
+                        final imageUrl = gift?['image_url']?.toString();
+                        final actorId = event['actor_id']?.toString();
+                        final targetId = event['target_user_id']?.toString();
+                        final actor = _members.where((m) => m['user_id'].toString() == actorId)
+                            .map((m) => (m['profile']?['display_name'] ?? '').toString()).firstOrNull;
+                        final target = _members.where((m) => m['user_id'].toString() == targetId)
+                            .map((m) => (m['profile']?['display_name'] ?? '').toString()).firstOrNull;
                         return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(label, textDirection: TextDirection.rtl,
-                            style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 12)),
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: Row(
+                            textDirection: TextDirection.rtl,
+                            children: [
+                              if (type == 'gift' && (animationUrl?.isNotEmpty == true || imageUrl?.isNotEmpty == true))
+                                SizedBox(
+                                  width: 54,
+                                  height: 54,
+                                  child: _RoomGiftActivityArt(
+                                    animationUrl: animationUrl,
+                                    imageUrl: imageUrl,
+                                  ),
+                                )
+                              else
+                                const SizedBox(width: 42, child: Center(child: Text('🎁', style: TextStyle(fontSize: 22)))),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(label, textDirection: TextDirection.rtl,
+                                      style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 12)),
+                                    if (type == 'gift')
+                                      Text(
+                                        '${actor?.isNotEmpty == true ? actor : 'عضو'}  ←  ${target?.isNotEmpty == true ? target : 'عضو'}',
+                                        textDirection: TextDirection.rtl,
+                                        style: const TextStyle(color: HamsatColors.gold, fontSize: 10),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         );
                       }).toList()),
                 ),
@@ -1583,4 +1626,93 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         ),
     ]),
   );
+}
+
+
+class _RoomGiftActivityArt extends StatefulWidget {
+  const _RoomGiftActivityArt({this.animationUrl, this.imageUrl});
+
+  final String? animationUrl;
+  final String? imageUrl;
+
+  @override
+  State<_RoomGiftActivityArt> createState() => _RoomGiftActivityArtState();
+}
+
+class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
+  VideoPlayerController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _initVideo();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RoomGiftActivityArt oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animationUrl != widget.animationUrl) {
+      _disposeVideo();
+      _initVideo();
+    }
+  }
+
+  void _initVideo() {
+    final url = widget.animationUrl?.trim() ?? '';
+    if (!url.startsWith('https://') ||
+        !RegExp(r'\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false).hasMatch(url)) {
+      return;
+    }
+    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    _controller = controller;
+    controller.initialize().then((_) {
+      if (!mounted || _controller != controller) return;
+      controller.setLooping(true);
+      controller.setVolume(0);
+      controller.play();
+      setState(() {});
+    }).catchError((_) {});
+  }
+
+  void _disposeVideo() {
+    final controller = _controller;
+    _controller = null;
+    controller?.dispose();
+  }
+
+  @override
+  void dispose() {
+    _disposeVideo();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller != null && controller.value.isInitialized) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: controller.value.size.width,
+            height: controller.value.size.height,
+            child: VideoPlayer(controller),
+          ),
+        ),
+      );
+    }
+    final url = widget.imageUrl?.trim().isNotEmpty == true
+        ? widget.imageUrl!.trim()
+        : widget.animationUrl?.trim() ?? '';
+    if (url.startsWith('https://') &&
+        !RegExp(r'\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false).hasMatch(url)) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(url, fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Center(child: Text('🎁', style: TextStyle(fontSize: 24)))),
+      );
+    }
+    return const Center(child: Text('🎁', style: TextStyle(fontSize: 24)));
+  }
 }
