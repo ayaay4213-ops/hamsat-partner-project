@@ -55,6 +55,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   List<Map<String, dynamic>> _feedbackRows = [];
   List<Map<String, dynamic>> _externalOrders = [];
   List<Map<String, dynamic>> _staffAuditRows = [];
+  final Map<String, int?> _adminStats = {};
 
 
   @override
@@ -1399,12 +1400,76 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     ),
   );
 
+  Future<void> _loadAdminOverview() async {
+    final client = HamsatSupabase.client;
+    for (final table in ['profiles', 'rooms', 'gifts', 'shop_items']) {
+      try {
+        final response = await client.from(table).select('id').count(CountOption.exact);
+        _adminStats[table] = response.count;
+      } catch (_) {
+        _adminStats[table] = null;
+      }
+    }
+    try {
+      final presence = List<Map<String, dynamic>>.from(await client.rpc('get_public_room_presence'));
+      _adminStats['live_rooms'] = presence.length;
+      _adminStats['live_members'] = presence.fold<int>(0, (sum, item) {
+        final count = int.tryParse((item['active_count'] ?? 0).toString()) ?? 0;
+        return sum + math.max(0, count);
+      });
+    } catch (_) {
+      _adminStats['live_rooms'] = null;
+      _adminStats['live_members'] = null;
+    }
+  }
+
+  Widget _adminOverview() {
+    const metrics = <(String, String)>[
+      ('المستخدمون', 'profiles'),
+      ('الغرف', 'rooms'),
+      ('الهدايا', 'gifts'),
+      ('عناصر المتجر', 'shop_items'),
+      ('غرف مباشرة', 'live_rooms'),
+      ('أعضاء داخل الغرف', 'live_members'),
+    ];
+    return _adminSectionCard(
+      title: 'إحصاءات همسات',
+      icon: const Icon(Icons.query_stats_rounded, color: HamsatColors.gold, size: 22),
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        childAspectRatio: 2.8,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        children: metrics.map((metric) {
+          final value = _adminStats[metric.$2];
+          return Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: HamsatColors.surfaceDeep,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .12)),
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(value == null ? '—' : value.toString(),
+                style: const TextStyle(color: HamsatColors.gold, fontSize: 19, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 3),
+              Text(metric.$1, textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white60, fontSize: 10)),
+            ]),
+          );
+        }).toList(),
+      ),
+    );
+  }
   Future<_AdminData> _load() async {
     final client = HamsatSupabase.client;
     final allowed = await client.rpc('is_admin') == true;
     if (!allowed) throw Exception('هذه الصفحة مخصصة للسوبر أدمن فقط.');
     await _loadGiftItems();
     await _loadAdminCatalog();
+    await _loadAdminOverview();
     final reports = List<Map<String, dynamic>>.from(await client
       .from('user_reports')
       .select('id,reporter_id,subject_user_id,room_id,reason,details,status,created_at')
@@ -1579,6 +1644,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               ),
               const SizedBox(height: 18),
               _adminItemGiftGrant(),
+              const SizedBox(height: 14),
+              _adminOverview(),
               const SizedBox(height: 16),
               _adminCatalogManager(),
               const SizedBox(height: 14),
