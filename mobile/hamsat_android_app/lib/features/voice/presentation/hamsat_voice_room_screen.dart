@@ -904,7 +904,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final size = Size(constraints.maxWidth, constraints.maxHeight);
-            final start = Offset(size.width - 72, size.height - 76);
+            final start = Offset(size.width * .5, size.height - 86);
             final end = target == null
                 ? Offset(size.width * .5, size.height * .38)
                 : Offset(
@@ -919,9 +919,11 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               clipBehavior: Clip.none,
               children: [
                 Positioned(
-                  right: 12,
+                  left: 0,
+                  right: 0,
                   bottom: 18,
-                  child: Container(
+                  child: Center(
+                    child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     decoration: BoxDecoration(
                       color: const Color(0xF2291D10),
@@ -936,11 +938,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ],
                     ),
                     child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.rocket_launch_rounded, color: HamsatColors.gold, size: 23),
+                      CustomPaint(
+                        size: Size(52, 40),
+                        painter: _HamsatGiftCannonPainter(),
+                      ),
                       SizedBox(width: 7),
                       Text('مدفع الهدايا', style: TextStyle(
                         color: Color(0xFFFFE8B0), fontSize: 11, fontWeight: FontWeight.w900)),
                     ]),
+                    ),
                   ),
                 ),
                 TweenAnimationBuilder<double>(
@@ -2120,4 +2126,68 @@ class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
     }
     return const Center(child: Text('🎁', style: TextStyle(fontSize: 24)));
   }
+}
+
+
+class _HamsatGiftCannonPainter extends CustomPainter {
+  const _HamsatGiftCannonPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gold = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFFEFA8), Color(0xFFE7A927), Color(0xFF9B5B12)],
+      ).createShader(Offset.zero & size);
+    final blue = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFF65C9F5), Color(0xFF0756A8), Color(0xFF071B42)],
+      ).createShader(Offset.zero & size);
+    final goldStroke = Paint()
+      ..color = const Color(0xFFFFE49A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    final wheelPaint = Paint()..color = const Color(0xFF082A58);
+    for (final center in [
+      Offset(size.width * .30, size.height * .72),
+      Offset(size.width * .72, size.height * .72),
+    ]) {
+      canvas.drawCircle(center, size.height * .23, gold);
+      canvas.drawCircle(center, size.height * .18, wheelPaint);
+      canvas.drawCircle(center, size.height * .18, goldStroke);
+      canvas.drawCircle(center, size.height * .055, gold);
+    }
+    final barrel = Path()
+      ..moveTo(size.width * .10, size.height * .26)
+      ..lineTo(size.width * .78, size.height * .17)
+      ..quadraticBezierTo(size.width * .91, size.height * .20, size.width * .92, size.height * .36)
+      ..lineTo(size.width * .86, size.height * .58)
+      ..lineTo(size.width * .18, size.height * .59)
+      ..quadraticBezierTo(size.width * .06, size.height * .48, size.width * .10, size.height * .26)
+      ..close();
+    canvas.drawPath(barrel, blue);
+    canvas.drawPath(barrel, goldStroke);
+    final muzzle = Rect.fromCenter(
+      center: Offset(size.width * .12, size.height * .40),
+      width: size.width * .16,
+      height: size.height * .36,
+    );
+    canvas.drawRRect(RRect.fromRectAndRadius(muzzle, const Radius.circular(3)), gold);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(muzzle.deflate(3), const Radius.circular(2)),
+      Paint()..color = const Color(0xFF071B42),
+    );
+    final crown = Path()
+      ..moveTo(size.width * .45, size.height * .18)
+      ..lineTo(size.width * .52, size.height * .02)
+      ..lineTo(size.width * .60, size.height * .18)
+      ..lineTo(size.width * .70, size.height * .08)
+      ..lineTo(size.width * .70, size.height * .24)
+      ..lineTo(size.width * .43, size.height * .24)
+      ..close();
+    canvas.drawPath(crown, gold);
+    canvas.drawPath(crown, goldStroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant _HamsatGiftCannonPainter oldDelegate) => false;
 }
