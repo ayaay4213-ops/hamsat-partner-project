@@ -1060,6 +1060,42 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            if (isLuckyWin)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Stack(
+                      children: List.generate(14, (index) {
+                        final left = constraints.maxWidth * (0.035 + index * 0.071);
+                        return TweenAnimationBuilder<double>(
+                          key: ValueKey('lucky-coin-$actorId-$index'),
+                          tween: Tween(begin: -0.12, end: 1.12),
+                          duration: Duration(milliseconds: 1700 + (index % 4) * 180),
+                          curve: Curves.linear,
+                          builder: (context, progress, child) => Positioned(
+                            left: left,
+                            top: constraints.maxHeight * progress,
+                            child: Opacity(
+                              opacity: (1 - (progress - 0.72).clamp(0, 0.28) / 0.28).clamp(0, 1),
+                              child: Transform.rotate(
+                                angle: progress * math.pi * 5,
+                                child: child,
+                              ),
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.monetization_on_rounded,
+                            size: 17 + (index % 3) * 4,
+                            color: index.isEven
+                                ? const Color(0xFFFFD76A)
+                                : const Color(0xFFE8B84D),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+              ),
             if (premiumVideoGift)
               Opacity(
                 opacity: .72,
@@ -1070,9 +1106,22 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ),
             if (premiumVideoGift)
               const ColoredBox(color: Color(0x66000000)),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: Duration(milliseconds: winMultiplier >= 20 ? 720 : 420),
+              curve: Curves.easeOut,
+              builder: (context, progress, child) => Transform.translate(
+                offset: Offset(
+                  winMultiplier >= 20
+                      ? math.sin(progress * math.pi * 14) * (1 - progress) * 7
+                      : 0,
+                  0,
+                ),
+                child: child,
+              ),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: .82, end: 1),
                   duration: const Duration(milliseconds: 420),
@@ -1187,6 +1236,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ),
                 ),
               ),
+            ),
             ),
           ],
         ),
