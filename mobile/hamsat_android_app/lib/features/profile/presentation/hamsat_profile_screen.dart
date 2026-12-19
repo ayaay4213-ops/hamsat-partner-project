@@ -21,6 +21,7 @@ import '../../recent_rooms/presentation/hamsat_recent_rooms_screen.dart';
 import '../../charisma/presentation/hamsat_charisma_ranking_screen.dart';
 import '../../tasks/presentation/hamsat_tasks_screen.dart';
 import '../../inventory/presentation/hamsat_inventory_screen.dart';
+import '../../notifications/presentation/hamsat_notifications_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -244,6 +245,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 9),
               _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
+              _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
               _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
               _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة وVIP', '/levels'),
               _serviceTile(Icons.military_tech_rounded, 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma'),
@@ -476,6 +478,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 11)),
       trailing: const Icon(Icons.chevron_left_rounded, color: HamsatColors.gold),
       onTap: () {
+        if (route == '/notifications') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatNotificationsScreen()));
+          return;
+        }
         if (route == '/friends') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatFriendsScreen()));
           return;
