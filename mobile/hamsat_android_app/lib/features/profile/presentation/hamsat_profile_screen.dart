@@ -13,6 +13,7 @@ import '../../shop/presentation/hamsat_shop_screen.dart';
 import '../../agency/presentation/hamsat_agency_screen.dart';
 import '../../admin/presentation/hamsat_admin_screen.dart';
 import '../../friends/presentation/hamsat_friends_screen.dart';
+import '../../bookmarks/presentation/hamsat_bookmarks_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -236,6 +237,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 9),
               _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
+              _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
               _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop', customIcon: 'shop'),
               _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
               _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
@@ -463,6 +465,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       onTap: () {
         if (route == '/friends') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatFriendsScreen()));
+          return;
+        }
+        if (route == '/bookmarks') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatBookmarksScreen()));
           return;
         }
         if (route == '/wallet') {
