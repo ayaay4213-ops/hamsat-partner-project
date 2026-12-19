@@ -1076,7 +1076,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             left: left,
                             top: constraints.maxHeight * progress,
                             child: Opacity(
-                              opacity: (1 - (progress - 0.72).clamp(0, 0.28) / 0.28).clamp(0, 1),
+                              opacity: (1 - (progress - 0.72).clamp(0.0, 0.28) / 0.28).clamp(0.0, 1.0).toDouble(),
                               child: Transform.rotate(
                                 angle: progress * math.pi * 5,
                                 child: child,
