@@ -866,17 +866,37 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     });
   }
 
+  bool _isPremiumVideoGiftEvent(Map<String, dynamic> event) {
+    final payload = event['payload'] is Map
+        ? Map<String, dynamic>.from(event['payload'] as Map)
+        : <String, dynamic>{};
+    final giftId = payload['gift_id']?.toString();
+    final gift = _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull;
+    final url = gift?['animation_url']?.toString() ?? '';
+    return _premiumVideoGiftIds.contains(giftId) &&
+        url.startsWith('https://') &&
+        RegExp(r'\\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false).hasMatch(url);
+  }
+
+  void _finishGiftCelebration() {
+    if (!mounted || _activeGiftCelebration == null) return;
+    _giftCelebrationTimer?.cancel();
+    setState(() => _activeGiftCelebration = null);
+    _playNextGiftCelebration();
+  }
+
   void _playNextGiftCelebration() {
     if (!mounted || _activeGiftCelebration != null ||
         _activeGiftProjectile != null || _giftCelebrationQueue.isEmpty) return;
     final event = _giftCelebrationQueue.removeAt(0);
     setState(() => _activeGiftCelebration = event);
     _giftCelebrationTimer?.cancel();
-    _giftCelebrationTimer = Timer(const Duration(milliseconds: 4300), () {
-      if (!mounted) return;
-      setState(() => _activeGiftCelebration = null);
-      _playNextGiftCelebration();
-    });
+    // Premium videos advance on their actual playback completion. A long
+    // fallback prevents a broken remote video from blocking the room queue.
+    final duration = _isPremiumVideoGiftEvent(event)
+        ? const Duration(seconds: 30)
+        : const Duration(milliseconds: 4300);
+    _giftCelebrationTimer = Timer(duration, _finishGiftCelebration);
   }
 
   Widget _giftProjectileOverlay() {
@@ -1102,6 +1122,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 child: _RoomGiftActivityArt(
                   animationUrl: animationUrl,
                   imageUrl: imageUrl,
+                  audioEnabled: true,
+                  looping: false,
+                  onVideoCompleted: _finishGiftCelebration,
                 ),
               ),
             if (premiumVideoGift)
@@ -2089,10 +2112,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
 
 class _RoomGiftActivityArt extends StatefulWidget {
-  const _RoomGiftActivityArt({this.animationUrl, this.imageUrl});
+  const _RoomGiftActivityArt({
+    this.animationUrl,
+    this.imageUrl,
+    this.audioEnabled = false,
+    this.looping = true,
+    this.onVideoCompleted,
+  });
 
   final String? animationUrl;
   final String? imageUrl;
+  final bool audioEnabled;
+  final bool looping;
+  final VoidCallback? onVideoCompleted;
 
   @override
   State<_RoomGiftActivityArt> createState() => _RoomGiftActivityArtState();
@@ -2100,6 +2132,7 @@ class _RoomGiftActivityArt extends StatefulWidget {
 
 class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
   VideoPlayerController? _controller;
+  bool _completionReported = false;
 
   @override
   void initState() {
@@ -2110,8 +2143,11 @@ class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
   @override
   void didUpdateWidget(covariant _RoomGiftActivityArt oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.animationUrl != widget.animationUrl) {
+    if (oldWidget.animationUrl != widget.animationUrl ||
+        oldWidget.audioEnabled != widget.audioEnabled ||
+        oldWidget.looping != widget.looping) {
       _disposeVideo();
+      _completionReported = false;
       _initVideo();
     }
   }
@@ -2126,11 +2162,22 @@ class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
     _controller = controller;
     controller.initialize().then((_) {
       if (!mounted || _controller != controller) return;
-      controller.setLooping(true);
-      controller.setVolume(0);
+      controller.setLooping(widget.looping);
+      controller.setVolume(widget.audioEnabled ? 1 : 0);
+      controller.addListener(_checkVideoCompletion);
       controller.play();
       setState(() {});
     }).catchError((_) {});
+  }
+
+  void _checkVideoCompletion() {
+    final controller = _controller;
+    if (_completionReported || controller == null ||
+        !controller.value.isInitialized || controller.value.isPlaying ||
+        controller.value.duration == Duration.zero ||
+        controller.value.position < controller.value.duration) return;
+    _completionReported = true;
+    widget.onVideoCompleted?.call();
   }
 
   void _disposeVideo() {
