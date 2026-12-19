@@ -878,8 +878,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final isLuckyWin = payload['is_lucky'] == true;
     final winMultiplier = (payload['win_multiplier'] as num?)?.toInt() ?? 0;
     final winAmount = (payload['win_amount'] as num?)?.toInt() ?? 0;
+    // Match the web room's rolling lucky-win combo: only wins by this
+    // sender in the 10 seconds leading up to this event belong to this chain.
+    final eventAt = DateTime.tryParse(event['created_at']?.toString() ?? '');
     final luckyWins = _activity.where((item) {
       if (item['actor_id']?.toString() != actorId) return false;
+      final itemAt = DateTime.tryParse(item['created_at']?.toString() ?? '');
+      if (eventAt == null || itemAt == null) return false;
+      final age = eventAt.difference(itemAt).inMilliseconds;
+      if (age < 0 || age > 10000) return false;
       final data = item['payload'] is Map
           ? Map<String, dynamic>.from(item['payload'] as Map)
           : <String, dynamic>{};
