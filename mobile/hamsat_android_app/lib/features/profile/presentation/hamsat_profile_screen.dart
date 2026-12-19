@@ -20,6 +20,7 @@ import '../../cp/presentation/hamsat_cp_screen.dart';
 import '../../recent_rooms/presentation/hamsat_recent_rooms_screen.dart';
 import '../../charisma/presentation/hamsat_charisma_ranking_screen.dart';
 import '../../tasks/presentation/hamsat_tasks_screen.dart';
+import '../../inventory/presentation/hamsat_inventory_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -249,7 +250,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               _serviceTile(Icons.favorite_outline_rounded, 'مساحة CP', 'دعوات ومساحة CP مع الأصدقاء', '/cp'),
               _serviceTile(Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها مؤخراً', '/recent-rooms'),
               _serviceTile(Icons.task_alt_rounded, 'المهام والإنجازات', 'نقاط الخبرة والشارات المكتسبة', '/tasks'),
-              _serviceTile(Icons.storefront_outlined, 'المتجر والمقتنيات', 'الملابس والإطارات والدخوليات', '/shop', customIcon: 'shop'),
+              _serviceTile(Icons.storefront_outlined, 'المتجر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
+              _serviceTile(Icons.inventory_2_outlined, 'مقتنياتي', 'العناصر التي تملكينها وتجهيزها في حسابك', '/inventory'),
               _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
               _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
               if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin', customIcon: 'castle'),
@@ -496,6 +498,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         }
         if (route == '/admin') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAdminScreen()));
+          return;
+        }
+        if (route == '/inventory') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatInventoryScreen()));
           return;
         }
         if (route == '/tasks') {
