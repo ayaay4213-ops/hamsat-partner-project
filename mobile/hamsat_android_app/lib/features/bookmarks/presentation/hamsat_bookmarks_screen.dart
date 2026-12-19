@@ -94,7 +94,7 @@ class _HamsatBookmarksScreenState extends State<HamsatBookmarksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: HamsatColors.scaffold,
+      backgroundColor: HamsatColors.background,
       appBar: AppBar(
         title: const Text('المحفوظات'),
         backgroundColor: HamsatColors.scaffoldTop,
