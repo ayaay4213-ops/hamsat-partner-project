@@ -901,8 +901,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             final end = target == null
                 ? Offset(size.width * .5, size.height * .38)
                 : Offset(
-                    target.dx.clamp(30.0, size.width - 30.0),
-                    target.dy.clamp(30.0, size.height - 30.0),
+                    target.dx.clamp(30.0, size.width - 30.0).toDouble(),
+                    target.dy.clamp(30.0, size.height - 30.0).toDouble(),
                   );
             final control = Offset(
               (start.dx + end.dx) / 2,
@@ -954,7 +954,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       left: point.dx - 28,
                       top: point.dy - 28,
                       child: Opacity(
-                        opacity: progress > .9 ? ((1 - progress) / .1).clamp(.25, 1) : 1,
+                        opacity: progress > .9 ? ((1 - progress) / .1).clamp(.25, 1).toDouble() : 1,
                         child: Transform.rotate(
                           angle: progress * .55 - .25,
                           child: Container(
