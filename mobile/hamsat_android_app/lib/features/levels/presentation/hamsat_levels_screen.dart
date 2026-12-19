@@ -23,14 +23,11 @@ class _HamsatLevelsScreenState extends State<HamsatLevelsScreen> {
     final client = HamsatSupabase.client;
     final user = client.auth.currentUser;
     if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
-    final results = await Future.wait([
-      client.from('profiles').select('charisma_level,wealth_level,vip_level')
-          .eq('id', user.id).single(),
-      client.from('user_progress').select('xp,level')
-          .eq('user_id', user.id).maybeSingle(),
-    ]);
-    final profile = results[0];
-    final progress = results[1];
+    final profile = await client.from('profiles')
+        .select('charisma_level,wealth_level,vip_level')
+        .eq('id', user.id).single();
+    final progress = await client.from('user_progress')
+        .select('xp,level').eq('user_id', user.id).maybeSingle();
     return _LevelData(
       overall: (progress?['level'] as num?)?.toInt() ?? 1,
       xp: (progress?['xp'] as num?)?.toInt() ?? 0,
