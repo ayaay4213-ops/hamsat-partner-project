@@ -31,9 +31,9 @@ class _HamsatLevelsScreenState extends State<HamsatLevelsScreen> {
     return _LevelData(
       overall: (progress?['level'] as num?)?.toInt() ?? 1,
       xp: (progress?['xp'] as num?)?.toInt() ?? 0,
-      charisma: (profile?['charisma_level'] as num?)?.toInt() ?? 1,
-      wealth: (profile?['wealth_level'] as num?)?.toInt() ?? 1,
-      vip: (profile?['vip_level'] as num?)?.toInt() ?? 0,
+      charisma: (profile['charisma_level'] as num?)?.toInt() ?? 1,
+      wealth: (profile['wealth_level'] as num?)?.toInt() ?? 1,
+      vip: (profile['vip_level'] as num?)?.toInt() ?? 0,
     );
   }
 
