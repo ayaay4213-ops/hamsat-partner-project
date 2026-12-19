@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import '../../recent_rooms/data/recent_rooms_service.dart';
 import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
 import '../../messages/presentation/hamsat_inbox_screen.dart';
@@ -635,14 +636,22 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         borderRadius: BorderRadius.circular(17),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          onTap: () async {
+            await HamsatRecentRoomsService.remember({
+              'id': room.id, 'title': room.title, 'topic': room.topic,
+              'coverUrl': room.coverUrl, 'emoji': room.emoji,
+              'ownerId': room.ownerId, 'ownerName': room.ownerName,
+            });
+            if (!context.mounted) return;
+            Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => HamsatVoiceRoomScreen(
               roomId: room.id,
               title: room.title,
               ownerId: room.ownerId,
               seatLimit: room.seats,
             ),
-          )),
+          ));
+          },
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
