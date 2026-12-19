@@ -878,6 +878,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final isLuckyWin = payload['is_lucky'] == true;
     final winMultiplier = (payload['win_multiplier'] as num?)?.toInt() ?? 0;
     final winAmount = (payload['win_amount'] as num?)?.toInt() ?? 0;
+    final luckyWins = _activity.where((item) {
+      if (item['actor_id']?.toString() != actorId) return false;
+      final data = item['payload'] is Map
+          ? Map<String, dynamic>.from(item['payload'] as Map)
+          : <String, dynamic>{};
+      return data['is_lucky'] == true && (data['win_amount'] as num? ?? 0) > 0;
+    }).toList();
+    final luckyTotal = luckyWins.fold<int>(0, (sum, item) {
+      final data = item['payload'] is Map
+          ? Map<String, dynamic>.from(item['payload'] as Map)
+          : <String, dynamic>{};
+      return sum + ((data['win_amount'] as num?)?.toInt() ?? 0);
+    });
     final premiumVideoGift = const {
       'luxury_spirit',
       'luxury_queen',
@@ -1004,6 +1017,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
+                                if (luckyWins.length > 1) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'مجموع أرباح سلسلة ${sender?.isNotEmpty == true ? sender : 'العضو'}: $luckyTotal Coins · ${luckyWins.length} فوز',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 11, fontWeight: FontWeight.w700),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
