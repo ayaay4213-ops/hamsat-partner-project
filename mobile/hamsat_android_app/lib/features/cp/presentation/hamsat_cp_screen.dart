@@ -159,7 +159,7 @@ class _HamsatCpScreenState extends State<HamsatCpScreen> {
                   )),
                 ]),
               ],
-              if (space['status'] == 'active')
+              if (space['status'] == 'active' && space['owner_id'].toString() == HamsatSupabase.client.auth.currentUser?.id)
                 OutlinedButton(
                   onPressed: _busy ? null : () => _act(() async {
                     await HamsatSupabase.client.from('couple_spaces')
