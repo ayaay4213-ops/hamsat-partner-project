@@ -24,21 +24,30 @@ class _HamsatCpScreenState extends State<HamsatCpScreen> {
     final client = HamsatSupabase.client;
     final user = client.auth.currentUser;
     if (user == null) throw Exception('يرجى تسجيل الدخول أولاً.');
+
     final spaces = await client.from('couple_spaces').select(
       'id,owner_id,partner_id,status,created_at,updated_at',
     ).or('owner_id.eq.${user.id},partner_id.eq.${user.id}')
       .inFilter('status', ['pending', 'active'])
       .order('created_at', ascending: false).limit(1);
-    if (spaces.isEmpty) return const _CpData(space: null, partner: null, incoming: false, friends: []);
-    final space = Map<String, dynamic>.from(spaces.first);
-    final ownerId = space['owner_id'].toString();
-    final partnerId = space['partner_id'].toString();
-    final incoming = partnerId == user.id && ownerId != user.id && space['status'] == 'pending';
-    final otherId = ownerId == user.id ? partnerId : ownerId;
-    final partner = await client.from('profiles').select(
-      'id,display_name,handle,avatar_url,public_id',
-    ).eq('id', otherId).maybeSingle();
 
+    Map<String, dynamic>? space;
+    Map<String, dynamic>? partner;
+    var incoming = false;
+    if (spaces.isNotEmpty) {
+      space = Map<String, dynamic>.from(spaces.first);
+      final ownerId = space['owner_id'].toString();
+      final partnerId = space['partner_id'].toString();
+      incoming = partnerId == user.id && ownerId != user.id &&
+          space['status'] == 'pending';
+      final otherId = ownerId == user.id ? partnerId : ownerId;
+      partner = await client.from('profiles').select(
+        'id,display_name,handle,avatar_url,public_id',
+      ).eq('id', otherId).maybeSingle();
+    }
+
+    // Load accepted friends even when the member has no CP space yet;
+    // otherwise the empty state cannot offer anyone to invite.
     final requests = await client.from('friend_requests')
       .select('sender_id,receiver_id')
       .eq('status', 'accepted')
@@ -46,17 +55,24 @@ class _HamsatCpScreenState extends State<HamsatCpScreen> {
     final friendIds = <String>{};
     for (final row in List<Map<String, dynamic>>.from(requests)) {
       final id = row['sender_id'].toString() == user.id
-          ? row['receiver_id'].toString() : row['sender_id'].toString();
+          ? row['receiver_id'].toString()
+          : row['sender_id'].toString();
       friendIds.add(id);
     }
+
     List<Map<String, dynamic>> friends = [];
-    if (friendIds.isNotEmpty && space['status'] != 'active') {
+    if (friendIds.isNotEmpty && space?['status'] != 'active') {
       final rows = await client.from('profiles')
         .select('id,display_name,handle,avatar_url,public_id')
         .inFilter('id', friendIds.toList());
       friends = List<Map<String, dynamic>>.from(rows);
     }
-    return _CpData(space: space, partner: partner, incoming: incoming, friends: friends);
+    return _CpData(
+      space: space,
+      partner: partner,
+      incoming: incoming,
+      friends: friends,
+    );
   }
 
   Future<void> _refresh() async {
