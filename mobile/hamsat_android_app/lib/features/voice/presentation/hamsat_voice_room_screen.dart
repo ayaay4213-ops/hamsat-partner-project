@@ -904,7 +904,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final size = Size(constraints.maxWidth, constraints.maxHeight);
-            final start = Offset(size.width * .5, size.height - 86);
+            final start = Offset(size.width * .5 - 68, size.height - 86);
             final end = target == null
                 ? Offset(size.width * .5, size.height * .38)
                 : Offset(
@@ -987,7 +987,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               ],
                             ),
                             child: _RoomGiftActivityArt(
-                              animationUrl: animationUrl,
                               imageUrl: imageUrl,
                             ),
                           ),
