@@ -244,20 +244,46 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               const Text('خدمات الحساب', textDirection: TextDirection.rtl,
                   style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 9),
-              _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
-              _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
-              _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
-              _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة وVIP', '/levels'),
-              _serviceTile(Icons.military_tech_rounded, 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma'),
-              _serviceTile(Icons.favorite_outline_rounded, 'مساحة CP', 'دعوات ومساحة CP مع الأصدقاء', '/cp'),
-              _serviceTile(Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها مؤخراً', '/recent-rooms'),
-              _serviceTile(Icons.task_alt_rounded, 'المهام والإنجازات', 'نقاط الخبرة والشارات المكتسبة', '/tasks'),
-              _serviceTile(Icons.storefront_outlined, 'المتجر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
-              _serviceTile(Icons.inventory_2_outlined, 'مقتنياتي', 'العناصر التي تملكينها وتجهيزها في حسابك', '/inventory'),
-              _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
-              _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
-              if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin', customIcon: 'castle'),
-              _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings', customIcon: 'settings'),
+              Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: HamsatColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('خدمات الحساب', textDirection: TextDirection.rtl,
+                      style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 12),
+                    GridView.count(
+                      crossAxisCount: 4,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: .72,
+                      children: [
+                        _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
+                        _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
+                        _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
+                        _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة وVIP', '/levels'),
+                        _serviceTile(Icons.military_tech_rounded, 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma'),
+                        _serviceTile(Icons.favorite_outline_rounded, 'مساحة CP', 'دعوات ومساحة CP مع الأصدقاء', '/cp'),
+                        _serviceTile(Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها مؤخراً', '/recent-rooms'),
+                        _serviceTile(Icons.task_alt_rounded, 'المهام والإنجازات', 'نقاط الخبرة والشارات المكتسبة', '/tasks'),
+                        _serviceTile(Icons.storefront_outlined, 'المتجر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
+                        _serviceTile(Icons.inventory_2_outlined, 'مقتنياتي', 'العناصر التي تملكينها وتجهيزها في حسابك', '/inventory'),
+                        _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
+                        _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
+                        if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin', customIcon: 'castle'),
+                        _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings', customIcon: 'settings'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -465,19 +491,12 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11)),
   ]));
 
-  Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    decoration: BoxDecoration(
-      color: HamsatColors.surface,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
-    ),
-    child: ListTile(
-      leading: customIcon == null ? Icon(icon, color: HamsatColors.gold) : HamsatSvgIcon(name: customIcon, size: 30),
-      title: Text(title, style: const TextStyle(color: Color(0xFFF4E7CC))),
-      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-      trailing: const Icon(Icons.chevron_left_rounded, color: HamsatColors.gold),
-      onTap: () {
+  Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) =>
+    Tooltip(
+      message: subtitle,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(15),
+        onTap: () {
         if (route == '/notifications') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatNotificationsScreen()));
           return;
@@ -538,6 +557,43 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           builder: (_) => HamsatWebApp(session: widget.session, initialRoute: route),
         ));
       },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(3, 8, 3, 7),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF302315), Color(0xFF17120D)],
+          ),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 8, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              width: 55,
+              height: 55,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: const RadialGradient(colors: [Color(0xFF624A25), Color(0xFF21170C)]),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
+              ),
+              child: customIcon == null
+                  ? Icon(icon, color: HamsatColors.gold, size: 30)
+                  : HamsatSvgIcon(name: customIcon, size: 46),
+            ),
+            const SizedBox(height: 7),
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 9, height: 1.25, fontWeight: FontWeight.w900)),
+          ],
+        ),
+      ),
     ),
   );
 }
