@@ -849,60 +849,103 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final animationUrl = gift?['animation_url']?.toString();
     final imageUrl = gift?['image_url']?.toString();
     final quantity = (payload['quantity'] as num?)?.toInt() ?? 1;
+    final premiumVideoGift = const {
+      'luxury_spirit',
+      'luxury_queen',
+      'luxury_palace',
+      'luxury_cannon_gift',
+    }.contains(giftId) &&
+        animationUrl?.startsWith('https://') == true &&
+        RegExp(r'\\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false)
+            .hasMatch(animationUrl!);
+
     return Positioned.fill(
       child: Material(
-        color: Colors.black.withValues(alpha: .78),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(22, 24, 22, 26),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF49351C), Color(0xFF17120D)],
+        color: Colors.black.withValues(alpha: .82),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (premiumVideoGift)
+              Opacity(
+                opacity: .72,
+                child: _RoomGiftActivityArt(
+                  animationUrl: animationUrl,
+                  imageUrl: imageUrl,
                 ),
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: HamsatColors.gold, width: 1.5),
-                boxShadow: [
-                  BoxShadow(color: HamsatColors.gold.withValues(alpha: .28), blurRadius: 34, spreadRadius: 2),
-                ],
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('HAMSAT · GIFT CELEBRATION',
-                    style: TextStyle(color: HamsatColors.gold, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: 190,
-                    height: 190,
-                    child: animationUrl?.isNotEmpty == true || imageUrl?.isNotEmpty == true
-                        ? _RoomGiftActivityArt(animationUrl: animationUrl, imageUrl: imageUrl)
-                        : const Center(child: Text('🎁', style: TextStyle(fontSize: 100))),
+            if (premiumVideoGift)
+              const ColoredBox(color: Color(0x66000000)),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: .82, end: 1),
+                  duration: const Duration(milliseconds: 420),
+                  curve: Curves.easeOutBack,
+                  builder: (context, scale, child) =>
+                      Transform.scale(scale: scale, child: child),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(22, 24, 22, 26),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xF249351C), Color(0xF217120D)],
+                      ),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: HamsatColors.gold, width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: HamsatColors.gold.withValues(alpha: .28),
+                          blurRadius: 34,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('HAMSAT · GIFT CELEBRATION',
+                          style: TextStyle(color: HamsatColors.gold, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 18),
+                        if (!premiumVideoGift)
+                          SizedBox(
+                            width: 190,
+                            height: 190,
+                            child: animationUrl?.isNotEmpty == true || imageUrl?.isNotEmpty == true
+                                ? _RoomGiftActivityArt(animationUrl: animationUrl, imageUrl: imageUrl)
+                                : const Center(child: Text('🎁', style: TextStyle(fontSize: 100))),
+                          )
+                        else
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Icon(Icons.workspace_premium_rounded,
+                              color: HamsatColors.gold, size: 54),
+                          ),
+                        const SizedBox(height: 12),
+                        Text((gift?['name'] ?? payload['gift_name'] ?? 'هدية').toString(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 22, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 10),
+                        Text(
+                          allRecipients
+                              ? '${sender?.isNotEmpty == true ? sender : 'عضو'} أرسل هدية إلى جميع الجالسين على المايك'
+                              : '${sender?.isNotEmpty == true ? sender : 'عضو'} أرسل هدية إلى ${recipient?.isNotEmpty == true ? recipient : 'عضو'}',
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(quantity > 1 ? '× $quantity' : 'هدية من القلب',
+                          style: const TextStyle(color: HamsatColors.gold, fontSize: 16, fontWeight: FontWeight.w900)),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 18),
-                  Text((gift?['name'] ?? payload['gift_name'] ?? 'هدية').toString(),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 22, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 10),
-                  Text(
-                    allRecipients
-                        ? '${sender?.isNotEmpty == true ? sender : 'عضو'} أرسل هدية إلى جميع الجالسين على المايك'
-                        : '${sender?.isNotEmpty == true ? sender : 'عضو'} أرسل هدية إلى ${recipient?.isNotEmpty == true ? recipient : 'عضو'}',
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(quantity > 1 ? '× $quantity' : 'هدية من القلب',
-                    style: const TextStyle(color: HamsatColors.gold, fontSize: 16, fontWeight: FontWeight.w900)),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
