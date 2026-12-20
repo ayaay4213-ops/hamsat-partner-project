@@ -23,6 +23,7 @@ import '../../charisma/presentation/hamsat_charisma_ranking_screen.dart';
 import '../../tasks/presentation/hamsat_tasks_screen.dart';
 import '../../inventory/presentation/hamsat_inventory_screen.dart';
 import '../../notifications/presentation/hamsat_notifications_screen.dart';
+import '../../moments/presentation/hamsat_moments_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -241,6 +242,23 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               _walletCard(p.balance),
               const SizedBox(height: 14),
               _levelsCard(p),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () {
+                  final userId = HamsatSupabase.client.auth.currentUser?.id;
+                  if (userId == null) return;
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => HamsatMomentsScreen(session: widget.session, profileId: userId),
+                  ));
+                },
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: const Text('لحظاتي'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: HamsatColors.gold,
+                  side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(13),

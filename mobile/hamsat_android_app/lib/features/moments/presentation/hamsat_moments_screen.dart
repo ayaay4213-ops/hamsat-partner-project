@@ -9,9 +9,11 @@ import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
 class HamsatMomentsScreen extends StatefulWidget {
-  const HamsatMomentsScreen({super.key, this.session});
+  const HamsatMomentsScreen({super.key, this.session, this.profileId, this.hashtag});
 
   final Session? session;
+  final String? profileId;
+  final String? hashtag;
 
   @override
   State<HamsatMomentsScreen> createState() => _HamsatMomentsScreenState();
@@ -60,7 +62,10 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     var query = client.from('moments')
         .select('id,user_id,body,image_url,video_url,created_at,visibility,comment_policy')
         .eq('is_hidden', false);
-    if (_selectedCategory != 'all') query = query.eq('category', _selectedCategory);
+    if (widget.profileId != null) query = query.eq('user_id', widget.profileId!);
+    final tag = widget.hashtag?.replaceFirst(RegExp(r'^#'), '').trim();
+    if (tag != null && tag.isNotEmpty) query = query.ilike('body', '%#$tag%');
+    if (_selectedCategory != 'all' && tag == null && widget.profileId == null) query = query.eq('category', _selectedCategory);
     if (_selectedTab == 'following') {
       final follows = await client.from('user_follows').select('followed_id')
           .eq('follower_id', client.auth.currentUser!.id);
@@ -398,7 +403,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
       appBar: AppBar(
         backgroundColor: HamsatColors.background,
         foregroundColor: HamsatColors.gold,
-        title: const Text('لحظات همسات'),
+        title: Text(widget.hashtag != null ? '#${widget.hashtag!.replaceFirst(RegExp(r'^#'), '')}' : widget.profileId != null ? 'لحظات العضو' : 'لحظات همسات'),
       ),
       body: RefreshIndicator(
         color: HamsatColors.gold,
@@ -406,12 +411,14 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
-            _composerCard(),
-            const SizedBox(height: 14),
-            _feedTabs(),
-            const SizedBox(height: 10),
-            _categoryPicker(),
-            const SizedBox(height: 18),
+            if (widget.profileId == null && widget.hashtag == null) ...[
+              _composerCard(),
+              const SizedBox(height: 14),
+              _feedTabs(),
+              const SizedBox(height: 10),
+              _categoryPicker(),
+              const SizedBox(height: 18),
+            ],
             FutureBuilder<List<_Moment>>(
               future: _feed,
               builder: (context, snapshot) {
@@ -603,6 +610,37 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     ),
   );
 
+  Widget _buildMomentBody(String body) {
+    final expression = RegExp(r'#([A-Za-z0-9_\u0600-\u06FF]{1,64})');
+    final spans = <InlineSpan>[];
+    var cursor = 0;
+    for (final match in expression.allMatches(body)) {
+      if (match.start > cursor) spans.add(TextSpan(text: body.substring(cursor, match.start)));
+      final tag = match.group(1)!;
+      spans.add(WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => HamsatMomentsScreen(session: widget.session, hashtag: tag),
+          )),
+          child: Text(match.group(0)!, style: const TextStyle(
+            color: HamsatColors.gold, fontWeight: FontWeight.w800,
+          )),
+        ),
+      ));
+      cursor = match.end;
+    }
+    if (cursor < body.length) spans.add(TextSpan(text: body.substring(cursor)));
+    return RichText(
+      textDirection: TextDirection.rtl,
+      text: TextSpan(
+        style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.6, fontSize: 14),
+        children: spans,
+      ),
+    );
+  }
+
   Widget _momentCard(_Moment moment) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
@@ -652,8 +690,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         ),
         if (moment.body.isNotEmpty) ...[
           const SizedBox(height: 13),
-          Text(moment.body, textDirection: TextDirection.rtl,
-              style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.6)),
+          _buildMomentBody(moment.body),
         ],
         if (moment.videoUrl != null && moment.videoUrl!.isNotEmpty) ...[
           const SizedBox(height: 12),
