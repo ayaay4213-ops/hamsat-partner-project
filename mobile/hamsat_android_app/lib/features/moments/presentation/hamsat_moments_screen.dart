@@ -21,6 +21,19 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   final _composer = TextEditingController();
   late Future<List<_Moment>> _feed;
   bool _publishing = false;
+  String _selectedCategory = 'all';
+
+  static const _categories = <String, String>{
+    'all': 'الكل',
+    'entertainment': 'الترفيه',
+    'daily': 'الحياة اليومية',
+    'travel': 'السفر',
+    'music': 'الموسيقى',
+    'love': 'الحب',
+    'humor': 'الفكاهة',
+    'gaming': 'الألعاب',
+    'other': 'أخرى',
+  };
   XFile? _pickedImage;
   XFile? _pickedVideo;
   final ImagePicker _imagePicker = ImagePicker();
@@ -40,10 +53,14 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
 
   Future<List<_Moment>> _loadFeed() async {
     final client = HamsatSupabase.client;
+    var query = client.from('moments')
+        .select('id,user_id,body,image_url,video_url,created_at')
+        .eq('is_hidden', false);
+    if (_selectedCategory != 'all') {
+      query = query.eq('category', _selectedCategory);
+    }
     final rows = List<Map<String, dynamic>>.from(
-      await client.from('moments').select('id,user_id,body,image_url,video_url,created_at')
-          .eq('is_hidden', false)
-          .order('created_at', ascending: false).limit(50),
+      await query.order('created_at', ascending: false).limit(50),
     );
     if (rows.isEmpty) return [];
     final momentIds = rows.map((row) => row['id'].toString()).toList();
@@ -145,6 +162,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         'body': body,
         if (imageUrl != null) 'image_url': imageUrl,
         if (videoUrl != null) 'video_url': videoUrl,
+        'category': _selectedCategory == 'all' ? 'other' : _selectedCategory,
       });
       _composer.clear();
       setState(() { _pickedImage = null; _pickedVideo = null; });
@@ -256,6 +274,8 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
             _composerCard(),
+            const SizedBox(height: 14),
+            _categoryPicker(),
             const SizedBox(height: 18),
             FutureBuilder<List<_Moment>>(
               future: _feed,
@@ -286,6 +306,38 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
       ),
     );
   }
+
+  Widget _categoryPicker() => SizedBox(
+    height: 39,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      reverse: true,
+      children: _categories.entries.map((entry) {
+        final selected = _selectedCategory == entry.key;
+        return Padding(
+          padding: const EdgeInsets.only(left: 7),
+          child: ChoiceChip(
+            label: Text(entry.value),
+            selected: selected,
+            onSelected: (_) {
+              setState(() {
+                _selectedCategory = entry.key;
+                _feed = _loadFeed();
+              });
+            },
+            selectedColor: HamsatColors.gold,
+            backgroundColor: HamsatColors.surface,
+            labelStyle: TextStyle(
+              color: selected ? const Color(0xFF171109) : HamsatColors.gold,
+              fontWeight: FontWeight.w700,
+              fontSize: 11,
+            ),
+            side: BorderSide(color: HamsatColors.gold.withValues(alpha: .28)),
+          ),
+        );
+      }).toList(),
+    ),
+  );
 
   Widget _composerCard() => Container(
     padding: const EdgeInsets.all(15),
