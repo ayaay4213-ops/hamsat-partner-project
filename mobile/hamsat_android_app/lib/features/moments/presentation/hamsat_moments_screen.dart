@@ -677,6 +677,7 @@ class _Moment {
 class HamsatMomentCommentsSheet extends StatefulWidget {
   const HamsatMomentCommentsSheet({super.key, required this.momentId, this.canComment = true});
   final String momentId;
+  final bool canComment;
 
   @override
   State<HamsatMomentCommentsSheet> createState() => _HamsatMomentCommentsSheetState();
