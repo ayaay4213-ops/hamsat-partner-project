@@ -22,6 +22,9 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   late Future<List<_Moment>> _feed;
   bool _publishing = false;
   String _selectedCategory = 'all';
+  String _selectedTab = 'trending';
+  String _selectedVisibility = 'public';
+  String _selectedCommentPolicy = 'everyone';
 
   static const _categories = <String, String>{
     'all': 'الكل',
@@ -54,10 +57,16 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   Future<List<_Moment>> _loadFeed() async {
     final client = HamsatSupabase.client;
     var query = client.from('moments')
-        .select('id,user_id,body,image_url,video_url,created_at')
+        .select('id,user_id,body,image_url,video_url,created_at,visibility,comment_policy')
         .eq('is_hidden', false);
-    if (_selectedCategory != 'all') {
-      query = query.eq('category', _selectedCategory);
+    if (_selectedCategory != 'all') query = query.eq('category', _selectedCategory);
+    if (_selectedTab == 'following') {
+      final follows = await client.from('user_follows').select('followed_id')
+          .eq('follower_id', client.auth.currentUser!.id);
+      final followedIds = List<Map<String, dynamic>>.from(follows)
+          .map((row) => row['followed_id'].toString()).toList();
+      if (followedIds.isEmpty) return [];
+      query = query.inFilter('user_id', followedIds);
     }
     final rows = List<Map<String, dynamic>>.from(
       await query.order('created_at', ascending: false).limit(50),
@@ -88,6 +97,14 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
                 .inFilter('id', ids),
           );
     final byId = {for (final person in people) person['id']: person};
+    final permissionResults = await Future.wait(rows.map((row) => client.rpc(
+      'hamsat_can_comment_on_moment',
+      params: {'p_moment_id': row['id'], 'p_user_id': currentUserId},
+    )));
+    final canCommentById = <String, bool>{};
+    for (var i = 0; i < rows.length; i++) {
+      canCommentById[rows[i]['id'].toString()] = permissionResults[i].data == true;
+    }
     return rows.map((row) {
       final person = byId[row['user_id']] ?? <String, dynamic>{};
       return _Moment(
@@ -102,8 +119,11 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         avatarUrl: person['avatar_url']?.toString(),
         likesCount: likeCounts[row['id'].toString()] ?? 0,
         likedByMe: likedIds.contains(row['id'].toString()),
+        canComment: canCommentById[row['id'].toString()] ?? false,
       );
-    }).toList();
+    }).toList()..sort((a, b) => _selectedTab == 'trending'
+        ? b.likesCount.compareTo(a.likesCount)
+        : b.createdAt.compareTo(a.createdAt));
   }
 
   Future<void> _refresh() async {
@@ -163,6 +183,8 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         if (imageUrl != null) 'image_url': imageUrl,
         if (videoUrl != null) 'video_url': videoUrl,
         'category': _selectedCategory,
+        'visibility': _selectedVisibility,
+        'comment_policy': _selectedCommentPolicy,
       });
       _composer.clear();
       setState(() { _pickedImage = null; _pickedVideo = null; });
@@ -250,7 +272,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: HamsatColors.surfaceDeep,
-      builder: (_) => HamsatMomentCommentsSheet(momentId: moment.id),
+      builder: (_) => HamsatMomentCommentsSheet(momentId: moment.id, canComment: moment.canComment),
     );
   }
 
@@ -275,6 +297,8 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           children: [
             _composerCard(),
             const SizedBox(height: 14),
+            _feedTabs(),
+            const SizedBox(height: 10),
             _categoryPicker(),
             const SizedBox(height: 18),
             FutureBuilder<List<_Moment>>(
@@ -306,6 +330,25 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
       ),
     );
   }
+
+  Widget _feedTabs() => SizedBox(
+    height: 40,
+    child: Row(children: [
+      for (final tab in const {'trending': 'رائج', 'latest': 'الأحدث', 'following': 'متابعة'}.entries)
+        Expanded(child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: ChoiceChip(
+            label: Center(child: Text(tab.value)),
+            selected: _selectedTab == tab.key,
+            onSelected: (_) => setState(() { _selectedTab = tab.key; _feed = _loadFeed(); }),
+            selectedColor: HamsatColors.gold,
+            backgroundColor: HamsatColors.surface,
+            labelStyle: TextStyle(color: _selectedTab == tab.key ? const Color(0xFF171109) : HamsatColors.gold, fontWeight: FontWeight.w700, fontSize: 11),
+            side: BorderSide(color: HamsatColors.gold.withValues(alpha: .28)),
+          ),
+        )),
+    ]),
+  );
 
   Widget _categoryPicker() => SizedBox(
     height: 39,
@@ -399,6 +442,25 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             ),
           ),
         ],
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: DropdownButtonFormField<String>(
+            value: _selectedVisibility,
+            decoration: const InputDecoration(labelText: 'من يستطيع مشاهدة اللحظة؟'),
+            dropdownColor: HamsatColors.surfaceDeep,
+            items: const [DropdownMenuItem(value: 'public', child: Text('الجميع')), DropdownMenuItem(value: 'followers', child: Text('المتابعون')), DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')), DropdownMenuItem(value: 'private', child: Text('أنا فقط'))],
+            onChanged: _publishing ? null : (value) => setState(() => _selectedVisibility = value ?? 'public'),
+          )),
+          const SizedBox(width: 8),
+          Expanded(child: DropdownButtonFormField<String>(
+            value: _selectedCommentPolicy,
+            decoration: const InputDecoration(labelText: 'من يستطيع التعليق؟'),
+            dropdownColor: HamsatColors.surfaceDeep,
+            items: const [DropdownMenuItem(value: 'everyone', child: Text('الجميع')), DropdownMenuItem(value: 'followers', child: Text('المتابعون')), DropdownMenuItem(value: 'friends', child: Text('الأصدقاء')), DropdownMenuItem(value: 'disabled', child: Text('إيقاف التعليقات'))],
+            onChanged: _publishing ? null : (value) => setState(() => _selectedCommentPolicy = value ?? 'everyone'),
+          )),
+        ]),
+        const SizedBox(height: 8),
         Row(children: [
           OutlinedButton.icon(
             onPressed: _publishing ? null : _pickImage,
@@ -494,7 +556,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
               style: const TextStyle(color: Color(0xFFE9DFC9))),
           ),
           TextButton.icon(
-            onPressed: () => _openComments(moment),
+            onPressed: moment.canComment ? () => _openComments(moment) : null,
             icon: const Icon(Icons.mode_comment_outlined, color: HamsatColors.gold, size: 18),
             label: const Text('التعليقات', style: TextStyle(color: Color(0xFFE9DFC9))),
           ),
@@ -602,17 +664,18 @@ class _Moment {
     required this.avatarUrl,
     required this.likesCount,
     required this.likedByMe,
+    required this.canComment,
   });
 
   final String id, userId, body, displayName, handle;
   final String? imageUrl, videoUrl, avatarUrl;
   final DateTime createdAt;
   final int likesCount;
-  final bool likedByMe;
+  final bool likedByMe, canComment;
 }
 
 class HamsatMomentCommentsSheet extends StatefulWidget {
-  const HamsatMomentCommentsSheet({super.key, required this.momentId});
+  const HamsatMomentCommentsSheet({super.key, required this.momentId, this.canComment = true});
   final String momentId;
 
   @override
@@ -727,7 +790,7 @@ class _HamsatMomentCommentsSheetState extends State<HamsatMomentCommentsSheet> {
             );
           },
         )),
-        Padding(
+        if (widget.canComment) Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
           child: Row(children: [
             Expanded(child: TextField(
