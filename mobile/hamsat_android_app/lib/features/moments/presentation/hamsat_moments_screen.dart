@@ -72,9 +72,17 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     final rows = List<Map<String, dynamic>>.from(
       await query.order('created_at', ascending: false).limit(50),
     );
+    final currentUserId = client.auth.currentUser?.id;
+    if (currentUserId != null) {
+      final mutedRows = List<Map<String, dynamic>>.from(await client
+          .from('moment_mutes')
+          .select('muted_user_id')
+          .eq('user_id', currentUserId));
+      final mutedIds = mutedRows.map((row) => row['muted_user_id'].toString()).toSet();
+      rows.removeWhere((row) => mutedIds.contains(row['user_id'].toString()));
+    }
     if (rows.isEmpty) return [];
     final momentIds = rows.map((row) => row['id'].toString()).toList();
-    final currentUserId = client.auth.currentUser?.id;
     final likeRows = List<Map<String, dynamic>>.from(await client
       .from('moment_likes')
       .select('moment_id,user_id')
@@ -300,6 +308,64 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         });
         _notice('تعذر تحديث المحفوظات: $error');
       }
+    }
+  }
+
+  Future<void> _muteMomentAuthor(_Moment moment) async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null || user.id == moment.userId) return;
+    try {
+      await client.from('moment_mutes').upsert({
+        'user_id': user.id,
+        'muted_user_id': moment.userId,
+      }, onConflict: 'user_id,muted_user_id', ignoreDuplicates: true);
+      if (mounted) {
+        _notice('تم إخفاء لحظات هذا العضو من صفحتك.');
+        await _refresh();
+      }
+    } catch (error) {
+      if (mounted) _notice('تعذر إخفاء العضو: $error');
+    }
+  }
+
+  Future<void> _reportMoment(_Moment moment) async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null || user.id == moment.userId) return;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: HamsatColors.surfaceDeep,
+        title: const Text('الإبلاغ عن اللحظة', style: TextStyle(color: HamsatColors.gold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in const <String, String>{
+              'spam': 'محتوى مزعج أو غير مرغوب',
+              'harassment': 'إساءة أو مضايقة',
+              'inappropriate': 'محتوى غير مناسب',
+              'other': 'سبب آخر',
+            }.entries)
+              ListTile(
+                title: Text(item.value, style: const TextStyle(color: Colors.white)),
+                onTap: () => Navigator.pop(dialogContext, item.key),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await client.from('moment_reports').insert({
+        'moment_id': moment.id,
+        'reporter_id': user.id,
+        'reported_user_id': moment.userId,
+        'reason': reason,
+      });
+      if (mounted) _notice('تم إرسال البلاغ للمراجعة.');
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال البلاغ: $error');
     }
   }
 
@@ -560,6 +626,19 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
                 ),
               ]),
             ),
+            if (HamsatSupabase.client.auth.currentUser?.id != moment.userId)
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: HamsatColors.gold),
+                color: HamsatColors.surfaceDeep,
+                onSelected: (value) {
+                  if (value == 'mute') _muteMomentAuthor(moment);
+                  if (value == 'report') _reportMoment(moment);
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'mute', child: Text('إخفاء لحظات هذا العضو')),
+                  PopupMenuItem(value: 'report', child: Text('الإبلاغ عن اللحظة')),
+                ],
+              ),
           ],
         ),
         if (moment.body.isNotEmpty) ...[
