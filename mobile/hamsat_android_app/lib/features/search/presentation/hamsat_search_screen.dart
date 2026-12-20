@@ -42,7 +42,7 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
     final rows = <Map<String, dynamic>>[];
     final people = await client
         .from('profiles')
-        .select('id,public_id,handle,display_name,avatar_url,country,vip_level')
+        .select('id,public_id,handle,display_name,avatar_url,country,vip_level,bio')
         .or('handle.ilike.%$term%,display_name.ilike.%$term%')
         .neq('id', currentUserId ?? '')
         .limit(30);
@@ -52,7 +52,7 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
     if (RegExp(r'^\d+$').hasMatch(normalizedId)) {
       final publicId = await client
           .from('profiles')
-          .select('id,public_id,handle,display_name,avatar_url,country,vip_level')
+          .select('id,public_id,handle,display_name,avatar_url,country,vip_level,bio')
           .eq('public_id', int.parse(normalizedId))
           .neq('id', currentUserId ?? '')
           .limit(30);
@@ -62,6 +62,157 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
       }
     }
     return rows;
+  }
+
+  Future<void> _sendFriendRequest(Map<String, dynamic> person) async {
+    final client = HamsatSupabase.client;
+    final currentId = client.auth.currentUser?.id;
+    final targetId = person['id']?.toString();
+    if (currentId == null || targetId == null || targetId.isEmpty) return;
+    try {
+      final existingRows = await client
+          .from('friend_requests')
+          .select('id,status')
+          .or(
+            'and(sender_id.eq.$currentId,receiver_id.eq.$targetId),'
+            'and(sender_id.eq.$targetId,receiver_id.eq.$currentId)',
+          )
+          .order('created_at', ascending: false)
+          .limit(1);
+      final existing = List<Map<String, dynamic>>.from(existingRows);
+      if (existing.isNotEmpty) {
+        final status = existing.first['status'];
+        _notice(status == 'accepted'
+            ? 'هذا العضو موجود في قائمة أصدقائك.'
+            : status == 'pending'
+                ? 'يوجد طلب صداقة معلّق بالفعل.'
+                : 'يوجد طلب سابق؛ حدّث القائمة قبل إعادة الإرسال.');
+        return;
+      }
+      await client.from('friend_requests').insert({
+        'sender_id': currentId,
+        'receiver_id': targetId,
+      });
+      if (mounted) _notice('تم إرسال طلب الصداقة.');
+    } catch (error) {
+      if (mounted) _notice('تعذر إرسال طلب الصداقة: $error');
+    }
+  }
+
+  Future<void> _toggleFollow(Map<String, dynamic> person) async {
+    final client = HamsatSupabase.client;
+    final currentId = client.auth.currentUser?.id;
+    final targetId = person['id']?.toString();
+    if (currentId == null || targetId == null || targetId.isEmpty) return;
+    try {
+      final existing = await client.from('user_follows')
+          .select('followed_id')
+          .eq('follower_id', currentId)
+          .eq('followed_id', targetId)
+          .maybeSingle();
+      if (existing == null) {
+        await client.from('user_follows').upsert({
+          'follower_id': currentId,
+          'followed_id': targetId,
+        }, onConflict: 'follower_id,followed_id', ignoreDuplicates: true);
+        if (mounted) _notice('بدأت متابعة هذا العضو.');
+      } else {
+        await client.from('user_follows').delete()
+            .eq('follower_id', currentId)
+            .eq('followed_id', targetId);
+        if (mounted) _notice('تم إلغاء المتابعة.');
+      }
+    } catch (error) {
+      if (mounted) _notice('تعذر تحديث المتابعة: $error');
+    }
+  }
+
+  void _notice(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: HamsatColors.surface),
+    );
+  }
+
+  Future<void> _openMember(Map<String, dynamic> person) async {
+    final avatar = person['avatar_url']?.toString() ?? '';
+    final name = (person['display_name'] ?? person['handle'] ?? 'عضو همسات').toString();
+    final handle = (person['handle'] ?? '').toString();
+    final publicId = (person['public_id'] ?? '').toString();
+    final country = (person['country'] ?? '').toString();
+    final bio = (person['bio'] ?? '').toString();
+    final vip = (person['vip_level'] as num?)?.toInt() ?? 0;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HamsatColors.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 42,
+                backgroundColor: HamsatColors.gold.withValues(alpha: .15),
+                backgroundImage: avatar.startsWith('https://') ? NetworkImage(avatar) : null,
+                child: avatar.startsWith('https://') ? null :
+                    const Icon(Icons.person_rounded, color: HamsatColors.gold, size: 38),
+              ),
+              const SizedBox(height: 12),
+              Text(name, style: const TextStyle(
+                color: Color(0xFFF4E7CC), fontSize: 18, fontWeight: FontWeight.w800)),
+              if (handle.isNotEmpty)
+                Text('@$handle', style: const TextStyle(color: Color(0xFFB8AA91))),
+              if (publicId.isNotEmpty)
+                Text('ID: $publicId', style: const TextStyle(color: HamsatColors.gold)),
+              if (country.isNotEmpty || vip > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text([
+                    if (country.isNotEmpty) country,
+                    if (vip > 0) 'VIP $vip',
+                  ].join('  ·  '), style: const TextStyle(color: Color(0xFFB8AA91))),
+                ),
+              if (bio.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(bio, textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFFE7D8BD))),
+                ),
+              const SizedBox(height: 20),
+              Row(children: [
+                Expanded(child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    _toggleFollow(person);
+                  },
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: const Text('متابعة'),
+                  style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+                )),
+                const SizedBox(width: 10),
+                Expanded(child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    _sendFriendRequest(person);
+                  },
+                  icon: const Icon(Icons.favorite_border_rounded),
+                  label: const Text('طلب صداقة'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: HamsatColors.gold,
+                    foregroundColor: const Color(0xFF171109),
+                  ),
+                )),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -174,8 +325,13 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
                                   .join('  ·  '),
                               style: const TextStyle(color: Color(0xFFB8AA91), fontSize: 12),
                             ),
-                            trailing: const Icon(Icons.chevron_left_rounded,
-                              color: HamsatColors.gold),
+                            onTap: () => _openMember(user),
+                            trailing: IconButton(
+                              tooltip: 'عرض الملف وإجراءات العضو',
+                              onPressed: () => _openMember(user),
+                              icon: const Icon(Icons.chevron_left_rounded,
+                                color: HamsatColors.gold),
+                            ),
                           );
                         },
                       );
