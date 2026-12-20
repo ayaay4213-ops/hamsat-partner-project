@@ -41,6 +41,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
   XFile? _pickedVideo;
   final ImagePicker _imagePicker = ImagePicker();
   final Set<String> _likedMomentIds = {};
+  final Set<String> _bookmarkedMomentIds = {};
 
   @override
   void initState() {
@@ -78,6 +79,12 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
       .from('moment_likes')
       .select('moment_id,user_id')
       .inFilter('moment_id', momentIds));
+    final bookmarkRows = currentUserId == null ? <Map<String, dynamic>>[] :
+      List<Map<String, dynamic>>.from(await client.from('moment_bookmarks')
+        .select('moment_id').eq('user_id', currentUserId).inFilter('moment_id', momentIds));
+    _bookmarkedMomentIds
+      ..clear()
+      ..addAll(bookmarkRows.map((row) => row['moment_id'].toString()));
     final likeCounts = <String, int>{};
     final likedIds = <String>{};
     for (final like in likeRows) {
@@ -263,6 +270,35 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           }
         });
         _notice('تعذر تحديث الإعجاب: $error');
+      }
+    }
+  }
+
+  Future<void> _toggleBookmark(_Moment moment) async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    final wasSaved = _bookmarkedMomentIds.contains(moment.id);
+    setState(() {
+      if (wasSaved) { _bookmarkedMomentIds.remove(moment.id); }
+      else { _bookmarkedMomentIds.add(moment.id); }
+    });
+    try {
+      if (wasSaved) {
+        await client.from('moment_bookmarks').delete()
+          .eq('moment_id', moment.id).eq('user_id', user.id);
+      } else {
+        await client.from('moment_bookmarks').upsert({
+          'moment_id': moment.id, 'user_id': user.id,
+        }, onConflict: 'moment_id,user_id', ignoreDuplicates: true);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          if (wasSaved) { _bookmarkedMomentIds.add(moment.id); }
+          else { _bookmarkedMomentIds.remove(moment.id); }
+        });
+        _notice('تعذر تحديث المحفوظات: $error');
       }
     }
   }
@@ -553,6 +589,13 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
             icon: Icon(moment.likedByMe ? Icons.favorite : Icons.favorite_border,
               color: moment.likedByMe ? Colors.redAccent : HamsatColors.gold, size: 19),
             label: Text('${moment.likesCount + (moment.likedByMe != _likedMomentIds.contains(moment.id) ? (_likedMomentIds.contains(moment.id) ? 1 : -1) : 0)}',
+              style: const TextStyle(color: Color(0xFFE9DFC9))),
+          ),
+          TextButton.icon(
+            onPressed: () => _toggleBookmark(moment),
+            icon: Icon(_bookmarkedMomentIds.contains(moment.id) ? Icons.bookmark : Icons.bookmark_border,
+              color: HamsatColors.gold, size: 19),
+            label: Text(_bookmarkedMomentIds.contains(moment.id) ? 'محفوظة' : 'حفظ',
               style: const TextStyle(color: Color(0xFFE9DFC9))),
           ),
           TextButton.icon(
