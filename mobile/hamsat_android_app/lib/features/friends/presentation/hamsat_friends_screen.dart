@@ -35,14 +35,23 @@ class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
         .eq('status', 'accepted')
         .or('sender_id.eq.${user.id},receiver_id.eq.${user.id}')
         .order('created_at', ascending: false);
+    final followingRows = await client
+        .from('user_follows')
+        .select('followed_id,created_at')
+        .eq('follower_id', user.id)
+        .order('created_at', ascending: false);
 
     final requestRows = List<Map<String, dynamic>>.from(requests);
     final acceptedRows = List<Map<String, dynamic>>.from(accepted);
+    final followRows = List<Map<String, dynamic>>.from(followingRows);
     final ids = <String>{};
     for (final row in [...requestRows, ...acceptedRows]) {
       final sender = row['sender_id'].toString();
       final receiver = row['receiver_id'].toString();
       ids.add(sender == user.id ? receiver : sender);
+    }
+    for (final row in followRows) {
+      ids.add(row['followed_id'].toString());
     }
 
     final profiles = ids.isEmpty
@@ -75,13 +84,34 @@ class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
       final profile = byId[sender == user.id ? receiver : sender];
       if (profile != null) friends.add(_FriendEntry('', profile));
     }
-    return _FriendsData(friends, incoming, outgoing);
+    final following = <_FriendEntry>[];
+    for (final row in followRows) {
+      final profile = byId[row['followed_id'].toString()];
+      if (profile != null) following.add(_FriendEntry('', profile));
+    }
+    return _FriendsData(friends, incoming, outgoing, following);
   }
 
   Future<void> _refresh() async {
     final next = _load();
     setState(() => _data = next);
     await next;
+  }
+
+  Future<void> _unfollow(_FriendEntry entry) async {
+    final user = HamsatSupabase.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      await HamsatSupabase.client
+          .from('user_follows')
+          .delete()
+          .eq('follower_id', user.id)
+          .eq('followed_id', entry.profile['id'].toString());
+      await _refresh();
+      if (mounted) _notice('تم إلغاء المتابعة.');
+    } catch (error) {
+      if (mounted) _notice('تعذر إلغاء المتابعة: $error');
+    }
   }
 
   Future<void> _respond(_FriendEntry entry, bool accept) async {
@@ -292,6 +322,20 @@ class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
                   _heading('قائمة الأصدقاء', data.friends.length),
                   if (data.friends.isEmpty) _empty('لم تتم إضافة أصدقاء بعد'),
                   ...data.friends.map((entry) => _person(entry)),
+                  const SizedBox(height: 18),
+                  _heading('أتابعهم', data.following.length),
+                  if (data.following.isEmpty) _empty('لا تتابع أي عضو حالياً'),
+                  ...data.following.map(
+                    (entry) => _person(entry, actions: [
+                      TextButton(
+                        onPressed: () => _unfollow(entry),
+                        child: const Text(
+                          'إلغاء المتابعة',
+                          style: TextStyle(color: HamsatColors.gold, fontSize: 11),
+                        ),
+                      ),
+                    ]),
+                  ),
                 ],
               );
             },
@@ -381,11 +425,12 @@ class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
 }
 
 class _FriendsData {
-  const _FriendsData(this.friends, this.incoming, this.outgoing);
+  const _FriendsData(this.friends, this.incoming, this.outgoing, this.following);
 
   final List<_FriendEntry> friends;
   final List<_FriendEntry> incoming;
   final List<_FriendEntry> outgoing;
+  final List<_FriendEntry> following;
 }
 
 class _FriendEntry {
