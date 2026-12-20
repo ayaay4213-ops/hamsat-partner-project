@@ -13,7 +13,6 @@ class HamsatSearchScreen extends StatefulWidget {
 class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
   final _controller = TextEditingController();
   Future<List<Map<String, dynamic>>>? _results;
-  String _term = '';
   bool _searched = false;
 
   @override
@@ -26,14 +25,12 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
     final term = value.trim().replaceAll(RegExp(r'[,()%]'), ' ');
     if (term.length < 2) {
       setState(() {
-        _term = term;
         _searched = false;
         _results = null;
       });
       return;
     }
     setState(() {
-      _term = term;
       _searched = true;
       _results = _loadUsers(term);
     });
@@ -51,12 +48,12 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
         .limit(30);
     rows.addAll(List<Map<String, dynamic>>.from(people));
 
-    if (RegExp(r'^\\d+$').hasMatch(term) ||
-        RegExp(r'^HAMSAT-', caseSensitive: false).hasMatch(term)) {
+    final normalizedId = term.toUpperCase().replaceFirst(RegExp(r'^HAMSAT-?'), '').replaceFirst('#', '');
+    if (RegExp(r'^\d+$').hasMatch(normalizedId)) {
       final publicId = await client
           .from('profiles')
           .select('id,public_id,handle,display_name,avatar_url,country,vip_level')
-          .ilike('public_id', term)
+          .eq('public_id', int.parse(normalizedId))
           .neq('id', currentUserId ?? '')
           .limit(30);
       final known = rows.map((row) => row['id'].toString()).toSet();
@@ -98,7 +95,6 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
                     setState(() {
                       _results = null;
                       _searched = false;
-                      _term = '';
                     });
                   },
                   icon: const Icon(Icons.close_rounded, color: Color(0xFFB8AA91)),
