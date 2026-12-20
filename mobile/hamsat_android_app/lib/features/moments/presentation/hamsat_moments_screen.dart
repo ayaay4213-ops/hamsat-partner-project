@@ -83,6 +83,15 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
     }
     if (rows.isEmpty) return [];
     final momentIds = rows.map((row) => row['id'].toString()).toList();
+    if (currentUserId != null) {
+      try {
+        await client.rpc('record_moment_views', params: {
+          'p_moment_ids': momentIds.take(50).toList(),
+        });
+      } catch (_) {
+        // View tracking must never prevent the moments feed from loading.
+      }
+    }
     final likeRows = List<Map<String, dynamic>>.from(await client
       .from('moment_likes')
       .select('moment_id,user_id')
@@ -839,6 +848,46 @@ class _HamsatMomentCommentsSheetState extends State<HamsatMomentCommentsSheet> {
     return rows.map((r) => {...r, 'profile': byId[r['user_id'].toString()]}).toList();
   }
 
+  Future<void> _reportComment(Map<String, dynamic> row) async {
+    final client = HamsatSupabase.client;
+    final user = client.auth.currentUser;
+    final reportedUserId = row['user_id']?.toString();
+    if (user == null || reportedUserId == null || reportedUserId == user.id) return;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: HamsatColors.surfaceDeep,
+        title: const Text('الإبلاغ عن التعليق', style: TextStyle(color: HamsatColors.gold)),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final item in const <String, String>{
+            'spam': 'محتوى مزعج أو غير مرغوب',
+            'harassment': 'إساءة أو مضايقة',
+            'inappropriate': 'محتوى غير مناسب',
+            'other': 'سبب آخر',
+          }.entries)
+            ListTile(
+              title: Text(item.value, style: const TextStyle(color: Colors.white)),
+              onTap: () => Navigator.pop(dialogContext, item.key),
+            ),
+        ]),
+      ),
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await client.from('moment_comment_reports').insert({
+        'comment_id': row['id'],
+        'reporter_id': user.id,
+        'reported_user_id': reportedUserId,
+        'reason': reason,
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إرسال بلاغ التعليق للمراجعة.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إرسال البلاغ: $error')));
+    }
+  }
+
   Future<void> _send() async {
     final body = _comment.text.trim();
     final user = HamsatSupabase.client.auth.currentUser;
@@ -908,6 +957,13 @@ class _HamsatMomentCommentsSheetState extends State<HamsatMomentCommentsSheet> {
                     style: const TextStyle(color: Color(0xFFF4E7CC))),
                   subtitle: Text(row['body'].toString(),
                     style: const TextStyle(color: Colors.white70)),
+                  trailing: row['user_id']?.toString() == HamsatSupabase.client.auth.currentUser?.id
+                      ? null
+                      : IconButton(
+                          tooltip: 'الإبلاغ عن التعليق',
+                          onPressed: () => _reportComment(row),
+                          icon: const Icon(Icons.flag_outlined, color: HamsatColors.gold, size: 19),
+                        ),
                 );
               },
             );
