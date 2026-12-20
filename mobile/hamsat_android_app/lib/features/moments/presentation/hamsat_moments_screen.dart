@@ -162,7 +162,7 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
         'body': body,
         if (imageUrl != null) 'image_url': imageUrl,
         if (videoUrl != null) 'video_url': videoUrl,
-        'category': _selectedCategory == 'all' ? 'other' : _selectedCategory,
+        'category': _selectedCategory,
       });
       _composer.clear();
       setState(() { _pickedImage = null; _pickedVideo = null; });
