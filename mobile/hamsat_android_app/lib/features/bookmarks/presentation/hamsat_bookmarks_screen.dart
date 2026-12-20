@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -182,12 +183,7 @@ class _HamsatBookmarksScreenState extends State<HamsatBookmarksScreen> {
           Image.network(moment.imageUrl!, height: 210, fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Icon(Icons.broken_image_outlined, color: Colors.white38))),
         if ((moment.videoUrl ?? '').isNotEmpty)
-          Container(height: 64, color: Colors.black26,
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.play_circle_outline, color: HamsatColors.gold),
-              SizedBox(width: 8),
-              Text('لحظة فيديو محفوظة', style: TextStyle(color: Color(0xFFE7CBA1))),
-            ])),
+          _SavedMomentVideoPlayer(url: moment.videoUrl!),
         if (moment.body.trim().isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
@@ -215,4 +211,100 @@ class _SavedMoment {
   final String? videoUrl;
   final DateTime? createdAt;
   final Map<String, dynamic> profile;
+}
+
+
+class _SavedMomentVideoPlayer extends StatefulWidget {
+  const _SavedMomentVideoPlayer({required this.url});
+
+  final String url;
+
+  @override
+  State<_SavedMomentVideoPlayer> createState() => _SavedMomentVideoPlayerState();
+}
+
+class _SavedMomentVideoPlayerState extends State<_SavedMomentVideoPlayer> {
+  late final VideoPlayerController _controller;
+  late final Future<void> _initialization;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _initialization = _controller.initialize().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _togglePlayback() async {
+    if (!_controller.value.isInitialized) return;
+    if (_controller.value.isPlaying) {
+      await _controller.pause();
+    } else {
+      await _controller.play();
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _initialization,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox(
+            height: 190,
+            child: Center(
+              child: CircularProgressIndicator(color: HamsatColors.gold),
+            ),
+          );
+        }
+        if (snapshot.hasError || !_controller.value.isInitialized) {
+          return const SizedBox(
+            height: 90,
+            child: Center(
+              child: Text('تعذر تشغيل الفيديو المحفوظ',
+                style: TextStyle(color: Color(0xFFE7CBA1))),
+            ),
+          );
+        }
+        return GestureDetector(
+          onTap: _togglePlayback,
+          child: AspectRatio(
+            aspectRatio: _controller.value.aspectRatio > 0
+                ? _controller.value.aspectRatio
+                : 16 / 9,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                VideoPlayer(_controller),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: .35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Icon(
+                      _controller.value.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: HamsatColors.gold,
+                      size: 34,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

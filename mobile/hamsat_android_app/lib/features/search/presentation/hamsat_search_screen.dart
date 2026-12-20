@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/network/supabase_service.dart';
+import '../../../core/theme/hamsat_theme.dart';
+
+class HamsatSearchScreen extends StatefulWidget {
+  const HamsatSearchScreen({super.key});
+
+  @override
+  State<HamsatSearchScreen> createState() => _HamsatSearchScreenState();
+}
+
+class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
+  final _controller = TextEditingController();
+  Future<List<Map<String, dynamic>>>? _results;
+  String _term = '';
+  bool _searched = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search(String value) async {
+    final term = value.trim().replaceAll(RegExp(r'[,()%]'), ' ');
+    if (term.length < 2) {
+      setState(() {
+        _term = term;
+        _searched = false;
+        _results = null;
+      });
+      return;
+    }
+    setState(() {
+      _term = term;
+      _searched = true;
+      _results = _loadUsers(term);
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> _loadUsers(String term) async {
+    final client = HamsatSupabase.client;
+    final currentUserId = client.auth.currentUser?.id;
+    final rows = <Map<String, dynamic>>[];
+    final people = await client
+        .from('profiles')
+        .select('id,public_id,handle,display_name,avatar_url,country,vip_level')
+        .or('handle.ilike.%$term%,display_name.ilike.%$term%')
+        .neq('id', currentUserId ?? '')
+        .limit(30);
+    rows.addAll(List<Map<String, dynamic>>.from(people));
+
+    if (RegExp(r'^\\d+$').hasMatch(term) ||
+        RegExp(r'^HAMSAT-', caseSensitive: false).hasMatch(term)) {
+      final publicId = await client
+          .from('profiles')
+          .select('id,public_id,handle,display_name,avatar_url,country,vip_level')
+          .ilike('public_id', term)
+          .neq('id', currentUserId ?? '')
+          .limit(30);
+      final known = rows.map((row) => row['id'].toString()).toSet();
+      for (final row in List<Map<String, dynamic>>.from(publicId)) {
+        if (known.add(row['id'].toString())) rows.add(row);
+      }
+    }
+    return rows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: HamsatColors.background,
+      appBar: AppBar(
+        backgroundColor: HamsatColors.scaffoldTop,
+        foregroundColor: HamsatColors.gold,
+        title: const Text('البحث عن الأعضاء'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: TextField(
+              controller: _controller,
+              autofocus: true,
+              textDirection: TextDirection.rtl,
+              textInputAction: TextInputAction.search,
+              onSubmitted: _search,
+              style: const TextStyle(color: Color(0xFFF4E7CC)),
+              decoration: InputDecoration(
+                hintText: 'الاسم أو المعرّف أو HAMSAT-ID',
+                hintStyle: const TextStyle(color: Color(0xFF9F927D), fontSize: 13),
+                prefixIcon: const Icon(Icons.search_rounded, color: HamsatColors.gold),
+                suffixIcon: IconButton(
+                  tooltip: 'مسح',
+                  onPressed: () {
+                    _controller.clear();
+                    setState(() {
+                      _results = null;
+                      _searched = false;
+                      _term = '';
+                    });
+                  },
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFFB8AA91)),
+                ),
+                filled: true,
+                fillColor: const Color(0xFF211A12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .25)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .25)),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: !_searched
+                ? const Center(
+                    child: Text('اكتبي حرفين على الأقل ثم اضغطي بحث',
+                      style: TextStyle(color: Color(0xFFB8AA91))),
+                  )
+                : FutureBuilder<List<Map<String, dynamic>>>(
+                    future: _results,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const Center(
+                          child: CircularProgressIndicator(color: HamsatColors.gold),
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text('تعذر إتمام البحث: ${snapshot.error}',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Color(0xFFE7CBA1))),
+                          ),
+                        );
+                      }
+                      final users = snapshot.data ?? [];
+                      if (users.isEmpty) {
+                        return const Center(
+                          child: Text('لم نعثر على أعضاء بهذا الاسم أو المعرّف.',
+                            style: TextStyle(color: Color(0xFFB8AA91))),
+                        );
+                      }
+                      return ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+                        itemCount: users.length,
+                        separatorBuilder: (_, __) => Divider(
+                          color: HamsatColors.gold.withValues(alpha: .12), height: 1,
+                        ),
+                        itemBuilder: (context, index) {
+                          final user = users[index];
+                          final name = (user['display_name'] ?? user['handle'] ?? 'عضو همسات').toString();
+                          final handle = (user['handle'] ?? '').toString();
+                          final avatar = user['avatar_url']?.toString();
+                          final publicId = (user['public_id'] ?? '').toString();
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                            leading: CircleAvatar(
+                              radius: 24,
+                              backgroundColor: HamsatColors.gold.withValues(alpha: .13),
+                              backgroundImage: avatar != null && avatar.isNotEmpty
+                                  ? NetworkImage(avatar) : null,
+                              child: avatar == null || avatar.isEmpty
+                                  ? const Icon(Icons.person_rounded, color: HamsatColors.gold)
+                                  : null,
+                            ),
+                            title: Text(name,
+                              style: const TextStyle(color: Color(0xFFF4E7CC),
+                                fontWeight: FontWeight.w700)),
+                            subtitle: Text(
+                              [if (handle.isNotEmpty) '@$handle', if (publicId.isNotEmpty) 'ID: $publicId']
+                                  .join('  ·  '),
+                              style: const TextStyle(color: Color(0xFFB8AA91), fontSize: 12),
+                            ),
+                            trailing: const Icon(Icons.chevron_left_rounded,
+                              color: HamsatColors.gold),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -11,6 +11,7 @@ import '../../messages/presentation/hamsat_inbox_screen.dart';
 import '../../profile/presentation/hamsat_profile_screen.dart';
 import '../../voice/presentation/hamsat_voice_room_screen.dart';
 import '../../notifications/presentation/hamsat_notifications_screen.dart';
+import '../../search/presentation/hamsat_search_screen.dart';
 
 class HamsatHomeScreen extends StatefulWidget {
   const HamsatHomeScreen({super.key, this.session});
@@ -478,6 +479,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           ],
         ),
         const Spacer(),
+        IconButton(
+          tooltip: 'البحث عن الأعضاء',
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const HamsatSearchScreen(),
+          )),
+          icon: const Icon(Icons.person_search_rounded, color: Color(0xFFD8C69F)),
+        ),
         IconButton(
           tooltip: 'الإشعارات',
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
