@@ -281,7 +281,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 12,
-                      childAspectRatio: .76,
+                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .72 : .80,
                       children: [
                         // Follow the original HAMSAT quick-service order first.
                         _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
@@ -603,8 +603,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11)),
   ]));
 
-  Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) =>
-    Tooltip(
+  Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) {
+    final compact = MediaQuery.sizeOf(context).width <= 360;
+    return Tooltip(
       message: subtitle,
       child: InkWell(
         borderRadius: BorderRadius.circular(15),
@@ -674,7 +675,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         ));
       },
       child: Container(
-        constraints: const BoxConstraints(minHeight: 94),
+        constraints: BoxConstraints(minHeight: compact ? 84 : 94),
         padding: const EdgeInsets.fromLTRB(4, 7, 4, 9),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
@@ -692,8 +693,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: 55,
-              height: 55,
+              width: compact ? 45 : 55,
+              height: compact ? 45 : 55,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(colors: [Color(0xFF624A25), Color(0xFF21170C)]),
@@ -707,12 +708,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 9, height: 1.25, fontWeight: FontWeight.w900)),
+              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: compact ? 8 : 9, height: 1.25, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
     ),
   );
+  }
 }
 
 class _ProfileData {
