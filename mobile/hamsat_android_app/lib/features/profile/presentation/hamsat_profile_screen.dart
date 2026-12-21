@@ -274,12 +274,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
                     const SizedBox(height: 12),
                     GridView.count(
-                      crossAxisCount: 4,
+                      // Three spacious columns keep service icons readable on phones.
+                      crossAxisCount: 3,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: .72,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: .88,
                       children: [
                         _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
                         _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
@@ -590,7 +591,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         ));
       },
       child: Container(
-        padding: const EdgeInsets.fromLTRB(3, 8, 3, 7),
+        padding: const EdgeInsets.fromLTRB(5, 11, 5, 10),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -607,8 +608,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: 55,
-              height: 55,
+              width: 62,
+              height: 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(colors: [Color(0xFF624A25), Color(0xFF21170C)]),
@@ -617,12 +618,12 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ),
               child: customIcon == null
                   ? Icon(icon, color: HamsatColors.gold, size: 30)
-                  : HamsatSvgIcon(name: customIcon, size: 46),
+                  : HamsatSvgIcon(name: customIcon, size: 50),
             ),
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 9, height: 1.25, fontWeight: FontWeight.w900)),
+              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 11, height: 1.25, fontWeight: FontWeight.w900)),
           ],
         ),
       ),

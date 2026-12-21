@@ -1674,33 +1674,47 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       ('logs', 'السجلات', Icons.history_rounded),
     ];
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: HamsatColors.surface,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: HamsatColors.gold.withValues(alpha: .18)),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight, end: Alignment.bottomLeft,
+          colors: [Color(0xFF2B2116), Color(0xFF17120D)],
+        ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
       ),
-      child: Wrap(
-        spacing: 7,
-        runSpacing: 7,
-        children: sections.map((section) {
-          final selected = _activeAdminSection == section.$1;
-          return ChoiceChip(
-            selected: selected,
-            avatar: Icon(section.$3, size: 17,
-              color: selected ? const Color(0xFF171109) : HamsatColors.gold),
-            label: Text(section.$2),
-            onSelected: (_) => setState(() => _activeAdminSection = section.$1),
-            selectedColor: HamsatColors.gold,
-            backgroundColor: HamsatColors.surfaceDeep,
-            labelStyle: TextStyle(
-              color: selected ? const Color(0xFF171109) : const Color(0xFFF4E7CC),
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-            side: BorderSide(color: HamsatColors.gold.withValues(alpha: selected ? .8 : .2)),
-          );
-        }).toList(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsetsDirectional.only(start: 3, bottom: 10),
+            child: Text('أقسام الإدارة', textDirection: TextDirection.rtl,
+              style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 14,
+                fontWeight: FontWeight.w900)),
+          ),
+          Wrap(
+            spacing: 8, runSpacing: 9,
+            children: sections.map((section) {
+              final selected = _activeAdminSection == section.$1;
+              return ChoiceChip(
+                selected: selected,
+                avatar: Icon(section.$3, size: 19,
+                  color: selected ? const Color(0xFF171109) : HamsatColors.gold),
+                label: Text(section.$2),
+                onSelected: (_) => setState(() => _activeAdminSection = section.$1),
+                selectedColor: HamsatColors.gold,
+                backgroundColor: const Color(0xFF21190F),
+                labelStyle: TextStyle(
+                  color: selected ? const Color(0xFF171109) : const Color(0xFFF4E7CC),
+                  fontWeight: FontWeight.w800, fontSize: 12,
+                ),
+                side: BorderSide(color: HamsatColors.gold.withValues(alpha: selected ? .9 : .28)),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
