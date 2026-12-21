@@ -1698,10 +1698,10 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-              childAspectRatio: 1.12,
+              crossAxisCount: 2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 1.42,
             ),
             itemBuilder: (context, index) {
               final section = sections[index];
@@ -1713,7 +1713,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   onTap: () => setState(() => _activeAdminSection = section.$1),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
                     decoration: BoxDecoration(
                       gradient: selected
                           ? const LinearGradient(
@@ -1739,7 +1739,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(section.$3, size: 27,
+                        Icon(section.$3, size: 30,
                           color: selected ? const Color(0xFF211709) : HamsatColors.gold),
                         const SizedBox(height: 6),
                         Text(section.$2, maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -1747,7 +1747,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                           style: TextStyle(
                             color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
                             fontWeight: FontWeight.w800,
-                            fontSize: 10,
+                            fontSize: 11,
                           )),
                       ],
                     ),
