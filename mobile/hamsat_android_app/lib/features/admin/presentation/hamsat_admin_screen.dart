@@ -1701,7 +1701,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: 1.42,
+              childAspectRatio: 2.25,
             ),
             itemBuilder: (context, index) {
               final section = sections[index];
@@ -1709,11 +1709,11 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(13),
                   onTap: () => setState(() => _activeAdminSection = section.$1),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 11, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: selected
                           ? const LinearGradient(
@@ -1726,29 +1726,31 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(13),
                       border: Border.all(
                         color: HamsatColors.gold.withValues(alpha: selected ? .95 : .3),
-                        width: selected ? 1.5 : .8,
+                        width: selected ? 1.4 : .8,
                       ),
                       boxShadow: selected
-                          ? [BoxShadow(color: HamsatColors.gold.withValues(alpha: .16),
-                              blurRadius: 12, offset: const Offset(0, 3))]
+                          ? [BoxShadow(color: HamsatColors.gold.withValues(alpha: .14),
+                              blurRadius: 9, offset: const Offset(0, 2))]
                           : const [],
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Row(
+                      textDirection: TextDirection.rtl,
                       children: [
-                        Icon(section.$3, size: 30,
+                        Icon(section.$3, size: 23,
                           color: selected ? const Color(0xFF211709) : HamsatColors.gold),
-                        const SizedBox(height: 6),
-                        Text(section.$2, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
-                          )),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(section.$2, maxLines: 2, overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                            )),
+                        ),
                       ],
                     ),
                   ),
