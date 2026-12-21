@@ -2147,21 +2147,23 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             children: [
               Center(
                 child: SizedBox(
-                  width: constraints.maxWidth.clamp(0, 104),
-                  height: 88,
+                  // The original HAMSAT room gives the host seat a slightly
+                  // wider focal position above the member-seat grid.
+                  width: constraints.maxWidth.clamp(0, 112),
+                  height: 96,
                   child: _roomSeatTile(1, hostSeat: true),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: spacing,
-                runSpacing: 10,
+                runSpacing: 12,
                 children: [
                   for (var number = 2; number <= widget.seatLimit.clamp(1, 15); number++)
                     SizedBox(
                       width: tileWidth,
-                      height: 84,
+                      height: 92,
                       child: _roomSeatTile(number),
                     ),
                 ],
