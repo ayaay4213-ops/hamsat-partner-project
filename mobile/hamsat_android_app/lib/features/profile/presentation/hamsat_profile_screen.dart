@@ -239,9 +239,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             children: [
               _profileHeader(p),
               const SizedBox(height: 14),
-              _walletCard(p.balance),
-              const SizedBox(height: 14),
               _levelsCard(p),
+              const SizedBox(height: 14),
+              _walletCard(p.balance),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
@@ -510,21 +510,68 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     ]),
   );
 
-  Widget _walletCard(int balance) => Container(
-    padding: const EdgeInsets.all(16),
+  Widget _walletCard(int balance) => Row(
+    children: [
+      Expanded(
+        child: _currencyCard(
+          iconName: 'coins',
+          title: 'COINS',
+          value: balance.toString(),
+          caption: 'الرصيد المتاح',
+          enabled: true,
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: _currencyCard(
+          iconName: 'diamond',
+          title: 'DIAMONDS',
+          value: 'غير مفعّل',
+          caption: 'بانتظار اعتماد نظام الماس',
+          enabled: false,
+        ),
+      ),
+    ],
+  );
+
+  Widget _currencyCard({
+    required String iconName,
+    required String title,
+    required String value,
+    required String caption,
+    required bool enabled,
+  }) => Container(
+    constraints: const BoxConstraints(minHeight: 116),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
     decoration: BoxDecoration(
       color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: HamsatColors.gold.withValues(alpha: .23)),
+      border: Border.all(
+        color: HamsatColors.gold.withValues(alpha: enabled ? .25 : .13),
+      ),
     ),
-    child: Row(children: [
-      const HamsatSvgIcon(name: 'coins', size: 28),
-      const SizedBox(width: 12),
-      const Expanded(child: Text('رصيد محفظتك', style: TextStyle(color: Color(0xFFE9DFC9)))),
-      Text(balance.toString(), style: const TextStyle(
-        color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 20,
-      )),
-    ]),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        HamsatSvgIcon(name: iconName, size: 28),
+        const SizedBox(height: 7),
+        Text(title, style: const TextStyle(
+          color: Color(0xFFA8987E), fontSize: 9, fontWeight: FontWeight.w800,
+          letterSpacing: .8,
+        )),
+        const SizedBox(height: 4),
+        Text(value, textAlign: TextAlign.center, maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: enabled ? HamsatColors.gold : Colors.white54,
+            fontSize: enabled ? 18 : 13,
+            fontWeight: FontWeight.w900,
+          )),
+        const SizedBox(height: 4),
+        Text(caption, textAlign: TextAlign.center, maxLines: 2,
+          style: const TextStyle(color: Colors.white54, fontSize: 9)),
+      ],
+    ),
   );
 
   Widget _levelsCard(_ProfileData p) => Container(
