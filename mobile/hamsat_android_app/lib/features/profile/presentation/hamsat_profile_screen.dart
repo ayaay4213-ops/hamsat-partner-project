@@ -294,6 +294,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                         _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة وVIP', '/levels'),
                         _serviceTile(Icons.workspace_premium_rounded, 'VIP والنبـلاء', 'مزايا العضويات والشارات الملكية', '/aristocracy'),
                         _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
+                        _serviceTile(Icons.search_rounded, 'البحث عن الأعضاء', 'ابحثي بالاسم أو المعرّف وتابعي الأعضاء', '/search'),
                         _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
                         _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
                         _serviceTile(Icons.military_tech_rounded, 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma'),
