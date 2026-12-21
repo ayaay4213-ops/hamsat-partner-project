@@ -420,6 +420,13 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_topupLoadError != null) Text('جدول الباقات غير متاح: ' + _topupLoadError!,
         style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+      if (_topupLoadError == null && _topupPackages.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('لا توجد باقات شحن مسجلة حالياً.',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: Colors.white54, fontSize: 12)),
+        ),
       ..._topupPackages.map((pack) => ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text((pack['name'] ?? '').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
@@ -445,6 +452,13 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_staffLoadError != null) Text('تعذر تحميل المسؤولين: ' + _staffLoadError!,
         style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+      if (_staffLoadError == null && _staffRoles.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('لا يوجد مسؤولون مساعدون مسجلون حالياً.',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: Colors.white54, fontSize: 12)),
+        ),
       ..._staffRoles.map((row) {
         final profile = row['profile'] as Map<String, dynamic>?;
         final name = (profile?['display_name'] ?? profile?['handle'] ?? 'عضو فريق').toString();
@@ -481,6 +495,10 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       )),
       if (_staffPermissions.contains('catalog_grant')) ...[
         const Text('العناصر المسموح بإهدائها', style: TextStyle(color: Colors.white70, fontSize: 12)),
+        if (_staffCatalog.isEmpty)
+          const Text('لا توجد عناصر نشطة متاحة للتحديد من الكتالوج.',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: Colors.white54, fontSize: 11)),
         ..._staffCatalog.map((item) => CheckboxListTile(
           dense: true, contentPadding: EdgeInsets.zero,
           value: _staffAllowedItems.contains(item['id'].toString()),
