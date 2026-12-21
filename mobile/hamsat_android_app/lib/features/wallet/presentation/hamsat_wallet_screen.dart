@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import 'hamsat_host_withdrawal_screen.dart';
 
 class HamsatWalletScreen extends StatefulWidget {
   const HamsatWalletScreen({super.key});
@@ -155,6 +156,19 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   backgroundColor: HamsatColors.gold,
                   foregroundColor: const Color(0xFF171109),
                   padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const HamsatHostWithdrawalScreen(),
+                )),
+                icon: const Icon(Icons.account_balance_wallet_outlined),
+                label: const Text('أرباح المضيف والسحب الدولي'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: HamsatColors.gold,
+                  side: BorderSide(color: HamsatColors.gold.withValues(alpha: .45)),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
                 ),
               ),
               const SizedBox(height: 22),
