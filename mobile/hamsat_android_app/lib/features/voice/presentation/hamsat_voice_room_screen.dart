@@ -1725,6 +1725,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [
+                // Keep the connection/microphone status in the room's top
+                // information area, before the seat stage like the web layout.
+                _roomStatus(),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
                   decoration: BoxDecoration(
@@ -1784,8 +1788,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                _roomStatus(),
                 const SizedBox(height: 12),
                 _roomBackgroundCard(),
                 const SizedBox(height: 12),
@@ -1849,7 +1851,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
                 const SizedBox(height: 18),
                 Row(children: [
                   const Expanded(child: Text('هدايا الغرفة', textDirection: TextDirection.rtl,
