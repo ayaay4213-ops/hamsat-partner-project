@@ -26,6 +26,7 @@ import '../../tasks/presentation/hamsat_tasks_screen.dart';
 import '../../inventory/presentation/hamsat_inventory_screen.dart';
 import '../../notifications/presentation/hamsat_notifications_screen.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
+import 'hamsat_profile_extra_screens.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -626,6 +627,14 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         }
         if (route == '/search') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatSearchScreen()));
+          return;
+        }
+        if (route == '/invite') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatInviteScreen()));
+          return;
+        }
+        if (route == '/aristocracy') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAristocracyScreen()));
           return;
         }
         if (route == '/bookmarks') {
