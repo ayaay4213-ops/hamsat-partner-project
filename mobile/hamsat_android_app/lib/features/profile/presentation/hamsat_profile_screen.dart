@@ -14,6 +14,7 @@ import '../../shop/presentation/hamsat_shop_screen.dart';
 import '../../agency/presentation/hamsat_agency_screen.dart';
 import '../../admin/presentation/hamsat_admin_screen.dart';
 import '../../friends/presentation/hamsat_friends_screen.dart';
+import '../../search/presentation/hamsat_search_screen.dart';
 import '../../family/presentation/hamsat_family_screen.dart';
 import '../../bookmarks/presentation/hamsat_bookmarks_screen.dart';
 import '../../settings/presentation/hamsat_settings_screen.dart';
@@ -620,6 +621,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         }
         if (route == '/friends') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatFriendsScreen()));
+          return;
+        }
+        if (route == '/search') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatSearchScreen()));
           return;
         }
         if (route == '/bookmarks') {
