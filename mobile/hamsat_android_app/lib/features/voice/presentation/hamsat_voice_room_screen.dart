@@ -1723,7 +1723,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             color: HamsatColors.gold,
             onRefresh: _loadRoomPeople,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [
                 _roomStatus(),
                 _roomBackgroundCard(),
@@ -1997,6 +1997,82 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           if (_activeGiftProjectile != null) _giftProjectileOverlay(),
           if (_activeGiftCelebration != null) _giftCelebrationOverlay(),
         ],
+      ),
+      bottomNavigationBar: _roomMinimized
+          ? null
+          : SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF171109).withValues(alpha: .97),
+                  border: Border(
+                    top: BorderSide(color: HamsatColors.gold.withValues(alpha: .28)),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .28),
+                      blurRadius: 14,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    _roomDockButton(
+                      icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
+                      label: _muted ? 'فتح المايك' : 'كتم',
+                      onPressed: _connected && _canPublish ? _toggleMute : null,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.card_giftcard_rounded,
+                      label: 'هدايا',
+                      onPressed: _giftCatalog.isEmpty ? null : _openGiftPicker,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.emoji_emotions_outlined,
+                      label: 'تفاعل',
+                      onPressed: () => _sendRoomEmoji('❤️'),
+                    ),
+                    _roomDockButton(
+                      icon: Icons.people_alt_outlined,
+                      label: 'الأعضاء',
+                      onPressed: _loadRoomPeople,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.campaign_outlined,
+                      label: 'إعلان',
+                      onPressed: _userId == widget.ownerId ? _announceToRoom : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+    ),
+  );
+
+  Widget _roomDockButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+  }) => Expanded(
+    child: InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(13),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: onPressed == null ? Colors.white30 : HamsatColors.gold, size: 22),
+            const SizedBox(height: 3),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: onPressed == null ? Colors.white30 : const Color(0xFFE9DFC9),
+                fontSize: 9, fontWeight: FontWeight.w700,
+              )),
+          ],
+        ),
       ),
     ),
   );

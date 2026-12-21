@@ -430,6 +430,17 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             Text('@${p.handle}', textDirection: TextDirection.ltr,
               style: const TextStyle(color: HamsatColors.gold, fontSize: 12)),
           ],
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 7,
+            runSpacing: 6,
+            children: [
+              _profileBadge('VIP ${p.vip}', Icons.workspace_premium_rounded),
+              _profileBadge('الثروة ${p.wealth}', Icons.diamond_outlined),
+              _profileBadge('الكاريزما ${p.charisma}', Icons.auto_awesome_rounded),
+            ],
+          ),
           if (p.publicId.isNotEmpty) ...[
             const SizedBox(height: 9),
             Container(
@@ -480,6 +491,22 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           ),
         ]),
       ),
+    ]),
+  );
+
+  Widget _profileBadge(String label, IconData icon) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: HamsatColors.gold.withValues(alpha: .09),
+      borderRadius: BorderRadius.circular(30),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, color: HamsatColors.gold, size: 13),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(
+        color: Color(0xFFE9DFC9), fontSize: 10, fontWeight: FontWeight.w700,
+      )),
     ]),
   );
 
