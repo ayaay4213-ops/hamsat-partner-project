@@ -63,7 +63,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
             DropdownMenuItem(value: 'other', child: Text('أخرى')),
           ], onChanged: (v) => setDialog(() => type = v ?? type)),
           DropdownButtonFormField<String>(value: currency, decoration: const InputDecoration(labelText: 'عملة الاستلام'),
-            items: _currencies.map((c) => DropdownMenuItem(value: c['code'].toString(), child: Text('\${c['code']} — \${c['name_en']}'))).toList(),
+            items: _currencies.map((c) => DropdownMenuItem(value: c['code'].toString(), child: Text('${c['code']} — ${c['name_en']}'))).toList(),
             onChanged: (v) => setDialog(() => currency = v ?? currency)),
           TextField(controller: destination, decoration: const InputDecoration(labelText: 'بيانات الاستلام (IBAN أو البريد أو رقم المحفظة)'), maxLines: 2),
           const SizedBox(height: 8),
@@ -98,7 +98,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
       backgroundColor: HamsatColors.surface,
       title: const Text('طلب سحب الأرباح', style: TextStyle(color: HamsatColors.gold)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('الوسيلة: \${method['method_label']} • \${method['currency_code']}', textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
+        Text('الوسيلة: ${method['method_label']} • ${method['currency_code']}', textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
         TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ بالدولار الأمريكي (USD)')),
         const SizedBox(height: 8),
         const Text('الحد الأدنى 5 USD. قيمة الاستلام بعملتك تُحدد بعد اعتماد سعر صرف موثوق ومراجعة الطلب.',
@@ -134,7 +134,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
           child: Column(children: [
             const Text('الرصيد القابل للسحب', style: TextStyle(color: Colors.white70)),
             const SizedBox(height: 6),
-            Text('\${_availableUsd.toStringAsFixed(2)} USD', style: const TextStyle(color: HamsatColors.gold, fontSize: 28, fontWeight: FontWeight.w900)),
+            Text('${_availableUsd.toStringAsFixed(2)} USD', style: const TextStyle(color: HamsatColors.gold, fontSize: 28, fontWeight: FontWeight.w900)),
             const Text('الحد الأدنى للطلب 5 USD • لا يشمل رصيد الكوينز', style: TextStyle(color: Colors.white54, fontSize: 11)),
           ])),
         const SizedBox(height: 18),
@@ -146,7 +146,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
         if (_methods.isEmpty) const Text('لم تضيفي وسيلة استلام بعد.', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white54))
         else ..._methods.map((m) => Card(color: HamsatColors.surface, child: ListTile(
           title: Text(m['method_label'].toString(), style: const TextStyle(color: Colors.white)),
-          subtitle: Text('\${m['country_code']} • \${m['currency_code']} • \${m['status']}', style: const TextStyle(color: Colors.white60)),
+          subtitle: Text('${m['country_code']} • ${m['currency_code']} • ${m['status']}', style: const TextStyle(color: Colors.white60)),
           trailing: m['status'] == 'verified'
             ? FilledButton(onPressed: _saving || _availableUsd < 5 ? null : () => _requestWithdrawal(m), child: const Text('سحب'))
             : const Text('قيد التوثيق', style: TextStyle(color: Colors.orangeAccent, fontSize: 11)),
@@ -156,8 +156,8 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
         const SizedBox(height: 8),
         if (_requests.isEmpty) const Text('لا توجد طلبات سحب.', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white54))
         else ..._requests.map((r) => Card(color: HamsatColors.surface, child: ListTile(
-          title: Text('\${r['amount_usd']} USD', style: const TextStyle(color: HamsatColors.gold)),
-          subtitle: Text('\${r['payout_currency_code']} • \${r['requested_at']}', style: const TextStyle(color: Colors.white54, fontSize: 10)),
+          title: Text('${r['amount_usd']} USD', style: const TextStyle(color: HamsatColors.gold)),
+          subtitle: Text('${r['payout_currency_code']} • ${r['requested_at']}', style: const TextStyle(color: Colors.white54, fontSize: 10)),
           trailing: Text(r['status'].toString(), style: const TextStyle(color: Colors.white70, fontSize: 11)),
         ))),
         const SizedBox(height: 12),
