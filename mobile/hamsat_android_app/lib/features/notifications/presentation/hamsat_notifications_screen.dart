@@ -36,8 +36,11 @@ class _HamsatNotificationsScreenState extends State<HamsatNotificationsScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    final userId = HamsatSupabase.client.auth.currentUser?.id;
+    if (userId == null) return <Map<String, dynamic>>[];
     final rows = await HamsatSupabase.client.from('notifications')
       .select('id,type,title,body,actor_id,target_url,created_at,read_at')
+      .eq('recipient_id', userId)
       .order('created_at', ascending: false).limit(60);
     return List<Map<String, dynamic>>.from(rows);
   }
@@ -48,8 +51,11 @@ class _HamsatNotificationsScreenState extends State<HamsatNotificationsScreen> {
 
   Future<void> _markAllRead() async {
     try {
+      final userId = HamsatSupabase.client.auth.currentUser?.id;
+      if (userId == null) return;
       await HamsatSupabase.client.from('notifications')
         .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('recipient_id', userId)
         .isFilter('read_at', null);
       await _refresh();
     } catch (error) {
@@ -60,8 +66,11 @@ class _HamsatNotificationsScreenState extends State<HamsatNotificationsScreen> {
   Future<void> _markRead(Map<String, dynamic> item) async {
     if (item['read_at'] != null) return;
     try {
+      final userId = HamsatSupabase.client.auth.currentUser?.id;
+      if (userId == null) return;
       await HamsatSupabase.client.from('notifications')
         .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('recipient_id', userId)
         .eq('id', item['id']);
       await _refresh();
     } catch (error) {
