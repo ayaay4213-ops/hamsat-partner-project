@@ -1667,7 +1667,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     const sections = <(String, String, IconData)>[
       ('overview', 'الرئيسية', Icons.dashboard_rounded),
       ('catalog', 'الكتالوج والشحن', Icons.inventory_2_rounded),
-      ('gifts', 'إهداء العناصر', Icons.card_giftcard_rounded),
+      ('gifts', 'إهداء الهدايا والعناصر', Icons.card_giftcard_rounded),
       ('rooms', 'الغرف', Icons.meeting_room_rounded),
       ('moderation', 'الإشراف والبلاغات', Icons.shield_rounded),
       ('agency', 'الوكالات والصلاحيات', Icons.apartment_rounded),
@@ -1878,9 +1878,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 const SizedBox(height: 12),
                 _adminTopupManager(),
               ] else if (_activeAdminSection == 'gifts') ...[
+                // Keep gifting operations separate from catalog maintenance.
+                // The catalog itself is managed only in the catalog section.
                 _adminItemGiftGrant(),
-                const SizedBox(height: 12),
-                _adminCatalogManager(),
               ] else if (_activeAdminSection == 'rooms') ...[
                 _adminRoomSystems(),
                 const SizedBox(height: 12),
