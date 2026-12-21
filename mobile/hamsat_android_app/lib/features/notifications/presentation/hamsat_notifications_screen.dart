@@ -21,7 +21,7 @@ class _HamsatNotificationsScreenState extends State<HamsatNotificationsScreen> {
       _channel = HamsatSupabase.client.channel('flutter-notifications-$userId')
         ..onPostgresChanges(
           event: PostgresChangeEvent.all, schema: 'public', table: 'notifications',
-          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: userId),
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'recipient_id', value: userId),
           callback: (_) { if (mounted) _refresh(); },
         )
         ..subscribe();
@@ -130,14 +130,15 @@ class _HamsatNotificationsScreenState extends State<HamsatNotificationsScreen> {
                         if (body.isNotEmpty) Padding(
                           padding: const EdgeInsets.only(top: 5),
                           child: Text(body, textDirection: TextDirection.rtl,
-                            style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.45))),
+                            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        ),
                         if (date != null) Padding(
-                          padding: const EdgeInsets.only(top: 7),
-                          child: Text('${date.toLocal()}',
-                            style: const TextStyle(color: Colors.white38, fontSize: 10))),
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(date.toLocal().toString().substring(0, 16),
+                            style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                        ),
                       ])),
-                      if (unread) const Padding(padding: EdgeInsets.only(top: 5),
-                        child: Icon(Icons.circle, size: 8, color: HamsatColors.gold)),
+                      if (unread) const Icon(Icons.circle, color: HamsatColors.gold, size: 8),
                     ]),
                   ),
                 ),
