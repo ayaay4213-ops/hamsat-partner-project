@@ -61,6 +61,11 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   List<Map<String, dynamic>> _feedbackRows = [];
   List<Map<String, dynamic>> _externalOrders = [];
   List<Map<String, dynamic>> _staffAuditRows = [];
+  Map<String, dynamic>? _financeSettings;
+  List<Map<String, dynamic>> _financeLedger = [];
+  List<Map<String, dynamic>> _financeClosings = [];
+  String? _financeLoadError;
+  bool _savingFinanceEntry = false;
   final Map<String, int?> _adminStats = {};
 
 
@@ -136,6 +141,22 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Future<void> _loadAdminCatalog() async {
     final client = HamsatSupabase.client;
     _catalogLoadErrors.clear();
+    try {
+      _financeSettings = Map<String, dynamic>.from(await client
+        .from('platform_finance_settings').select('*').eq('id', 1).single());
+      _financeLedger = List<Map<String, dynamic>>.from(await client
+        .from('platform_finance_ledger').select('*')
+        .order('occurred_at', ascending: false).limit(40));
+      _financeClosings = List<Map<String, dynamic>>.from(await client
+        .from('platform_finance_monthly_closings').select('*')
+        .order('period_start', ascending: false).limit(12));
+      _financeLoadError = null;
+    } catch (error) {
+      _financeLoadError = error.toString();
+      _financeSettings = null;
+      _financeLedger = [];
+      _financeClosings = [];
+    }
     try {
       _adminGifts = List<Map<String, dynamic>>.from(await client.from('gifts')
         .select('id,name,price,category,active,icon,image_url,animation_url,description').order('price'));
@@ -1683,6 +1704,220 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     }
   }
 
+  Future<void> _addFinanceEntry() async {
+    final amount = TextEditingController();
+    final description = TextEditingController();
+    String direction = 'income';
+    String category = 'verified_topup';
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: HamsatColors.surface,
+          title: const Text('إضافة حركة مالية معلّقة',
+            style: TextStyle(color: HamsatColors.gold)),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: direction, dropdownColor: HamsatColors.surface,
+              decoration: const InputDecoration(labelText: 'نوع الحركة'),
+              items: const [
+                DropdownMenuItem(value: 'income', child: Text('دخل')),
+                DropdownMenuItem(value: 'expense', child: Text('مصروف')),
+              ],
+              onChanged: (v) => setDialogState(() {
+                direction = v ?? 'income';
+                category = direction == 'income' ? 'verified_topup' : 'operating_expense';
+              }),
+            ),
+            DropdownButtonFormField<String>(
+              value: category, dropdownColor: HamsatColors.surface,
+              decoration: const InputDecoration(labelText: 'التصنيف'),
+              items: (direction == 'income'
+                ? const [('verified_topup','شحن مؤكد'),('subscription','اشتراك'),('platform_commission','عمولة المنصة'),('gift_revenue','دخل الهدايا'),('other','أخرى')]
+                : const [('refund','استرداد'),('payment_fee','رسوم دفع'),('agency_commission','عمولة وكالة'),('host_share','حصة مضيف'),('operating_expense','مصروف تشغيل'),('marketing_expense','تسويق'),('other','أخرى')])
+                .map((e) => DropdownMenuItem(value: e.$1, child: Text(e.$2))).toList(),
+              onChanged: (v) => setDialogState(() { if (v != null) category = v; }),
+            ),
+            TextField(controller: amount, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'المبلغ بالدينار الجزائري')),
+            TextField(controller: description, maxLines: 2,
+              decoration: const InputDecoration(labelText: 'الوصف / مرجع الإثبات')),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ كمعلّق')),
+          ],
+        ),
+      ),
+    );
+    final value = int.tryParse(amount.text.trim());
+    if (saved == true) {
+      if (value == null || value <= 0 || description.text.trim().isEmpty) {
+        _showNotice('أدخلي مبلغًا صحيحًا ووصفًا أو مرجعًا للحركة.');
+      } else {
+        setState(() => _savingFinanceEntry = true);
+        try {
+          await HamsatSupabase.client.from('platform_finance_ledger').insert({
+            'direction': direction, 'category': category, 'amount_dzd': value,
+            'description': description.text.trim(), 'status': 'pending',
+          });
+          await _loadAdminCatalog();
+          _showNotice('أضيفت الحركة كمعلّقة؛ لن تدخل حساب الأرباح قبل تأكيدها.');
+        } catch (error) {
+          _showNotice('تعذر إضافة الحركة: $error');
+        } finally {
+          if (mounted) setState(() => _savingFinanceEntry = false);
+        }
+      }
+    }
+    amount.dispose();
+    description.dispose();
+  }
+
+  Future<void> _setFinanceEntryStatus(Map<String, dynamic> entry, String status) async {
+    try {
+      final payload = <String, dynamic>{'status': status};
+      if (status == 'confirmed') payload['confirmed_at'] = DateTime.now().toUtc().toIso8601String();
+      if (status == 'reversed') {
+        payload['reversed_at'] = DateTime.now().toUtc().toIso8601String();
+        payload['reversal_reason'] = 'عكس من لوحة المديرة';
+      }
+      await HamsatSupabase.client.from('platform_finance_ledger')
+        .update(payload).eq('id', entry['id']).eq('status', 'pending');
+      await _loadAdminCatalog();
+      _showNotice(status == 'confirmed' ? 'تم تأكيد الحركة وإدخالها في الحسابات.' : 'تم عكس الحركة.');
+    } catch (error) {
+      _showNotice('تعذر تحديث الحركة: $error');
+    }
+  }
+
+  Future<void> _closeFinanceMonth() async {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, 1);
+    final end = DateTime(now.year, now.month + 1, 0);
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: HamsatColors.surface,
+        title: const Text('إقفال الشهر الحالي', style: TextStyle(color: HamsatColors.gold)),
+        content: Text('سيتم حساب الحركات المؤكدة فقط من ${_date(start.toIso8601String())} إلى ${_date(end.toIso8601String())}. النتيجة مسودة ولا تعني صرف أي مبلغ.',
+          textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حساب المسودة')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      final result = await HamsatSupabase.client.rpc('admin_finance_close_period', params: {
+        'p_period_start': start.toIso8601String().substring(0,10),
+        'p_period_end': end.toIso8601String().substring(0,10),
+      });
+      await _loadAdminCatalog();
+      final data = Map<String, dynamic>.from(result as Map);
+      _showNotice('تم حساب مسودة الإقفال: صافي ${data['net_profit_dzd'] ?? 0} دج.');
+    } catch (error) {
+      _showNotice('تعذر إقفال الشهر: $error');
+    }
+  }
+
+  Widget _adminFinanceManager() {
+    final settings = _financeSettings;
+    Widget amountCard(String title, String value, IconData icon) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: HamsatColors.surfaceDeep,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: HamsatColors.gold.withValues(alpha: .16))),
+        child: Column(children: [
+          Icon(icon, color: HamsatColors.gold, size: 20),
+          const SizedBox(height: 5),
+          Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+        ]),
+      ),
+    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _adminSectionCard(
+        title: 'توزيع صافي الأرباح',
+        icon: const Icon(Icons.account_balance_wallet_rounded, color: HamsatColors.gold),
+        child: settings == null
+          ? Text(_financeLoadError ?? 'تعذر تحميل الإعدادات المالية.', style: const TextStyle(color: Colors.orangeAccent))
+          : Column(children: [
+              Row(children: [
+                amountCard('حصة المديرة', '${settings['manager_share_percent']}%', Icons.person),
+                const SizedBox(width: 6),
+                amountCard('إعادة الاستثمار', '${settings['reinvestment_share_percent']}%', Icons.trending_up),
+                const SizedBox(width: 6),
+                amountCard('الاحتياطي', '${settings['reserve_share_percent']}%', Icons.savings),
+              ]),
+              const SizedBox(height: 8),
+              const Text('التوزيع من صافي الربح بعد المصروفات والعمولات والاستردادات، وليس من إجمالي الشحن.',
+                textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white60, fontSize: 11)),
+            ]),
+      ),
+      const SizedBox(height: 10),
+      _adminSectionCard(
+        title: 'سجل الحركات المالية',
+        icon: const Icon(Icons.receipt_long_rounded, color: HamsatColors.gold),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FilledButton.icon(onPressed: _savingFinanceEntry ? null : _addFinanceEntry,
+            icon: const Icon(Icons.add), label: const Text('إضافة دخل أو مصروف')),
+          const SizedBox(height: 8),
+          if (_financeLedger.isEmpty)
+            const Text('لا توجد حركات مالية مسجلة بعد.', style: TextStyle(color: Colors.white54))
+          else
+            ..._financeLedger.map((entry) {
+              final pending = entry['status'] == 'pending';
+              final income = entry['direction'] == 'income';
+              return Container(
+                margin: const EdgeInsets.only(bottom: 7), padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(10)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Icon(income ? Icons.south_west : Icons.north_east,
+                      color: income ? Colors.greenAccent : Colors.orangeAccent, size: 17),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(entry['description'].toString(), textDirection: TextDirection.rtl,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+                    Text('${entry['amount_dzd']} دج', style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+                  ]),
+                  Text('${entry['category']} • ${entry['status']} • ${_date(entry['occurred_at']?.toString())}',
+                    textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                  if (pending) Wrap(spacing: 7, children: [
+                    TextButton(onPressed: () => _setFinanceEntryStatus(entry, 'confirmed'), child: const Text('تأكيد الإثبات')),
+                    TextButton(onPressed: () => _setFinanceEntryStatus(entry, 'reversed'), child: const Text('إلغاء الحركة')),
+                  ]),
+                ]),
+              );
+            }),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      _adminSectionCard(
+        title: 'الإقفالات الشهرية',
+        icon: const Icon(Icons.calendar_month_rounded, color: HamsatColors.gold),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FilledButton.icon(onPressed: _closeFinanceMonth,
+            icon: const Icon(Icons.calculate_rounded), label: const Text('حساب مسودة الشهر الحالي')),
+          const SizedBox(height: 8),
+          if (_financeClosings.isEmpty)
+            const Text('لا توجد إقفالات محفوظة.', style: TextStyle(color: Colors.white54))
+          else
+            ..._financeClosings.map((row) => ListTile(
+              dense: true,
+              title: Text('${_date(row['period_start']?.toString())} — ${_date(row['period_end']?.toString())}',
+                style: const TextStyle(color: Colors.white)),
+              subtitle: Text('الصافي: ${row['net_profit_dzd']} دج • المديرة: ${row['manager_amount_dzd']} دج • إعادة الاستثمار: ${row['reinvestment_amount_dzd']} دج • الاحتياطي: ${row['reserve_amount_dzd']} دج',
+                style: const TextStyle(color: Colors.white60, fontSize: 10)),
+              trailing: Text(row['status'].toString(), style: const TextStyle(color: HamsatColors.gold, fontSize: 10)),
+            )),
+        ]),
+      ),
+    ]);
+  }
+
   Widget _adminNavigation() {
     const sections = <(String, String, IconData)>[
       ('overview', 'الرئيسية', Icons.dashboard_rounded),
@@ -1692,6 +1927,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       ('moderation', 'الإشراف والبلاغات', Icons.shield_rounded),
       ('agency', 'الوكالات والصلاحيات', Icons.apartment_rounded),
       ('logs', 'السجلات', Icons.history_rounded),
+      ('finance', 'المالية والتقارير', Icons.account_balance_wallet_rounded),
     ];
     return Container(
       padding: const EdgeInsets.all(11),
@@ -1936,6 +2172,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 _adminAgencyManager(),
                 const SizedBox(height: 12),
                 _adminStaffManager(),
+              ] else if (_activeAdminSection == 'finance') ...[
+                _adminFinanceManager(),
               ] else if (_activeAdminSection == 'logs') ...[
                 _adminOperationsHistory(),
                 const SizedBox(height: 12),
