@@ -245,7 +245,7 @@ class _HamsatConversationScreenState extends State<HamsatConversationScreen> {
     _messages = _loadMessages();
     _messageChannel = HamsatSupabase.client.channel('flutter-dm-${widget.conversationId}')
       ..onPostgresChanges(
-        event: PostgresChangeEvent.insert,
+        event: PostgresChangeEvent.all,
         schema: 'public',
         table: 'dm_messages',
         filter: PostgresChangeFilter(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -11,11 +12,39 @@ class HamsatFriendsScreen extends StatefulWidget {
 
 class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
   late Future<_FriendsData> _data;
+  RealtimeChannel? _socialChannel;
 
   @override
   void initState() {
     super.initState();
     _data = _load();
+    final userId = HamsatSupabase.client.auth.currentUser?.id;
+    if (userId != null) {
+      _socialChannel = HamsatSupabase.client.channel('flutter-social-$userId')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'friend_requests',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'sender_id', value: userId),
+          callback: (_) { if (mounted) _refresh(); },
+        )
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'friend_requests',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'receiver_id', value: userId),
+          callback: (_) { if (mounted) _refresh(); },
+        )
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'user_follows',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'follower_id', value: userId),
+          callback: (_) { if (mounted) _refresh(); },
+        )
+        ..subscribe();
+    }
+  }
+
+  @override
+  void dispose() {
+    final channel = _socialChannel;
+    if (channel != null) HamsatSupabase.client.removeChannel(channel);
+    super.dispose();
   }
 
   Future<_FriendsData> _load() async {

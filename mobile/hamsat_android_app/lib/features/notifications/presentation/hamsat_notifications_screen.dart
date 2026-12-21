@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 
@@ -10,8 +11,29 @@ class HamsatNotificationsScreen extends StatefulWidget {
 
 class _HamsatNotificationsScreenState extends State<HamsatNotificationsScreen> {
   late Future<List<Map<String, dynamic>>> _items;
+  RealtimeChannel? _channel;
   @override
-  void initState() { super.initState(); _items = _load(); }
+  void initState() {
+    super.initState();
+    _items = _load();
+    final userId = HamsatSupabase.client.auth.currentUser?.id;
+    if (userId != null) {
+      _channel = HamsatSupabase.client.channel('flutter-notifications-$userId')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'notifications',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: userId),
+          callback: (_) { if (mounted) _refresh(); },
+        )
+        ..subscribe();
+    }
+  }
+
+  @override
+  void dispose() {
+    final channel = _channel;
+    if (channel != null) HamsatSupabase.client.removeChannel(channel);
+    super.dispose();
+  }
 
   Future<List<Map<String, dynamic>>> _load() async {
     final rows = await HamsatSupabase.client.from('notifications')

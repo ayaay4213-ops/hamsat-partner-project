@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
@@ -11,12 +12,28 @@ class HamsatWalletScreen extends StatefulWidget {
 
 class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
   late Future<_WalletData> _data;
+  RealtimeChannel? _walletChannel;
   bool _claiming = false;
 
   @override
   void initState() {
     super.initState();
     _data = _load();
+    final userId = HamsatSupabase.client.auth.currentUser?.id;
+    if (userId != null) {
+      _walletChannel = HamsatSupabase.client.channel('flutter-wallet-$userId')
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'wallets',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: userId),
+          callback: (_) { if (mounted) _refresh(); },
+        )
+        ..onPostgresChanges(
+          event: PostgresChangeEvent.all, schema: 'public', table: 'wallet_transactions',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: userId),
+          callback: (_) { if (mounted) _refresh(); },
+        )
+        ..subscribe();
+    }
   }
 
   Future<_WalletData> _load() async {
@@ -49,6 +66,13 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
       transactions: rows,
       transactionsError: transactionsError,
     );
+  }
+
+  @override
+  void dispose() {
+    final channel = _walletChannel;
+    if (channel != null) HamsatSupabase.client.removeChannel(channel);
+    super.dispose();
   }
 
   Future<void> _refresh() async {
