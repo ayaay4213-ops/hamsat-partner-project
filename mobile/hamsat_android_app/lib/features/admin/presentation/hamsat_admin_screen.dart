@@ -64,6 +64,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Map<String, dynamic>? _financeSettings;
   List<Map<String, dynamic>> _financeLedger = [];
   List<Map<String, dynamic>> _financeClosings = [];
+  List<Map<String, dynamic>> _hostPayoutMethods = [];
+  List<Map<String, dynamic>> _hostWithdrawals = [];
   int _financeCurrencyCount = 0;
   int _financeRateCount = 0;
   String? _financeLoadError;
@@ -154,6 +156,12 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         .order('period_start', ascending: false).limit(12));
       final currencyRows = await client.from('platform_currencies').select('code').eq('is_active', true);
       final rateRows = await client.from('platform_currency_rates').select('id');
+      _hostPayoutMethods = List<Map<String, dynamic>>.from(await client.from('host_payout_methods')
+        .select('id,user_id,country_code,currency_code,method_type,method_label,account_holder,destination_details,status,review_note')
+        .order('created_at', ascending: false).limit(30));
+      _hostWithdrawals = List<Map<String, dynamic>>.from(await client.from('host_withdrawal_requests')
+        .select('id,user_id,payout_method_id,amount_usd,payout_currency_code,quoted_payout_amount,status,payout_reference,requested_at')
+        .order('requested_at', ascending: false).limit(50));
       _financeCurrencyCount = (currencyRows as List).length;
       _financeRateCount = (rateRows as List).length;
       _financeLoadError = null;
@@ -162,6 +170,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _financeSettings = null;
       _financeLedger = [];
       _financeClosings = [];
+      _hostPayoutMethods = [];
+      _hostWithdrawals = [];
       _financeCurrencyCount = 0;
       _financeRateCount = 0;
     }
@@ -1830,6 +1840,50 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     }
   }
 
+
+  Future<void> _setHostPayoutMethodStatus(Map<String, dynamic> method, String status) async {
+    try {
+      await HamsatSupabase.client.from('host_payout_methods').update({
+        'status': status,
+        'reviewed_by': HamsatSupabase.client.auth.currentUser?.id,
+        'reviewed_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', method['id']);
+      await _loadAdminCatalog();
+      _showNotice(status == 'verified' ? 'تم توثيق وسيلة الاستلام.' : 'تم رفض وسيلة الاستلام.');
+    } catch (error) { _showNotice('تعذر تحديث وسيلة الاستلام: $error'); }
+  }
+
+  Future<void> _setHostWithdrawalStatus(Map<String, dynamic> request, String status) async {
+    String? reference;
+    if (status == 'paid') {
+      final controller = TextEditingController();
+      final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('تأكيد تنفيذ التحويل'),
+        content: TextField(controller: controller, decoration: const InputDecoration(labelText: 'مرجع التحويل أو رقم العملية')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تأكيد الدفع')),
+        ],
+      ));
+      if (ok != true || controller.text.trim().isEmpty) return;
+      reference = controller.text.trim();
+    }
+    try {
+      final updates = <String, dynamic>{
+        'status': status,
+        'reviewed_by': HamsatSupabase.client.auth.currentUser?.id,
+        'reviewed_at': DateTime.now().toUtc().toIso8601String(),
+      };
+      if (reference != null) {
+        updates['payout_reference'] = reference;
+        updates['paid_at'] = DateTime.now().toUtc().toIso8601String();
+      }
+      await HamsatSupabase.client.from('host_withdrawal_requests').update(updates).eq('id', request['id']);
+      await _loadAdminCatalog();
+      _showNotice(status == 'paid' ? 'تم تسجيل الدفع بمرجعه.' : 'تم تحديث حالة طلب السحب.');
+    } catch (error) { _showNotice('تعذر تحديث طلب السحب: $error'); }
+  }
+
   Widget _adminFinanceManager() {
     final settings = _financeSettings;
     Widget amountCard(String title, String value, IconData icon) => Expanded(
@@ -1877,6 +1931,57 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             ? 'لم تُسجّل أسعار صرف موثّقة بعد؛ لن نحسب الدولار أو العملات الأخرى بسعر تخميني.'
             : 'أسعار الصرف المحفوظة: $_financeRateCount',
             textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      _adminSectionCard(
+        title: 'طلبات سحب المضيفين ووسائل الاستلام',
+        icon: const Icon(Icons.outbox_rounded, color: HamsatColors.gold),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('وسائل الاستلام الجديدة', textDirection: TextDirection.rtl,
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          if (_hostPayoutMethods.isEmpty)
+            const Text('لا توجد وسائل استلام مسجلة.', style: TextStyle(color: Colors.white54))
+          else ..._hostPayoutMethods.map((m) => Container(
+            margin: const EdgeInsets.only(top: 7), padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(10)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('${m['method_label']} • ${m['country_code']} • ${m['currency_code']}',
+                textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              Text('المستخدم: ${m['user_id']} • ${m['account_holder']}',
+                style: const TextStyle(color: Colors.white54, fontSize: 10)),
+              Text('بيانات الاستلام: ${m['destination_details']}',
+                style: const TextStyle(color: Colors.white60, fontSize: 10)),
+              Text('الحالة: ${m['status']}', style: const TextStyle(color: HamsatColors.gold, fontSize: 10)),
+              if (m['status'] == 'pending') Wrap(spacing: 6, children: [
+                TextButton(onPressed: () => _setHostPayoutMethodStatus(m, 'verified'), child: const Text('توثيق')),
+                TextButton(onPressed: () => _setHostPayoutMethodStatus(m, 'rejected'), child: const Text('رفض')),
+              ]),
+            ]),
+          )),
+          const Divider(color: Colors.white12),
+          const Text('طلبات السحب', textDirection: TextDirection.rtl,
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          if (_hostWithdrawals.isEmpty)
+            const Text('لا توجد طلبات سحب.', style: TextStyle(color: Colors.white54))
+          else ..._hostWithdrawals.map((r) => Container(
+            margin: const EdgeInsets.only(top: 7), padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(10)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('${r['amount_usd']} USD → ${r['payout_currency_code']}',
+                style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+              Text('المستخدم: ${r['user_id']} • الطلب #${r['id']} • ${r['status']}',
+                style: const TextStyle(color: Colors.white60, fontSize: 10)),
+              if (['pending','reviewing'].contains(r['status'])) Wrap(spacing: 6, children: [
+                TextButton(onPressed: () => _setHostWithdrawalStatus(r, 'approved'), child: const Text('اعتماد')),
+                TextButton(onPressed: () => _setHostWithdrawalStatus(r, 'rejected'), child: const Text('رفض')),
+              ]),
+              if (['approved','processing'].contains(r['status'])) Wrap(spacing: 6, children: [
+                TextButton(onPressed: () => _setHostWithdrawalStatus(r, 'processing'), child: const Text('قيد التحويل')),
+                FilledButton.tonal(onPressed: () => _setHostWithdrawalStatus(r, 'paid'), child: const Text('تسجيل الدفع')),
+              ]),
+            ]),
+          )),
         ]),
       ),
       const SizedBox(height: 10),
