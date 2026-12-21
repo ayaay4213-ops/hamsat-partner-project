@@ -1861,6 +1861,42 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ),
                 ]),
                 const SizedBox(height: 18),
+                const Text('الحاضرون', textDirection: TextDirection.rtl,
+                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 8),
+                ..._members.map((member) {
+                  final profile = member['profile'] as Map<String, dynamic>?;
+                  return ListTile(
+                    dense: true,
+                    leading: _profileAvatar(profile, radius: 20),
+                    title: Text((profile?['display_name'] ?? 'عضو').toString(),
+                      style: const TextStyle(color: Color(0xFFF4E7CC))),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        tooltip: 'إرسال هدية',
+                        onPressed: () => _openGiftPicker(
+                          recipientId: member['user_id'].toString(),
+                          recipientName: (profile?['display_name'] ?? 'عضو').toString(),
+                        ),
+                        icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                      ),
+                      if (_userId == widget.ownerId &&
+                          member['user_id'] != widget.ownerId &&
+                          !_seats.any((seat) => seat['user_id'] == member['user_id']))
+                        IconButton(
+                          tooltip: 'دعوة إلى المايك',
+                          onPressed: _busy ? null : () => _inviteMember(member['user_id'].toString()),
+                          icon: const Icon(Icons.mic_external_on_rounded, color: HamsatColors.gold),
+                        ),
+                      _voiceRoom?.remoteParticipants.values.any(
+                        (p) => p.identity == member['user_id'].toString(),
+                      ) == true
+                        ? const Icon(Icons.graphic_eq, color: HamsatColors.gold)
+                        : const Icon(Icons.headphones, color: Colors.white38),
+                    ]),
+                  );
+                }),
+                const SizedBox(height: 18),
                 Row(children: [
                   const Expanded(child: Text('تفاعلات الغرفة', textDirection: TextDirection.rtl,
                     style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
@@ -2013,41 +2049,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ]),
                 ),
                 const SizedBox(height: 18),
-                const Text('الحاضرون', textDirection: TextDirection.rtl,
-                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
-                const SizedBox(height: 8),
-                ..._members.map((member) {
-                  final profile = member['profile'] as Map<String, dynamic>?;
-                  return ListTile(
-                    dense: true,
-                    leading: _profileAvatar(profile, radius: 20),
-                    title: Text((profile?['display_name'] ?? 'عضو').toString(),
-                      style: const TextStyle(color: Color(0xFFF4E7CC))),
-                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(
-                        tooltip: 'إرسال هدية',
-                        onPressed: () => _openGiftPicker(
-                          recipientId: member['user_id'].toString(),
-                          recipientName: (profile?['display_name'] ?? 'عضو').toString(),
-                        ),
-                        icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
-                      ),
-                      if (_userId == widget.ownerId &&
-                          member['user_id'] != widget.ownerId &&
-                          !_seats.any((seat) => seat['user_id'] == member['user_id']))
-                        IconButton(
-                          tooltip: 'دعوة إلى المايك',
-                          onPressed: _busy ? null : () => _inviteMember(member['user_id'].toString()),
-                          icon: const Icon(Icons.mic_external_on_rounded, color: HamsatColors.gold),
-                        ),
-                      _voiceRoom?.remoteParticipants.values.any(
-                        (p) => p.identity == member['user_id'].toString(),
-                      ) == true
-                        ? const Icon(Icons.graphic_eq, color: HamsatColors.gold)
-                        : const Icon(Icons.headphones, color: Colors.white38),
-                    ]),
-                  );
-                }),
+
               ],
             ),
           ),
