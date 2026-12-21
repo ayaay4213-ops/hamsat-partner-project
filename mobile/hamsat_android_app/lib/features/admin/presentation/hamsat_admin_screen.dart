@@ -49,6 +49,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   bool _savingStaff = false;
   String? _topupLoadError;
   String? _staffLoadError;
+  final Map<String, String> _catalogLoadErrors = {};
   List<Map<String, dynamic>> _momentReports = [];
   bool _momentAutoHideEnabled = true;
   double _momentAutoHideThreshold = 5;
@@ -134,14 +135,15 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
 
   Future<void> _loadAdminCatalog() async {
     final client = HamsatSupabase.client;
+    _catalogLoadErrors.clear();
     try {
       _adminGifts = List<Map<String, dynamic>>.from(await client.from('gifts')
         .select('id,name,price,category,active,icon,image_url,animation_url,description').order('price'));
-    } catch (_) { _adminGifts = []; }
+    } catch (error) { _adminGifts = []; _catalogLoadErrors['الهدايا'] = error.toString(); }
     try {
       _adminShopItems = List<Map<String, dynamic>>.from(await client.from('shop_items')
         .select('id,name,item_type,price,active,image_url,animation_url').order('item_type').order('name'));
-    } catch (_) { _adminShopItems = []; }
+    } catch (error) { _adminShopItems = []; _catalogLoadErrors['كتالوج المتجر'] = error.toString(); }
     try {
       _topupPackages = List<Map<String, dynamic>>.from(await client.from('topup_packages')
         .select('id,name,coins,price_dzd,sort_order,active').order('sort_order'));
@@ -174,8 +176,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       allowedStaffCatalogIds.contains(item['id'].toString()) &&
       (item['active'] == true ||
         (item['item_type'] == 'entrance' && (item['animation_url'] ?? '').toString().isNotEmpty))).toList();
-    try { _bombLevels = List<Map<String, dynamic>>.from(await client.from('room_bomb_levels').select('*').order('level')); } catch (_) { _bombLevels = []; }
-    try { _adminGames = List<Map<String, dynamic>>.from(await client.from('games').select('id,name,game_type,icon,active,sort_order').order('sort_order')); } catch (_) { _adminGames = []; }
+    try { _bombLevels = List<Map<String, dynamic>>.from(await client.from('room_bomb_levels').select('*').order('level')); } catch (error) { _bombLevels = []; _catalogLoadErrors['مستويات القنبلة'] = error.toString(); }
+    try { _adminGames = List<Map<String, dynamic>>.from(await client.from('games').select('id,name,game_type,icon,active,sort_order').order('sort_order')); } catch (error) { _adminGames = []; _catalogLoadErrors['ألعاب الغرف'] = error.toString(); }
     try {
       final agencies = List<Map<String, dynamic>>.from(await client.from('agencies')
         .select('id,name,agency_type,status,commission_percent,agent_commission_percent,owner_id,created_at').order('created_at', ascending: false));
@@ -184,28 +186,28 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         .select('id,public_id,display_name,handle').inFilter('id', ownerIds));
       final byId = {for (final p in profiles) p['id'].toString(): p};
       _adminAgencies = agencies.map((row) => {...row, 'owner': byId[row['owner_id'].toString()]}).toList();
-    } catch (_) { _adminAgencies = []; }
+    } catch (error) { _adminAgencies = []; _catalogLoadErrors['الوكالات'] = error.toString(); }
     try {
       final feedback = List<Map<String, dynamic>>.from(await client.from('user_feedback').select('id,user_id,feedback_type,body,status,created_at').order('created_at', ascending: false).limit(100));
       final ids = feedback.map((row) => row['user_id'].toString()).toSet().toList();
       final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles').select('id,public_id,display_name').inFilter('id', ids));
       final byId = {for (final p in profiles) p['id'].toString(): p};
       _feedbackRows = feedback.map((row) => {...row, 'profile': byId[row['user_id'].toString()]}).toList();
-    } catch (_) { _feedbackRows = []; }
+    } catch (error) { _feedbackRows = []; _catalogLoadErrors['ملاحظات المستخدمين'] = error.toString(); }
     try {
       final orders = List<Map<String, dynamic>>.from(await client.from('external_topup_orders').select('id,user_id,package_id,payment_provider,coins,price_dzd,provider_reference,status,created_at,verified_at').order('created_at', ascending: false).limit(100));
       final ids = orders.map((row) => row['user_id'].toString()).toSet().toList();
       final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles').select('id,public_id,display_name').inFilter('id', ids));
       final byId = {for (final p in profiles) p['id'].toString(): p};
       _externalOrders = orders.map((row) => {...row, 'profile': byId[row['user_id'].toString()]}).toList();
-    } catch (_) { _externalOrders = []; }
+    } catch (error) { _externalOrders = []; _catalogLoadErrors['طلبات الشحن الخارجي'] = error.toString(); }
     try {
       _staffAuditRows = List<Map<String, dynamic>>.from(await client.from('staff_audit_log').select('id,staff_user_id,action,target_type,target_id,reason,metadata,created_at').order('created_at', ascending: false).limit(40));
       final ids = _staffAuditRows.map((row) => row['staff_user_id'].toString()).toSet().toList();
       final profiles = ids.isEmpty ? <Map<String, dynamic>>[] : List<Map<String, dynamic>>.from(await client.from('profiles').select('id,public_id,display_name').inFilter('id', ids));
       final byId = {for (final p in profiles) p['id'].toString(): p};
       _staffAuditRows = _staffAuditRows.map((row) => {...row, 'profile': byId[row['staff_user_id'].toString()]}).toList();
-    } catch (_) { _staffAuditRows = []; }
+    } catch (error) { _staffAuditRows = []; _catalogLoadErrors['سجل المشرفين'] = error.toString(); }
     await _loadMomentModeration();
     if (mounted) setState(() {});
   }
@@ -1887,6 +1889,27 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 ]),
               ),
               const SizedBox(height: 12),
+              if (_catalogLoadErrors.isNotEmpty) ...[
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF392514),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.orangeAccent.withValues(alpha: .55)),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('تعذر تحميل بعض أقسام الإدارة', textDirection: TextDirection.rtl,
+                      style: TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 6),
+                    ..._catalogLoadErrors.entries.map((entry) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text('• ${entry.key}: ${entry.value}', textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Colors.white70, fontSize: 10)),
+                    )),
+                  ]),
+                ),
+              ],
               _adminNavigation(),
               const SizedBox(height: 14),
               if (_activeAdminSection == 'overview') ...[
