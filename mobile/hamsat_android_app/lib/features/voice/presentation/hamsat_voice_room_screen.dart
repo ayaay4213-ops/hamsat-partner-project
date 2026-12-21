@@ -64,6 +64,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _canPublish = false;
   bool _muted = false;
   bool _busy = false;
+  bool _roomMinimized = false;
   bool _refreshingPublishPermission = false;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
   String? _error;
@@ -1585,6 +1586,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: _roomMinimized ? 'تكبير الغرفة' : 'تصغير عرض الغرفة',
+            onPressed: () => setState(() => _roomMinimized = !_roomMinimized),
+            icon: Icon(
+              _roomMinimized ? Icons.open_in_full_rounded : Icons.picture_in_picture_alt_rounded,
+              color: HamsatColors.gold,
+            ),
+          ),
+          IconButton(
             tooltip: 'مغادرة الغرفة',
             onPressed: () async {
               await _leaveRoom();
@@ -1594,7 +1603,40 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           ),
         ],
       ),
-      body: Stack(
+      body: _roomMinimized
+        ? Center(
+            child: Card(
+              color: const Color(0xFF211A12),
+              margin: const EdgeInsets.all(24),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.graphic_eq_rounded, color: HamsatColors.gold, size: 38),
+                    const SizedBox(height: 10),
+                    Text(widget.title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 6),
+                    const Text('الغرفة والصوت ما زالا متصلين',
+                      style: TextStyle(color: Colors.white60, fontSize: 12)),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () => setState(() => _roomMinimized = false),
+                      icon: const Icon(Icons.open_in_full_rounded),
+                      label: const Text('العودة إلى الغرفة'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        : Stack(
         key: _roomStageKey,
         children: [
           _joining
