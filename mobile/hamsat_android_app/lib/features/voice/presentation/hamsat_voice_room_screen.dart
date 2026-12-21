@@ -1745,9 +1745,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 _roomHeader(),
                 _roomAnnouncementTicker(),
                 const SizedBox(height: 12),
-                // Connection and microphone controls belong above the seat stage.
-                _roomStatus(),
-                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
                   decoration: BoxDecoration(
@@ -1807,6 +1804,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                _roomStatus(),
                 const SizedBox(height: 12),
                 _roomBackgroundCard(),
                 const SizedBox(height: 12),
