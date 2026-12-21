@@ -93,7 +93,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
   }
 
   Future<void> _requestWithdrawal(Map<String, dynamic> method) async {
-    final amount = TextEditingController(text: _availableUsd >= 5 ? _availableUsd.toStringAsFixed(2) : '5');
+    final amount = TextEditingController(text: _availableUsd >= 10 ? _availableUsd.toStringAsFixed(2) : '10');
     final result = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
       backgroundColor: HamsatColors.surface,
       title: const Text('طلب سحب الأرباح', style: TextStyle(color: HamsatColors.gold)),
@@ -101,7 +101,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
         Text('الوسيلة: ${method['method_label']} • ${method['currency_code']}', textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
         TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ بالدولار الأمريكي (USD)')),
         const SizedBox(height: 8),
-        const Text('الحد الأدنى 5 USD. قيمة الاستلام بعملتك تُحدد بعد اعتماد سعر صرف موثوق ومراجعة الطلب.',
+        const Text('الحد الأدنى 10 USD. قيمة الاستلام بعملتك تُحدد بعد اعتماد سعر صرف موثوق ومراجعة الطلب.',
           textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white60, fontSize: 11)),
       ]),
       actions: [
@@ -111,7 +111,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
     ));
     if (result != true) return;
     final value = double.tryParse(amount.text.trim().replaceAll(',', '.'));
-    if (value == null || value < 5) { _message('الحد الأدنى للسحب 5 دولارات.'); return; }
+    if (value == null || value < 10) { _message('الحد الأدنى للسحب 10 دولارات.'); return; }
     setState(() => _saving = true);
     try {
       await HamsatSupabase.client.rpc('request_host_withdrawal', params: {'p_payout_method_id': method['id'], 'p_amount_usd': value});
@@ -135,7 +135,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
             const Text('الرصيد القابل للسحب', style: TextStyle(color: Colors.white70)),
             const SizedBox(height: 6),
             Text('${_availableUsd.toStringAsFixed(2)} USD', style: const TextStyle(color: HamsatColors.gold, fontSize: 28, fontWeight: FontWeight.w900)),
-            const Text('الحد الأدنى للطلب 5 USD • لا يشمل رصيد الكوينز', style: TextStyle(color: Colors.white54, fontSize: 11)),
+            const Text('الحد الأدنى للطلب 10 USD • لا يشمل رصيد الكوينز', style: TextStyle(color: Colors.white54, fontSize: 11)),
           ])),
         const SizedBox(height: 18),
         Row(children: [
@@ -148,7 +148,7 @@ class _HamsatHostWithdrawalScreenState extends State<HamsatHostWithdrawalScreen>
           title: Text(m['method_label'].toString(), style: const TextStyle(color: Colors.white)),
           subtitle: Text('${m['country_code']} • ${m['currency_code']} • ${m['status']}', style: const TextStyle(color: Colors.white60)),
           trailing: m['status'] == 'verified'
-            ? FilledButton(onPressed: _saving || _availableUsd < 5 ? null : () => _requestWithdrawal(m), child: const Text('سحب'))
+            ? FilledButton(onPressed: _saving || _availableUsd < 10 ? null : () => _requestWithdrawal(m), child: const Text('سحب'))
             : const Text('قيد التوثيق', style: TextStyle(color: Colors.orangeAccent, fontSize: 11)),
         ))),
         const SizedBox(height: 18),
