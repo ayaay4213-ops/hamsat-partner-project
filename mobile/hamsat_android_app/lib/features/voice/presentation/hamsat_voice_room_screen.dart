@@ -340,7 +340,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (changed == true) await _loadRoomBackground();
     } : null,
     child: Container(
-      height: 116,
+      height: 66,
       decoration: BoxDecoration(
         color: const Color(0xFF211A12),
         borderRadius: BorderRadius.circular(18),
@@ -351,9 +351,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         child: Row(children: [
-          const Icon(Icons.wallpaper_rounded, color: HamsatColors.gold, size: 28),
+          const Icon(Icons.wallpaper_rounded, color: HamsatColors.gold, size: 21),
           const SizedBox(width: 10),
           Expanded(child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1676,6 +1676,47 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         : Stack(
         key: _roomStageKey,
         children: [
+          Positioned.fill(
+            child: _roomBackgroundUrl != null && _roomBackgroundUrl!.isNotEmpty
+                ? Image.network(
+                    _roomBackgroundUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF49351C), Color(0xFF120E0A)],
+                        ),
+                      ),
+                    ),
+                  )
+                : const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF49351C), Color(0xFF120E0A)],
+                      ),
+                    ),
+                  ),
+          ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x55000000),
+                    Color(0x22000000),
+                    Color(0xCC120E0A),
+                  ],
+                  stops: [0, .48, 1],
+                ),
+              ),
+            ),
+          ),
           _joining
         ? const Center(child: CircularProgressIndicator(color: HamsatColors.gold))
         : RefreshIndicator(
@@ -1971,12 +2012,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             children: [
               Center(
                 child: SizedBox(
-                  width: constraints.maxWidth.clamp(0, 112),
-                  height: 100,
+                  width: constraints.maxWidth.clamp(0, 104),
+                  height: 88,
                   child: _roomSeatTile(1, hostSeat: true),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: spacing,
@@ -1985,7 +2026,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   for (var number = 2; number <= widget.seatLimit.clamp(1, 15); number++)
                     SizedBox(
                       width: tileWidth,
-                      height: 100,
+                      height: 84,
                       child: _roomSeatTile(number),
                     ),
                 ],
@@ -2044,31 +2085,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ? _leaveSeat
               : null,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: occupied
-                ? const [Color(0xFF49351C), Color(0xFF251D13)]
-                : const [Color(0xFF30271B), Color(0xFF1C160F)],
-          ),
-          borderRadius: BorderRadius.circular(18),
+          color: Colors.black.withValues(alpha: occupied ? .28 : .16),
+          borderRadius: BorderRadius.circular(48),
           border: Border.all(
-            color: occupied
-                ? const Color(0xFFF3B73F)
-                : const Color(0xFF6E5630).withValues(alpha: .8),
-            width: hostSeat ? 1.7 : 1.1,
+            color: occupied || hostSeat
+                ? const Color(0xFFF3B73F).withValues(alpha: .82)
+                : const Color(0xFFE8C77F).withValues(alpha: .28),
+            width: hostSeat ? 1.5 : .8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: hostSeat
-                  ? const Color(0x33F3B73F)
-                  : Colors.black.withValues(alpha: .24),
-              blurRadius: hostSeat ? 13 : 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -2089,7 +2115,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 clipBehavior: Clip.none,
                 children: [
                   CircleAvatar(
-                    radius: hostSeat ? 25 : 21,
+                    radius: hostSeat ? 23 : 19,
                     backgroundColor: const Color(0xFF332615),
                     backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
                         ? NetworkImage(avatarUrl)
@@ -2102,8 +2128,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       profile!['profile_frame_url'].toString().isNotEmpty)
                     Image.network(
                       profile['profile_frame_url'].toString(),
-                      width: hostSeat ? 66 : 58,
-                      height: hostSeat ? 66 : 58,
+                      width: hostSeat ? 60 : 52,
+                      height: hostSeat ? 60 : 52,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                     ),
@@ -2122,7 +2148,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: hostSeat ? const Color(0xFFFFD77B) : const Color(0xFFF4E7CE),
-                fontSize: hostSeat ? 11 : 9,
+                fontSize: hostSeat ? 10 : 8,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -2144,7 +2170,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Widget _roomStatus() => Container(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
     decoration: BoxDecoration(
       color: const Color(0xFF211A12),
       borderRadius: BorderRadius.circular(17),
@@ -2152,8 +2178,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
     child: Column(children: [
       Icon(_connected ? Icons.graphic_eq_rounded : Icons.wifi_off_rounded,
-        size: 32, color: HamsatColors.gold),
-      const SizedBox(height: 8),
+        size: 20, color: HamsatColors.gold),
+      const SizedBox(height: 3),
       Text(_status, textAlign: TextAlign.center,
         style: const TextStyle(color: Color(0xFFE9DFC9), fontWeight: FontWeight.w600)),
       if (_error != null) ...[
@@ -2161,8 +2187,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         Text(_error!, textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
       ],
-      const SizedBox(height: 12),
-      Wrap(alignment: WrapAlignment.center, spacing: 10, children: [
+      const SizedBox(height: 5),
+      Wrap(alignment: WrapAlignment.center, spacing: 7, children: [
         FilledButton.icon(
           onPressed: _connected && _canPublish ? _toggleMute : null,
           icon: Icon(_muted ? Icons.mic_off : Icons.mic),

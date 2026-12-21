@@ -274,13 +274,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
                     const SizedBox(height: 12),
                     GridView.count(
-                      // Three spacious columns keep service icons readable on phones.
-                      crossAxisCount: 3,
+                      // Four compact service columns mirror the original HAMSAT Me screen.
+                      crossAxisCount: 4,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: .88,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: .78,
                       children: [
                         _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
                         _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
@@ -608,8 +608,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: 62,
-              height: 62,
+              width: 54,
+              height: 54,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(colors: [Color(0xFF624A25), Color(0xFF21170C)]),
@@ -617,8 +617,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
               child: customIcon == null
-                  ? Icon(icon, color: HamsatColors.gold, size: 30)
-                  : HamsatSvgIcon(name: customIcon, size: 50),
+                  ? Icon(icon, color: HamsatColors.gold, size: 27)
+                  : HamsatSvgIcon(name: customIcon, size: 44),
             ),
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
