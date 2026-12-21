@@ -275,13 +275,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
                     const SizedBox(height: 12),
                     GridView.count(
-                      // Two roomy columns keep service icons and Arabic labels legible on phones.
-                      crossAxisCount: 2,
+                      // Match the original HAMSAT Me page: four compact icon tiles per row.
+                      crossAxisCount: 4,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: 8,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: 1.08,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: .76,
                       children: [
                         // Follow the original HAMSAT quick-service order first.
                         _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
@@ -674,7 +674,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         ));
       },
       child: Container(
-        padding: const EdgeInsets.fromLTRB(7, 13, 7, 12),
+        constraints: const BoxConstraints(minHeight: 94),
+        padding: const EdgeInsets.fromLTRB(4, 7, 4, 9),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -691,8 +692,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: 60,
-              height: 60,
+              width: 55,
+              height: 55,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(colors: [Color(0xFF624A25), Color(0xFF21170C)]),
@@ -706,7 +707,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 11.5, height: 1.25, fontWeight: FontWeight.w900)),
+              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 9, height: 1.25, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
