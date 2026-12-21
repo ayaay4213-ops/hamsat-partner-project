@@ -703,12 +703,12 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ),
               child: customIcon == null
                   ? Icon(icon, color: HamsatColors.gold, size: 30)
-                  : HamsatSvgIcon(name: customIcon, size: 48),
+                  : HamsatSvgIcon(name: customIcon, size: compact ? 40 : 46),
             ),
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: compact ? 8 : 9, height: 1.25, fontWeight: FontWeight.w900)),
+              style: TextStyle(color: const Color(0xFFF0D8AA), fontSize: compact ? 8 : 9, height: 1.25, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
