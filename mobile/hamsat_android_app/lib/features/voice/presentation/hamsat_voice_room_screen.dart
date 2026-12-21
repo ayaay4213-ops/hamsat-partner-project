@@ -1725,7 +1725,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [
-                _roomStatus(),
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
                   decoration: BoxDecoration(
@@ -1785,6 +1784,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                _roomStatus(),
+                const SizedBox(height: 12),
                 _roomBackgroundCard(),
                 const SizedBox(height: 12),
                 _roomBombCard(),

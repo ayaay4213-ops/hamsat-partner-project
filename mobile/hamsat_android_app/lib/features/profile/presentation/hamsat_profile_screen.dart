@@ -274,13 +274,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
                     const SizedBox(height: 12),
                     GridView.count(
-                      // Three larger service columns keep the original service grid readable on phones.
-                      crossAxisCount: 3,
+                      // Two roomy columns keep service icons and Arabic labels legible on phones.
+                      crossAxisCount: 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 10,
-                      childAspectRatio: .92,
+                      childAspectRatio: 1.08,
                       children: [
                         _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
                         _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
