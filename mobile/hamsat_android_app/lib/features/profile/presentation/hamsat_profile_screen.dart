@@ -14,6 +14,7 @@ import '../../shop/presentation/hamsat_shop_screen.dart';
 import '../../agency/presentation/hamsat_agency_screen.dart';
 import '../../admin/presentation/hamsat_admin_screen.dart';
 import '../../friends/presentation/hamsat_friends_screen.dart';
+import '../../family/presentation/hamsat_family_screen.dart';
 import '../../bookmarks/presentation/hamsat_bookmarks_screen.dart';
 import '../../settings/presentation/hamsat_settings_screen.dart';
 import '../../levels/presentation/hamsat_levels_screen.dart';
@@ -284,6 +285,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       children: [
                         // Follow the original HAMSAT quick-service order first.
                         _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
+                        _serviceTile(Icons.family_restroom_rounded, 'العائلة', 'إنشاء عائلة أو الانضمام بكود مباشر', '/family'),
                         _serviceTile(Icons.person_add_alt_1_rounded, 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite'),
                         _serviceTile(Icons.storefront_outlined, 'المتجر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
                         _serviceTile(Icons.inventory_2_outlined, 'مقتنياتي', 'العناصر التي تملكينها وتجهيزها في حسابك', '/inventory'),
@@ -609,6 +611,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         onTap: () {
         if (route == '/notifications') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatNotificationsScreen()));
+          return;
+        }
+        if (route == '/family') {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatFamilyScreen()));
           return;
         }
         if (route == '/friends') {
