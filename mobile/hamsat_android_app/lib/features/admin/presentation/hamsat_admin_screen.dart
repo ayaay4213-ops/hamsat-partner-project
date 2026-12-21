@@ -64,6 +64,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   Map<String, dynamic>? _financeSettings;
   List<Map<String, dynamic>> _financeLedger = [];
   List<Map<String, dynamic>> _financeClosings = [];
+  int _financeCurrencyCount = 0;
+  int _financeRateCount = 0;
   String? _financeLoadError;
   bool _savingFinanceEntry = false;
   final Map<String, int?> _adminStats = {};
@@ -150,12 +152,18 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _financeClosings = List<Map<String, dynamic>>.from(await client
         .from('platform_finance_monthly_closings').select('*')
         .order('period_start', ascending: false).limit(12));
+      final currencyRows = await client.from('platform_currencies').select('code').eq('is_active', true);
+      final rateRows = await client.from('platform_currency_rates').select('id');
+      _financeCurrencyCount = (currencyRows as List).length;
+      _financeRateCount = (rateRows as List).length;
       _financeLoadError = null;
     } catch (error) {
       _financeLoadError = error.toString();
       _financeSettings = null;
       _financeLedger = [];
       _financeClosings = [];
+      _financeCurrencyCount = 0;
+      _financeRateCount = 0;
     }
     try {
       _adminGifts = List<Map<String, dynamic>>.from(await client.from('gifts')
@@ -1859,6 +1867,20 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       ),
       const SizedBox(height: 10),
       _adminSectionCard(
+        title: 'العملات وأسعار الصرف',
+        icon: const Icon(Icons.currency_exchange_rounded, color: HamsatColors.gold),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('$_financeCurrencyCount عملة/رمز عملة في الكتالوج • الأساس المحاسبي DZD',
+            textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(_financeRateCount == 0
+            ? 'لم تُسجّل أسعار صرف موثّقة بعد؛ لن نحسب الدولار أو العملات الأخرى بسعر تخميني.'
+            : 'أسعار الصرف المحفوظة: $_financeRateCount',
+            textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      _adminSectionCard(
         title: 'سجل الحركات المالية',
         icon: const Icon(Icons.receipt_long_rounded, color: HamsatColors.gold),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1881,7 +1903,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                     const SizedBox(width: 6),
                     Expanded(child: Text(entry['description'].toString(), textDirection: TextDirection.rtl,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                    Text('${entry['amount_dzd']} دج', style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+                    Text('${entry['original_amount'] ?? entry['amount_dzd']} ${entry['currency_code'] ?? 'DZD'}', style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
                   ]),
                   Text('${entry['category']} • ${entry['status']} • ${_date(entry['occurred_at']?.toString())}',
                     textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white54, fontSize: 10)),
