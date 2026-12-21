@@ -1726,6 +1726,65 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [
                 _roomStatus(),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xE62B2116), Color(0xE6120E0A)],
+                    ),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .42)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: .22),
+                        blurRadius: 18,
+                        offset: const Offset(0, 7),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        textDirection: TextDirection.rtl,
+                        children: [
+                          const Icon(Icons.mic_external_on_rounded,
+                            color: HamsatColors.gold, size: 21),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text('مقاعد المايك',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                color: Color(0xFFFFE8B0),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 17,
+                              )),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF120E0A),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
+                            ),
+                            child: Text(
+                              '${_seats.length}/${widget.seatLimit}',
+                              style: const TextStyle(
+                                color: HamsatColors.gold,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _roomSeatsGrid(),
+                    ],
+                  ),
+                ),
                 _roomBackgroundCard(),
                 const SizedBox(height: 12),
                 _roomBombCard(),
@@ -1789,65 +1848,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xE62B2116), Color(0xE6120E0A)],
-                    ),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .42)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: .22),
-                        blurRadius: 18,
-                        offset: const Offset(0, 7),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        textDirection: TextDirection.rtl,
-                        children: [
-                          const Icon(Icons.mic_external_on_rounded,
-                            color: HamsatColors.gold, size: 21),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text('مقاعد المايك',
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                color: Color(0xFFFFE8B0),
-                                fontWeight: FontWeight.w900,
-                                fontSize: 17,
-                              )),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF120E0A),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
-                            ),
-                            child: Text(
-                              '${_seats.length}/${widget.seatLimit}',
-                              style: const TextStyle(
-                                color: HamsatColors.gold,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _roomSeatsGrid(),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: 18),
                 Row(children: [
                   const Expanded(child: Text('هدايا الغرفة', textDirection: TextDirection.rtl,
