@@ -423,6 +423,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   String _giftPickerCategory(Map<String, dynamic> gift) {
     final id = gift['id']?.toString() ?? '';
     final category = gift['category']?.toString().toLowerCase() ?? '';
+    if ((gift['price'] as num?)?.toInt() == 0) return 'free';
     if (_premiumVideoGiftIds.contains(id)) return 'premium';
     if (id.startsWith('lucky_') || category == 'lucky') return 'lucky';
     if (category == 'custom') return 'custom';
@@ -434,6 +435,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   int _giftCategoryOrder(String? category) {
     switch (category) {
+      case 'free':
+        return -1;
       case 'app':
       case 'fixed':
         return 0;
@@ -451,6 +454,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   String _giftCategoryLabel(String? category) {
     switch (category) {
+      case 'free':
+        return 'مجانية';
       case 'app':
       case 'fixed':
         return 'ثابتة';
@@ -579,11 +584,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         side: BorderSide(color: HamsatColors.border),
       ),
       builder: (sheetContext) {
-        String activeCategory = 'fixed';
+        final hasFreeGifts = _giftCatalog.any((gift) => (gift['price'] as num?)?.toInt() == 0);
+        String activeCategory = hasFreeGifts ? 'free' : 'fixed';
         String? selectedGiftId;
         int quantity = 1;
         const quantities = [1, 10, 66, 99, 520, 1314];
-        const categories = <String>['fixed', 'lucky', 'custom', 'premium'];
+        final categories = <String>[
+          if (hasFreeGifts) 'free',
+          'fixed', 'lucky', 'custom', 'premium',
+        ];
 
         return StatefulBuilder(
           builder: (context, setSheetState) {
@@ -1371,6 +1380,34 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return data;
   }
 
+  Future<void> _reconnectAudio() async {
+    if (_joining) return;
+    if (mounted) setState(() {
+      _joining = true;
+      _connected = false;
+      _error = null;
+      _status = 'جارٍ إعادة الاتصال بالصوت...';
+    });
+    final previous = _voiceRoom;
+    _voiceRoom = null;
+    if (previous != null) {
+      previous.removeListener(_onVoiceRoomChanged);
+      try { await previous.disconnect(); } catch (_) {}
+      try { await previous.dispose(); } catch (_) {}
+    }
+    try {
+      await _connectAudio();
+    } catch (error) {
+      if (mounted) setState(() {
+        _connected = false;
+        _error = error.toString();
+        _status = 'تعذّرت إعادة الاتصال بالصوت';
+      });
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
+
   Future<void> _connectAudio() async {
     // Listening does not require Android microphone permission. Ask only
     // when the server confirms that this participant may publish audio.
@@ -2141,6 +2178,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           label: const Text('تحديث'),
           style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
         ),
+        if (!_connected)
+          FilledButton.icon(
+            onPressed: _joining ? null : _reconnectAudio,
+            icon: const Icon(Icons.wifi_tethering_rounded),
+            label: const Text('إعادة الاتصال'),
+            style: FilledButton.styleFrom(
+              backgroundColor: HamsatColors.gold,
+              foregroundColor: const Color(0xFF21170A),
+            ),
+          ),
       ]),
       if (!_canPublish && _connected)
         const Padding(
