@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/widgets/hamsat_svg_icon.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -1604,6 +1605,48 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     super.dispose();
   }
 
+  Widget _roomHeader() => Container(
+    padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xE92B2116), Color(0xE9120E0A)]),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 15, offset: const Offset(0, 5))],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(textDirection: TextDirection.rtl, children: [
+        Container(width: 43, height: 43, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF49371E), border: Border.all(color: HamsatColors.gold.withValues(alpha: .72))), child: const Icon(Icons.graphic_eq_rounded, color: HamsatColors.gold, size: 23)),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 15, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          Text(_connected ? 'مباشر • متصل بالصوت' : _status, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: TextStyle(color: _connected ? const Color(0xFF9AD9B2) : Colors.white60, fontSize: 10)),
+        ])),
+        IconButton(tooltip: _roomMinimized ? 'تكبير الغرفة' : 'تصغير الغرفة', visualDensity: VisualDensity.compact, onPressed: () => setState(() => _roomMinimized = !_roomMinimized), icon: Icon(_roomMinimized ? Icons.open_in_full_rounded : Icons.picture_in_picture_alt_rounded, color: HamsatColors.gold, size: 20)),
+        IconButton(tooltip: 'مغادرة الغرفة', visualDensity: VisualDensity.compact, onPressed: () async { await _leaveRoom(); if (mounted) Navigator.of(context).pop(); }, icon: const Icon(Icons.close_rounded, color: HamsatColors.gold, size: 21)),
+      ]),
+      const SizedBox(height: 8),
+      Row(textDirection: TextDirection.rtl, children: [
+        const Icon(Icons.tag_rounded, color: HamsatColors.gold, size: 14),
+        const SizedBox(width: 5),
+        Expanded(child: Text(widget.roomId, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 10, fontWeight: FontWeight.w700))),
+        IconButton(tooltip: 'نسخ رقم الغرفة', visualDensity: VisualDensity.compact, constraints: const BoxConstraints.tightFor(width: 30, height: 28), padding: EdgeInsets.zero, onPressed: () async { await Clipboard.setData(ClipboardData(text: widget.roomId)); if (mounted) _notice('تم نسخ رقم الغرفة'); }, icon: const Icon(Icons.copy_rounded, color: HamsatColors.gold, size: 14)),
+        const SizedBox(width: 8),
+        Icon(Icons.people_alt_outlined, color: HamsatColors.gold, size: 14),
+        const SizedBox(width: 4),
+        Text('${_members.length} حاضر', style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 10)),
+      ]),
+    ]),
+  );
+
+  Widget _roomAnnouncementTicker() {
+    final latest = _activity.where((event) => event['event_type']?.toString() == 'system').toList();
+    if (latest.isEmpty) return const SizedBox.shrink();
+    final payload = latest.last['payload'] is Map ? Map<String, dynamic>.from(latest.last['payload'] as Map) : <String, dynamic>{};
+    final message = payload['message']?.toString().trim() ?? '';
+    if (message.isEmpty) return const SizedBox.shrink();
+    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC2B2116), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 11, fontWeight: FontWeight.w700)))]));
+  }
   @override
   Widget build(BuildContext context) => PopScope(
     onPopInvokedWithResult: (didPop, result) async {
@@ -1613,33 +1656,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     },
     child: Scaffold(
       backgroundColor: HamsatColors.background,
-      appBar: AppBar(
-        backgroundColor: HamsatColors.scaffoldTop,
-        foregroundColor: HamsatColors.gold,
-        elevation: 0,
-        title: Text(
-          widget.title,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
-        ),
-        actions: [
-          IconButton(
-            tooltip: _roomMinimized ? 'تكبير الغرفة' : 'تصغير عرض الغرفة',
-            onPressed: () => setState(() => _roomMinimized = !_roomMinimized),
-            icon: Icon(
-              _roomMinimized ? Icons.open_in_full_rounded : Icons.picture_in_picture_alt_rounded,
-              color: HamsatColors.gold,
-            ),
-          ),
-          IconButton(
-            tooltip: 'مغادرة الغرفة',
-            onPressed: () async {
-              await _leaveRoom();
-              if (mounted) Navigator.of(context).pop();
-            },
-            icon: const Icon(Icons.exit_to_app_rounded),
-          ),
-        ],
-      ),
+      appBar: null,
       body: _roomMinimized
         ? Center(
             child: Card(
@@ -1725,6 +1742,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [
+                _roomHeader(),
+                _roomAnnouncementTicker(),
+                const SizedBox(height: 12),
                 // Connection and microphone controls belong above the seat stage.
                 _roomStatus(),
                 const SizedBox(height: 12),
