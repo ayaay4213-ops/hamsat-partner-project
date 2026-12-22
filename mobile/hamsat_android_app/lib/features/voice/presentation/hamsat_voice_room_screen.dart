@@ -2157,37 +2157,47 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Widget _roomSeatsGrid() => LayoutBuilder(
         builder: (context, constraints) {
-          // Match original HAMSAT room v3: 4 columns for 9 seats,
-          // and 5 columns for 10/12/15-seat layouts. The host spans the row.
-          final count = widget.seatLimit >= 10 ? 5 : 4;
-          const spacing = 8.0;
-          final tileWidth = (constraints.maxWidth - (count - 1) * spacing) / count;
-          return Column(
-            children: [
-              Center(
-                child: SizedBox(
-                  // The original HAMSAT room gives the host seat a slightly
-                  // wider focal position above the member-seat grid.
-                  width: constraints.maxWidth.clamp(0, 112),
-                  height: 96,
-                  child: _roomSeatTile(1, hostSeat: true),
+          // HAMSAT web v3 uses a centered host seat above a compact
+          // 4/5-column stage. Keep the same proportions on narrow phones.
+          final seatCount = widget.seatLimit.clamp(1, 15);
+          final columns = seatCount >= 10 ? 5 : 4;
+          const horizontalGap = 8.0;
+          const verticalGap = 14.0;
+          const stageInset = 5.0;
+          final availableWidth = (constraints.maxWidth - stageInset * 2)
+              .clamp(0.0, double.infinity);
+          final tileWidth = (availableWidth - (columns - 1) * horizontalGap) / columns;
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: stageInset, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0x480D0A07),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                Center(
+                  child: SizedBox(
+                    width: math.min(112, availableWidth),
+                    height: 96,
+                    child: _roomSeatTile(1, hostSeat: true),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: spacing,
-                runSpacing: 12,
-                children: [
-                  for (var number = 2; number <= widget.seatLimit.clamp(1, 15); number++)
-                    SizedBox(
-                      width: tileWidth,
-                      height: 92,
-                      child: _roomSeatTile(number),
-                    ),
-                ],
-              ),
-            ],
+                const SizedBox(height: 5),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: horizontalGap,
+                  runSpacing: verticalGap,
+                  children: [
+                    for (var number = 2; number <= seatCount; number++)
+                      SizedBox(
+                        width: tileWidth,
+                        height: 88,
+                        child: _roomSeatTile(number),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       );
