@@ -633,10 +633,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatInviteScreen()));
           return;
         }
-        if (route == '/aristocracy') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAristocracyScreen()));
-          return;
-        }
         if (route == '/bookmarks') {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatBookmarksScreen()));
           return;
