@@ -2277,7 +2277,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         ? NetworkImage(avatarUrl)
                         : null,
                     child: avatarUrl == null || avatarUrl.isEmpty
-                        ? (hostSeat ? const HamsatSvgIcon(name: 'crown', size: 25) : const HamsatSvgIcon(name: 'mic', size: 21))
+                        ? (hostSeat ? const HamsatSvgIcon(name: 'crown', size: 25) : const HamsatSvgIcon(name: 'chair', size: 23))
                         : null,
                   ),
                   if (profile?['profile_frame_url'] != null &&
