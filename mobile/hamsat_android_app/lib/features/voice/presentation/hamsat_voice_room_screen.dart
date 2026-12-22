@@ -472,6 +472,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     }
   }
 
+  String _giftDisplayName(Map<String, dynamic> gift) {
+    final name = (gift['name'] ?? 'هدية').toString().trim();
+    final shortName = name
+        .replaceFirst(RegExp(r'^هدية\\s+(?:ثابتة|الحظ)\\s*'), '')
+        .trim();
+    if (shortName.isEmpty || shortName == name) return name;
+    return 'هدية $shortName';
+  }
+
   Future<void> _loadGiftCatalog() async {
     try {
       final rows = List<Map<String, dynamic>>.from(await _client
@@ -735,7 +744,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    gift['name'].toString(),
+                                    _giftDisplayName(gift),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
