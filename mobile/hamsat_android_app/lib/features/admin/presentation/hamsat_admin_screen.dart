@@ -67,7 +67,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   List<Map<String, dynamic>> _hostPayoutMethods = [];
   List<Map<String, dynamic>> _hostWithdrawals = [];
   int _financeCurrencyCount = 0;
+  int _financeCountryCount = 0;
   int _financeRateCount = 0;
+  List<Map<String, dynamic>> _financeRates = [];
   String? _financeLoadError;
   bool _savingFinanceEntry = false;
   final Map<String, int?> _adminStats = {};
@@ -155,7 +157,10 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         .from('platform_finance_monthly_closings').select('*')
         .order('period_start', ascending: false).limit(12));
       final currencyRows = await client.from('platform_currencies').select('code').eq('is_active', true);
-      final rateRows = await client.from('platform_currency_rates').select('id');
+      final countryRows = await client.from('platform_country_currencies').select('country_code');
+      final rateRows = await client.from('platform_currency_rates')
+        .select('id,currency_code,base_currency_code,rate,source,effective_at,fetched_at,is_manual')
+        .order('fetched_at', ascending: false).limit(12);
       _hostPayoutMethods = List<Map<String, dynamic>>.from(await client.from('host_payout_methods')
         .select('id,user_id,country_code,currency_code,method_type,method_label,account_holder,destination_details,status,review_note')
         .order('created_at', ascending: false).limit(30));
@@ -163,7 +168,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         .select('id,user_id,payout_method_id,amount_usd,payout_currency_code,quoted_payout_amount,status,payout_reference,requested_at')
         .order('requested_at', ascending: false).limit(50));
       _financeCurrencyCount = (currencyRows as List).length;
-      _financeRateCount = (rateRows as List).length;
+      _financeCountryCount = (countryRows as List).length;
+      _financeRates = List<Map<String, dynamic>>.from(rateRows);
+      _financeRateCount = _financeRates.length;
       _financeLoadError = null;
     } catch (error) {
       _financeLoadError = error.toString();
@@ -173,7 +180,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _hostPayoutMethods = [];
       _hostWithdrawals = [];
       _financeCurrencyCount = 0;
+      _financeCountryCount = 0;
       _financeRateCount = 0;
+      _financeRates = [];
     }
     try {
       _adminGifts = List<Map<String, dynamic>>.from(await client.from('gifts')
@@ -1924,13 +1933,39 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         title: 'العملات وأسعار الصرف',
         icon: const Icon(Icons.currency_exchange_rounded, color: HamsatColors.gold),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('$_financeCurrencyCount عملة/رمز عملة في الكتالوج • الأساس المحاسبي DZD',
+          Text('$_financeCurrencyCount عملة نشطة • $_financeCountryCount ربط دولة/عملة • الأساس المحاسبي DZD',
             textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text(_financeRateCount == 0
-            ? 'لم تُسجّل أسعار صرف موثّقة بعد؛ لن نحسب الدولار أو العملات الأخرى بسعر تخميني.'
-            : 'أسعار الصرف المحفوظة: $_financeRateCount',
+            ? 'لا توجد أسعار صرف محفوظة حالياً. التحويلات الدولية تبقى غير متاحة حتى ربط مصدر موثوق.'
+            : 'آخر أسعار محفوظة: $_financeRateCount (من الأحدث إلى الأقدم)',
             textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+          if (_financeRates.isNotEmpty) ...[
+            const SizedBox(height: 9),
+            ..._financeRates.map((rate) {
+              final fetched = DateTime.tryParse((rate['fetched_at'] ?? '').toString())?.toLocal();
+              final effective = DateTime.tryParse((rate['effective_at'] ?? '').toString())?.toLocal();
+              final fetchedLabel = fetched == null ? 'وقت الجلب غير متاح' : _dateTimeLabel(fetched);
+              final effectiveLabel = effective == null ? 'تاريخ السريان غير متاح' : _dateTimeLabel(effective);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                decoration: BoxDecoration(color: HamsatColors.surfaceDeep, borderRadius: BorderRadius.circular(9)),
+                child: Row(textDirection: TextDirection.rtl, children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(rate['currency_code'].toString() + ' / ' + rate['base_currency_code'].toString(),
+                      style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 11)),
+                    Text('المصدر: ' + (rate['source'] ?? 'غير محدد').toString() + ' • ' + (rate['is_manual'] == true ? 'إدخال يدوي' : 'مصدر آلي'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 10)),
+                    Text('سريان: ' + effectiveLabel + ' • جلب: ' + fetchedLabel,
+                      style: const TextStyle(color: Colors.white54, fontSize: 9)),
+                  ])),
+                  Text((rate['rate'] ?? '—').toString(),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                ]),
+              );
+            }),
+          ],
         ]),
       ),
       const SizedBox(height: 10),
@@ -2319,6 +2354,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         (report['id'] as num).toInt(), status),
       child: Text(label),
     );
+
+  String _dateTimeLabel(DateTime date) =>
+      _date(date.toIso8601String()) + ' ' + date.hour.toString().padLeft(2, '0') + ':' + date.minute.toString().padLeft(2, '0');
 
   String _date(String? value) {
     final date = DateTime.tryParse(value ?? '')?.toLocal();
