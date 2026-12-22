@@ -2008,9 +2008,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF211A12),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xE6221A11), Color(0xE6120E0A)],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 12, offset: const Offset(0, 4)),
+                    ],
                   ),
                   child: Column(children: [
                     if (_roomMessages.isEmpty)
@@ -2105,6 +2112,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     _roomDockButton(
                       icon: Icons.card_giftcard_rounded,
                       label: 'هدايا',
+                      featured: true,
                       onPressed: _giftCatalog.isEmpty ? null : _openGiftPicker,
                     ),
                     _roomDockButton(
@@ -2133,23 +2141,52 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     required IconData icon,
     required String label,
     required VoidCallback? onPressed,
+    bool featured = false,
   }) => Expanded(
-    child: InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(13),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: onPressed == null ? Colors.white30 : HamsatColors.gold, size: 22),
-            const SizedBox(height: 3),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: onPressed == null ? Colors.white30 : const Color(0xFFE9DFC9),
-                fontSize: 9, fontWeight: FontWeight.w700,
-              )),
-          ],
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+          decoration: BoxDecoration(
+            gradient: featured && onPressed != null
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF3B73F), Color(0xFFC88A1E)],
+                  )
+                : null,
+            color: featured || onPressed == null ? null : const Color(0xFF251D13),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(
+              color: featured && onPressed != null
+                  ? const Color(0xFFE9BD58)
+                  : HamsatColors.gold.withValues(alpha: .25),
+            ),
+            boxShadow: featured && onPressed != null
+                ? [BoxShadow(color: const Color(0xFFC88A1E).withValues(alpha: .22), blurRadius: 9)]
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon,
+                color: onPressed == null
+                    ? Colors.white30
+                    : featured ? const Color(0xFF1B1308) : HamsatColors.gold,
+                size: 21),
+              const SizedBox(height: 3),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: onPressed == null
+                      ? Colors.white30
+                      : featured ? const Color(0xFF1B1308) : const Color(0xFFE9DFC9),
+                  fontSize: 9, fontWeight: FontWeight.w800,
+                )),
+            ],
+          ),
         ),
       ),
     ),
