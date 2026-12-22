@@ -475,7 +475,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   String _giftDisplayName(Map<String, dynamic> gift) {
     final name = (gift['name'] ?? 'هدية').toString().trim();
     final shortName = name
-        .replaceFirst(RegExp(r'^هدية\\s+(?:ثابتة|الحظ)\\s*'), '')
+        .replaceFirst(RegExp(r'^هدية\s+(?:ثابتة|الحظ)\s*'), '')
         .trim();
     if (shortName.isEmpty || shortName == name) return name;
     return 'هدية $shortName';
