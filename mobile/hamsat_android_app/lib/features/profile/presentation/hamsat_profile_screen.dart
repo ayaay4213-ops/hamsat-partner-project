@@ -596,15 +596,47 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     ]),
   );
 
-  Widget _level(String label, int value, String iconName) => Expanded(child: Column(children: [
-    HamsatSvgIcon(name: iconName, size: 28),
-    const SizedBox(height: 5),
-    Text(value.toString(), style: const TextStyle(
-      color: HamsatColors.gold, fontSize: 20, fontWeight: FontWeight.w800,
-    )),
-    const SizedBox(height: 4),
-    Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11)),
-  ]));
+  Widget _level(String label, int value, String iconName) => Expanded(
+    child: Column(
+      children: [
+        Container(
+          width: 58,
+          height: 58,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: const RadialGradient(
+              colors: [Color(0xFF624A25), Color(0xFF21170C)],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .24),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: HamsatSvgIcon(name: iconName, size: 43),
+        ),
+        const SizedBox(height: 7),
+        Text(
+          value.toString(),
+          style: const TextStyle(
+            color: HamsatColors.gold,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white60, fontSize: 11),
+        ),
+      ],
+    ),
+  );
 
   Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) {
     final compact = MediaQuery.sizeOf(context).width <= 360;
