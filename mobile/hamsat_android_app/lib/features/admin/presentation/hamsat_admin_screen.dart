@@ -156,7 +156,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       _financeClosings = List<Map<String, dynamic>>.from(await client
         .from('platform_finance_monthly_closings').select('*')
         .order('period_start', ascending: false).limit(12));
-      final currencyRows = await client.from('platform_currencies').select('code').eq('is_active', true);
+      final currencyRows = await client.from('platform_currencies').select('code').eq('is_active', true).eq('is_fund_or_special', false);
       final countryRows = await client.from('platform_country_currencies').select('country_code');
       final rateRows = await client.from('platform_currency_rates')
         .select('id,currency_code,base_currency_code,rate,source,effective_at,fetched_at,is_manual')
@@ -1933,7 +1933,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         title: 'العملات وأسعار الصرف',
         icon: const Icon(Icons.currency_exchange_rounded, color: HamsatColors.gold),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('$_financeCurrencyCount عملة نشطة • $_financeCountryCount ربط دولة/عملة • الأساس المحاسبي DZD',
+          Text('$_financeCurrencyCount عملة معاملات نشطة • $_financeCountryCount ربط دولة/عملة • الأساس المحاسبي DZD',
             textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text(_financeRateCount == 0
