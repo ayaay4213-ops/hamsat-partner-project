@@ -41,6 +41,16 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   final TextEditingController _topupPrice = TextEditingController();
   final TextEditingController _topupSort = TextEditingController(text: '0');
   final TextEditingController _staffPublicId = TextEditingController();
+  final TextEditingController _agencyName = TextEditingController();
+  final TextEditingController _agencyOwnerPublicId = TextEditingController();
+  final TextEditingController _agencyCommission = TextEditingController(text: '0');
+  final TextEditingController _agencyAgentCommission = TextEditingController(text: '0');
+  final TextEditingController _agencyMemberPublicId = TextEditingController();
+  String _agencyType = 'recharge';
+  String _agencyMemberRole = 'manager';
+  String? _selectedAgencyId;
+  bool _savingAgency = false;
+  bool _savingAgencyMember = false;
   final Set<String> _staffPermissions = {};
   final Set<String> _staffAllowedItems = {};
   bool _topupActive = true;
@@ -93,6 +103,11 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     _topupPrice.dispose();
     _topupSort.dispose();
     _staffPublicId.dispose();
+    _agencyName.dispose();
+    _agencyOwnerPublicId.dispose();
+    _agencyCommission.dispose();
+    _agencyAgentCommission.dispose();
+    _agencyMemberPublicId.dispose();
     super.dispose();
   }
 
@@ -234,6 +249,9 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         .select('id,public_id,display_name,handle').inFilter('id', ownerIds));
       final byId = {for (final p in profiles) p['id'].toString(): p};
       _adminAgencies = agencies.map((row) => {...row, 'owner': byId[row['owner_id'].toString()]}).toList();
+      if (!_adminAgencies.any((row) => row['id'].toString() == _selectedAgencyId)) {
+        _selectedAgencyId = _adminAgencies.isEmpty ? null : _adminAgencies.first['id'].toString();
+      }
     } catch (error) { _adminAgencies = []; _catalogLoadErrors['الوكالات'] = error.toString(); }
     try {
       final feedback = List<Map<String, dynamic>>.from(await client.from('user_feedback').select('id,user_id,feedback_type,body,status,created_at').order('created_at', ascending: false).limit(100));
@@ -701,30 +719,152 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
     } catch (error) { _showNotice('تعذر تحديث الوكالة: ' + error.toString()); }
   }
 
+  Future<void> _createAdminAgency() async {
+    if (_savingAgency) return;
+    final name = _agencyName.text.trim();
+    final ownerId = int.tryParse(_agencyOwnerPublicId.text.trim());
+    final commission = double.tryParse(_agencyCommission.text.trim());
+    final agentCommission = double.tryParse(_agencyAgentCommission.text.trim());
+    if (name.length < 2 || ownerId == null || ownerId <= 0 ||
+        commission == null || commission < 0 || commission > 100 ||
+        agentCommission == null || agentCommission < 0 || agentCommission > 100) {
+      _showNotice('تحققي من اسم الوكالة ومعرّف المالك ونسب العمولات (0–100).');
+      return;
+    }
+    setState(() => _savingAgency = true);
+    try {
+      final result = await HamsatSupabase.client.rpc('admin_create_agency', params: {
+        'p_name': name,
+        'p_type': _agencyType,
+        'p_owner_public_id': ownerId,
+        'p_commission_percent': commission,
+        'p_agent_commission_percent': agentCommission,
+      });
+      _agencyName.clear();
+      _agencyOwnerPublicId.clear();
+      _agencyCommission.text = '0';
+      _agencyAgentCommission.text = '0';
+      await _loadAdminCatalog();
+      _showNotice('تم إنشاء الوكالة: $result');
+    } catch (error) {
+      _showNotice('تعذر إنشاء الوكالة: $error');
+    } finally {
+      if (mounted) setState(() => _savingAgency = false);
+    }
+  }
+
+  Future<void> _addAdminAgencyMember() async {
+    if (_savingAgencyMember) return;
+    final publicId = int.tryParse(_agencyMemberPublicId.text.trim());
+    final agencyId = _selectedAgencyId;
+    if (agencyId == null || publicId == null || publicId <= 0) {
+      _showNotice('اختاري وكالة وأدخلي المعرّف العام الصحيح للعضو.');
+      return;
+    }
+    setState(() => _savingAgencyMember = true);
+    try {
+      await HamsatSupabase.client.rpc('agency_add_member', params: {
+        'p_agency_id': agencyId,
+        'p_member_public_id': publicId,
+        'p_role': _agencyMemberRole,
+      });
+      _agencyMemberPublicId.clear();
+      await _loadAdminCatalog();
+      _showNotice('تمت إضافة العضو إلى الوكالة.');
+    } catch (error) {
+      _showNotice('تعذرت إضافة العضو: $error');
+    } finally {
+      if (mounted) setState(() => _savingAgencyMember = false);
+    }
+  }
+
   Widget _adminAgencyManager() => _adminSectionCard(
     title: 'إدارة الوكالات',
     icon: const HamsatSvgIcon(name: 'agency', size: 22),
-    child: _adminAgencies.isEmpty
-      ? const Text('لا توجد وكالات مسجلة حالياً.', style: TextStyle(color: Colors.white54))
-      : Column(children: _adminAgencies.map((agency) {
-          final owner = agency['owner'] as Map<String, dynamic>?;
-          final active = agency['status'] == 'active';
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text((agency['name'] ?? 'وكالة').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
-            subtitle: Text(
-              (agency['agency_type'] ?? '').toString() + ' · المالك ID ' + (owner?['public_id'] ?? '—').toString() +
-              ' · عمولة الوكالة ' + (agency['commission_percent'] ?? 0).toString() + '% · ' + (active ? 'نشطة' : 'متوقفة'),
-              style: const TextStyle(color: Colors.white54, fontSize: 10),
-            ),
-            trailing: TextButton(
-              onPressed: () => _toggleAdminAgency(agency),
-              child: Text(active ? 'إيقاف' : 'تفعيل'),
-            ),
-          );
-        }).toList()),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('إنشاء وكالة جديدة', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+        TextField(controller: _agencyName, decoration: const InputDecoration(labelText: 'اسم الوكالة')),
+        DropdownButtonFormField<String>(
+          value: _agencyType,
+          decoration: const InputDecoration(labelText: 'نوع الوكالة'),
+          items: const [
+            DropdownMenuItem(value: 'recharge', child: Text('شحن')),
+            DropdownMenuItem(value: 'hosts', child: Text('مضيفون')),
+            DropdownMenuItem(value: 'both', child: Text('شحن ومضيفون')),
+          ],
+          onChanged: (value) { if (value != null) setState(() => _agencyType = value); },
+        ),
+        TextField(controller: _agencyOwnerPublicId, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المعرّف العام لمالك الوكالة')),
+        TextField(controller: _agencyCommission, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'عمولة الوكالة % (0–100)')),
+        TextField(controller: _agencyAgentCommission, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'حصة الوكيل من العمولة % (0–100)')),
+        const SizedBox(height: 8),
+        FilledButton(
+          onPressed: _savingAgency ? null : _createAdminAgency,
+          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+          child: Text(_savingAgency ? 'جارٍ إنشاء الوكالة...' : 'إنشاء الوكالة'),
+        ),
+        const Divider(color: Color(0x336E5630), height: 28),
+        const Text('الوكالات الحالية', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+        if (_adminAgencies.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('لا توجد وكالات مسجلة حالياً.', style: TextStyle(color: Colors.white54)),
+          )
+        else
+          ..._adminAgencies.map((agency) {
+            final owner = agency['owner'] as Map<String, dynamic>?;
+            final active = agency['status'] == 'active';
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text((agency['name'] ?? 'وكالة').toString(), style: const TextStyle(color: Color(0xFFF4E7CC))),
+              subtitle: Text(
+                (agency['agency_type'] ?? '').toString() + ' · المالك ID ' + (owner?['public_id'] ?? '—').toString() +
+                ' · عمولة الوكالة ' + (agency['commission_percent'] ?? 0).toString() + '% · ' + (active ? 'نشطة' : 'متوقفة'),
+                style: const TextStyle(color: Colors.white54, fontSize: 10),
+              ),
+              trailing: TextButton(
+                onPressed: () => _toggleAdminAgency(agency),
+                child: Text(active ? 'إيقاف' : 'تفعيل'),
+              ),
+            );
+          }),
+        const Divider(color: Color(0x336E5630), height: 28),
+        const Text('إضافة عضو إلى وكالة', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+        if (_adminAgencies.isEmpty)
+          const Text('أنشئي وكالة أولاً لتتمكني من إضافة الأعضاء.', style: TextStyle(color: Colors.white54, fontSize: 12))
+        else ...[
+          DropdownButtonFormField<String>(
+            value: _selectedAgencyId,
+            decoration: const InputDecoration(labelText: 'الوكالة'),
+            items: _adminAgencies.map((agency) => DropdownMenuItem<String>(
+              value: agency['id'].toString(),
+              child: Text((agency['name'] ?? 'وكالة').toString()),
+            )).toList(),
+            onChanged: (value) => setState(() => _selectedAgencyId = value),
+          ),
+          TextField(controller: _agencyMemberPublicId, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المعرّف العام للعضو')),
+          DropdownButtonFormField<String>(
+            value: _agencyMemberRole,
+            decoration: const InputDecoration(labelText: 'صلاحية العضو'),
+            items: const [
+              DropdownMenuItem(value: 'manager', child: Text('مدير')),
+              DropdownMenuItem(value: 'agent', child: Text('وكيل شحن')),
+              DropdownMenuItem(value: 'host', child: Text('مضيف')),
+              DropdownMenuItem(value: 'support', child: Text('دعم')),
+            ],
+            onChanged: (value) { if (value != null) setState(() => _agencyMemberRole = value); },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: _savingAgencyMember ? null : _addAdminAgencyMember,
+            child: Text(_savingAgencyMember ? 'جارٍ إضافة العضو...' : 'إضافة العضو'),
+          ),
+        ],
+      ],
+    ),
   );
-
 
   Future<void> _editBombLevel(Map<String, dynamic> level) async {
     final threshold = TextEditingController(text: level['threshold'].toString());
