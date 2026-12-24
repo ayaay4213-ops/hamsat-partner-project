@@ -27,6 +27,7 @@ import '../../inventory/presentation/hamsat_inventory_screen.dart';
 import '../../notifications/presentation/hamsat_notifications_screen.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
 import 'hamsat_profile_extra_screens.dart';
+import 'hamsat_membership_screen.dart';
 
 class HamsatProfileScreen extends StatefulWidget {
   const HamsatProfileScreen({super.key, this.session});
@@ -673,7 +674,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   }) => InkWell(
     borderRadius: BorderRadius.circular(16),
     onTap: () => Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => HamsatWebApp(session: widget.session, initialRoute: '/aristocracy'),
+      builder: (_) => const HamsatMembershipScreen(),
     )),
     child: Container(
       constraints: const BoxConstraints(minHeight: 82),
