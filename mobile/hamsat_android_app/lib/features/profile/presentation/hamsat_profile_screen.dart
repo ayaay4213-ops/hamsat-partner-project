@@ -241,6 +241,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
             children: [
               _profileHeader(p),
+              const SizedBox(height: 12),
+              _membershipStrip(),
               const SizedBox(height: 14),
               _levelsCard(p),
               const SizedBox(height: 14),
@@ -582,6 +584,93 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     ),
   );
 
+  Widget _membershipStrip() => Row(
+    children: [
+      Expanded(
+        child: _membershipTile(
+          title: 'عضوية VIP',
+          subtitle: 'اكتشفي مزايا VIP',
+          icon: Icons.workspace_premium_rounded,
+          colors: const [Color(0xFF176044), Color(0xFF0C2D22)],
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: _membershipTile(
+          title: 'النبيل',
+          subtitle: 'المزايا والشارات الملكية',
+          icon: Icons.military_tech_rounded,
+          colors: const [Color(0xFF6E1D20), Color(0xFF2C0E10)],
+        ),
+      ),
+    ],
+  );
+
+  Widget _membershipTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required List<Color> colors,
+  }) => InkWell(
+    borderRadius: BorderRadius.circular(16),
+    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => HamsatWebApp(session: widget.session, initialRoute: '/aristocracy'),
+    )),
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 82),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .52)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 9,
+            offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: .28),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
+            ),
+            child: Icon(icon, color: const Color(0xFFFFE8B0), size: 23),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('HAMSAT MEMBERSHIP',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Color(0xFFE6C987), fontSize: 7,
+                    fontWeight: FontWeight.w900, letterSpacing: .35)),
+                const SizedBox(height: 3),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFFFFF0C9),
+                    fontSize: 13, fontWeight: FontWeight.w900)),
+                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFFE1CFA8), fontSize: 8)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded, color: Color(0xFFF3D58F), size: 16),
+        ],
+      ),
+    ),
+  );
+
   Widget _levelsCard(_ProfileData p) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
@@ -590,9 +679,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
     ),
     child: Row(children: [
-      _level('VIP', p.vip, 'vip'),
-      _level('الثروة', p.wealth, 'diamond'),
       _level('الكاريزما', p.charisma, 'mic'),
+      _level('الثروة', p.wealth, 'diamond'),
+      _level('VIP', p.vip, 'vip'),
     ]),
   );
 
