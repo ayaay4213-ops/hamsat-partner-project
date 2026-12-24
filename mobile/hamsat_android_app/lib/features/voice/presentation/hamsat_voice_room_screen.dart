@@ -861,7 +861,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       for (final event in ordered) {
         final id = event['id']?.toString();
         if (id == null || id.isEmpty || !_seenActivityIds.add(id)) continue;
-        if (_activityPrimed && event['event_type'] == 'gift') {
+        if (_activityPrimed &&
+            (event['event_type'] == 'gift' ||
+             event['event_type'] == 'user_video_entrance')) {
           freshEvents.add(event);
         }
       }
@@ -890,6 +892,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final payload = event['payload'] is Map
         ? Map<String, dynamic>.from(event['payload'] as Map)
         : <String, dynamic>{};
+    if (event['event_type'] == 'user_video_entrance') {
+      final entranceUrl = payload['video_url']?.toString() ?? '';
+      return entranceUrl.startsWith('https://') &&
+          RegExp(r'\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false)
+              .hasMatch(entranceUrl);
+    }
     final giftId = payload['gift_id']?.toString();
     final gift = _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull;
     final url = gift?['animation_url']?.toString() ?? '';
@@ -1047,6 +1055,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final payload = event['payload'] is Map
         ? Map<String, dynamic>.from(event['payload'] as Map)
         : <String, dynamic>{};
+    final isEntranceEvent = event['event_type'] == 'user_video_entrance';
     final giftId = payload['gift_id']?.toString();
     final gift = _giftCatalog.where((item) => item['id'].toString() == giftId).firstOrNull;
     final actorId = event['actor_id']?.toString();
@@ -1058,8 +1067,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         .map((m) => (m['profile']?['display_name'] ?? '').toString())
         .firstOrNull;
     final allRecipients = payload['all_recipients'] == true;
-    final animationUrl = gift?['animation_url']?.toString();
-    final imageUrl = gift?['image_url']?.toString();
+    final animationUrl = isEntranceEvent
+        ? payload['video_url']?.toString()
+        : gift?['animation_url']?.toString();
+    final imageUrl = isEntranceEvent
+        ? payload['user_avatar']?.toString()
+        : gift?['image_url']?.toString();
     final quantity = (payload['quantity'] as num?)?.toInt() ?? 1;
     final isLuckyWin = payload['is_lucky'] == true;
     final winMultiplier = (payload['win_multiplier'] as num?)?.toInt() ?? 0;
@@ -1084,15 +1097,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           : <String, dynamic>{};
       return sum + ((data['win_amount'] as num?)?.toInt() ?? 0);
     });
-    final premiumVideoGift = const {
-      'luxury_spirit',
-      'luxury_queen',
-      'luxury_palace',
-      'luxury_cannon_gift',
-    }.contains(giftId) &&
-        animationUrl?.startsWith('https://') == true &&
-        RegExp(r'\.(mp4|webm|mov)(?:[?#]|$)', caseSensitive: false)
-            .hasMatch(animationUrl!);
+    final premiumVideoGift = isEntranceEvent || _isPremiumVideoGiftEvent(event);
 
     return Positioned.fill(
       child: Material(
@@ -1211,7 +1216,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               color: HamsatColors.gold, size: 54),
                           ),
                         const SizedBox(height: 12),
-                        Text((gift?['name'] ?? payload['gift_name'] ?? 'هدية').toString(),
+                        Text((isEntranceEvent
+                            ? (payload['entrance_name'] ?? 'دخولية فيديو')
+                            : (gift?['name'] ?? payload['gift_name'] ?? 'هدية')).toString(),
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 22, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 10),
