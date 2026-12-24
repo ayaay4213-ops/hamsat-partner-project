@@ -2221,16 +2221,25 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
   }
 
   Widget _adminNavigation() {
-    const sections = <(String, String, IconData)>[
-      ('overview', 'الرئيسية', Icons.dashboard_rounded),
-      ('catalog', 'الكتالوج والشحن', Icons.inventory_2_rounded),
-      ('gifts', 'الهدايا والعناصر', Icons.card_giftcard_rounded),
-      ('rooms', 'الغرف', Icons.meeting_room_rounded),
-      ('moderation', 'الإشراف والبلاغات', Icons.shield_rounded),
-      ('agency', 'الوكالات والصلاحيات', Icons.apartment_rounded),
-      ('logs', 'السجلات', Icons.history_rounded),
-      ('finance', 'المالية والتقارير', Icons.account_balance_wallet_rounded),
+    const groups = <(String, List<(String, String, IconData)>)>[
+      ('الرئيسية', [
+        ('overview', 'لوحة المؤشرات', Icons.dashboard_rounded),
+      ]),
+      ('إدارة المحتوى والتجربة', [
+        ('catalog', 'المتجر والإطارات والشحن', Icons.inventory_2_rounded),
+        ('gifts', 'الهدايا والعناصر', Icons.card_giftcard_rounded),
+        ('rooms', 'الغرف والألعاب والقنبلة', Icons.meeting_room_rounded),
+      ]),
+      ('الأعضاء والتشغيل', [
+        ('moderation', 'الأعضاء والإشراف والبلاغات', Icons.shield_rounded),
+        ('agency', 'الوكالات والصلاحيات', Icons.apartment_rounded),
+        ('finance', 'المالية والتقارير', Icons.account_balance_wallet_rounded),
+      ]),
+      ('الأمان والمتابعة', [
+        ('logs', 'السجلات والمتابعة', Icons.history_rounded),
+      ]),
     ];
+    final availableWidth = MediaQuery.sizeOf(context).width - 62;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
       decoration: BoxDecoration(
@@ -2246,75 +2255,91 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Padding(
-            padding: EdgeInsetsDirectional.only(start: 3, bottom: 9),
-            child: Text('أقسام الإدارة', textDirection: TextDirection.rtl,
-              style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 14,
+            padding: EdgeInsetsDirectional.only(start: 3, bottom: 10),
+            child: Text('مركز إدارة همسات', textDirection: TextDirection.rtl,
+              style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 15,
                 fontWeight: FontWeight.w900)),
           ),
-          Wrap(
-            textDirection: TextDirection.rtl,
-            spacing: 7,
-            runSpacing: 7,
-            children: sections.map((section) {
-              final selected = _activeAdminSection == section.$1;
-              return SizedBox(
-                width: (MediaQuery.sizeOf(context).width - 62) / 2,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(13),
-                    onTap: () => setState(() => _activeAdminSection = section.$1),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      height: 58,
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-                      decoration: BoxDecoration(
-                        gradient: selected
-                            ? const LinearGradient(
-                                colors: [Color(0xFFF3C45C), Color(0xFFC58A24)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              )
-                            : const LinearGradient(
-                                colors: [Color(0xFF3A2A19), Color(0xFF1D160E)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                        borderRadius: BorderRadius.circular(13),
-                        border: Border.all(
-                          color: HamsatColors.gold.withValues(alpha: selected ? .95 : .3),
-                          width: selected ? 1.4 : .8,
-                        ),
-                        boxShadow: selected
-                            ? [BoxShadow(color: HamsatColors.gold.withValues(alpha: .14),
-                                blurRadius: 9, offset: const Offset(0, 2))]
-                            : const [],
-                      ),
-                      child: Row(
-                        textDirection: TextDirection.rtl,
-                        children: [
-                          Icon(section.$3, size: 22,
-                            color: selected ? const Color(0xFF211709) : HamsatColors.gold),
-                          const SizedBox(width: 7),
-                          Expanded(
-                            child: Text(section.$2, maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 10,
-                                height: 1.15,
-                              )),
+          for (final group in groups) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 3, top: 7, bottom: 7),
+              child: Row(
+                children: [
+                  Container(width: 3, height: 15,
+                    decoration: BoxDecoration(color: HamsatColors.gold,
+                      borderRadius: BorderRadius.circular(4))),
+                  const SizedBox(width: 7),
+                  Text(group.$1, textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Color(0xFFD9BD82),
+                      fontSize: 11, fontWeight: FontWeight.w900)),
+                ],
+              ),
+            ),
+            Wrap(
+              textDirection: TextDirection.rtl,
+              spacing: 7,
+              runSpacing: 7,
+              children: group.$2.map((section) {
+                final selected = _activeAdminSection == section.$1;
+                return SizedBox(
+                  width: (availableWidth - 7) / 2,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(13),
+                      onTap: () => setState(() => _activeAdminSection = section.$1),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        height: 58,
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                        decoration: BoxDecoration(
+                          gradient: selected
+                              ? const LinearGradient(
+                                  colors: [Color(0xFFF3C45C), Color(0xFFC58A24)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                )
+                              : const LinearGradient(
+                                  colors: [Color(0xFF3A2A19), Color(0xFF1D160E)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                            color: HamsatColors.gold.withValues(alpha: selected ? .95 : .3),
+                            width: selected ? 1.4 : .8,
                           ),
-                        ],
+                          boxShadow: selected
+                              ? [BoxShadow(color: HamsatColors.gold.withValues(alpha: .14),
+                                  blurRadius: 9, offset: const Offset(0, 2))]
+                              : const [],
+                        ),
+                        child: Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            Icon(section.$3, size: 22,
+                              color: selected ? const Color(0xFF211709) : HamsatColors.gold),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(section.$2, maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 10,
+                                  height: 1.15,
+                                )),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            }).toList(),
-          ),
+                );
+              }).toList(),
+            ),
+          ],
         ],
       ),
     );
