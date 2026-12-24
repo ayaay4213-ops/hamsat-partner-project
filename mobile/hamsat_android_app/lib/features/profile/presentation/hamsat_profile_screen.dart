@@ -311,6 +311,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              _savedMomentsShortcut(),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -328,6 +330,63 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             ],
           );
         },
+      ),
+    ),
+  );
+
+  Widget _savedMomentsShortcut() => InkWell(
+    borderRadius: BorderRadius.circular(16),
+    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => const HamsatBookmarksScreen(),
+    )),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF302315), Color(0xFF17120D)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: .2), blurRadius: 10,
+            offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          Container(
+            width: 43,
+            height: 43,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFF090D0D),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
+            ),
+            child: const Icon(Icons.bookmark_added_rounded,
+              color: HamsatColors.gold, size: 25),
+          ),
+          const SizedBox(width: 11),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('اللحظات المحفوظة',
+                  style: TextStyle(color: Color(0xFFF0D7A5),
+                    fontSize: 14, fontWeight: FontWeight.w900)),
+                SizedBox(height: 3),
+                Text('المنشورات التي احتفظتِ بها للعودة إليها',
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Color(0xFFC8B695), fontSize: 9)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded,
+            color: HamsatColors.gold, size: 19),
+        ],
       ),
     ),
   );
