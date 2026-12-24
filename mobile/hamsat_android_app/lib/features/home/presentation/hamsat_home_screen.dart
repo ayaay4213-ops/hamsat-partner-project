@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 import '../../recent_rooms/data/recent_rooms_service.dart';
-import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
 import '../../messages/presentation/hamsat_inbox_screen.dart';
 import '../../profile/presentation/hamsat_profile_screen.dart';
@@ -494,10 +493,8 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFFD8C69F)),
         ),
         IconButton(
-          tooltip: 'خدمات همسات الحالية',
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => HamsatWebApp(session: widget.session),
-          )),
+          tooltip: 'خدمات همسات',
+          onPressed: () => setState(() => _selectedTab = 3),
           icon: const Icon(Icons.apps_rounded, color: Color(0xFFD8C69F)),
         ),
         IconButton(
