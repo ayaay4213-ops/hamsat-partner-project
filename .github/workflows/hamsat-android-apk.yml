@@ -74,16 +74,6 @@ jobs:
         working-directory: mobile/hamsat_android_app
         run: dart run flutter_launcher_icons
 
-      - name: Patch Android WebView plugin for current Android Gradle Plugin
-        run: |
-          PLUGIN_GRADLE="$HOME/.pub-cache/hosted/pub.dev/flutter_inappwebview_android-1.1.3/android/build.gradle"
-          if [ -f "$PLUGIN_GRADLE" ]; then
-            sed -i "s/proguard-android.txt/proguard-android-optimize.txt/g" "$PLUGIN_GRADLE"
-          else
-            echo "Expected flutter_inappwebview_android Gradle file was not found"
-            exit 1
-          fi
-
       - name: Configure Android permissions
         working-directory: mobile/hamsat_android_app
         run: |
