@@ -1584,6 +1584,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (inviteChannel != null) await _client.removeChannel(inviteChannel);
     final chatChannel = _chatChannel;
     if (chatChannel != null) await _client.removeChannel(chatChannel);
+    final bombChannel = _bombChannel;
+    if (bombChannel != null) await _client.removeChannel(bombChannel);
     final room = _voiceRoom;
     if (room != null) {
       room.removeListener(_onVoiceRoomChanged);
