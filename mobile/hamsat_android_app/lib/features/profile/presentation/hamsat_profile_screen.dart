@@ -866,9 +866,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatMembershipScreen()));
           return;
         }
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => HamsatWebApp(session: widget.session, initialRoute: route),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('هذه الخدمة لم تُنقل إلى Flutter بعد. لن نفتح نسخة الويب بدل التطبيق الأصلي.')),
+        );
       },
       child: Container(
         constraints: BoxConstraints(minHeight: compact ? 84 : 94),
