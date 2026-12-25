@@ -8,7 +8,6 @@ import '../../../core/widgets/hamsat_svg_icon.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
-import '../../web_shell/presentation/hamsat_web_app.dart';
 import '../../wallet/presentation/hamsat_wallet_screen.dart';
 import '../../shop/presentation/hamsat_shop_screen.dart';
 import '../../agency/presentation/hamsat_agency_screen.dart';
