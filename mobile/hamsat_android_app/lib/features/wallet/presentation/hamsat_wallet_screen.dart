@@ -45,6 +45,8 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
       .eq('user_id', user.id).maybeSingle();
     List<Map<String, dynamic>> rows = [];
     String? transactionsError;
+    int diamondBalance = 0;
+    String? diamondLedgerError;
     try {
       rows = List<Map<String, dynamic>>.from(await client
         .from('wallet_transactions')
@@ -56,6 +58,18 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
       // Keep the wallet balance visible if transaction history is temporarily unavailable.
       transactionsError = error.toString();
     }
+    try {
+      final diamondRows = await client
+          .from('host_diamond_ledger')
+          .select('diamonds')
+          .eq('host_user_id', user.id);
+      diamondBalance = diamondRows.fold<int>(
+        0,
+        (total, row) => total + ((row['diamonds'] as num?)?.toInt() ?? 0),
+      );
+    } catch (error) {
+      diamondLedgerError = error.toString();
+    }
     final claimedAt = DateTime.tryParse(wallet?['daily_claimed_at']?.toString() ?? '')?.toUtc();
     final now = DateTime.now().toUtc();
     final nextDailyAt = claimedAt?.add(const Duration(hours: 24));
@@ -66,6 +80,8 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
       nextDailyAt: nextDailyAt,
       transactions: rows,
       transactionsError: transactionsError,
+      diamondBalance: diamondBalance,
+      diamondLedgerError: diamondLedgerError,
     );
   }
 
@@ -144,6 +160,65 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   const SizedBox(height: 4),
                   const Text('رصيد همسات', style: TextStyle(color: Colors.white54, fontSize: 11)),
                 ]),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(17),
+                decoration: BoxDecoration(
+                  color: HamsatColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: HamsatColors.gold.withValues(alpha: .28),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.diamond_outlined,
+                      color: HamsatColors.gold,
+                      size: 30,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'الماسات المستحقة',
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(
+                              color: Color(0xFFF4E7CC),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            data.diamondLedgerError == null
+                                ? data.diamondBalance.toString()
+                                : 'تعذر تحميل دفتر الماسات',
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              color: HamsatColors.gold,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'تُحتسب بعد اعتماد تسوية الهدايا المدفوعة؛ وليست رصيد Coins.',
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 10,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
@@ -244,10 +319,14 @@ class _WalletData {
     required this.nextDailyAt,
     required this.transactions,
     required this.transactionsError,
+    required this.diamondBalance,
+    required this.diamondLedgerError,
   });
   final int balance;
   final bool claimedRecently;
   final DateTime? nextDailyAt;
   final List<Map<String, dynamic>> transactions;
   final String? transactionsError;
+  final int diamondBalance;
+  final String? diamondLedgerError;
 }
