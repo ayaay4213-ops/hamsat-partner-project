@@ -277,23 +277,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               const SizedBox(height: 12),
               _spinBanner(),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () {
-                  final userId = HamsatSupabase.client.auth.currentUser?.id;
-                  if (userId == null) return;
-                  Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => HamsatMomentsScreen(session: widget.session, profileId: userId),
-                  ));
-                },
-                icon: const Icon(Icons.auto_awesome_rounded),
-                label: const Text('لحظاتي'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: HamsatColors.gold,
-                  side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-              const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
@@ -358,20 +341,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               _serviceDirectory(p),
               const SizedBox(height: 12),
               _savedMomentsShortcut(),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  await HamsatSupabase.client.auth.signOut();
-                  if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-                },
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('تسجيل الخروج'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFE7CBA1),
-                  side: BorderSide(color: HamsatColors.gold.withValues(alpha: .4)),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                ),
-              ),
+
             ],
           );
         },
@@ -1010,6 +980,31 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   );
 
   void _openServiceRoute(String route) {
+    if (route == '/logout') {
+      showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: HamsatColors.surface,
+          title: const Text('تسجيل الخروج', style: TextStyle(color: HamsatColors.gold)),
+          content: const Text('هل تريدين تسجيل الخروج من همسات؟',
+            style: TextStyle(color: Colors.white70)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('تسجيل الخروج'),
+            ),
+          ],
+        ),
+      ).then((confirmed) async {
+        if (confirmed == true) {
+          await HamsatSupabase.client.auth.signOut();
+          if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+        }
+      });
+      return;
+    }
     final pages = <String, Widget Function()>{
       '/notifications': () => const HamsatNotificationsScreen(),
       '/family': () => const HamsatFamilyScreen(),
@@ -1128,6 +1123,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             _serviceRow(entries[i].$1, entries[i].$2, entries[i].$3, entries[i].$4,
               customIcon: entries[i].$5),
           ],
+          Divider(height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
+          _serviceRow(Icons.logout_rounded, 'تسجيل الخروج',
+            'الخروج من حساب همسات', '/logout'),
         ],
       ),
     );
