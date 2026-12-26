@@ -2430,8 +2430,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Widget _roomSeatTile(int number, {bool hostSeat = false}) {
     final matching = _seats.where((seat) => seat['seat_no'] == number).toList();
     final seat = matching.isEmpty ? null : matching.first;
-    final profile = seat?['profile'] as Map<String, dynamic>?;
-    final occupied = seat != null;
+    final hostMatches = hostSeat
+        ? _members.where((member) => member['user_id'] == widget.ownerId).toList()
+        : <Map<String, dynamic>>[];
+    final hostProfile = hostMatches.isEmpty
+        ? null
+        : hostMatches.first['profile'] as Map<String, dynamic>?;
+    final profile = seat?['profile'] as Map<String, dynamic>? ?? hostProfile;
+    final occupied = seat != null || (hostSeat && profile != null);
     final mine = seat?['user_id'] == _userId;
     final avatarUrl = profile?['avatar_url']?.toString();
     final frameUrl = profile?['profile_frame_url']?.toString();
@@ -2565,8 +2571,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             ),
             const SizedBox(height: 5),
             Text(
-              occupied
-                  ? (profile?['display_name'] ?? 'عضو').toString()
+              profile != null
+                  ? (profile['display_name'] ?? 'عضو').toString()
                   : hostSeat
                       ? 'المضيف'
                       : 'مقعد $number',
