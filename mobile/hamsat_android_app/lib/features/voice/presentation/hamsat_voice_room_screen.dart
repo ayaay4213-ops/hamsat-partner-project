@@ -546,6 +546,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _sendGiftToAll(String giftId, int quantity) async {
+    final recipients = _seats.where((seat) =>
+      seat['user_id']?.toString().isNotEmpty == true &&
+      seat['user_id'].toString() != _userId,
+    ).toList();
+    if (recipients.isEmpty) {
+      _notice('لا يوجد أعضاء آخرون على مقاعد المايك لإرسال الهدية لهم.');
+      return;
+    }
     try {
       final result = await _client.rpc('send_room_gift_to_all', params: {
         'p_room_id': widget.roomId,
