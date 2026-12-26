@@ -276,10 +276,16 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
         if(canRecharge)...[
           const SizedBox(height:10),
           FilledButton.icon(
-            onPressed:_busy.contains('recharge-${agency['id']}')||packages.isEmpty?null:()=>_recharge(membership),
-            icon:const Icon(Icons.add_card),
-            label:Text(packages.isEmpty?'لا توجد باقات شحن مفعّلة':'شحن رصيد لعضو'),
-            style:FilledButton.styleFrom(backgroundColor:HamsatColors.gold,foregroundColor:const Color(0xFF171109)),
+            onPressed:null,
+            icon:const Icon(Icons.lock_outline),
+            label:const Text('شحن الوكالة متوقف مؤقتًا للحماية'),
+            style:FilledButton.styleFrom(disabledBackgroundColor:Colors.white12,disabledForegroundColor:Colors.white60),
+          ),
+          const SizedBox(height:6),
+          const Text(
+            'سنفعّل الشحن بعد ربط تأكيد الدفع الفعلي ومنع إضافة الرصيد أو العمولة قبل التحصيل. لا ترسلي أموالًا اعتمادًا على هذه الشاشة حاليًا.',
+            textDirection:TextDirection.rtl,
+            style:TextStyle(color:Colors.orangeAccent,fontSize:11,height:1.5),
           ),
         ],
         if(hostStats.isNotEmpty)...[
