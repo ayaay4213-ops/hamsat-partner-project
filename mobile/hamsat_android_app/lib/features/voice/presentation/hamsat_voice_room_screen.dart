@@ -1430,6 +1430,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
     );
     _voiceRoom = room;
+    _speakerOn = room.speakerOn ?? true;
     _canPublish = hasPublishSeat && microphoneAllowed;
     if (_canPublish) {
       await room.localParticipant!.setMicrophoneEnabled(true);
@@ -1447,6 +1448,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   void _onVoiceRoomChanged() {
+    if (_roomAudioMuted) {
+      unawaited(_setRemoteAudioEnabled(false).catchError((_) {}));
+    }
     if (mounted) setState(() {});
   }
 
@@ -1670,6 +1674,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     );
   }
 
+  Future<void> _setRemoteAudioEnabled(bool enabled) async {
+    final room = _voiceRoom;
+    if (room == null) return;
+    for (final participant in room.remoteParticipants.values) {
+      for (final publication in participant.audioTrackPublications) {
+        if (enabled) {
+          await publication.enable();
+        } else {
+          await publication.disable();
+        }
+      }
+    }
+  }
+
   Future<void> _toggleRoomAudio() async {
     final room = _voiceRoom;
     if (room == null || !_connected) {
@@ -1678,15 +1696,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     }
     final nextMuted = !_roomAudioMuted;
     try {
-      for (final participant in room.remoteParticipants.values) {
-        for (final publication in participant.audioTrackPublications) {
-          if (nextMuted) {
-            await publication.disable();
-          } else {
-            await publication.enable();
-          }
-        }
-      }
+      await _setRemoteAudioEnabled(!nextMuted);
       if (mounted) setState(() {
         _roomAudioMuted = nextMuted;
         _status = nextMuted ? 'تم كتم أصوات المشاركين على جهازك' : 'تم تشغيل أصوات المشاركين';
