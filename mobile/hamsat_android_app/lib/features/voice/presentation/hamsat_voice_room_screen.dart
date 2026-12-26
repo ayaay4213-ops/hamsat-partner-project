@@ -1423,14 +1423,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       ? await Permission.microphone.request()
       : PermissionStatus.granted;
     final microphoneAllowed = !hasPublishSeat || permission.isGranted;
-    final room = Room();
+    final room = Room(
+      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+    );
     await room.connect(
       credentials['url'].toString(),
       credentials['token'].toString(),
-      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
     );
     _voiceRoom = room;
-    _speakerOn = room.speakerOn ?? true;
+    _speakerOn = AudioManager.instance.isSpeakerOutputPreferred;
     _canPublish = hasPublishSeat && microphoneAllowed;
     if (_canPublish) {
       await room.localParticipant!.setMicrophoneEnabled(true);
@@ -1486,7 +1487,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         await room.connect(
           credentials['url'].toString(),
           credentials['token'].toString(),
-          roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
         );
         if (!mounted || !identical(_voiceRoom, room)) {
           await room.disconnect();
@@ -1728,7 +1728,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (room == null || !_connected) return;
     final nextSpeaker = !_speakerOn;
     try {
-      await room.setSpeakerOn(nextSpeaker);
+      await AudioManager.instance.setSpeakerOutputPreferred(nextSpeaker);
       if (mounted) setState(() {
         _speakerOn = nextSpeaker;
         _status = nextSpeaker ? 'الصوت عبر مكبر الهاتف' : 'الصوت عبر سماعة الأذن';
