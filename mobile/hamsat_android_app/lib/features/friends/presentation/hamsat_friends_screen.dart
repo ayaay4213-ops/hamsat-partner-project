@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import '../../profile/presentation/hamsat_public_profile_screen.dart';
 
 class HamsatFriendsScreen extends StatefulWidget {
   const HamsatFriendsScreen({super.key});
@@ -425,6 +426,9 @@ class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
         ),
       ),
       child: ListTile(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => HamsatPublicProfileScreen(profile: profile),
+        )),
         leading: CircleAvatar(
           backgroundColor: const Color(0xFF49371E),
           backgroundImage:
