@@ -8,7 +8,7 @@
 - RPC `create_external_topup_order(text,text)` متاحة للمستخدم المسجل، وتنشئ طلبًا ببيانات الباقة واسم مزود الدفع، لكنها لا تنشئ عملية دفع لدى مزود فعلي ولا تخصم/تضيف Coins.
 - Trigger `record_verified_external_topup_finance` لا يفعل إلا تسجيل إيراد في `platform_finance_ledger` عندما تكون حالة الطلب paid وverified_at غير فارغة وقيمة الطلب وسعر الصرف صالحين. لا يضيف Coins إلى محفظة المستخدم ولا ينشئ معاملة محفظة.
 - لا توجد Edge Functions للدفع أو webhook بين الوظائف النشطة في المشروع وقت التدقيق.
-- تم تطبيق Migration `20261227180000_hamsat_diamond_ledger_foundation.sql` وإنشاء جدولي `host_diamond_ledger` و`platform_finance_config` كقاعدة محاسبية غير مفعلة. لا توجد إعدادات تحويل أو قيود ماسية بعد. التحقق أكد تفعيل RLS، منع anon من القراءة، منع authenticated من INSERT/UPDATE، والسماح للمستخدم المسجل بقراءة قيوده فقط وفق السياسة، مع تخصيص الكتابة لدور الخدمة.
+- تم تطبيق Migration `20261226235058_hamsat_diamond_ledger_foundation.sql` وإنشاء جدولي `host_diamond_ledger` و`platform_finance_config` كقاعدة محاسبية غير مفعلة. لا توجد إعدادات تحويل أو قيود ماسية بعد. التحقق أكد تفعيل RLS، منع anon من القراءة، منع authenticated من INSERT/UPDATE، والسماح للمستخدم المسجل بقراءة قيوده فقط وفق السياسة، مع تخصيص الكتابة لدور الخدمة.
 - RPC `request_host_withdrawal` كانت تقبل طلبات بالدولار بحد 10 USD دون تطبيق حد 100,000 Diamond أو سعر تحويل معتمد. لذلك سُحبت صلاحية التنفيذ من PUBLIC وanon وauthenticated في Migration `20261227170000_disable_unbacked_host_withdrawals.sql`. تحقق الإنتاج أكد أن anon وauthenticated وservice_role لا يملكون EXECUTE.
 - شاشة Flutter للسحب أصبحت توضح أن حد 100,000 Diamond هو القرار المعتمد، وأن السحب متوقف حتى تجهيز دفتر الماسات وسعر التحويل ووسيلة دفع موثقة. كما أضيف عرض مستقل لرصيد الماسات من دفتر `host_diamond_ledger` بجانب Coins؛ سيظهر صفرًا إلى أن تنفذ تسوية الهدايا المؤهلة.
 - RPC الوكالة القديمة `agent_recharge_user` لا يمكن تنفيذها من anon أو authenticated أو service_role بعد سحب الصلاحيات في Migration `20261226234256`.
@@ -34,7 +34,7 @@
 
 
 ## تحديث تنفيذ 2026-12-27 — دفتر الماسات
-- Migration: `supabase/migrations/20261227180000_hamsat_diamond_ledger_foundation.sql`
+- Migration: `supabase/migrations/20261226235058_hamsat_diamond_ledger_foundation.sql`
 - Commit: `62e80c7235a71a89a73bd1b96811e1d0a7aaa9fd`
 - تم تطبيق migration على Supabase Production بنجاح.
 - الجداول الجديدة: `platform_finance_config` و`host_diamond_ledger`.
