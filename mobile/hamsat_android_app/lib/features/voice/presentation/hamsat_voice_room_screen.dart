@@ -1623,6 +1623,129 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     super.dispose();
   }
 
+  Future<void> _inviteRoomMember() async {
+    if (_userId != widget.ownerId || _busy) return;
+    final seatedIds = _seats.map((seat) => seat['user_id'].toString()).toSet();
+    final candidates = _members.where((member) {
+      final id = member['user_id']?.toString() ?? '';
+      return id.isNotEmpty && id != widget.ownerId && !seatedIds.contains(id);
+    }).toList();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF17120D),
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('دعوة عضو إلى المايك',
+                style: TextStyle(color: Color(0xFFF4E7CC),
+                  fontWeight: FontWeight.w900, fontSize: 16)),
+              const SizedBox(height: 10),
+              if (candidates.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text('لا يوجد أعضاء متاحون للدعوة حالياً.',
+                    style: TextStyle(color: Colors.white60)),
+                )
+              else
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: candidates.length,
+                    separatorBuilder: (_, __) => Divider(
+                      height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
+                    itemBuilder: (_, index) {
+                      final member = candidates[index];
+                      final profile = member['profile'] as Map<String, dynamic>?;
+                      final id = member['user_id'].toString();
+                      return ListTile(
+                        leading: _profileAvatar(profile, radius: 19),
+                        title: Text(
+                          (profile?['display_name'] ?? 'عضو').toString(),
+                          style: const TextStyle(color: Color(0xFFF4E7CC)),
+                        ),
+                        trailing: const Icon(Icons.mic_external_on_rounded,
+                          color: HamsatColors.gold),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          _inviteMember(id);
+                        },
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openEmojiPicker() async {
+    const emojis = ['👏', '❤️', '🔥', '😂', '🎉', '🌹', '😍', '💎', '🥳', '😘'];
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF17120D),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 13,
+            runSpacing: 13,
+            children: emojis.map((emoji) => InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _sendRoomEmoji(emoji);
+              },
+              child: Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF302315),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+                ),
+                child: Text(emoji, style: const TextStyle(fontSize: 25)),
+              ),
+            )).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openRoomGames() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: HamsatColors.background,
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * .92,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: HamsatRoomGamesScreen(
+            roomId: widget.roomId,
+            roomTitle: widget.title,
+            ownerId: widget.ownerId,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _roomHeader() => Container(
     padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
     decoration: BoxDecoration(
@@ -1869,22 +1992,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     title: const Text('ألعاب الغرفة', style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800)),
                     subtitle: const Text('مسابقات مباشرة بين أعضاء الغرفة', style: TextStyle(color: Colors.white54, fontSize: 11)),
                     trailing: const Icon(Icons.chevron_left, color: HamsatColors.gold),
-                    onTap: () => showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: HamsatColors.background,
-                      builder: (sheetContext) => SizedBox(
-                        height: MediaQuery.of(sheetContext).size.height * .92,
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                          child: HamsatRoomGamesScreen(
-                            roomId: widget.roomId,
-                            roomTitle: widget.title,
-                            ownerId: widget.ownerId,
-                          ),
-                        ),
-                      ),
-                    ),
+                    onTap: _openRoomGames,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -2124,8 +2232,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   children: [
                     _roomDockButton(
                       icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
-                      label: _muted ? 'فتح المايك' : 'كتم',
+                      label: _muted ? 'فتح' : 'كتم',
                       onPressed: _connected && _canPublish ? _toggleMute : null,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.mic_external_on_rounded,
+                      label: 'دعوة',
+                      onPressed: _userId == widget.ownerId ? _inviteRoomMember : null,
                     ),
                     _roomDockButton(
                       icon: Icons.card_giftcard_rounded,
@@ -2136,17 +2249,27 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     _roomDockButton(
                       icon: Icons.emoji_emotions_outlined,
                       label: 'تفاعل',
-                      onPressed: () => _sendRoomEmoji('❤️'),
+                      onPressed: _openEmojiPicker,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.sports_esports_rounded,
+                      label: 'ألعاب',
+                      onPressed: _openRoomGames,
                     ),
                     _roomDockButton(
                       icon: Icons.people_alt_outlined,
-                      label: 'الأعضاء',
+                      label: 'الحاضرون',
                       onPressed: _loadRoomPeople,
                     ),
                     _roomDockButton(
                       icon: Icons.campaign_outlined,
                       label: 'إعلان',
                       onPressed: _userId == widget.ownerId ? _announceToRoom : null,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.picture_in_picture_alt_rounded,
+                      label: 'تصغير',
+                      onPressed: () => setState(() => _roomMinimized = true),
                     ),
                   ],
                 ),
@@ -2194,14 +2317,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 color: onPressed == null
                     ? Colors.white30
                     : featured ? const Color(0xFF1B1308) : HamsatColors.gold,
-                size: 21),
-              const SizedBox(height: 3),
+                size: 18),
+              const SizedBox(height: 2),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: onPressed == null
                       ? Colors.white30
                       : featured ? const Color(0xFF1B1308) : const Color(0xFFE9DFC9),
-                  fontSize: 9, fontWeight: FontWeight.w800,
+                  fontSize: 8, fontWeight: FontWeight.w800,
                 )),
             ],
           ),
