@@ -164,7 +164,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   builder: (_) => const HamsatHostWithdrawalScreen(),
                 )),
                 icon: const Icon(Icons.account_balance_wallet_outlined),
-                label: const Text('أرباح المضيف والسحب الدولي'),
+                label: const Text('سحب الماسات (قيد التجهيز)'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: HamsatColors.gold,
                   side: BorderSide(color: HamsatColors.gold.withValues(alpha: .45)),
