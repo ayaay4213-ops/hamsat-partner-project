@@ -268,7 +268,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           }
           final p = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 124),
             children: [
               _profileHeader(p),
               const SizedBox(height: 12),
