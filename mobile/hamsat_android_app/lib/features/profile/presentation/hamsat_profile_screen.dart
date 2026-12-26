@@ -1131,7 +1131,7 @@ class _ProfileData {
     required this.displayName, required this.handle, required this.publicId,
     required this.bio, required this.country, required this.age, required this.avatarUrl,
     required this.coverUrl, required this.profileFrameUrl, required this.vip, required this.wealth,
-    required this.charisma, required this.balance, required this.isAdmin,
+    required this.charisma, required this.balance, required this.dailyClaimedAt, required this.isAdmin,
   });
   final String displayName, handle, publicId, bio, country;
   final int? age;
