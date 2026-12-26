@@ -149,75 +149,6 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     });
   }
 
-  Future<void> _recharge(Map<String,dynamic> membership) async {
-    final agency=Map<String,dynamic>.from(membership['agency'] as Map);
-    final packages=List<Map<String,dynamic>>.from(membership['packages'] as List? ?? const []);
-    if(packages.isEmpty){
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content:Text('لا توجد باقات شحن مفعّلة حالياً.')));
-      return;
-    }
-    final targetController=TextEditingController();
-    final methodController=TextEditingController(text:'نقداً');
-    final referenceController=TextEditingController();
-    String packageId=packages.first['id'].toString();
-    final confirmed=await showDialog<bool>(context:context,builder:(dialogContext)=>StatefulBuilder(
-      builder:(context,setDialogState)=>AlertDialog(
-        backgroundColor:HamsatColors.surface,
-        title:const Text('شحن رصيد عضو',style:TextStyle(color:HamsatColors.gold)),
-        content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-          TextField(controller:targetController,keyboardType:TextInputType.number,
-            decoration:const InputDecoration(labelText:'المعرّف العام للمستلم')),
-          const SizedBox(height:10),
-          DropdownButtonFormField<String>(
-            value:packageId,
-            dropdownColor:HamsatColors.surface,
-            decoration:const InputDecoration(labelText:'باقة الشحن'),
-            items:packages.map((p)=>DropdownMenuItem(
-              value:p['id'].toString(),
-              child:Text('${p['name']} • ${p['coins']} رصيد • ${p['price_dzd']} دج'),
-            )).toList(),
-            onChanged:(value){if(value!=null)setDialogState(()=>packageId=value);},
-          ),
-          const SizedBox(height:10),
-          TextField(controller:methodController,decoration:const InputDecoration(labelText:'طريقة استلام الدفع')),
-          const SizedBox(height:10),
-          TextField(controller:referenceController,decoration:const InputDecoration(labelText:'رقم مرجع الدفع')),
-        ])),
-        actions:[
-          TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('إلغاء')),
-          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('تأكيد الشحن')),
-        ],
-      ),
-    ));
-    final publicId=int.tryParse(targetController.text.trim());
-    final paymentMethod=methodController.text.trim();
-    final paymentReference=referenceController.text.trim();
-    targetController.dispose();
-    methodController.dispose();
-    referenceController.dispose();
-    if(confirmed!=true)return;
-    if(publicId==null||publicId<=0||paymentMethod.length<2||paymentReference.length<4){
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content:Text('تحققي من المعرّف وطريقة الدفع ورقم المرجع.')));
-      return;
-    }
-    final id=agency['id'].toString();
-    await _perform('recharge-$id',()async{
-      final result=await HamsatSupabase.client.rpc('agent_recharge_user',params:{
-        'p_agency_id':id,
-        'p_target_public_id':publicId,
-        'p_package_id':packageId,
-        'p_payment_method':paymentMethod,
-        'p_payment_reference':paymentReference,
-      });
-      await _refresh();
-      final response=Map<String,dynamic>.from(result as Map);
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content:Text('تم الشحن: ${response['coins']} رصيد. عمولتك: ${response['commission_dzd']} دج.')));
-    });
-  }
-
   Future<void> _perform(String key,Future<void> Function() action)async{
     if(_busy.contains(key))return;
     setState(()=>_busy.add(key));
@@ -258,7 +189,6 @@ class _HamsatAgencyScreenState extends State<HamsatAgencyScreen> {
     final agency=Map<String,dynamic>.from(membership['agency'] as Map);
     final members=List<Map<String,dynamic>>.from(membership['members'] as List? ?? const []);
     final hostStats=List<Map<String,dynamic>>.from(membership['hostStats'] as List? ?? const []);
-    final packages=List<Map<String,dynamic>>.from(membership['packages'] as List? ?? const []);
     final memberRole=membership['member_role'].toString();
     final canManage=memberRole=='owner'||memberRole=='manager';
     final canRecharge=(agency['agency_type']=='recharge'||agency['agency_type']=='both')
