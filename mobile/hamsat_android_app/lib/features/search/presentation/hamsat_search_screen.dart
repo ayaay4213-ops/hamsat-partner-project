@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import '../../profile/presentation/hamsat_public_profile_screen.dart';
 
 class HamsatSearchScreen extends StatefulWidget {
   const HamsatSearchScreen({super.key});
@@ -42,7 +43,7 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
     final rows = <Map<String, dynamic>>[];
     final people = await client
         .from('profiles')
-        .select('id,public_id,handle,display_name,avatar_url,country,vip_level,bio')
+        .select('id,public_id,handle,display_name,avatar_url,cover_url,country,age,vip_level,wealth_level,charisma_level,bio')
         .or('handle.ilike.%$term%,display_name.ilike.%$term%')
         .neq('id', currentUserId ?? '')
         .limit(30);
@@ -135,84 +136,9 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
   }
 
   Future<void> _openMember(Map<String, dynamic> person) async {
-    final avatar = person['avatar_url']?.toString() ?? '';
-    final name = (person['display_name'] ?? person['handle'] ?? 'عضو همسات').toString();
-    final handle = (person['handle'] ?? '').toString();
-    final publicId = (person['public_id'] ?? '').toString();
-    final country = (person['country'] ?? '').toString();
-    final bio = (person['bio'] ?? '').toString();
-    final vip = (person['vip_level'] as num?)?.toInt() ?? 0;
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: HamsatColors.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 42,
-                backgroundColor: HamsatColors.gold.withValues(alpha: .15),
-                backgroundImage: avatar.startsWith('https://') ? NetworkImage(avatar) : null,
-                child: avatar.startsWith('https://') ? null :
-                    const Icon(Icons.person_rounded, color: HamsatColors.gold, size: 38),
-              ),
-              const SizedBox(height: 12),
-              Text(name, style: const TextStyle(
-                color: Color(0xFFF4E7CC), fontSize: 18, fontWeight: FontWeight.w800)),
-              if (handle.isNotEmpty)
-                Text('@$handle', style: const TextStyle(color: Color(0xFFB8AA91))),
-              if (publicId.isNotEmpty)
-                Text('ID: $publicId', style: const TextStyle(color: HamsatColors.gold)),
-              if (country.isNotEmpty || vip > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text([
-                    if (country.isNotEmpty) country,
-                    if (vip > 0) 'VIP $vip',
-                  ].join('  ·  '), style: const TextStyle(color: Color(0xFFB8AA91))),
-                ),
-              if (bio.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(bio, textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xFFE7D8BD))),
-                ),
-              const SizedBox(height: 20),
-              Row(children: [
-                Expanded(child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _toggleFollow(person);
-                  },
-                  icon: const Icon(Icons.person_add_alt_1_rounded),
-                  label: const Text('متابعة'),
-                  style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
-                )),
-                const SizedBox(width: 10),
-                Expanded(child: FilledButton.icon(
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _sendFriendRequest(person);
-                  },
-                  icon: const Icon(Icons.favorite_border_rounded),
-                  label: const Text('طلب صداقة'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: HamsatColors.gold,
-                    foregroundColor: const Color(0xFF171109),
-                  ),
-                )),
-              ]),
-            ],
-          ),
-        ),
-      ),
-    );
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => HamsatPublicProfileScreen(profile: person),
+    ));
   }
 
   @override
