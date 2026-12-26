@@ -22,6 +22,7 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
   bool _busy = false;
   bool _following = false;
   bool _blocked = false;
+  String? _frameUrl;
   String _friendState = 'none';
   String? _friendRequestId;
   Map<String, dynamic> _stats = const {};
@@ -37,6 +38,7 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
   @override
   void initState() {
     super.initState();
+    _frameUrl = widget.profile['profile_frame_url']?.toString();
     _loadState();
   }
 
@@ -55,6 +57,12 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
       final rawStats = await _client.rpc('get_profile_stats', params: {'p_profile_id': _targetId});
       final blockRow = await _client.from('user_blocks').select('blocked_id')
           .eq('blocker_id', _userId).eq('blocked_id', _targetId).maybeSingle();
+      final frameId = widget.profile['equipped_profile_frame_id']?.toString() ?? '';
+      if ((_frameUrl == null || _frameUrl!.isEmpty) && frameId.isNotEmpty) {
+        final frame = await _client.from('shop_items').select('image_url')
+            .eq('id', frameId).eq('item_type', 'profile_frame').maybeSingle();
+        _frameUrl = frame?['image_url']?.toString();
+      }
       if (!mounted) return;
       setState(() {
         _following = follow != null;
@@ -379,6 +387,7 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
     final bio = widget.profile['bio']?.toString() ?? '';
     final handle = widget.profile['handle']?.toString() ?? '';
     final charisma = (widget.profile['charisma_level'] as num?)?.toInt() ?? 0;
+    final wealth = (widget.profile['wealth_level'] as num?)?.toInt() ?? 0;
     return Scaffold(
       backgroundColor: HamsatColors.background,
       appBar: AppBar(
@@ -424,15 +433,23 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
                       ),
                       Transform.translate(
                         offset: const Offset(0, -39),
-                        child: CircleAvatar(
-                          radius: 43,
-                          backgroundColor: HamsatColors.gold,
-                          child: CircleAvatar(
-                            radius: 40,
-                            backgroundColor: const Color(0xFF3A2A19),
-                            backgroundImage: _avatar.startsWith('https://') ? NetworkImage(_avatar) : null,
-                            child: _avatar.startsWith('https://') ? null :
-                              const Icon(Icons.person_rounded, color: HamsatColors.gold, size: 38),
+                        child: SizedBox(
+                          width: 110,
+                          height: 110,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CircleAvatar(
+                                radius: 40,
+                                backgroundColor: const Color(0xFF3A2A19),
+                                backgroundImage: _avatar.startsWith('https://') ? NetworkImage(_avatar) : null,
+                                child: _avatar.startsWith('https://') ? null :
+                                  const Icon(Icons.person_rounded, color: HamsatColors.gold, size: 38),
+                              ),
+                              if (_frameUrl != null && _frameUrl!.isNotEmpty)
+                                Image.network(_frameUrl!, width: 110, height: 110, fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                            ],
                           ),
                         ),
                       ),
@@ -453,6 +470,7 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
                                 child: Text([
                                   if (country.isNotEmpty) country,
                                   if (vip > 0) 'VIP $vip',
+                                  if (wealth > 0) 'الثروة $wealth',
                                 ].join(' · '), style: const TextStyle(color: Color(0xFFB9A98D), fontSize: 11)),
                               ),
                             if (bio.isNotEmpty)
