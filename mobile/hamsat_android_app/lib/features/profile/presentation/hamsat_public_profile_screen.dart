@@ -132,6 +132,35 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
     }
   }
 
+  Future<void> _inviteCoupleSpace() async {
+    if (_busy || _userId.isEmpty || _targetId.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      final existing = await _client.from('couple_spaces')
+          .select('id,status')
+          .or('and(owner_id.eq.$_userId,partner_id.eq.$_targetId),and(owner_id.eq.$_targetId,partner_id.eq.$_userId)')
+          .inFilter('status', ['pending', 'active'])
+          .limit(1)
+          .maybeSingle();
+      if (existing != null) {
+        _notice(existing['status'] == 'active'
+            ? 'توجد مساحة CP نشطة بالفعل بينكما.'
+            : 'هناك دعوة CP معلّقة بالفعل.');
+        return;
+      }
+      await _client.from('couple_spaces').insert({
+        'owner_id': _userId,
+        'partner_id': _targetId,
+        'status': 'pending',
+      });
+      _notice('تم إرسال دعوة مساحة CP.');
+    } catch (error) {
+      _notice('تعذر إرسال دعوة CP: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   String _requestId() {
     final bytes = List<int>.generate(16, (_) => math.Random.secure().nextInt(256));
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -478,6 +507,12 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
                       onPressed: _busy ? null : _sendGift,
                       icon: const Icon(Icons.card_giftcard_rounded),
                       label: const Text('إهداء'),
+                      style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _inviteCoupleSpace,
+                      icon: const Icon(Icons.favorite_rounded),
+                      label: const Text('مساحة CP'),
                       style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
                     ),
                   ],
