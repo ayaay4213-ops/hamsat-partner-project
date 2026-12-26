@@ -98,3 +98,17 @@
 ## حدود هذا التدقيق
 
 هذه مراجعة ملفات migrations في الفرع فقط، وليست فحصًا مباشرًا لقاعدة الإنتاج أو إعدادات مزودات الدفع. لم تُنفذ SQL على Supabase ولم تُغيّر أرصدة أو سياسات إنتاجية. يجب مراجعة حالة قاعدة الإنتاج قبل أي migration جديد.
+
+
+## تحديث تنفيذ 2026-12-27
+
+تم إنشاء migration:
+`supabase/migrations/20261227160000_disable_unverified_agency_recharge.sql`
+
+- Commit: `48696104fd711b08d21d006e0cd5f9b787c7d048`
+- تم تطبيق migration على مشروع Supabase المرتبط بنجاح.
+- تم سحب EXECUTE من `public`, `anon`, و`authenticated` للدالة القديمة `agent_recharge_user(uuid,bigint,text,text,text)`.
+- تحققنا بعد التطبيق من الصلاحيات: `anon_can=false`, `authenticated_can=false`, `service_role_can=false`.
+- النتيجة: لا يمكن استدعاء مسار الشحن القديم عبر RPC من المستخدمين. سيبقى شحن الوكالات متوقفًا حتى بناء مسار تسوية موثوق جديد.
+
+هذا الإصلاح لا ينشئ مزود دفع ولا يشحن رصيدًا؛ هو إجراء حماية يمنع منح Coins وعمولات دون إثبات تحصيل.
