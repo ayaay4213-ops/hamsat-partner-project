@@ -1,5 +1,5 @@
 name: hamsat
-description: Hamsat Android app shell
+description: HAMSAT native Flutter Android app
 publish_to: "none"
 version: 1.0.0+1
 
