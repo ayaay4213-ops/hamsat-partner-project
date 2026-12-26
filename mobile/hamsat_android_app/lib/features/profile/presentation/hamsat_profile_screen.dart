@@ -264,10 +264,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             children: [
               _profileHeader(p),
               const SizedBox(height: 12),
-              _membershipStrip(),
-              const SizedBox(height: 14),
-              _levelsCard(p),
-              const SizedBox(height: 14),
               _walletCard(p.balance),
               const SizedBox(height: 12),
               _spinBanner(),
@@ -329,7 +325,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     GridView.count(
-                      // Match the original HAMSAT Me page: four compact icon tiles per row.
                       crossAxisCount: 4,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -337,30 +332,21 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       mainAxisSpacing: 12,
                       childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .72 : .80,
                       children: [
-                        // Follow the original HAMSAT quick-service order first.
                         _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
-                        _serviceTile(Icons.family_restroom_rounded, 'العائلة', 'إنشاء عائلة أو الانضمام بكود مباشر', '/family'),
                         _serviceTile(Icons.person_add_alt_1_rounded, 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite'),
-                        _serviceTile(Icons.storefront_outlined, 'المتجر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
-                        _serviceTile(Icons.inventory_2_outlined, 'مقتنياتي', 'العناصر التي تملكينها وتجهيزها في حسابك', '/inventory'),
-                        _serviceTile(Icons.task_alt_rounded, 'المهام والإنجازات', 'نقاط الخبرة والشارات المكتسبة', '/tasks'),
-                        _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة وVIP', '/levels'),
+                        _serviceTile(Icons.storefront_outlined, 'متجر العناصر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
+                        _serviceTile(Icons.inventory_2_outlined, 'الحقيبة', 'العناصر التي تملكينها وتجهيزها', '/inventory'),
+                        _serviceTile(Icons.task_alt_rounded, 'مركز المهام', 'نقاط الخبرة والشارات المكتسبة', '/tasks'),
+                        _serviceTile(Icons.stars_rounded, 'المستويات', 'المستوى العام والكاريزما والثروة', '/levels'),
                         _serviceTile(Icons.workspace_premium_rounded, 'VIP والنبـلاء', 'مزايا العضويات والشارات الملكية', '/aristocracy'),
-                        _serviceTile(Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends'),
-                        _serviceTile(Icons.search_rounded, 'البحث عن الأعضاء', 'ابحثي بالاسم أو المعرّف وتابعي الأعضاء', '/search'),
-                        _serviceTile(Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة إلى حسابك', '/notifications'),
-                        _serviceTile(Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها للعودة إليها', '/bookmarks'),
                         _serviceTile(Icons.military_tech_rounded, 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma'),
-                        _serviceTile(Icons.favorite_outline_rounded, 'مساحة CP', 'دعوات ومساحة CP مع الأصدقاء', '/cp'),
-                        _serviceTile(Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها مؤخراً', '/recent-rooms'),
-                        _serviceTile(Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'تفاصيل الرصيد والحركات', '/wallet', customIcon: 'coins'),
-                        if (p.isAdmin) _serviceTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة البلاغات والوكالات', '/admin', customIcon: 'castle'),
-                        _serviceTile(Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings', customIcon: 'settings'),
                       ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              _serviceDirectory(p),
               const SizedBox(height: 12),
               _savedMomentsShortcut(),
               const SizedBox(height: 16),
@@ -592,16 +578,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               style: const TextStyle(color: HamsatColors.gold, fontSize: 12)),
           ],
           const SizedBox(height: 10),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 7,
-            runSpacing: 6,
-            children: [
-              _profileBadge('VIP ${p.vip}', Icons.workspace_premium_rounded),
-              _profileBadge('الثروة ${p.wealth}', Icons.diamond_outlined),
-              _profileBadge('الكاريزما ${p.charisma}', Icons.auto_awesome_rounded),
-            ],
-          ),
           if (p.publicId.isNotEmpty) ...[
             const SizedBox(height: 9),
             Container(
@@ -650,6 +626,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             label: const Text('تغيير الصورة الشخصية'),
             style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
           ),
+          const SizedBox(height: 10),
+          _levelsCard(p),
+          const SizedBox(height: 10),
+          _membershipStrip(),
         ]),
       ),
     ]),
@@ -723,22 +703,6 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         ],
       ),
     ),
-  );
-
-  Widget _profileBadge(String label, IconData icon) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(
-      color: HamsatColors.gold.withValues(alpha: .09),
-      borderRadius: BorderRadius.circular(30),
-      border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
-    ),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: HamsatColors.gold, size: 13),
-      const SizedBox(width: 5),
-      Text(label, style: const TextStyle(
-        color: Color(0xFFE9DFC9), fontSize: 10, fontWeight: FontWeight.w700,
-      )),
-    ]),
   );
 
   Widget _walletCard(int balance) => Row(
@@ -1000,89 +964,137 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     ),
   );
 
+  void _openServiceRoute(String route) {
+    final pages = <String, Widget Function()>{
+      '/notifications': () => const HamsatNotificationsScreen(),
+      '/family': () => const HamsatFamilyScreen(),
+      '/friends': () => const HamsatFriendsScreen(),
+      '/search': () => const HamsatSearchScreen(),
+      '/invite': () => const HamsatInviteScreen(),
+      '/bookmarks': () => const HamsatBookmarksScreen(),
+      '/wallet': () => const HamsatWalletScreen(),
+      '/shop': () => const HamsatShopScreen(),
+      '/agency': () => const HamsatAgencyScreen(),
+      '/admin': () => const HamsatAdminScreen(),
+      '/inventory': () => const HamsatInventoryScreen(),
+      '/tasks': () => const HamsatTasksScreen(),
+      '/charisma': () => const HamsatCharismaRankingScreen(),
+      '/recent-rooms': () => const HamsatRecentRoomsScreen(),
+      '/cp': () => const HamsatCpScreen(),
+      '/levels': () => const HamsatLevelsScreen(),
+      '/settings': () => const HamsatSettingsScreen(),
+      '/aristocracy': () => const HamsatMembershipScreen(),
+    };
+    final factory = pages[route];
+    if (factory == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('هذه الخدمة لم تُنقل إلى Flutter بعد.')),
+      );
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => factory()));
+  }
+
+  Widget _serviceRow(IconData icon, String title, String subtitle, String route,
+      {String? customIcon}) => InkWell(
+    onTap: () => _openServiceRoute(route),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          Container(
+            width: 36, height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFF3A2A17),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
+            ),
+            child: customIcon == null
+                ? Icon(icon, color: HamsatColors.gold, size: 20)
+                : HamsatSvgIcon(name: customIcon, size: 27),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(
+                  color: Color(0xFFE8D4A8), fontSize: 12, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(subtitle, style: const TextStyle(
+                  color: Color(0xFFA99D88), fontSize: 9)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded, color: HamsatColors.gold, size: 18),
+        ],
+      ),
+    ),
+  );
+
+  Widget _serviceDirectory(_ProfileData p) {
+    final entries = <(IconData, String, String, String, String?)>[
+      (Icons.family_restroom_rounded, 'العائلة', 'إنشاء عائلة أو الانضمام بكود', '/family', null),
+      (Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends', null),
+      (Icons.search_rounded, 'البحث عن الأعضاء', 'ابحثي بالاسم أو المعرّف', '/search', null),
+      (Icons.notifications_none_rounded, 'الإشعارات', 'التنبيهات والأنشطة الواردة', '/notifications', null),
+      (Icons.bookmark_border_rounded, 'المحفوظات', 'اللحظات التي حفظتها', '/bookmarks', null),
+      (Icons.favorite_outline_rounded, 'مساحة CP', 'المساحة المشتركة مع الأصدقاء', '/cp', null),
+      (Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها', '/recent-rooms', null),
+      (Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'الرصيد والحركات المالية', '/wallet', 'coins'),
+      if (p.isAdmin)
+        (Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة همسات والأعضاء', '/admin', 'castle'),
+      (Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings', 'settings'),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(13, 13, 13, 8),
+      decoration: BoxDecoration(
+        color: HamsatColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('ACCOUNT & SUPPORT', style: TextStyle(
+                      color: Color(0xFFC7A96E), fontSize: 8,
+                      letterSpacing: 1, fontWeight: FontWeight.w900)),
+                    SizedBox(height: 3),
+                    Text('الحساب والخدمات', style: TextStyle(
+                      color: Color(0xFFF4E7CC), fontSize: 15, fontWeight: FontWeight.w900)),
+                  ],
+                ),
+              ),
+              Icon(Icons.tune_rounded, color: HamsatColors.gold, size: 20),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
+            _serviceRow(entries[i].$1, entries[i].$2, entries[i].$3, entries[i].$4,
+              customIcon: entries[i].$5),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) {
     final compact = MediaQuery.sizeOf(context).width <= 360;
     return Tooltip(
       message: subtitle,
       child: InkWell(
         borderRadius: BorderRadius.circular(15),
-        onTap: () {
-        if (route == '/notifications') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatNotificationsScreen()));
-          return;
-        }
-        if (route == '/family') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatFamilyScreen()));
-          return;
-        }
-        if (route == '/friends') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatFriendsScreen()));
-          return;
-        }
-        if (route == '/search') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatSearchScreen()));
-          return;
-        }
-        if (route == '/invite') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatInviteScreen()));
-          return;
-        }
-        if (route == '/bookmarks') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatBookmarksScreen()));
-          return;
-        }
-        if (route == '/wallet') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatWalletScreen()));
-          return;
-        }
-        if (route == '/shop') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatShopScreen()));
-          return;
-        }
-        if (route == '/agency') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAgencyScreen()));
-          return;
-        }
-        if (route == '/admin') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatAdminScreen()));
-          return;
-        }
-        if (route == '/inventory') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatInventoryScreen()));
-          return;
-        }
-        if (route == '/tasks') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatTasksScreen()));
-          return;
-        }
-        if (route == '/charisma') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatCharismaRankingScreen()));
-          return;
-        }
-        if (route == '/recent-rooms') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatRecentRoomsScreen()));
-          return;
-        }
-        if (route == '/cp') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatCpScreen()));
-          return;
-        }
-        if (route == '/levels') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatLevelsScreen()));
-          return;
-        }
-        if (route == '/settings') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatSettingsScreen()));
-          return;
-        }
-        if (route == '/aristocracy') {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HamsatMembershipScreen()));
-          return;
-        }
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('هذه الخدمة لم تُنقل إلى Flutter بعد. لن نفتح نسخة الويب بدل التطبيق الأصلي.')),
-        );
-      },
+        onTap: () => _openServiceRoute(route),
       child: Container(
         constraints: BoxConstraints(minHeight: compact ? 84 : 94),
         padding: const EdgeInsets.fromLTRB(4, 7, 4, 9),
