@@ -24,7 +24,6 @@ import '../../charisma/presentation/hamsat_charisma_ranking_screen.dart';
 import '../../tasks/presentation/hamsat_tasks_screen.dart';
 import '../../inventory/presentation/hamsat_inventory_screen.dart';
 import '../../notifications/presentation/hamsat_notifications_screen.dart';
-import '../../moments/presentation/hamsat_moments_screen.dart';
 import 'hamsat_profile_extra_screens.dart';
 import 'hamsat_membership_screen.dart';
 
