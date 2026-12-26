@@ -2222,24 +2222,81 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
 
   Widget _adminNavigation() {
     const groups = <(String, List<(String, String, IconData)>)>[
-      ('الرئيسية', [
-        ('overview', 'لوحة المؤشرات', Icons.dashboard_rounded),
-      ]),
       ('إدارة المحتوى والتجربة', [
         ('catalog', 'المتجر والإطارات والشحن', Icons.inventory_2_rounded),
-        ('gifts', 'الهدايا والعناصر', Icons.card_giftcard_rounded),
-        ('rooms', 'الغرف والألعاب والقنبلة', Icons.meeting_room_rounded),
+        ('gifts', 'إهداء الدخوليات والهدايا', Icons.card_giftcard_rounded),
+        ('rooms', 'الغرف والألعاب وقنبلة الغرفة', Icons.meeting_room_rounded),
       ]),
       ('الأعضاء والتشغيل', [
         ('moderation', 'الأعضاء والإشراف والبلاغات', Icons.shield_rounded),
-        ('agency', 'الوكالات والصلاحيات', Icons.apartment_rounded),
-        ('finance', 'المالية والتقارير', Icons.account_balance_wallet_rounded),
+        ('agency', 'الوكالات والشحن والصلاحيات', Icons.apartment_rounded),
+        ('finance', 'المضيفون والمالية والتقارير', Icons.account_balance_wallet_rounded),
       ]),
       ('الأمان والمتابعة', [
-        ('logs', 'السجلات والمتابعة', Icons.history_rounded),
+        ('logs', 'دخول الأعضاء والسجلات', Icons.history_rounded),
       ]),
     ];
     final availableWidth = MediaQuery.sizeOf(context).width - 62;
+    Widget navTile(String key, String label, IconData icon, {bool wide = false}) {
+      final selected = _activeAdminSection == key;
+      return SizedBox(
+        width: wide ? double.infinity : (availableWidth - 7) / 2,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(13),
+            onTap: () => setState(() => _activeAdminSection = key),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              height: 58,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                gradient: selected
+                    ? const LinearGradient(
+                        colors: [Color(0xFFF3C45C), Color(0xFFC58A24)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : const LinearGradient(
+                        colors: [Color(0xFF3A2A19), Color(0xFF1D160E)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(
+                  color: HamsatColors.gold.withValues(alpha: selected ? .95 : .3),
+                  width: selected ? 1.4 : .8,
+                ),
+                boxShadow: selected
+                    ? [BoxShadow(color: HamsatColors.gold.withValues(alpha: .14),
+                        blurRadius: 9, offset: const Offset(0, 2))]
+                    : const [],
+              ),
+              child: Row(
+                textDirection: TextDirection.rtl,
+                children: [
+                  Icon(icon, size: 22,
+                    color: selected ? const Color(0xFF211709) : HamsatColors.gold),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(label, maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 10,
+                        height: 1.15,
+                      )),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
       decoration: BoxDecoration(
@@ -2256,13 +2313,15 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         children: [
           const Padding(
             padding: EdgeInsetsDirectional.only(start: 3, bottom: 10),
-            child: Text('مركز إدارة همسات', textDirection: TextDirection.rtl,
-              style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 15,
-                fontWeight: FontWeight.w900)),
+            child: Text('مركز إدارة HAMSAT · SUPER ADMIN',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 13,
+                fontWeight: FontWeight.w900, letterSpacing: .35)),
           ),
+          navTile('overview', 'لوحة المؤشرات', Icons.dashboard_rounded, wide: true),
           for (final group in groups) ...[
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 3, top: 7, bottom: 7),
+              padding: const EdgeInsetsDirectional.only(start: 3, top: 11, bottom: 7),
               child: Row(
                 children: [
                   Container(width: 3, height: 15,
@@ -2279,65 +2338,8 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               textDirection: TextDirection.rtl,
               spacing: 7,
               runSpacing: 7,
-              children: group.$2.map((section) {
-                final selected = _activeAdminSection == section.$1;
-                return SizedBox(
-                  width: (availableWidth - 7) / 2,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(13),
-                      onTap: () => setState(() => _activeAdminSection = section.$1),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        height: 58,
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-                        decoration: BoxDecoration(
-                          gradient: selected
-                              ? const LinearGradient(
-                                  colors: [Color(0xFFF3C45C), Color(0xFFC58A24)],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                )
-                              : const LinearGradient(
-                                  colors: [Color(0xFF3A2A19), Color(0xFF1D160E)],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(
-                            color: HamsatColors.gold.withValues(alpha: selected ? .95 : .3),
-                            width: selected ? 1.4 : .8,
-                          ),
-                          boxShadow: selected
-                              ? [BoxShadow(color: HamsatColors.gold.withValues(alpha: .14),
-                                  blurRadius: 9, offset: const Offset(0, 2))]
-                              : const [],
-                        ),
-                        child: Row(
-                          textDirection: TextDirection.rtl,
-                          children: [
-                            Icon(section.$3, size: 22,
-                              color: selected ? const Color(0xFF211709) : HamsatColors.gold),
-                            const SizedBox(width: 7),
-                            Expanded(
-                              child: Text(section.$2, maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.right,
-                                style: TextStyle(
-                                  color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 10,
-                                  height: 1.15,
-                                )),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
+              children: group.$2.map((section) =>
+                navTile(section.$1, section.$2, section.$3)).toList(),
             ),
           ],
         ],
