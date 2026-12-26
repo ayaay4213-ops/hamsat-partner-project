@@ -39,6 +39,7 @@ class HamsatProfileScreen extends StatefulWidget {
 
 class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   late Future<_ProfileData> _profile;
+  bool _claimingDaily = false;
 
   @override
   void initState() {
@@ -62,7 +63,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             .eq('id', equippedFrameId)
             .eq('item_type', 'profile_frame')
             .maybeSingle();
-    final wallet = await client.from('wallets').select('balance')
+    final wallet = await client.from('wallets').select('balance,daily_claimed_at')
         .eq('user_id', user.id).maybeSingle();
     final isAdmin = await client.rpc('is_admin') == true;
     return _ProfileData(
@@ -79,6 +80,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       wealth: (profile['wealth_level'] as num?)?.toInt() ?? 1,
       charisma: (profile['charisma_level'] as num?)?.toInt() ?? 1,
       balance: (wallet?['balance'] as num?)?.toInt() ?? 0,
+      dailyClaimedAt: DateTime.tryParse(wallet?['daily_claimed_at']?.toString() ?? '')?.toUtc(),
       isAdmin: isAdmin,
     );
   }
@@ -87,6 +89,26 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     final next = _loadProfile();
     setState(() => _profile = next);
     await next;
+  }
+
+  Future<void> _claimDailyReward() async {
+    if (_claimingDaily) return;
+    setState(() => _claimingDaily = true);
+    try {
+      final balance = await HamsatSupabase.client.rpc('claim_daily_reward');
+      await _refresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم استلام المكافأة اليومية. رصيدك الآن: $balance')),
+        );
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    } finally {
+      if (mounted) setState(() => _claimingDaily = false);
+    }
   }
 
   Future<void> _pickAvatar() async {
@@ -248,6 +270,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               const SizedBox(height: 14),
               _walletCard(p.balance),
               const SizedBox(height: 12),
+              _spinBanner(),
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
                   final userId = HamsatSupabase.client.auth.currentUser?.id;
@@ -275,8 +299,34 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('خدمات الحساب', textDirection: TextDirection.rtl,
-                      style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
+                    Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('HAMSAT SERVICES', style: TextStyle(
+                                color: Color(0xFFC7A96E), fontSize: 8,
+                                letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+                              SizedBox(height: 3),
+                              Text('الخدمات والأدوات', style: TextStyle(
+                                color: Color(0xFFF4E7CC), fontWeight: FontWeight.w900, fontSize: 16)),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 27, height: 27, alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF171109),
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
+                          ),
+                          child: const Text('08', style: TextStyle(
+                            color: HamsatColors.gold, fontSize: 10, fontWeight: FontWeight.w900)),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                     GridView.count(
                       // Match the original HAMSAT Me page: four compact icon tiles per row.
@@ -391,7 +441,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     ),
   );
 
-  Widget _profileHeader(_ProfileData p) => Container(
+  Widget _profileHeader(_ProfileData p) {
+    final claimedAt = p.dailyClaimedAt;
+    final dailyReady = claimedAt == null || DateTime.now().toUtc().isAfter(claimedAt.add(const Duration(hours: 24)));
+    return Container(
     decoration: BoxDecoration(
       color: HamsatColors.surface,
       borderRadius: BorderRadius.circular(20),
@@ -431,8 +484,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             ),
           ),
           Positioned(
-            top: 10,
-            right: 10,
+            bottom: 9,
+            left: 9,
             child: TextButton.icon(
               onPressed: _pickCover,
               icon: const Icon(Icons.panorama_outlined, size: 16),
@@ -442,6 +495,45 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 backgroundColor: Colors.black.withValues(alpha: .42),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               ),
+            ),
+          ),
+          Positioned(
+            top: 10,
+            left: 12,
+            child: const Text('H A M S A T  ✦',
+              style: TextStyle(color: Color(0xFFFFE8B0),
+                fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2)),
+          ),
+          Positioned(
+            top: 8,
+            right: 9,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (p.isAdmin)
+                  IconButton(
+                    tooltip: 'لوحة الإدارة',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const HamsatAdminScreen())),
+                    icon: const Icon(Icons.shield_rounded, color: HamsatColors.gold, size: 18),
+                  ),
+                TextButton.icon(
+                  onPressed: _claimingDaily || !dailyReady ? null : _claimDailyReward,
+                  icon: _claimingDaily
+                      ? const SizedBox(width: 13, height: 13,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: HamsatColors.gold))
+                      : const Icon(Icons.calendar_month_rounded, size: 14),
+                  label: Text(dailyReady ? 'الحضور اليومي' : 'تم الحضور',
+                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
+                  style: TextButton.styleFrom(
+                    foregroundColor: HamsatColors.gold,
+                    backgroundColor: Colors.black.withValues(alpha: .42),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
             ),
           ),
           Positioned(
@@ -561,6 +653,76 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         ]),
       ),
     ]),
+  );
+  }
+
+  Widget _spinBanner() => InkWell(
+    borderRadius: BorderRadius.circular(17),
+    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('عجلة الحظ ونظام الماس والسحب غير مفعّلة حالياً.')),
+    ),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF2D2418), Color(0xFF120F0B)],
+        ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
+      ),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          Container(
+            width: 48, height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const SweepGradient(colors: [
+                Color(0xFFD9BD83), Color(0xFF6B512B), Color(0xFFF0D7A5), Color(0xFFD9BD83),
+              ]),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 9)],
+            ),
+            child: Container(
+              width: 39, height: 39,
+              decoration: const BoxDecoration(
+                color: Color(0xFF1B150D), shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.casino_rounded, color: HamsatColors.gold, size: 24),
+            ),
+          ),
+          const SizedBox(width: 11),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('LUCKY SPIN · DIAMONDS', style: TextStyle(
+                  color: Color(0xFFC7A96E), fontSize: 8, letterSpacing: 1,
+                  fontWeight: FontWeight.w900)),
+                SizedBox(height: 3),
+                Text('عجلة الحظ والسحب', style: TextStyle(
+                  color: Color(0xFFF0D7A5), fontSize: 13, fontWeight: FontWeight.w900)),
+                SizedBox(height: 3),
+                Text('الماس غير مفعّل حالياً · السحب غير متاح',
+                  maxLines: 2, style: TextStyle(color: Colors.white54, fontSize: 9)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 7),
+          Container(
+            width: 35, height: 35, alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: HamsatColors.gold,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Text('GO', style: TextStyle(
+              color: Color(0xFF211709), fontWeight: FontWeight.w900, fontSize: 10)),
+          ),
+        ],
+      ),
+    ),
   );
 
   Widget _profileBadge(String label, IconData icon) => Container(
@@ -975,5 +1137,6 @@ class _ProfileData {
   final int? age;
   final String? avatarUrl, coverUrl, profileFrameUrl;
   final int vip, wealth, charisma, balance;
+  final DateTime? dailyClaimedAt;
   final bool isAdmin;
 }
