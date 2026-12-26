@@ -610,35 +610,87 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     required String caption,
     required bool enabled,
   }) => Container(
-    constraints: const BoxConstraints(minHeight: 116),
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+    constraints: const BoxConstraints(minHeight: 86),
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
     decoration: BoxDecoration(
-      color: HamsatColors.surface,
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF282318), Color(0xFF141513)],
+      ),
       borderRadius: BorderRadius.circular(17),
       border: Border.all(
-        color: HamsatColors.gold.withValues(alpha: enabled ? .25 : .13),
+        color: HamsatColors.gold.withValues(alpha: enabled ? .32 : .18),
       ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: .22),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
     ),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    child: Row(
+      textDirection: TextDirection.rtl,
       children: [
-        HamsatSvgIcon(name: iconName, size: 28),
-        const SizedBox(height: 7),
-        Text(title, style: const TextStyle(
-          color: Color(0xFFA8987E), fontSize: 9, fontWeight: FontWeight.w800,
-          letterSpacing: .8,
-        )),
-        const SizedBox(height: 4),
-        Text(value, textAlign: TextAlign.center, maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: enabled ? HamsatColors.gold : Colors.white54,
-            fontSize: enabled ? 18 : 13,
-            fontWeight: FontWeight.w900,
-          )),
-        const SizedBox(height: 4),
-        Text(caption, textAlign: TextAlign.center, maxLines: 2,
-          style: const TextStyle(color: Colors.white54, fontSize: 9)),
+        Container(
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFF090D0D),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: HamsatColors.gold.withValues(alpha: .27)),
+          ),
+          child: HamsatSvgIcon(name: iconName, size: 36),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Color(0xFFC8AA70),
+                  fontSize: 8,
+                  letterSpacing: .5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: enabled ? const Color(0xFFFFF0CE) : Colors.white54,
+                  fontSize: enabled ? 14 : 11,
+                  height: 1.2,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                caption,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFFA99D88),
+                  fontSize: 9,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 4),
+        Icon(
+          Icons.chevron_left_rounded,
+          size: 15,
+          color: HamsatColors.gold.withValues(alpha: enabled ? .9 : .4),
+        ),
       ],
     ),
   );
