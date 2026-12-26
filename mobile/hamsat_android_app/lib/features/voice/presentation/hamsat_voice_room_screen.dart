@@ -14,6 +14,7 @@ import '../../../core/theme/hamsat_theme.dart';
 import 'hamsat_room_games_screen.dart';
 import 'hamsat_room_background_screen.dart';
 import '../../profile/presentation/hamsat_public_profile_screen.dart';
+import '../../shop/presentation/hamsat_shop_screen.dart';
 
 class HamsatVoiceRoomScreen extends StatefulWidget {
   const HamsatVoiceRoomScreen({
@@ -2258,6 +2259,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       label: 'هدايا',
                       featured: true,
                       onPressed: _giftCatalog.isEmpty ? null : _openGiftPicker,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.storefront_rounded,
+                      label: 'المتجر',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HamsatShopScreen(),
+                        ),
+                      ),
                     ),
                     _roomDockButton(
                       icon: Icons.sports_esports_rounded,
