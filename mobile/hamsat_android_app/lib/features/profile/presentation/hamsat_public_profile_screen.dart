@@ -46,20 +46,15 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
       return;
     }
     try {
-      final results = await Future.wait([
-        _client.from('user_follows').select('follower_id')
-            .eq('follower_id', _userId).eq('followed_id', _targetId).maybeSingle(),
-        _client.from('friend_requests').select('id,sender_id,receiver_id,status')
-            .or('and(sender_id.eq.$_userId,receiver_id.eq.$_targetId),and(sender_id.eq.$_targetId,receiver_id.eq.$_userId)')
-            .maybeSingle(),
-        _client.rpc('get_profile_stats', params: {'p_profile_id': _targetId}),
-        _client.from('user_blocks').select('blocked_id')
-            .eq('blocker_id', _userId).eq('blocked_id', _targetId).maybeSingle(),
-      ]);
-      final follow = results[0] as Map<String, dynamic>?;
-      final request = results[1] as Map<String, dynamic>?;
-      final rawStats = results[2];
-      final blockRow = results[3] as Map<String, dynamic>?;
+      final follow = await _client.from('user_follows').select('follower_id')
+          .eq('follower_id', _userId).eq('followed_id', _targetId).maybeSingle();
+      final request = await _client.from('friend_requests')
+          .select('id,sender_id,receiver_id,status')
+          .or('and(sender_id.eq.$_userId,receiver_id.eq.$_targetId),and(sender_id.eq.$_targetId,receiver_id.eq.$_userId)')
+          .maybeSingle();
+      final rawStats = await _client.rpc('get_profile_stats', params: {'p_profile_id': _targetId});
+      final blockRow = await _client.from('user_blocks').select('blocked_id')
+          .eq('blocker_id', _userId).eq('blocked_id', _targetId).maybeSingle();
       if (!mounted) return;
       setState(() {
         _following = follow != null;
