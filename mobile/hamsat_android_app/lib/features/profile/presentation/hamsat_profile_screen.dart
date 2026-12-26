@@ -337,9 +337,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              _serviceDirectory(p),
-              const SizedBox(height: 12),
               _savedMomentsShortcut(),
+              const SizedBox(height: 12),
+              _serviceDirectory(p),
 
             ],
           );
