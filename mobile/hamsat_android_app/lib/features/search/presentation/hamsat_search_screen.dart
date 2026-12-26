@@ -53,7 +53,7 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
     if (RegExp(r'^\d+$').hasMatch(normalizedId)) {
       final publicId = await client
           .from('profiles')
-          .select('id,public_id,handle,display_name,avatar_url,country,vip_level,bio')
+          .select('id,public_id,handle,display_name,avatar_url,cover_url,country,age,vip_level,wealth_level,charisma_level,bio')
           .eq('public_id', int.parse(normalizedId))
           .neq('id', currentUserId ?? '')
           .limit(30);
@@ -63,76 +63,6 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
       }
     }
     return rows;
-  }
-
-  Future<void> _sendFriendRequest(Map<String, dynamic> person) async {
-    final client = HamsatSupabase.client;
-    final currentId = client.auth.currentUser?.id;
-    final targetId = person['id']?.toString();
-    if (currentId == null || targetId == null || targetId.isEmpty) return;
-    try {
-      final existingRows = await client
-          .from('friend_requests')
-          .select('id,status')
-          .or(
-            'and(sender_id.eq.$currentId,receiver_id.eq.$targetId),'
-            'and(sender_id.eq.$targetId,receiver_id.eq.$currentId)',
-          )
-          .order('created_at', ascending: false)
-          .limit(1);
-      final existing = List<Map<String, dynamic>>.from(existingRows);
-      if (existing.isNotEmpty) {
-        final status = existing.first['status'];
-        _notice(status == 'accepted'
-            ? 'هذا العضو موجود في قائمة أصدقائك.'
-            : status == 'pending'
-                ? 'يوجد طلب صداقة معلّق بالفعل.'
-                : 'يوجد طلب سابق؛ حدّث القائمة قبل إعادة الإرسال.');
-        return;
-      }
-      await client.from('friend_requests').insert({
-        'sender_id': currentId,
-        'receiver_id': targetId,
-      });
-      if (mounted) _notice('تم إرسال طلب الصداقة.');
-    } catch (error) {
-      if (mounted) _notice('تعذر إرسال طلب الصداقة: $error');
-    }
-  }
-
-  Future<void> _toggleFollow(Map<String, dynamic> person) async {
-    final client = HamsatSupabase.client;
-    final currentId = client.auth.currentUser?.id;
-    final targetId = person['id']?.toString();
-    if (currentId == null || targetId == null || targetId.isEmpty) return;
-    try {
-      final existing = await client.from('user_follows')
-          .select('followed_id')
-          .eq('follower_id', currentId)
-          .eq('followed_id', targetId)
-          .maybeSingle();
-      if (existing == null) {
-        await client.from('user_follows').upsert({
-          'follower_id': currentId,
-          'followed_id': targetId,
-        }, onConflict: 'follower_id,followed_id', ignoreDuplicates: true);
-        if (mounted) _notice('بدأت متابعة هذا العضو.');
-      } else {
-        await client.from('user_follows').delete()
-            .eq('follower_id', currentId)
-            .eq('followed_id', targetId);
-        if (mounted) _notice('تم إلغاء المتابعة.');
-      }
-    } catch (error) {
-      if (mounted) _notice('تعذر تحديث المتابعة: $error');
-    }
-  }
-
-  void _notice(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: HamsatColors.surface),
-    );
   }
 
   Future<void> _openMember(Map<String, dynamic> person) async {
