@@ -222,18 +222,13 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
     if (_busy || _userId.isEmpty || _targetId.isEmpty) return;
     setState(() => _busy = true);
     try {
-      final pair = [_userId, _targetId]..sort();
-      var row = await _client.from('dm_conversations').select('id')
-          .eq('user_a', pair[0]).eq('user_b', pair[1]).maybeSingle();
-      if (row == null) {
-        row = await _client.from('dm_conversations')
-            .insert({'user_a': pair[0], 'user_b': pair[1]})
-            .select('id').single();
-      }
+      final conversationId = await _client.rpc('get_or_create_conversation', params: {
+        'p_other_user': _targetId,
+      });
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => HamsatConversationScreen(
-          conversationId: row!['id'].toString(),
+          conversationId: conversationId.toString(),
           title: _displayName,
           otherUserId: _targetId,
         ),
