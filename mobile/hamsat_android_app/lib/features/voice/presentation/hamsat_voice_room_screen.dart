@@ -2573,58 +2573,45 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Widget _roomStatus() => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+    margin: const EdgeInsets.only(top: 2),
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
     decoration: BoxDecoration(
-      color: const Color(0xFF211A12),
-      borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: HamsatColors.gold.withValues(alpha: .22)),
+      color: const Color(0xAA120E0A),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
     ),
-    child: Column(children: [
-      Icon(_connected ? Icons.graphic_eq_rounded : Icons.wifi_off_rounded,
-        size: 20, color: HamsatColors.gold),
-      const SizedBox(height: 3),
-      Text(_status, textAlign: TextAlign.center,
-        style: const TextStyle(color: Color(0xFFE9DFC9), fontWeight: FontWeight.w600)),
-      if (_error != null) ...[
-        const SizedBox(height: 8),
-        Text(_error!, textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
-      ],
-      const SizedBox(height: 5),
-      Wrap(alignment: WrapAlignment.center, spacing: 7, children: [
-        FilledButton.icon(
-          onPressed: _connected && _canPublish ? _toggleMute : null,
-          icon: Icon(_muted ? Icons.mic_off : Icons.mic),
-          label: Text(_muted ? 'تشغيل المايك' : 'كتم المايك'),
-          style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF49371E),
-            foregroundColor: HamsatColors.gold,
-          ),
+    child: Row(
+      textDirection: TextDirection.rtl,
+      children: [
+        Icon(
+          _connected ? Icons.graphic_eq_rounded : Icons.wifi_off_rounded,
+          size: 16,
+          color: _connected ? const Color(0xFF9AD9B2) : HamsatColors.gold,
         ),
-        OutlinedButton.icon(
-          onPressed: _loadRoomPeople,
-          icon: const Icon(Icons.refresh),
-          label: const Text('تحديث'),
-          style: OutlinedButton.styleFrom(foregroundColor: HamsatColors.gold),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            _error == null ? _status : '$_status · $_error',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 10),
+          ),
         ),
         if (!_connected)
-          FilledButton.icon(
+          TextButton(
             onPressed: _joining ? null : _reconnectAudio,
-            icon: const Icon(Icons.wifi_tethering_rounded),
-            label: const Text('إعادة الاتصال'),
-            style: FilledButton.styleFrom(
-              backgroundColor: HamsatColors.gold,
-              foregroundColor: const Color(0xFF21170A),
+            style: TextButton.styleFrom(
+              foregroundColor: HamsatColors.gold,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
+            child: const Text('إعادة الاتصال', style: TextStyle(fontSize: 10)),
           ),
-      ]),
-      if (!_canPublish && _connected)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text('أنتِ تستمعين فقط حتى تحجزي مقعد مايك.',
-            style: TextStyle(color: Colors.white54, fontSize: 11)),
-        ),
-    ]),
+      ],
+    ),
   );
 }
 
