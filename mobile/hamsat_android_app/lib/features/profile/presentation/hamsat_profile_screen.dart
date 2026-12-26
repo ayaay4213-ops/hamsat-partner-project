@@ -65,6 +65,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             .maybeSingle();
     final wallet = await client.from('wallets').select('balance,daily_claimed_at')
         .eq('user_id', user.id).maybeSingle();
+    Map<String, dynamic> stats = {};
+    try {
+      final rawStats = await client.rpc('get_profile_stats', params: {'p_profile_id': user.id});
+      if (rawStats is Map) stats = Map<String, dynamic>.from(rawStats);
+    } catch (_) {
+      // Keep the profile usable if the optional social counters are unavailable.
+    }
     final isAdmin = await client.rpc('is_admin') == true;
     return _ProfileData(
       displayName: (profile['display_name'] ?? 'عضو همسات').toString(),
@@ -81,6 +88,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       charisma: (profile['charisma_level'] as num?)?.toInt() ?? 1,
       balance: (wallet?['balance'] as num?)?.toInt() ?? 0,
       dailyClaimedAt: DateTime.tryParse(wallet?['daily_claimed_at']?.toString() ?? '')?.toUtc(),
+      followers: (stats['followers'] as num?)?.toInt() ?? 0,
+      following: (stats['following'] as num?)?.toInt() ?? 0,
       isAdmin: isAdmin,
     );
   }
@@ -630,11 +639,47 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           _levelsCard(p),
           const SizedBox(height: 10),
           _membershipStrip(),
+          const SizedBox(height: 9),
+          _profileStatsRow(p),
         ]),
       ),
     ]),
   );
   }
+
+  Widget _profileStatsRow(_ProfileData p) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
+    decoration: BoxDecoration(
+      color: const Color(0xFF17130D),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .18)),
+    ),
+    child: Row(
+      children: [
+        _profileStatCell(p.following, 'المتابعة', '/friends'),
+        Container(width: 1, height: 31, color: HamsatColors.gold.withValues(alpha: .22)),
+        _profileStatCell(p.followers, 'المعجبون', '/friends'),
+        Container(width: 1, height: 31, color: HamsatColors.gold.withValues(alpha: .22)),
+        _profileStatCell(p.charisma, 'الكاريزما', '/charisma'),
+      ],
+    ),
+  );
+
+  Widget _profileStatCell(int value, String label, String route) => Expanded(
+    child: InkWell(
+      onTap: () => _openServiceRoute(route),
+      borderRadius: BorderRadius.circular(8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(value.toString(), style: const TextStyle(
+            color: Color(0xFFFFE5AE), fontSize: 14, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(color: Color(0xFFB9A98D), fontSize: 9)),
+        ],
+      ),
+    ),
+  );
 
   Widget _spinBanner() => InkWell(
     borderRadius: BorderRadius.circular(17),
@@ -1143,12 +1188,14 @@ class _ProfileData {
     required this.displayName, required this.handle, required this.publicId,
     required this.bio, required this.country, required this.age, required this.avatarUrl,
     required this.coverUrl, required this.profileFrameUrl, required this.vip, required this.wealth,
-    required this.charisma, required this.balance, required this.dailyClaimedAt, required this.isAdmin,
+    required this.charisma, required this.balance, required this.dailyClaimedAt,
+    required this.followers, required this.following, required this.isAdmin,
   });
   final String displayName, handle, publicId, bio, country;
   final int? age;
   final String? avatarUrl, coverUrl, profileFrameUrl;
   final int vip, wealth, charisma, balance;
   final DateTime? dailyClaimedAt;
+  final int followers, following;
   final bool isAdmin;
 }
