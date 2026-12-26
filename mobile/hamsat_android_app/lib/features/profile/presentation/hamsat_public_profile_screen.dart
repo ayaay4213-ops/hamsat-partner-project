@@ -21,6 +21,7 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
   bool _loading = true;
   bool _busy = false;
   bool _following = false;
+  bool _blocked = false;
   String _friendState = 'none';
   String? _friendRequestId;
   Map<String, dynamic> _stats = const {};
@@ -52,13 +53,17 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
             .or('and(sender_id.eq.$_userId,receiver_id.eq.$_targetId),and(sender_id.eq.$_targetId,receiver_id.eq.$_userId)')
             .maybeSingle(),
         _client.rpc('get_profile_stats', params: {'p_profile_id': _targetId}),
+        _client.from('user_blocks').select('blocked_id')
+            .eq('blocker_id', _userId).eq('blocked_id', _targetId).maybeSingle(),
       ]);
       final follow = results[0] as Map<String, dynamic>?;
       final request = results[1] as Map<String, dynamic>?;
       final rawStats = results[2];
+      final blockRow = results[3] as Map<String, dynamic>?;
       if (!mounted) return;
       setState(() {
         _following = follow != null;
+        _blocked = blockRow != null;
         _friendRequestId = request?['id']?.toString();
         if (request?['status'] == 'accepted') {
           _friendState = 'accepted';
@@ -298,29 +303,38 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
     details.dispose();
   }
 
-  Future<void> _blockUser() async {
-    if (_publicId.isEmpty) return;
+  Future<void> _toggleBlockUser() async {
+    if (_publicId.isEmpty || _busy) return;
+    final action = _blocked ? 'إلغاء الحظر' : 'حظر العضو';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: HamsatColors.surface,
-        title: const Text('حظر العضو', style: TextStyle(color: HamsatColors.gold)),
-        content: Text('هل تريدين حظر $_displayName؟ لن تظهر لك تفاعلاته بعد الحظر.',
-          style: const TextStyle(color: Colors.white70)),
+        title: Text(action, style: const TextStyle(color: HamsatColors.gold)),
+        content: Text(
+          _blocked
+              ? 'هل تريدين إلغاء حظر $_displayName؟'
+              : 'هل تريدين حظر $_displayName؟ لن تظهر لك تفاعلاته بعد الحظر.',
+          style: const TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حظر')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(_blocked ? 'إلغاء الحظر' : 'حظر')),
         ],
       ),
     );
     if (confirmed != true) return;
     try {
-      await _client.rpc('block_user', params: {
+      await _client.rpc(_blocked ? 'unblock_user' : 'block_user', params: {
         'p_target_public_id': int.tryParse(_publicId) ?? _publicId,
       });
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) {
+        setState(() => _blocked = !_blocked);
+        _notice(_blocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.');
+      }
     } catch (error) {
-      _notice('تعذر حظر العضو: $error');
+      _notice('تعذر تحديث الحظر: $error');
     }
   }
 
@@ -349,10 +363,10 @@ class _HamsatPublicProfileScreenState extends State<HamsatPublicProfileScreen> {
         title: const Text('ملف عضو همسات'),
         actions: [
           PopupMenuButton<String>(
-            onSelected: (value) => value == 'report' ? _reportUser() : _blockUser(),
+            onSelected: (value) => value == 'report' ? _reportUser() : _toggleBlockUser(),
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'report', child: Text('إبلاغ')),
-              PopupMenuItem(value: 'block', child: Text('حظر')),
+              PopupMenuItem(value: 'block', child: Text('حظر / إلغاء الحظر')),
             ],
           ),
         ],
