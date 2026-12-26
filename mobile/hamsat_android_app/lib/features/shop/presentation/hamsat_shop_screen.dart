@@ -21,7 +21,7 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
   @override
   void initState() {
     super.initState();
-    _data = _load();
+    _data = _load().timeout(const Duration(seconds: 25));
   }
 
   Future<_ShopData> _load() async {
@@ -66,7 +66,7 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
   }
 
   Future<void> _refresh() async {
-    final next = _load();
+    final next = _load().timeout(const Duration(seconds: 25));
     setState(() => _data = next);
     await next;
   }
