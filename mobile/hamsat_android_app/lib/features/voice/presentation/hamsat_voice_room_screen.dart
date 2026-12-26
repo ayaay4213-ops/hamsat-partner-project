@@ -64,6 +64,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _connected = false;
   bool _canPublish = false;
   bool _muted = false;
+  bool _roomAudioMuted = false;
+  bool _audioPlaybackEnabled = false;
+  bool _speakerOn = true;
   bool _busy = false;
   bool _roomMinimized = false;
   bool _refreshingPublishPermission = false;
@@ -325,21 +328,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Widget _roomBackgroundCard() => InkWell(
     borderRadius: BorderRadius.circular(18),
-    onTap: _userId == widget.ownerId ? () async {
-      final changed = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: HamsatColors.background,
-        builder: (sheetContext) => SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .86,
-          child: HamsatRoomBackgroundScreen(
-            roomId: widget.roomId,
-            ownerId: widget.ownerId,
-          ),
-        ),
-      );
-      if (changed == true) await _loadRoomBackground();
-    } : null,
+    onTap: _userId == widget.ownerId ? _openRoomBackground : null,
     child: Container(
       height: 66,
       decoration: BoxDecoration(
@@ -1623,71 +1612,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     super.dispose();
   }
 
-  Future<void> _inviteRoomMember() async {
-    if (_userId != widget.ownerId || _busy) return;
-    final seatedIds = _seats.map((seat) => seat['user_id'].toString()).toSet();
-    final candidates = _members.where((member) {
-      final id = member['user_id']?.toString() ?? '';
-      return id.isNotEmpty && id != widget.ownerId && !seatedIds.contains(id);
-    }).toList();
-
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF17120D),
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('دعوة عضو إلى المايك',
-                style: TextStyle(color: Color(0xFFF4E7CC),
-                  fontWeight: FontWeight.w900, fontSize: 16)),
-              const SizedBox(height: 10),
-              if (candidates.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text('لا يوجد أعضاء متاحون للدعوة حالياً.',
-                    style: TextStyle(color: Colors.white60)),
-                )
-              else
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: candidates.length,
-                    separatorBuilder: (_, __) => Divider(
-                      height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
-                    itemBuilder: (_, index) {
-                      final member = candidates[index];
-                      final profile = member['profile'] as Map<String, dynamic>?;
-                      final id = member['user_id'].toString();
-                      return ListTile(
-                        leading: _profileAvatar(profile, radius: 19),
-                        title: Text(
-                          (profile?['display_name'] ?? 'عضو').toString(),
-                          style: const TextStyle(color: Color(0xFFF4E7CC)),
-                        ),
-                        trailing: const Icon(Icons.mic_external_on_rounded,
-                          color: HamsatColors.gold),
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          _inviteMember(id);
-                        },
-                      );
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _openEmojiPicker() async {
     const emojis = ['👏', '❤️', '🔥', '😂', '🎉', '🌹', '😍', '💎', '🥳', '😘'];
     await showModalBottomSheet<void>(
@@ -1744,6 +1668,81 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _toggleRoomAudio() async {
+    final room = _voiceRoom;
+    if (room == null || !_connected) {
+      _notice('الغرفة الصوتية غير متصلة حالياً.');
+      return;
+    }
+    final nextMuted = !_roomAudioMuted;
+    try {
+      for (final participant in room.remoteParticipants.values) {
+        for (final publication in participant.audioTrackPublications) {
+          if (nextMuted) {
+            await publication.disable();
+          } else {
+            await publication.enable();
+          }
+        }
+      }
+      if (mounted) setState(() {
+        _roomAudioMuted = nextMuted;
+        _status = nextMuted ? 'تم كتم أصوات المشاركين على جهازك' : 'تم تشغيل أصوات المشاركين';
+      });
+    } catch (error) {
+      if (mounted) _notice('تعذّر تغيير صوت الغرفة: $error');
+    }
+  }
+
+  Future<void> _enableRoomAudio() async {
+    final room = _voiceRoom;
+    if (room == null || !_connected) {
+      _notice('اتصلي بالغرفة أولاً لتفعيل الصوت.');
+      return;
+    }
+    try {
+      await room.startAudio();
+      if (mounted) setState(() {
+        _audioPlaybackEnabled = true;
+        _status = 'تم تفعيل سماع المشاركين';
+      });
+    } catch (error) {
+      if (mounted) _notice('تعذّر تفعيل سماع الآخرين: $error');
+    }
+  }
+
+  Future<void> _toggleSpeakerOutput() async {
+    final room = _voiceRoom;
+    if (room == null || !_connected) return;
+    final nextSpeaker = !_speakerOn;
+    try {
+      await room.setSpeakerOn(nextSpeaker);
+      if (mounted) setState(() {
+        _speakerOn = nextSpeaker;
+        _status = nextSpeaker ? 'الصوت عبر مكبر الهاتف' : 'الصوت عبر سماعة الأذن';
+      });
+    } catch (error) {
+      if (mounted) _notice('تعذّر تغيير مخرج الصوت: $error');
+    }
+  }
+
+  Future<void> _openRoomBackground() async {
+    if (_userId != widget.ownerId) return;
+    final changed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: HamsatColors.background,
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * .86,
+        child: HamsatRoomBackgroundScreen(
+          roomId: widget.roomId,
+          ownerId: widget.ownerId,
+        ),
+      ),
+    );
+    if (changed == true) await _loadRoomBackground();
   }
 
   Widget _roomHeader() => Container(
@@ -2177,6 +2176,11 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       }),
                     const SizedBox(height: 8),
                     Row(children: [
+                      IconButton(
+                        tooltip: 'اختيار تفاعل',
+                        onPressed: _openEmojiPicker,
+                        icon: const Icon(Icons.emoji_emotions_outlined, color: HamsatColors.gold),
+                      ),
                       Expanded(child: TextField(
                         controller: _chatController,
                         maxLength: 1000,
@@ -2231,25 +2235,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 child: Row(
                   children: [
                     _roomDockButton(
-                      icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
-                      label: _muted ? 'فتح' : 'كتم',
-                      onPressed: _connected && _canPublish ? _toggleMute : null,
-                    ),
-                    _roomDockButton(
-                      icon: Icons.mic_external_on_rounded,
-                      label: 'دعوة',
-                      onPressed: _userId == widget.ownerId ? _inviteRoomMember : null,
-                    ),
-                    _roomDockButton(
                       icon: Icons.card_giftcard_rounded,
                       label: 'هدايا',
                       featured: true,
                       onPressed: _giftCatalog.isEmpty ? null : _openGiftPicker,
-                    ),
-                    _roomDockButton(
-                      icon: Icons.emoji_emotions_outlined,
-                      label: 'تفاعل',
-                      onPressed: _openEmojiPicker,
                     ),
                     _roomDockButton(
                       icon: Icons.sports_esports_rounded,
@@ -2257,14 +2246,29 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       onPressed: _openRoomGames,
                     ),
                     _roomDockButton(
-                      icon: Icons.people_alt_outlined,
-                      label: 'الحاضرون',
-                      onPressed: _loadRoomPeople,
+                      icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
+                      label: _muted ? 'فتح المايك' : 'كتم المايك',
+                      onPressed: _connected && _canPublish ? _toggleMute : null,
                     ),
                     _roomDockButton(
-                      icon: Icons.campaign_outlined,
-                      label: 'إعلان',
-                      onPressed: _userId == widget.ownerId ? _announceToRoom : null,
+                      icon: _roomAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                      label: _roomAudioMuted ? 'تشغيل الصوت' : 'كتم الصوت',
+                      onPressed: _connected ? _toggleRoomAudio : null,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.hearing_rounded,
+                      label: 'سماع',
+                      onPressed: _connected && !_audioPlaybackEnabled ? _enableRoomAudio : null,
+                    ),
+                    _roomDockButton(
+                      icon: _speakerOn ? Icons.volume_up_rounded : Icons.phone_in_talk_rounded,
+                      label: _speakerOn ? 'مكبر' : 'سماعة',
+                      onPressed: _connected ? _toggleSpeakerOutput : null,
+                    ),
+                    _roomDockButton(
+                      icon: Icons.wallpaper_rounded,
+                      label: 'الخلفية',
+                      onPressed: _userId == widget.ownerId ? _openRoomBackground : null,
                     ),
                     _roomDockButton(
                       icon: Icons.picture_in_picture_alt_rounded,
