@@ -13,6 +13,7 @@ import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
 import 'hamsat_room_games_screen.dart';
 import 'hamsat_room_background_screen.dart';
+import '../../profile/presentation/hamsat_public_profile_screen.dart';
 
 class HamsatVoiceRoomScreen extends StatefulWidget {
   const HamsatVoiceRoomScreen({
@@ -2427,6 +2428,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     );
   }
 
+  void _openSeatProfile(Map<String, dynamic>? profile, String userId) {
+    if (profile == null || userId.isEmpty || userId == _userId) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => HamsatPublicProfileScreen(profile: {
+        ...profile,
+        'id': userId,
+      }),
+    ));
+  }
+
   Widget _roomSeatTile(int number, {bool hostSeat = false}) {
     final matching = _seats.where((seat) => seat['seat_no'] == number).toList();
     final seat = matching.isEmpty ? null : matching.first;
@@ -2447,11 +2458,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
       borderRadius: BorderRadius.circular(14),
-      onTap: !occupied && !hostSeat && !_busy
-          ? () => _reserveSeat(number)
-          : mine
-              ? _leaveSeat
-              : null,
+      onTap: _busy
+          ? null
+          : !occupied && !hostSeat
+              ? () => _reserveSeat(number)
+              : mine
+                  ? _leaveSeat
+                  : () => _openSeatProfile(profile, hostSeat ? widget.ownerId : (seat?['user_id']?.toString() ?? '')),
       child: SizedBox(
         width: double.infinity,
         child: Column(
