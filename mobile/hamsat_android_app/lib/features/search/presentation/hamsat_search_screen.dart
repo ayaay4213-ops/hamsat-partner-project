@@ -43,7 +43,7 @@ class _HamsatSearchScreenState extends State<HamsatSearchScreen> {
     final rows = <Map<String, dynamic>>[];
     final people = await client
         .from('profiles')
-        .select('id,public_id,handle,display_name,avatar_url,cover_url,country,age,vip_level,wealth_level,charisma_level,bio')
+        .select('id,public_id,handle,display_name,avatar_url,cover_url,country,age,vip_level,wealth_level,charisma_level,bio,equipped_profile_frame_id')
         .or('handle.ilike.%$term%,display_name.ilike.%$term%')
         .neq('id', currentUserId ?? '')
         .limit(30);
