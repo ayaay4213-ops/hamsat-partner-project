@@ -32,6 +32,23 @@ abstract final class HamsatTheme {
       scaffoldBackgroundColor: HamsatColors.background,
       colorScheme: scheme,
       dividerColor: HamsatColors.border.withValues(alpha: .65),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF241B10),
+        contentTextStyle: const TextStyle(
+          color: HamsatColors.paleGold,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        actionTextColor: HamsatColors.gold,
+        disabledActionTextColor: HamsatColors.muted,
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
+      ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: HamsatColors.gold,
         selectionColor: Color(0x66F3B73F),
