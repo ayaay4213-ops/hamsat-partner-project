@@ -199,7 +199,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final profiles = ids.isEmpty
       ? <Map<String, dynamic>>[]
       : List<Map<String, dynamic>>.from(await _client.from('profiles')
-          .select('id,display_name,handle,avatar_url,vip_level,equipped_profile_frame_id')
+          .select('id,public_id,display_name,handle,avatar_url,cover_url,country,age,bio,vip_level,wealth_level,charisma_level,equipped_profile_frame_id')
           .inFilter('id', ids));
     final frameIds = profiles
         .map((p) => p['equipped_profile_frame_id']?.toString() ?? '')
