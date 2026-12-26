@@ -88,7 +88,7 @@ class _HamsatFriendsScreenState extends State<HamsatFriendsScreen> {
         ? <Map<String, dynamic>>[]
         : List<Map<String, dynamic>>.from(await client
             .from('profiles')
-            .select('id,public_id,handle,display_name,avatar_url,cover_url,country,age,vip_level,wealth_level,charisma_level,bio')
+            .select('id,public_id,handle,display_name,avatar_url,cover_url,country,age,vip_level,wealth_level,charisma_level,bio,equipped_profile_frame_id')
             .inFilter('id', ids.toList()));
     final byId = {for (final profile in profiles) profile['id'].toString(): profile};
 
