@@ -2297,67 +2297,136 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final occupied = seat != null;
     final mine = seat?['user_id'] == _userId;
     final avatarUrl = profile?['avatar_url']?.toString();
+    final frameUrl = profile?['profile_frame_url']?.toString();
+    final ringSize = hostSeat ? 60.0 : 54.0;
+    final avatarSize = hostSeat ? 52.0 : 46.0;
+
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(14),
       onTap: !occupied && !hostSeat && !_busy
           ? () => _reserveSeat(number)
           : mine
               ? _leaveSeat
               : null,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: occupied ? .28 : .16),
-          borderRadius: BorderRadius.circular(48),
-          border: Border.all(
-            color: occupied || hostSeat
-                ? const Color(0xFFF3B73F).withValues(alpha: .82)
-                : const Color(0xFFE8C77F).withValues(alpha: .28),
-            width: hostSeat ? 1.5 : .8,
-          ),
-        ),
+      child: SizedBox(
+        width: double.infinity,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: hostSeat || occupied
-                      ? const Color(0xFFF3B73F)
-                      : const Color(0xFF8E713B),
-                  width: 1.4,
-                ),
-              ),
+            SizedBox(
+              width: ringSize + 8,
+              height: ringSize + 8,
               child: Stack(
-                alignment: Alignment.center,
                 clipBehavior: Clip.none,
+                alignment: Alignment.center,
                 children: [
-                  CircleAvatar(
-                    radius: hostSeat ? 23 : 19,
-                    backgroundColor: const Color(0xFF332615),
-                    backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                        ? NetworkImage(avatarUrl)
-                        : null,
-                    child: avatarUrl == null || avatarUrl.isEmpty
-                        ? (hostSeat ? const HamsatSvgIcon(name: 'crown', size: 25) : const HamsatSvgIcon(name: 'chair', size: 23))
-                        : null,
+                  Container(
+                    width: ringSize,
+                    height: ringSize,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: occupied || hostSeat
+                            ? const [Color(0xFF49351C), Color(0xFF21170D)]
+                            : const [Color(0xFF30271B), Color(0xFF1C160F)],
+                      ),
+                      border: Border.all(
+                        color: mine
+                            ? const Color(0xFFFFE2A1)
+                            : occupied || hostSeat
+                                ? const Color(0xFFEAD5A4)
+                                : const Color(0xFF8E8068).withValues(alpha: .65),
+                        width: mine ? 2.0 : 1.4,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFD6B875).withValues(alpha: occupied ? .15 : .07),
+                          blurRadius: 13,
+                          spreadRadius: 1,
+                        ),
+                        const BoxShadow(
+                          color: Colors.black54,
+                          blurRadius: 9,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircleAvatar(
+                          radius: (avatarSize / 2),
+                          backgroundColor: const Color(0xFF332615),
+                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                              ? NetworkImage(avatarUrl)
+                              : null,
+                          child: avatarUrl == null || avatarUrl.isEmpty
+                              ? HamsatSvgIcon(
+                                  name: hostSeat ? 'crown' : 'chair',
+                                  size: hostSeat ? 25 : 23,
+                                )
+                              : null,
+                        ),
+                        if (frameUrl != null && frameUrl.isNotEmpty)
+                          Image.network(
+                            frameUrl,
+                            width: ringSize + 5,
+                            height: ringSize + 5,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
                   ),
-                  if (profile?['profile_frame_url'] != null &&
-                      profile!['profile_frame_url'].toString().isNotEmpty)
-                    Image.network(
-                      profile['profile_frame_url'].toString(),
-                      width: hostSeat ? 60 : 52,
-                      height: hostSeat ? 60 : 52,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  Positioned(
+                    top: -2,
+                    right: -1,
+                    child: Container(
+                      width: 17,
+                      height: 17,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF17130C),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFD6B875).withValues(alpha: .72),
+                        ),
+                      ),
+                      child: Text(
+                        '$number',
+                        style: const TextStyle(
+                          color: Color(0xFFE9D5A5),
+                          fontSize: 8,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (mine)
+                    Positioned(
+                      right: -2,
+                      bottom: 0,
+                      child: Container(
+                        width: 19,
+                        height: 19,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0DFB5),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF171719), width: 2),
+                        ),
+                        child: const Icon(Icons.mic_rounded, size: 11, color: Color(0xFF17130C)),
+                      ),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             Text(
               occupied
                   ? (profile?['display_name'] ?? 'عضو').toString()
@@ -2368,22 +2437,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: hostSeat ? const Color(0xFFFFD77B) : const Color(0xFFF4E7CE),
-                fontSize: hostSeat ? 10 : 8,
+                color: hostSeat ? const Color(0xFFFFD77B) : const Color(0xFFEEE8DC),
+                fontSize: hostSeat ? 10 : 10,
+                height: 1.25,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            if (mine)
-              const Text(
-                'اضغطي للمغادرة',
-                maxLines: 1,
-                style: TextStyle(color: Color(0xFFF3B73F), fontSize: 7),
-              )
-            else if (!occupied && !hostSeat)
-              const Text(
-                'متاح',
-                style: TextStyle(color: Color(0xFFA8987E), fontSize: 8),
-              ),
           ],
         ),
       ),
