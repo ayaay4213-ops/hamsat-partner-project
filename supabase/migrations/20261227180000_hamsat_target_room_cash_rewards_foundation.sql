@@ -140,12 +140,12 @@ revoke all on public.hamsat_host_level_config, public.hamsat_host_target_cycles,
 grant select on public.hamsat_host_target_cycles, public.hamsat_host_target_entries,
  public.hamsat_room_cash_ledger, public.hamsat_host_reward_ledger to authenticated;
 grant select on public.hamsat_host_level_config to authenticated;
-grant select, insert on public.hamsat_host_level_config, public.hamsat_host_target_cycles,
- public.hamsat_host_target_entries, public.hamsat_room_cash_ledger,
- public.hamsat_host_reward_ledger to service_role;
+grant select, insert, update on public.hamsat_host_target_cycles to service_role;
+grant select, insert on public.hamsat_host_level_config, public.hamsat_host_target_entries,
+ public.hamsat_room_cash_ledger, public.hamsat_host_reward_ledger to service_role;
 
 revoke update, delete, truncate, references, trigger on public.hamsat_host_target_entries,
  public.hamsat_room_cash_ledger, public.hamsat_host_reward_ledger from service_role;
-revoke update, delete, truncate, references, trigger on public.hamsat_host_target_cycles from service_role;
+revoke delete, truncate, references, trigger on public.hamsat_host_target_cycles from service_role;
 
 commit;
