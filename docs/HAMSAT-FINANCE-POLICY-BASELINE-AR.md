@@ -135,6 +135,12 @@ Country → Provider → Payment Method → Currency → Limits/Fee → Settleme
 - دالة `send_room_gift` تسجل حدثًا في `room_activity_events` مع `gift_id` و`category` و`total_price` وبيانات مكافأة الحظ. أما `gift_transactions` فلا يحتوي حاليًا على `room_id` أو `host_user_id`، لذلك يجب استخدام ربط موثوق بين حدث الغرفة ومعاملة الهدية قبل منح أي استحقاق.
 - البحث في مخطط الإنتاج لم يجد جداول مخصصة للتارجيت أو Room Cash أو رواتب المضيفين؛ يجب تصميمها واختبارها قبل ربطها بدوال الهدايا.
 
+**تحديث التنفيذ 2026-12-27:**
+- أُنشئت في قاعدة الإنتاج جداول `hamsat_host_level_config` (19 مستوى مسودة)، `hamsat_host_target_cycles`, `hamsat_host_target_entries`, `hamsat_room_cash_ledger`, و`hamsat_host_reward_ledger`.
+- كل المستويات الـ19 حالتها `draft` وحقول `target_points` و`reward_usd` فارغة؛ لا توجد دورة تارجيت أو قيد هدف أو رصيد غرفة أو مكافأة منشأة تلقائيًا.
+- RLS مفعّل على الجداول الخمسة. لا يستطيع anon القراءة، ولا يستطيع authenticated الإدخال. دفاتر الهدف/الغرفة/المكافأة لا تسمح لدور الخدمة بالتعديل أو الحذف؛ دورة التارجيت تسمح بتحديث خادمي مضبوط للإغلاق والحالة، ولا تسمح بالحذف.
+- لم تُربط جداول الأساس بدوال `send_gift` أو `send_room_gift` بعد. لذلك لا تُحتسب أهداف أو 4% تلقائيًا عند إرسال الهدية حتى الآن.
+
 **فارغ/غير مكتمل حسب الفحص:**
 - `platform_finance_config`: صفر إعدادات.
 - `host_diamond_ledger`: صفر قيود.
