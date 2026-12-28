@@ -1837,7 +1837,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              for (final count in const [10, 15, 20, 30])
+              for (final count in const [10, 15])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -2601,9 +2601,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // HAMSAT room layout: five RTL columns, supporting 10/15/20/30 seat room sizes.
+    // HAMSAT room layout: five RTL columns, matching the existing server limit of 15 seats.
     // Seat 1 starts at the right edge; the host remains identified in the header.
-    final seatCount = _roomSeatLimit.clamp(1, 30);
+    final seatCount = _roomSeatLimit.clamp(1, 15);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
       decoration: BoxDecoration(
