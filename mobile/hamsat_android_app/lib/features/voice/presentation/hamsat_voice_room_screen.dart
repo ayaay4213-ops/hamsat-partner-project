@@ -2367,10 +2367,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   );
 
   Widget _roomSeatsGrid() {
-    // Match the reference room: five equal seats per row, with seat 1 at
-    // the right edge in RTL. The owner identity is shown in the room header;
-    // it must not create an extra eleventh seat above the stage.
-    final seatCount = widget.seatLimit.clamp(1, 15);
+    // HAMSAT room layout: twelve seats in three RTL rows of four.
+    // Seat 1 starts at the right edge; the host remains identified in the header.
+    final seatCount = widget.seatLimit.clamp(1, 12);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
       decoration: BoxDecoration(
@@ -2380,10 +2379,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: GridView.count(
-          crossAxisCount: 5,
-          mainAxisSpacing: 14,
-          crossAxisSpacing: 7,
-          childAspectRatio: .78,
+          crossAxisCount: 4,
+          mainAxisSpacing: 18,
+          crossAxisSpacing: 10,
+          childAspectRatio: .86,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
