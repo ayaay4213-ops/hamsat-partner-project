@@ -70,6 +70,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _audioPlaybackEnabled = false;
   bool _speakerOn = true;
   bool _busy = false;
+  int _roomSeatLimit = 10;
+  bool _is30MicsUnlocked = false;
   String _roomFeedTab = 'all';
 
   List<Map<String, dynamic>> get _filteredRoomActivity => _activity.where((event) {
@@ -90,6 +92,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   @override
   void initState() {
     super.initState();
+    _roomSeatLimit = widget.seatLimit;
     _enterRoom();
   }
 
@@ -179,6 +182,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _loadRoomPeople() async {
+    final roomConfig = await _client.from('rooms')
+        .select('seat_limit,is_30_mics_unlocked')
+        .eq('id', widget.roomId)
+        .maybeSingle();
     final seats = List<Map<String, dynamic>>.from(
       await _client.from('room_seats')
         .select('seat_no,user_id,seated_at')
@@ -235,6 +242,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     };
     if (!mounted) return;
     setState(() {
+      _roomSeatLimit = (roomConfig?['seat_limit'] as num?)?.toInt() ?? _roomSeatLimit;
+      _is30MicsUnlocked = roomConfig?['is_30_mics_unlocked'] == true;
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
       _members = members.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
       _incomingInvites = inviteRows.map((invite) => {
@@ -1787,6 +1796,72 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     }
   }
 
+  Future<void> _openSeatCountPicker() async {
+    if (_userId != widget.ownerId) return;
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: const Color(0xFF0A1E3F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: HamsatColors.border),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('عدد مقاعد المايك',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              for (final count in const [10, 15, 20, 30])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: _roomSeatLimit == count ? HamsatColors.gold : HamsatColors.border),
+                    ),
+                    tileColor: const Color(0xFF102B52),
+                    title: Text('$count مقعداً',
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                    subtitle: count == 30 && !_is30MicsUnlocked
+                        ? const Text('فتح لمرة واحدة مقابل 5,000,000 عملة',
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(color: HamsatColors.gold, fontSize: 11))
+                        : null,
+                    trailing: count == 30 && !_is30MicsUnlocked
+                        ? const Icon(Icons.lock_rounded, color: HamsatColors.gold)
+                        : Icon(_roomSeatLimit == count ? Icons.check_circle : Icons.circle_outlined,
+                            color: HamsatColors.gold),
+                    onTap: () => Navigator.pop(sheetContext, count),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null) return;
+    try {
+      final result = await _client.rpc('set_room_seat_limit', params: {
+        'p_room_id': widget.roomId,
+        'p_seat_limit': selected,
+      });
+      await _loadRoomPeople();
+      if (!mounted) return;
+      final data = Map<String, dynamic>.from(result as Map);
+      _notice(data['unlock_cost'] == 5000000
+          ? 'تم فتح 30 مقعداً وخصم 5,000,000 عملة.'
+          : 'تم تحديث عدد مقاعد الغرفة إلى $selected.');
+    } catch (error) {
+      if (mounted) _notice('تعذر تغيير عدد المقاعد: $error');
+    }
+  }
+
   Future<void> _openRoomBackground() async {
     if (_userId != widget.ownerId) return;
     final changed = await showModalBottomSheet<bool>(
@@ -2008,7 +2083,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
                             ),
                             child: Text(
-                              '${_seats.length}/${widget.seatLimit}',
+                              '${_seats.length}/$_roomSeatLimit',
                               style: const TextStyle(
                                 color: HamsatColors.gold,
                                 fontSize: 11,
@@ -2016,6 +2091,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               ),
                             ),
                           ),
+                          if (_userId == widget.ownerId)
+                            IconButton(
+                              tooltip: 'تغيير عدد المقاعد',
+                              onPressed: _openSeatCountPicker,
+                              icon: const Icon(Icons.tune_rounded, color: HamsatColors.gold, size: 20),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -2481,7 +2562,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Widget _roomSeatsGrid() {
     // HAMSAT room layout: five RTL columns, supporting 10/15/20/30 seat room sizes.
     // Seat 1 starts at the right edge; the host remains identified in the header.
-    final seatCount = widget.seatLimit.clamp(1, 30);
+    final seatCount = _roomSeatLimit.clamp(1, 30);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
       decoration: BoxDecoration(
