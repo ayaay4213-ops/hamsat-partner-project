@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 abstract final class HamsatColors {
   // Preserve the agreed deep, warm background while matching the web bronze/gold UI.
-  static const background = Color(0xFF120E0A);
-  static const scaffoldTop = Color(0xFF332615);
-  static const surface = Color(0xFF251D13);
-  static const surfaceDeep = Color(0xFF18130C);
-  static const border = Color(0xFF6E5630);
-  static const borderStrong = Color(0xFF8E713B);
-  static const gold = Color(0xFFF3B73F);
-  static const goldDeep = Color(0xFFC88A1E);
+  static const background = Color(0xFF03172B);
+  static const scaffoldTop = Color(0xFF062B55);
+  static const surface = Color(0xFF082B55);
+  static const surfaceDeep = Color(0xFF041B38);
+  static const border = Color(0xFF8E783D);
+  static const borderStrong = Color(0xFFD0AD55);
+  static const gold = Color(0xFFF4D36A);
+  static const goldDeep = Color(0xFF1768D2);
   static const text = Color(0xFFFFFFFF);
-  static const muted = Color(0xFFA8987E);
+  static const muted = Color(0xFFB7C8DF);
   static const paleGold = Color(0xFFF4E7CE);
 }
 
