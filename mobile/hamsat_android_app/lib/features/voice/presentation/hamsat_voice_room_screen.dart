@@ -1804,7 +1804,11 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (changed == true) await _loadRoomBackground();
   }
 
-  Widget _roomHeader() => Container(
+  Widget _roomHeader() {
+    final owner = _members.where((member) => member['user_id'] == widget.ownerId).firstOrNull;
+    final ownerProfile = owner?['profile'] as Map<String, dynamic>?;
+    final ownerAvatar = ownerProfile?['avatar_url']?.toString() ?? '';
+    return Container(
     padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
     decoration: BoxDecoration(
       gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xF20A3972), Color(0xF203172B)]),
@@ -1814,7 +1818,22 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(textDirection: TextDirection.rtl, children: [
-        Container(width: 43, height: 43, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B3970), border: Border.all(color: HamsatColors.gold.withValues(alpha: .72))), child: const Icon(Icons.graphic_eq_rounded, color: HamsatColors.gold, size: 23)),
+        Container(
+          width: 43,
+          height: 43,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFF0B3970),
+            border: Border.all(color: HamsatColors.gold.withValues(alpha: .72)),
+          ),
+          child: ClipOval(
+            child: ownerAvatar.isNotEmpty
+                ? Image.network(ownerAvatar, fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.person, color: HamsatColors.gold))
+                : const Icon(Icons.person, color: HamsatColors.gold),
+          ),
+        ),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 15, fontWeight: FontWeight.w900)),
@@ -1836,7 +1855,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         Text('${_members.length} حاضر', style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 10)),
       ]),
     ]),
-  );
+    );
+  }
 
   Widget _roomAnnouncementTicker() {
     final latest = _activity.where((event) => event['event_type']?.toString() == 'system').toList();
