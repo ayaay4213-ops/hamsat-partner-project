@@ -12,6 +12,7 @@ class HamsatShopScreen extends StatefulWidget {
 class _HamsatShopScreenState extends State<HamsatShopScreen> {
   late Future<_ShopData> _data;
   final Set<String> _busyItems = {};
+  String _selectedCategory = 'الكل';
 
   static const _equippableTypes = {
     'frame','profile_frame','entrance','chat_bubble','special_id',
@@ -154,15 +155,61 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
           final data = snapshot.data!;
           if (data.items.isEmpty) return const Center(child: Text('المتجر فارغ حالياً',
             style: TextStyle(color: Colors.white54)));
-          return GridView.builder(
+          final categories = <String, Set<String>>{
+            'الكل': <String>{},
+            'الإطارات': {'frame', 'profile_frame'},
+            'المداخل': {'entrance'},
+            'الخلفيات': {'background', 'room_background'},
+            'فقاعات الدردشة': {'chat_bubble'},
+            'المؤثرات': {'sound_frame', 'voice_wave'},
+            'معرّفات مميزة': {'special_id'},
+            'الإيموجي': {'emoji_pack'},
+          };
+          final allowedTypes = categories[_selectedCategory] ?? <String>{};
+          final visibleItems = _selectedCategory == 'الكل'
+              ? data.items
+              : data.items.where((item) => allowedTypes.contains(item['item_type']?.toString())).toList();
+          return Column(
+            children: [
+              SizedBox(
+                height: 54,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  children: categories.keys.map((category) {
+                    final selected = _selectedCategory == category;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: selected,
+                        onSelected: (_) => setState(() => _selectedCategory = category),
+                        selectedColor: HamsatColors.gold,
+                        backgroundColor: HamsatColors.surfaceDeep,
+                        labelStyle: TextStyle(
+                          color: selected ? const Color(0xFF171109) : HamsatColors.gold,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        side: BorderSide(color: HamsatColors.gold.withValues(alpha: .35)),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              Expanded(
+                child: visibleItems.isEmpty
+                  ? Center(child: Text('لا توجد عناصر في هذا القسم حالياً',
+                      style: TextStyle(color: Colors.white54)))
+                  : GridView.builder(
             padding: const EdgeInsets.all(14),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11,
               childAspectRatio: .70,
             ),
-            itemCount: data.items.length,
+            itemCount: visibleItems.length,
             itemBuilder: (context, index) {
-              final item = data.items[index];
+              final item = visibleItems[index];
               final id = item['id'].toString();
               final owned = data.ownedIds.contains(id);
               final type = item['item_type'].toString();
@@ -221,6 +268,9 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
                 ]),
               );
             },
+          ),
+              ),
+            ],
           );
         },
       ),
