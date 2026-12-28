@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import '../../../core/widgets/hamsat_svg_icon.dart';
 import '../../recent_rooms/data/recent_rooms_service.dart';
 import '../../moments/presentation/hamsat_moments_screen.dart';
 import '../../messages/presentation/hamsat_inbox_screen.dart';
@@ -377,9 +378,9 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xF7251D13),
+            color: const Color(0xF7041B38),
             borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: const Color(0xFF8E713B), width: 1.4),
+            border: Border.all(color: const Color(0xFFD9A83E), width: 1.4),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: .42),
@@ -395,16 +396,16 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           ),
           child: Row(
             children: [
-              _navItem(Icons.meeting_room_rounded, 'الغرف', 0),
-              _navItem(Icons.auto_awesome_rounded, 'لحظات', 1),
-              _navItem(Icons.chat_bubble_outline_rounded, 'الرسائل', 2),
-              _navItem(Icons.person_outline_rounded, 'خاصتي', 3),
+              _navItem('rooms', 'الغرف', 0),
+              _navItem('moments', 'لحظات', 1),
+              _navItem('messages', 'الرسائل', 2),
+              _navItem('profile', 'خاصتي', 3),
             ],
           ),
         ),
       );
 
-  Widget _navItem(IconData icon, String label, int tab) {
+  Widget _navItem(String iconName, String label, int tab) {
     final active = _selectedTab == tab;
     return Expanded(
       child: InkWell(
@@ -418,14 +419,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 25,
-                color: active ? const Color(0xFFF3B73F) : const Color(0xFFA8987E),
-                shadows: active
-                    ? const [Shadow(color: Color(0x88F3B73F), blurRadius: 9)]
-                    : null,
-              ),
+              HamsatSvgIcon(name: iconName, size: active ? 37 : 32),
               const SizedBox(height: 2),
               Text(
                 label,
