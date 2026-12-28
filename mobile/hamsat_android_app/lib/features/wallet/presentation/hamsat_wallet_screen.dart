@@ -145,7 +145,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF5A4322), HamsatColors.surface, HamsatColors.surfaceDeep],
+                    colors: [Color(0xFF0B3970), Color(0xFF062B55), Color(0xFF03172B)],
                     begin: Alignment.topRight, end: Alignment.bottomLeft,
                   ),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
