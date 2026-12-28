@@ -1113,7 +1113,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     );
   }
 
-  Widget _serviceTile(IconData icon, String title, String subtitle, String route, {String? customIcon}) {
+  Widget _serviceTile(Widget icon, String title, String subtitle, String route, {String? customIcon}) {
     final compact = MediaQuery.sizeOf(context).width <= 360;
     return Tooltip(
       message: subtitle,
@@ -1147,9 +1147,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
-              child: customIcon == null
-                  ? Icon(icon, color: HamsatColors.gold, size: 34)
-                  : HamsatSvgIcon(name: customIcon, size: compact ? 49 : 54),
+              child: customIcon == null ? icon : HamsatSvgIcon(name: customIcon, size: compact ? 49 : 54),
             ),
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
