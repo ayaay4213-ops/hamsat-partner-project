@@ -1964,12 +1964,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 _roomStatus(),
-                const SizedBox(height: 12),
-                _roomBackgroundCard(),
-                const SizedBox(height: 12),
-                _roomBombCard(),
+                _roomSection(title: 'إعدادات الغرفة', icon: Icons.tune_rounded,
+                  children: [_roomBackgroundCard(), const SizedBox(height: 8), _roomBombCard()]),
                 if (_incomingInvites.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   ..._incomingInvites.map((invite) {
@@ -2000,8 +1998,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     );
                   }),
                 ],
-                const SizedBox(height: 16),
-                Card(
+                _roomSection(title: 'ألعاب الغرفة', icon: Icons.sports_esports_rounded,
+                  children: [Card(
                   color: const Color(0xFF062B55),
                   child: ListTile(
                     leading: const CircleAvatar(
@@ -2013,7 +2011,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     trailing: const Icon(Icons.chevron_left, color: HamsatColors.gold),
                     onTap: _openRoomGames,
                   ),
-                ),
+                ),]),
+                _roomSection(title: 'هدايا الغرفة', icon: Icons.card_giftcard_rounded,
+                  children: [
+                    Align(alignment: Alignment.centerRight, child: TextButton.icon(
+                      onPressed: _giftCatalog.isEmpty ? null : () => _openGiftPicker(),
+                      icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
+                      label: const Text('اختيار هدية للجميع', style: TextStyle(color: HamsatColors.gold)))),
+                  ]),
                 const SizedBox(height: 18),
                 Row(children: [
                   const Expanded(child: Text('هدايا الغرفة', textDirection: TextDirection.rtl,
@@ -2024,11 +2029,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     label: const Text('للجميع', style: TextStyle(color: HamsatColors.gold)),
                   ),
                 ]),
-                const SizedBox(height: 18),
-                const Text('الحاضرون', textDirection: TextDirection.rtl,
-                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
-                const SizedBox(height: 8),
-                ..._members.map((member) {
+                _roomSection(title: 'الحاضرون', icon: Icons.people_alt_rounded,
+                  children: [..._members.map((member) {
                   final profile = member['profile'] as Map<String, dynamic>?;
                   return ListTile(
                     dense: true,
@@ -2059,9 +2061,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         : const Icon(Icons.headphones, color: Colors.white38),
                     ]),
                   );
-                }),
-                const SizedBox(height: 18),
-                Row(children: [
+                }),]),
+                _roomSection(title: 'تفاعلات الغرفة', icon: Icons.forum_rounded,
+                  children: [Row(children: [
                   const Expanded(child: Text('تفاعلات الغرفة', textDirection: TextDirection.rtl,
                     style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
                   if (_userId == widget.ownerId)
@@ -2145,12 +2147,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           ),
                         );
                       }).toList()),
-                ),
-                const SizedBox(height: 18),
-                const Text('دردشة الغرفة', textDirection: TextDirection.rtl,
-                  style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16)),
-                const SizedBox(height: 8),
-                Container(
+                ),]),
+                _roomSection(title: 'دردشة الغرفة', icon: Icons.chat_bubble_outline_rounded,
+                  children: [Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
@@ -2223,7 +2222,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ),
                     ]),
                   ]),
-                ),
+                ),]),
                 const SizedBox(height: 18),
 
               ],
@@ -2375,12 +2374,27 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
   );
 
+  Widget _roomSection({required String title, required IconData icon, required List<Widget> children}) => Container(
+    margin: const EdgeInsets.only(top: 7),
+    decoration: BoxDecoration(color: const Color(0xB8062B55),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .2))),
+    child: Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(initiallyExpanded: false, dense: true,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+        childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        iconColor: HamsatColors.gold, collapsedIconColor: HamsatColors.gold,
+        leading: Icon(icon, color: HamsatColors.gold, size: 20),
+        title: Text(title, textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 13)),
+        children: children)));
+
   Widget _roomSeatsGrid() {
     // HAMSAT room layout: twelve seats in three RTL rows of four.
     // Seat 1 starts at the right edge; the host remains identified in the header.
     final seatCount = widget.seatLimit.clamp(1, 12);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
       decoration: BoxDecoration(
         color: const Color(0x48031B3B),
         borderRadius: BorderRadius.circular(16),
@@ -2389,9 +2403,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         textDirection: TextDirection.rtl,
         child: GridView.count(
           crossAxisCount: 4,
-          mainAxisSpacing: 18,
-          crossAxisSpacing: 10,
-          childAspectRatio: .86,
+          mainAxisSpacing: 9,
+          crossAxisSpacing: 6,
+          childAspectRatio: 1.02,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
@@ -2461,8 +2475,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final mine = seat?['user_id'] == _userId;
     final avatarUrl = profile?['avatar_url']?.toString();
     final frameUrl = profile?['profile_frame_url']?.toString();
-    final ringSize = hostSeat ? 60.0 : 54.0;
-    final avatarSize = hostSeat ? 52.0 : 46.0;
+    final ringSize = hostSeat ? 52.0 : 46.0;
+    final avatarSize = hostSeat ? 45.0 : 39.0;
 
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
