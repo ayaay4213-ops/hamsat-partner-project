@@ -70,6 +70,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _audioPlaybackEnabled = false;
   bool _speakerOn = true;
   bool _busy = false;
+  String _roomFeedTab = 'all';
   bool _roomMinimized = false;
   bool _refreshingPublishPermission = false;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
@@ -2179,13 +2180,53 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ],
                   ),
                   child: Column(children: [
+                    Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        for (final tab in const [
+                          ('all', 'الكل'),
+                          ('chat', 'محادثة'),
+                          ('gifts', 'الهدايا'),
+                          ('notices', 'إشعارات'),
+                        ])
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => setState(() => _roomFeedTab = tab.$1),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                                child: Column(
+                                  children: [
+                                    Text(tab.$2,
+                                      style: TextStyle(
+                                        color: _roomFeedTab == tab.$1 ? HamsatColors.gold : Colors.white60,
+                                        fontSize: 11,
+                                        fontWeight: _roomFeedTab == tab.$1 ? FontWeight.w900 : FontWeight.w500,
+                                      )),
+                                    const SizedBox(height: 4),
+                                    AnimatedContainer(
+                                      duration: const Duration(milliseconds: 180),
+                                      height: 3,
+                                      width: _roomFeedTab == tab.$1 ? 22 : 0,
+                                      decoration: BoxDecoration(
+                                        color: HamsatColors.gold,
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (_roomFeedTab == 'all' || _roomFeedTab == 'chat')
                     if (_roomMessages.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(12),
                         child: Text('ابدئي الحديث مع أعضاء الغرفة', style: TextStyle(color: Colors.white54)),
                       )
                     else
-                      ..._roomMessages.take(30).map((message) {
+                      ...(_roomFeedTab == 'all' || _roomFeedTab == 'chat' ? _roomMessages.take(30) : <Map<String, dynamic>>[]).map((message) {
                         final profile = message['profile'] as Map<String, dynamic>?;
                         final mine = message['user_id'] == _userId;
                         return Padding(
