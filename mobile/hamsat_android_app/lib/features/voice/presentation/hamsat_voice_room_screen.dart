@@ -2435,9 +2435,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           : SafeArea(
               top: false,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF171109).withValues(alpha: .97),
+                  color: const Color(0xFF04172D).withValues(alpha: .98),
                   border: Border(
                     top: BorderSide(color: HamsatColors.gold.withValues(alpha: .28)),
                   ),
@@ -2449,8 +2449,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ),
                   ],
                 ),
-                child: Row(
-                  children: [
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                     _roomDockButton(
                       icon: Icons.card_giftcard_rounded,
                       iconName: 'gift',
@@ -2504,7 +2508,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       label: 'تصغير',
                       onPressed: () => setState(() => _roomMinimized = true),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -2517,14 +2522,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     required VoidCallback? onPressed,
     String? iconName,
     bool featured = false,
-  }) => Expanded(
+  }) => SizedBox(
+    width: 66,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(13),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
           decoration: BoxDecoration(
             gradient: featured && onPressed != null
                 ? const LinearGradient(
