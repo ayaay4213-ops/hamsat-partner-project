@@ -268,7 +268,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF211A12),
+        color: const Color(0xFF062B55),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
       ),
@@ -334,7 +334,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     child: Container(
       height: 66,
       decoration: BoxDecoration(
-        color: const Color(0xFF211A12),
+        color: const Color(0xFF062B55),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
         image: _roomBackgroundUrl != null && _roomBackgroundUrl!.isNotEmpty
@@ -990,7 +990,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ),
                       SizedBox(width: 7),
                       Text('مدفع الهدايا', style: TextStyle(
-                        color: Color(0xFFFFE8B0), fontSize: 11, fontWeight: FontWeight.w900)),
+                        color: Color(0xFFFFE58A), fontSize: 11, fontWeight: FontWeight.w900)),
                     ]),
                     ),
                   ),
@@ -1219,7 +1219,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             ? (payload['entrance_name'] ?? 'دخولية فيديو')
                             : (gift?['name'] ?? payload['gift_name'] ?? 'هدية')).toString(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 22, fontWeight: FontWeight.w900)),
+                          style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 22, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 10),
                         Text(
                           allRecipients
@@ -1273,7 +1273,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                   Text(
                                     'مجموع أرباح سلسلة ${sender?.isNotEmpty == true ? sender : 'العضو'}: $luckyTotal Coins · ${luckyWins.length} فوز',
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 11, fontWeight: FontWeight.w700),
+                                    style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 11, fontWeight: FontWeight.w700),
                                   ),
                                 ],
                               ],
@@ -1311,7 +1311,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final message = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF211A12),
+        backgroundColor: const Color(0xFF062B55),
         title: const Text('إعلان الغرفة', style: TextStyle(color: HamsatColors.gold)),
         content: TextField(
           controller: controller,
@@ -1775,10 +1775,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(textDirection: TextDirection.rtl, children: [
-        Container(width: 43, height: 43, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF49371E), border: Border.all(color: HamsatColors.gold.withValues(alpha: .72))), child: const Icon(Icons.graphic_eq_rounded, color: HamsatColors.gold, size: 23)),
+        Container(width: 43, height: 43, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B3970), border: Border.all(color: HamsatColors.gold.withValues(alpha: .72))), child: const Icon(Icons.graphic_eq_rounded, color: HamsatColors.gold, size: 23)),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFE8B0), fontSize: 15, fontWeight: FontWeight.w900)),
+          Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text(_connected ? 'مباشر • متصل بالصوت' : _status, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: TextStyle(color: _connected ? const Color(0xFF9AD9B2) : Colors.white60, fontSize: 10)),
         ])),
@@ -1820,7 +1820,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       body: _roomMinimized
         ? Center(
             child: Card(
-              color: const Color(0xFF211A12),
+              color: const Color(0xFF062B55),
               margin: const EdgeInsets.all(24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
@@ -1863,7 +1863,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF49351C), Color(0xFF120E0A)],
+                          colors: [Color(0xFF0B3970), Color(0xFF03172B)],
                         ),
                       ),
                     ),
@@ -1873,7 +1873,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF49351C), Color(0xFF120E0A)],
+                        colors: [Color(0xFF0B3970), Color(0xFF03172B)],
                       ),
                     ),
                   ),
@@ -1911,7 +1911,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xE62B2116), Color(0xE6120E0A)],
+                      colors: [Color(0xE6082D59), Color(0xE603172B)],
                     ),
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: HamsatColors.gold.withValues(alpha: .42)),
@@ -1936,7 +1936,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             child: Text('مقاعد المايك',
                               textDirection: TextDirection.rtl,
                               style: TextStyle(
-                                color: Color(0xFFFFE8B0),
+                                color: Color(0xFFFFE58A),
                                 fontWeight: FontWeight.w900,
                                 fontSize: 17,
                               )),
@@ -1944,7 +1944,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF120E0A),
+                              color: const Color(0xFF03172B),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
                             ),
@@ -1976,7 +1976,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     final inviter = invite['profile'] as Map<String, dynamic>?;
                     final inviterName = (inviter?['display_name'] ?? 'مضيفة الغرفة').toString();
                     return Card(
-                      color: const Color(0xFF49371E),
+                      color: const Color(0xFF0B3970),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -2002,10 +2002,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ],
                 const SizedBox(height: 16),
                 Card(
-                  color: const Color(0xFF211A12),
+                  color: const Color(0xFF062B55),
                   child: ListTile(
                     leading: const CircleAvatar(
-                      backgroundColor: Color(0xFF49371E),
+                      backgroundColor: Color(0xFF0B3970),
                       child: Icon(Icons.sports_esports_rounded, color: HamsatColors.gold),
                     ),
                     title: const Text('ألعاب الغرفة', style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800)),
@@ -2074,14 +2074,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 Wrap(spacing: 8, children: ['👏','❤️','🔥','😂','🎉','🌹'].map((emoji) =>
                   ActionChip(
                     label: Text(emoji, style: const TextStyle(fontSize: 18)),
-                    backgroundColor: const Color(0xFF211A12),
+                    backgroundColor: const Color(0xFF062B55),
                     onPressed: () => _sendRoomEmoji(emoji),
                   ),
                 ).toList()),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0xFF211A12), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: const Color(0xFF062B55), borderRadius: BorderRadius.circular(14)),
                   child: _activity.isEmpty
                     ? const Text('لا توجد تفاعلات بعد', textDirection: TextDirection.rtl,
                         style: TextStyle(color: Colors.white54, fontSize: 12))
@@ -2156,7 +2156,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xE6221A11), Color(0xE6120E0A)],
+                      colors: [Color(0xE6221A11), Color(0xE603172B)],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
@@ -2425,7 +2425,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: [
           CircleAvatar(
             radius: radius,
-            backgroundColor: const Color(0xFF49371E),
+            backgroundColor: const Color(0xFF0B3970),
             backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
                 ? NetworkImage(avatarUrl)
                 : null,
@@ -2506,20 +2506,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: occupied || hostSeat
-                            ? const [Color(0xFF49351C), Color(0xFF21170D)]
-                            : const [Color(0xFF30271B), Color(0xFF1C160F)],
+                            ? const [Color(0xFF0B3970), Color(0xFF21170D)]
+                            : const [Color(0xFF08284D), Color(0xFF041B38)],
                       ),
                       border: Border.all(
                         color: mine
                             ? const Color(0xFFFFE2A1)
                             : occupied || hostSeat
-                                ? const Color(0xFFEAD5A4)
+                                ? const Color(0xFFF4D36A)
                                 : const Color(0xFF8E8068).withValues(alpha: .65),
                         width: mine ? 2.0 : 1.4,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFD6B875).withValues(alpha: occupied ? .15 : .07),
+                          color: const Color(0xFFF4D36A).withValues(alpha: occupied ? .15 : .07),
                           blurRadius: 13,
                           spreadRadius: 1,
                         ),
@@ -2565,16 +2565,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       height: 17,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF17130C),
+                        color: const Color(0xFF03172B),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFD6B875).withValues(alpha: .72),
+                          color: const Color(0xFFF4D36A).withValues(alpha: .72),
                         ),
                       ),
                       child: Text(
                         '$number',
                         style: const TextStyle(
-                          color: Color(0xFFE9D5A5),
+                          color: Color(0xFFFFE58A),
                           fontSize: 8,
                           fontWeight: FontWeight.w800,
                         ),
@@ -2594,7 +2594,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: const Color(0xFF171719), width: 2),
                         ),
-                        child: const Icon(Icons.mic_rounded, size: 11, color: Color(0xFF17130C)),
+                        child: const Icon(Icons.mic_rounded, size: 11, color: Color(0xFF03172B)),
                       ),
                     ),
                 ],
@@ -2611,7 +2611,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: hostSeat ? const Color(0xFFFFD77B) : const Color(0xFFEEE8DC),
+                color: hostSeat ? const Color(0xFFFFE58A) : const Color(0xFFEAF2FF),
                 fontSize: hostSeat ? 10 : 10,
                 height: 1.25,
                 fontWeight: FontWeight.w800,
@@ -2627,7 +2627,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     margin: const EdgeInsets.only(top: 2),
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
     decoration: BoxDecoration(
-      color: const Color(0xAA120E0A),
+      color: const Color(0xAA03172B),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
     ),
