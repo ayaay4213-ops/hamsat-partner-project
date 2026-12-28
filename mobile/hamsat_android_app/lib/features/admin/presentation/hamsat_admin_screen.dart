@@ -443,7 +443,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         onPressed: () => _editAdminGift({}),
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة هدية جديدة'),
-        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF03172B)),
       ),
     ),
     const SizedBox(height: 8),
@@ -503,7 +503,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         trailing: IconButton(onPressed: () => _toggleAdminRecord('topup_packages', pack['id'].toString(), pack['active'] == true),
           icon: Icon(pack['active'] == true ? Icons.pause_circle_outline : Icons.play_circle_outline, color: HamsatColors.gold)),
       )),
-      const Divider(color: Color(0x336E5630)),
+      const Divider(color: Color(0x336A9BD5)),
       const Text('إضافة أو تحديث باقة', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
       TextField(controller: _topupId, decoration: const InputDecoration(labelText: 'رمز الباقة')),
       TextField(controller: _topupName, decoration: const InputDecoration(labelText: 'اسم الباقة')),
@@ -512,7 +512,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       TextField(controller: _topupSort, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ترتيب العرض')),
       SwitchListTile(value: _topupActive, onChanged: (v) => setState(() => _topupActive = v), title: const Text('تفعيل الباقة')),
       FilledButton(onPressed: _savingTopup ? null : _saveTopupPackage,
-        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF03172B)),
         child: Text(_savingTopup ? 'جارٍ الحفظ...' : 'حفظ الباقة')),
     ]));
 
@@ -544,7 +544,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             ]),
         );
       }),
-      const Divider(color: Color(0x336E5630)),
+      const Divider(color: Color(0x336A9BD5)),
       const Text('تعيين مسؤول مساعد بالـ ID', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
       TextField(controller: _staffPublicId, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المعرّف العام للعضو')),
       ...const [
@@ -578,7 +578,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
       ],
       SwitchListTile(value: _staffActive, onChanged: (v) => setState(() => _staffActive = v), title: const Text('تفعيل المسؤول بعد الحفظ')),
       FilledButton(onPressed: _savingStaff ? null : _saveStaffPermissions,
-        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+        style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF03172B)),
         child: Text(_savingStaff ? 'جارٍ الحفظ...' : 'حفظ الصلاحيات')),
     ]));
 
@@ -802,10 +802,10 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         const SizedBox(height: 8),
         FilledButton(
           onPressed: _savingAgency ? null : _createAdminAgency,
-          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF03172B)),
           child: Text(_savingAgency ? 'جارٍ إنشاء الوكالة...' : 'إنشاء الوكالة'),
         ),
-        const Divider(color: Color(0x336E5630), height: 28),
+        const Divider(color: Color(0x336A9BD5), height: 28),
         const Text('الوكالات الحالية', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
         if (_adminAgencies.isEmpty)
           const Padding(
@@ -830,7 +830,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
               ),
             );
           }),
-        const Divider(color: Color(0x336E5630), height: 28),
+        const Divider(color: Color(0x336A9BD5), height: 28),
         const Text('إضافة عضو إلى وكالة', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
         if (_adminAgencies.isEmpty)
           const Text('أنشئي وكالة أولاً لتتمكني من إضافة الأعضاء.', style: TextStyle(color: Colors.white54, fontSize: 12))
@@ -1054,7 +1054,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         child: FilledButton(
           onPressed: _savingMomentSettings ? null : _saveMomentModerationSettings,
           style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold,
-            foregroundColor: const Color(0xFF171109)),
+            foregroundColor: const Color(0xFF03172B)),
           child: Text(_savingMomentSettings ? 'جارٍ الحفظ...' : 'حفظ إعدادات الإشراف'),
         ),
       ),
@@ -1164,7 +1164,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+            style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF03172B)),
             child: const Text('إرسال الهدية'),
           ),
         ],
@@ -1257,7 +1257,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
             ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.send_rounded),
           label: Text(_grantingGift ? 'جارٍ الإرسال...' : 'إرسال الهدية'),
-          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF171109)),
+          style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold, foregroundColor: const Color(0xFF03172B)),
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
@@ -1404,7 +1404,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 : const Icon(Icons.search_rounded),
             style: IconButton.styleFrom(
               backgroundColor: HamsatColors.gold,
-              foregroundColor: const Color(0xFF171109),
+              foregroundColor: const Color(0xFF03172B),
             ),
           ),
         ]),
@@ -1613,7 +1613,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 : const Icon(Icons.search_rounded),
             style: IconButton.styleFrom(
               backgroundColor: HamsatColors.gold,
-              foregroundColor: const Color(0xFF171109),
+              foregroundColor: const Color(0xFF03172B),
             ),
           ),
         ]),
@@ -2258,7 +2258,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                         end: Alignment.bottomRight,
                       )
                     : const LinearGradient(
-                        colors: [Color(0xFF3A2A19), Color(0xFF1D160E)],
+                        colors: [Color(0xFF082B55), Color(0xFF041B38)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -2276,14 +2276,14 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 textDirection: TextDirection.rtl,
                 children: [
                   Icon(icon, size: 22,
-                    color: selected ? const Color(0xFF211709) : HamsatColors.gold),
+                    color: selected ? const Color(0xFF06244A) : HamsatColors.gold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(label, maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: selected ? const Color(0xFF211709) : const Color(0xFFF4E7CC),
+                        color: selected ? const Color(0xFF06244A) : const Color(0xFFF4E7CC),
                         fontWeight: FontWeight.w800,
                         fontSize: 10,
                         height: 1.15,
@@ -2303,7 +2303,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF302315), Color(0xFF17120D)],
+          colors: [Color(0xFF082B55), Color(0xFF041B38)],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
@@ -2447,7 +2447,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   FilledButton(
                     onPressed: _creatingAgency ? null : _createAgency,
                     style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold,
-                      foregroundColor: const Color(0xFF171109)),
+                      foregroundColor: const Color(0xFF03172B)),
                     child: const Text('إنشاء وكالة'),
                   ),
                 ]),
@@ -2458,7 +2458,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF392514),
+                    color: const Color(0xFF0B3970),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: Colors.orangeAccent.withValues(alpha: .55)),
                   ),
