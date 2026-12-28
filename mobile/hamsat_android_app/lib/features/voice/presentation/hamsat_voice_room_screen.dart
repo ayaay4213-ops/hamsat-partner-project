@@ -2589,21 +2589,24 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(_seatShape == 'square' ? 10 : 100),
-                          child: CircleAvatar(
-                          radius: (avatarSize / 2),
-                          backgroundColor: const Color(0xFF332615),
-                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                              ? NetworkImage(avatarUrl)
-                              : null,
+                        Container(
+                          width: avatarSize,
+                          height: avatarSize,
+                          decoration: BoxDecoration(
+                            shape: _seatShape == 'square' ? BoxShape.rectangle : BoxShape.circle,
+                            borderRadius: _seatShape == 'square' ? BorderRadius.circular(10) : null,
+                            color: const Color(0xFF332615),
+                            image: avatarUrl != null && avatarUrl.isNotEmpty
+                                ? DecorationImage(image: NetworkImage(avatarUrl), fit: BoxFit.cover)
+                                : null,
+                          ),
+                          alignment: Alignment.center,
                           child: avatarUrl == null || avatarUrl.isEmpty
                               ? HamsatSvgIcon(
                                   name: hostSeat ? 'crown' : 'chair',
                                   size: hostSeat ? 25 : 23,
                                 )
                               : null,
-                          ),
                         ),
                         if (frameUrl != null && frameUrl.isNotEmpty)
                           Image.network(
