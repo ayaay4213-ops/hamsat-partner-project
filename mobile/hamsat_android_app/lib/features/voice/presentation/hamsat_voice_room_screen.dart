@@ -597,7 +597,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         String activeCategory = hasFreeGifts ? 'free' : 'fixed';
         String? selectedGiftId;
         int quantity = 1;
-        const quantities = [1, 10, 66, 99, 520, 1314];
+        const quantities = [1, 10, 99, 999];
         final categories = <String>[
           if (hasFreeGifts) 'free',
           'fixed', 'lucky', 'custom', 'premium',
@@ -644,6 +644,30 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         ],
                       ),
                     ),
+                    if (activeCategory == 'lucky')
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(14, 2, 14, 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF174D91), Color(0xFF09264E)],
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: HamsatColors.gold.withValues(alpha: .55)),
+                        ),
+                        child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('فوز جائزة الهدية المحظوظة',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+                            SizedBox(height: 4),
+                            Text('قدّم هدايا الحظ واحصل على مكافآت وفق نتيجة السيرفر.',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(color: Colors.white70, fontSize: 11)),
+                          ],
+                        ),
+                      ),
                     SizedBox(
                       height: 44,
                       child: ListView.separated(
@@ -1627,7 +1651,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _openEmojiPicker() async {
-    const emojis = ['👏', '❤️', '🔥', '😂', '🎉', '🌹', '😍', '💎', '🥳', '😘'];
+    const emojis = ['👏', '❤️', '🔥', '😂', '🎉', '🌹', '😍', '💎', '🥳', '😘', '😎', '🥰', '🤩', '💋', '🫶', '🌟', '🍀', '🎲', '🎰', '👑'];
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF17120D),
@@ -1637,10 +1661,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 13,
-            runSpacing: 13,
+          child: GridView.count(
+            crossAxisCount: 5,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
             children: emojis.map((emoji) => InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: () {
@@ -1648,8 +1672,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 _sendRoomEmoji(emoji);
               },
               child: Container(
-                width: 52,
-                height: 52,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xFF302315),
@@ -1659,7 +1681,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 child: Text(emoji, style: const TextStyle(fontSize: 25)),
               ),
             )).toList(),
-          ),
+          ),,
         ),
       ),
     );
@@ -2382,7 +2404,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Widget _roomSeatsGrid() {
     // HAMSAT room layout: twelve seats in three RTL rows of four.
     // Seat 1 starts at the right edge; the host remains identified in the header.
-    final seatCount = widget.seatLimit.clamp(1, 12);
+    final seatCount = widget.seatLimit.clamp(1, 30);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
       decoration: BoxDecoration(
@@ -2392,10 +2414,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: GridView.count(
-          crossAxisCount: 4,
-          mainAxisSpacing: 9,
-          crossAxisSpacing: 6,
-          childAspectRatio: 1.02,
+          crossAxisCount: 5,
+          mainAxisSpacing: seatCount > 20 ? 5 : 8,
+          crossAxisSpacing: 5,
+          childAspectRatio: seatCount > 20 ? .88 : seatCount > 15 ? .94 : 1.0,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
