@@ -316,17 +316,19 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     GridView.count(
-                      crossAxisCount: 3,
+                      crossAxisCount: 4,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 13,
-                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .88 : .96,
+                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .72 : .82,
                       children: [
-                        _serviceTile(HamsatSvgIcon(name: 'shop', size: 25), 'المتجر', 'الإطارات والدخوليات والعناصر', '/shop', customIcon: 'shop'),
+                        _serviceTile(HamsatSvgIcon(name: 'coins', size: 25), 'المحفظة', 'الرصيد وسجل الحركات', '/wallet', customIcon: 'coins'),
+                        _serviceTile(HamsatSvgIcon(name: 'shop', size: 25), 'المتجر', 'الإطارات والعناصر', '/shop', customIcon: 'shop'),
                         _serviceTile(HamsatSvgIcon(name: 'bag', size: 25), 'الحقيبة', 'عناصرك وتجهيزها', '/inventory', customIcon: 'bag'),
-                        _serviceTile(HamsatSvgIcon(name: 'tasks', size: 25), 'المهام', 'المهام والمكافآت', '/tasks', customIcon: 'tasks'),
-                        _serviceTile(HamsatSvgIcon(name: 'level', size: 25), 'المستويات', 'الكاريزما والثروة والمستوى', '/levels', customIcon: 'level'),
+                        _serviceTile(HamsatSvgIcon(name: 'level', size: 25), 'المستوى', 'مستويات الحساب', '/levels', customIcon: 'level'),
+                        _serviceTile(HamsatSvgIcon(name: 'trophy', size: 25), 'الفخر', 'ترتيب الكاريزما', '/charisma', customIcon: 'trophy'),
+                        _serviceTile(HamsatSvgIcon(name: 'cp', size: 25), 'CP', 'المساحة المشتركة', '/cp', customIcon: 'cp'),
                       ],
                     ),
                   ],
@@ -421,7 +423,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         alignment: Alignment.bottomCenter,
         children: [
           Container(
-            height: 154,
+            height: 220,
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
               gradient: const LinearGradient(
