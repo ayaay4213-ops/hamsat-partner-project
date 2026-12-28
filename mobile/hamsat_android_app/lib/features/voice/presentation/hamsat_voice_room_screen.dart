@@ -447,7 +447,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   int _giftCategoryOrder(String? category) {
     switch (category) {
       case 'gift':
-        return 'هدية';
+        return 0;
       case 'free':
         return -1;
       case 'app':
@@ -629,7 +629,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         String activeCategory = 'gift';
         String? selectedGiftId;
         int quantity = 1;
-        const quantities = [1, 10, 99, 999];
+        const quantities = [1, 10, 99];
         const categories = <String>['gift', 'lucky', 'cp'];
 
         return StatefulBuilder(
