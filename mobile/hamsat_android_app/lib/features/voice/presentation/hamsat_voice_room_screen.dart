@@ -666,7 +666,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                   : 'إهداء إلى ${recipientName ?? 'عضو'}',
                               style: const TextStyle(
                                 color: Color(0xFFF4E7CC),
-                                fontSize: 17,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -1905,9 +1905,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final ownerProfile = owner?['profile'] as Map<String, dynamic>?;
     final ownerAvatar = ownerProfile?['avatar_url']?.toString() ?? '';
     return Container(
-    padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 9),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xF20A3972), Color(0xF203172B)]),
+      gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF124A88), Color(0xFF04172D)]),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 15, offset: const Offset(0, 5))],
@@ -2055,18 +2055,18 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             color: HamsatColors.gold,
             onRefresh: _loadRoomPeople,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 112),
               children: [
                 _roomHeader(),
                 _roomAnnouncementTicker(),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+                  padding: const EdgeInsets.fromLTRB(10, 11, 10, 13),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xE6082D59), Color(0xE603172B)],
+                      colors: [Color(0xF20B3970), Color(0xE603172B)],
                     ),
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: HamsatColors.gold.withValues(alpha: .42)),
@@ -2573,10 +2573,17 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   );
 
   Widget _roomSection({required String title, required IconData icon, required List<Widget> children}) => Container(
-    margin: const EdgeInsets.only(top: 7),
-    decoration: BoxDecoration(color: const Color(0xB8062B55),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: HamsatColors.gold.withValues(alpha: .2))),
+    margin: const EdgeInsets.only(top: 8),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xE50A3568), Color(0xE503172B)],
+      ),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .12), blurRadius: 10, offset: const Offset(0, 3))],
+    ),
     child: Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(initiallyExpanded: false, dense: true,
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -2592,10 +2599,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     // Seat 1 starts at the right edge; the host remains identified in the header.
     final seatCount = _roomSeatLimit.clamp(1, 30);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0x48031B3B),
-        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x66051D3A), Color(0x99020D20)],
+        ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
       ),
       child: Directionality(
         textDirection: TextDirection.rtl,
@@ -2673,8 +2685,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final mine = seat?['user_id'] == _userId;
     final avatarUrl = profile?['avatar_url']?.toString();
     final frameUrl = profile?['profile_frame_url']?.toString();
-    final ringSize = hostSeat ? 52.0 : 46.0;
-    final avatarSize = hostSeat ? 45.0 : 39.0;
+    final ringSize = hostSeat ? 54.0 : 47.0;
+    final avatarSize = hostSeat ? 46.0 : 39.0;
 
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
@@ -2709,8 +2721,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: occupied || hostSeat
-                            ? const [Color(0xFF0B3970), Color(0xFF21170D)]
-                            : const [Color(0xFF08284D), Color(0xFF041B38)],
+                            ? const [Color(0xFF174D91), Color(0xFF5A3B12)]
+                            : const [Color(0xFF0B3970), Color(0xFF03172B)],
                       ),
                       border: Border.all(
                         color: mine
@@ -2815,7 +2827,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: hostSeat ? const Color(0xFFFFE58A) : const Color(0xFFEAF2FF),
-                fontSize: hostSeat ? 10 : 10,
+                fontSize: hostSeat ? 10 : 9,
                 height: 1.25,
                 fontWeight: FontWeight.w800,
               ),
