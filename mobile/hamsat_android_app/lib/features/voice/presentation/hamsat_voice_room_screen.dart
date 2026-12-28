@@ -606,6 +606,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       _notice('لا توجد هدايا متاحة حالياً.');
       return;
     }
+    var walletBalance = 0;
+    try {
+      final wallet = await _client.from('wallets')
+          .select('balance')
+          .eq('user_id', _userId!)
+          .maybeSingle();
+      walletBalance = (wallet?['balance'] as num?)?.toInt() ?? 0;
+    } catch (_) {
+      // Keep the gift picker available if the optional balance read is blocked.
+    }
 
     await showModalBottomSheet<void>(
       context: context,
@@ -857,6 +867,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             ],
                           ),
                           const SizedBox(height: 9),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              const Icon(Icons.monetization_on_rounded, color: HamsatColors.gold, size: 16),
+                              const SizedBox(width: 5),
+                              Text('رصيدك: $walletBalance',
+                                style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 12)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
                           FilledButton(
                             onPressed: selectedGift == null
                                 ? null
@@ -2270,6 +2290,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                         '${actor?.isNotEmpty == true ? actor : 'عضو'}  ←  ${target?.isNotEmpty == true ? target : 'عضو'}',
                                         textDirection: TextDirection.rtl,
                                         style: const TextStyle(color: HamsatColors.gold, fontSize: 10),
+                                      ),
+                                    if (type == 'gift' && payload['is_lucky'] == true &&
+                                        ((payload['win_multiplier'] as num?)?.toInt() ?? 0) > 0)
+                                      Text(
+                                        'مبروك! ربح هدية الحظ ×${payload['win_multiplier']} • +${payload['win_amount'] ?? 0} عملة',
+                                        textDirection: TextDirection.rtl,
+                                        style: const TextStyle(color: Color(0xFFFFD66B), fontSize: 10, fontWeight: FontWeight.w900),
                                       ),
                                   ],
                                 ),
