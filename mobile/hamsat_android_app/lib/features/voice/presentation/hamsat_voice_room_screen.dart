@@ -2256,12 +2256,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   children: [
                     _roomDockButton(
                       icon: Icons.card_giftcard_rounded,
+                      iconName: 'gift',
                       label: 'هدايا',
                       featured: true,
                       onPressed: _giftCatalog.isEmpty ? null : _openGiftPicker,
                     ),
                     _roomDockButton(
                       icon: Icons.storefront_rounded,
+                      iconName: 'shop',
                       label: 'المتجر',
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -2271,6 +2273,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ),
                     _roomDockButton(
                       icon: Icons.sports_esports_rounded,
+                      iconName: 'trophy',
                       label: 'ألعاب',
                       onPressed: _openRoomGames,
                     ),
@@ -2315,6 +2318,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     required IconData icon,
     required String label,
     required VoidCallback? onPressed,
+    String? iconName,
     bool featured = false,
   }) => Expanded(
     child: Padding(
@@ -2346,11 +2350,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon,
-                color: onPressed == null
-                    ? Colors.white30
-                    : featured ? const Color(0xFF1B1308) : HamsatColors.gold,
-                size: 18),
+              iconName == null
+                  ? Icon(icon,
+                      color: onPressed == null
+                          ? Colors.white30
+                          : featured ? const Color(0xFF1B1308) : HamsatColors.gold,
+                      size: 18)
+                  : Opacity(
+                      opacity: onPressed == null ? .35 : 1,
+                      child: HamsatSvgIcon(name: iconName, size: 27),
+                    ),
               const SizedBox(height: 2),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(
