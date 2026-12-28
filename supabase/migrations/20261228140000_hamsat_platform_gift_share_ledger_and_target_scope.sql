@@ -84,7 +84,7 @@ begin
       room_id,room_event_id,gift_transaction_id,source_paid_coins,
       platform_percent,amount_coins,idempotency_key
     ) values (
-      new.room_id,new.id,v_tx.paid_amount,96.00,
+      new.room_id,new.id,v_tx.id,v_tx.paid_amount,96.00,
       round(v_tx.paid_amount*0.96,3),
       'room-gift-platform-share:'||new.id::text
     ) on conflict do nothing;
