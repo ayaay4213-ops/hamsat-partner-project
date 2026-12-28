@@ -323,14 +323,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       mainAxisSpacing: 13,
                       childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .88 : .96,
                       children: [
-                        _serviceTile(HamsatSvgIcon(name: 'users', size: 25), 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
-                        _serviceTile(HamsatSvgIcon(name: 'users', size: 25), 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite', customIcon: 'users'),
-                        _serviceTile(HamsatSvgIcon(name: 'shop', size: 25), 'متجر العناصر', 'الملابس والإطارات والدخوليات المتاحة', '/shop', customIcon: 'shop'),
-                        _serviceTile(HamsatSvgIcon(name: 'bag', size: 25), 'الحقيبة', 'العناصر التي تملكينها وتجهيزها', '/inventory', customIcon: 'bag'),
-                        _serviceTile(HamsatSvgIcon(name: 'tasks', size: 25), 'مركز المهام', 'نقاط الخبرة والشارات المكتسبة', '/tasks', customIcon: 'tasks'),
-                        _serviceTile(HamsatSvgIcon(name: 'level', size: 25), 'المستويات', 'المستوى العام والكاريزما والثروة', '/levels', customIcon: 'level'),
-                        _serviceTile(HamsatSvgIcon(name: 'vip', size: 25), 'VIP والنبـلاء', 'مزايا العضويات والشارات الملكية', '/aristocracy', customIcon: 'vip'),
-                        _serviceTile(HamsatSvgIcon(name: 'trophy', size: 25), 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma', customIcon: 'trophy'),
+                        _serviceTile(HamsatSvgIcon(name: 'shop', size: 25), 'المتجر', 'الإطارات والدخوليات والعناصر', '/shop', customIcon: 'shop'),
+                        _serviceTile(HamsatSvgIcon(name: 'bag', size: 25), 'الحقيبة', 'عناصرك وتجهيزها', '/inventory', customIcon: 'bag'),
+                        _serviceTile(HamsatSvgIcon(name: 'tasks', size: 25), 'المهام', 'المهام والمكافآت', '/tasks', customIcon: 'tasks'),
+                        _serviceTile(HamsatSvgIcon(name: 'level', size: 25), 'المستويات', 'الكاريزما والثروة والمستوى', '/levels', customIcon: 'level'),
                       ],
                     ),
                   ],
@@ -380,8 +376,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               borderRadius: BorderRadius.circular(13),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
             ),
-            child: const Icon(HamsatSvgIcon(name: 'moments', size: 26),
-              color: HamsatColors.gold, size: 25),
+            child: HamsatSvgIcon(name: 'moments', size: 26),
           ),
           const SizedBox(width: 11),
           const Expanded(
@@ -398,8 +393,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ],
             ),
           ),
-          const Icon(HamsatSvgIcon(name: 'home', size: 20),
-            color: HamsatColors.gold, size: 19),
+          HamsatSvgIcon(name: 'home', size: 20),
         ],
       ),
     ),
@@ -526,7 +520,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                         ? NetworkImage(p.avatarUrl!)
                         : null,
                     child: p.avatarUrl == null || p.avatarUrl!.isEmpty
-                        ? const Icon(HamsatSvgIcon(name: 'profile', size: 42), size: 42, color: HamsatColors.gold)
+                        ? HamsatSvgIcon(name: 'profile', size: 42)
                         : null,
                   ),
                 ),
@@ -600,7 +594,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           const SizedBox(height: 5),
           TextButton.icon(
             onPressed: _pickAvatar,
-            icon: const Icon(HamsatSvgIcon(name: 'frame', size: 22), size: 16),
+            icon: HamsatSvgIcon(name: 'frame', size: 16),
             label: const Text('تغيير الصورة الشخصية'),
             style: TextButton.styleFrom(foregroundColor: HamsatColors.gold),
           ),
@@ -826,11 +820,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           ),
         ),
         const SizedBox(width: 4),
-        Icon(
-          HamsatSvgIcon(name: 'home', size: 20),
-          size: 15,
-          color: HamsatColors.gold.withValues(alpha: enabled ? .9 : .4),
-        ),
+        HamsatSvgIcon(name: 'home', size: 15),
       ],
     ),
   );
@@ -860,7 +850,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   Widget _membershipTile({
     required String title,
     required String subtitle,
-    required IconData icon,
+    required Widget icon,
     required List<Color> colors,
   }) => InkWell(
     borderRadius: BorderRadius.circular(16),
@@ -916,7 +906,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ],
             ),
           ),
-          const Icon(HamsatSvgIcon(name: 'home', size: 20), color: Color(0xFFF3D58F), size: 16),
+          HamsatSvgIcon(name: 'home', size: 16),
         ],
       ),
     ),
@@ -1051,7 +1041,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
             ),
             child: customIcon == null
-                ? Icon(icon, color: HamsatColors.gold, size: 20)
+                ? Icon(icon as IconData, color: HamsatColors.gold, size: 20)
                 : HamsatSvgIcon(name: customIcon, size: 27),
           ),
           const SizedBox(width: 10),
@@ -1067,7 +1057,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ],
             ),
           ),
-          const Icon(HamsatSvgIcon(name: 'home', size: 20), color: HamsatColors.gold, size: 18),
+          HamsatSvgIcon(name: 'home', size: 18),
         ],
       ),
     ),
@@ -1075,6 +1065,10 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
 
   Widget _serviceDirectory(_ProfileData p) {
     final entries = <(IconData, String, String, String, String?)>[
+      (Icons.people_alt_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', 'agency'),
+      (Icons.person_add_alt_1_rounded, 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite', 'users'),
+      (Icons.workspace_premium_rounded, 'VIP والنبـلاء', 'مزايا العضويات والشارات الملكية', '/aristocracy', 'vip'),
+      (Icons.emoji_events_rounded, 'ترتيب الكاريزما', 'قائمة الأعضاء حسب مستوى الكاريزما', '/charisma', 'trophy'),
       (Icons.family_restroom_rounded, 'العائلة', 'إنشاء عائلة أو الانضمام بكود', '/family', null),
       (Icons.people_alt_outlined, 'الأصدقاء', 'قائمة الأصدقاء وطلبات الصداقة', '/friends', null),
       (Icons.search_rounded, 'البحث عن الأعضاء', 'ابحثي بالاسم أو المعرّف', '/search', null),
@@ -1083,49 +1077,38 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       (Icons.favorite_outline_rounded, 'مساحة CP', 'المساحة المشتركة مع الأصدقاء', '/cp', null),
       (Icons.history_rounded, 'غرفي الأخيرة', 'العودة إلى الغرف التي زرتها', '/recent-rooms', null),
       (Icons.account_balance_wallet_outlined, 'المحفظة والسجل', 'الرصيد والحركات المالية', '/wallet', 'coins'),
-      if (p.isAdmin)
-        (Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة همسات والأعضاء', '/admin', 'castle'),
+      if (p.isAdmin) (Icons.admin_panel_settings_outlined, 'لوحة الإدارة', 'إدارة همسات والأعضاء', '/admin', 'castle'),
       (Icons.settings_outlined, 'الإعدادات', 'اللغة والخصوصية والحساب', '/settings', 'settings'),
     ];
     return Container(
-      padding: const EdgeInsets.fromLTRB(13, 13, 13, 8),
       decoration: BoxDecoration(
         color: HamsatColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .2)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            textDirection: TextDirection.rtl,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('ACCOUNT & SUPPORT', style: TextStyle(
-                      color: Color(0xFFC7A96E), fontSize: 8,
-                      letterSpacing: 1, fontWeight: FontWeight.w900)),
-                    SizedBox(height: 3),
-                    Text('الحساب والخدمات', style: TextStyle(
-                      color: Color(0xFFF4E7CC), fontSize: 15, fontWeight: FontWeight.w900)),
-                  ],
-                ),
-              ),
-              Icon(Icons.tune_rounded, color: HamsatColors.gold, size: 20),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: false,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          iconColor: HamsatColors.gold,
+          collapsedIconColor: HamsatColors.gold,
+          leading: const Icon(Icons.grid_view_rounded, color: HamsatColors.gold),
+          title: const Text('كل الخدمات', style: TextStyle(
+            color: Color(0xFFF4E7CC), fontSize: 15, fontWeight: FontWeight.w900)),
+          subtitle: const Text('افتحي القائمة عند الحاجة', style: TextStyle(
+            color: Color(0xFFA99D88), fontSize: 10)),
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) Divider(height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
+              _serviceRow(entries[i].$1, entries[i].$2, entries[i].$3, entries[i].$4,
+                customIcon: entries[i].$5),
             ],
-          ),
-          const SizedBox(height: 8),
-          for (var i = 0; i < entries.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
-            _serviceRow(entries[i].$1, entries[i].$2, entries[i].$3, entries[i].$4,
-              customIcon: entries[i].$5),
+            Divider(height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
+            _serviceRow(Icons.logout_rounded, 'تسجيل الخروج', 'الخروج من حساب همسات', '/logout'),
           ],
-          Divider(height: 1, color: HamsatColors.gold.withValues(alpha: .12)),
-          _serviceRow(Icons.logout_rounded, 'تسجيل الخروج',
-            'الخروج من حساب همسات', '/logout'),
-        ],
+        ),
       ),
     );
   }
