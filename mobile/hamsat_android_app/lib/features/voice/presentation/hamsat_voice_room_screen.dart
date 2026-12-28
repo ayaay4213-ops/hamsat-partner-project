@@ -71,6 +71,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _speakerOn = true;
   bool _busy = false;
   String _roomFeedTab = 'all';
+
+  List<Map<String, dynamic>> get _filteredRoomActivity => _activity.where((event) {
+    if (_roomFeedTab == 'all') return true;
+    final type = event['event_type']?.toString();
+    if (_roomFeedTab == 'gifts') return type == 'gift';
+    if (_roomFeedTab == 'notices') return type == 'system';
+    return type == 'emoji' || type == 'chat';
+  }).toList();
   bool _roomMinimized = false;
   bool _refreshingPublishPermission = false;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
@@ -2103,7 +2111,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   child: _activity.isEmpty
                     ? const Text('لا توجد تفاعلات بعد', textDirection: TextDirection.rtl,
                         style: TextStyle(color: Colors.white54, fontSize: 12))
-                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _activity.map((event) {
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _filteredRoomActivity.map((event) {
                         final payload = event['payload'] is Map
                           ? Map<String, dynamic>.from(event['payload'] as Map)
                           : <String, dynamic>{};
