@@ -2019,16 +2019,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
                       label: const Text('اختيار هدية للجميع', style: TextStyle(color: HamsatColors.gold)))),
                   ]),
-                const SizedBox(height: 18),
-                Row(children: [
-                  const Expanded(child: Text('هدايا الغرفة', textDirection: TextDirection.rtl,
-                    style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 16))),
-                  TextButton.icon(
-                    onPressed: _giftCatalog.isEmpty ? null : () => _openGiftPicker(),
-                    icon: const Icon(Icons.card_giftcard, color: HamsatColors.gold),
-                    label: const Text('للجميع', style: TextStyle(color: HamsatColors.gold)),
-                  ),
-                ]),
                 _roomSection(title: 'الحاضرون', icon: Icons.people_alt_rounded,
                   children: [..._members.map((member) {
                   final profile = member['profile'] as Map<String, dynamic>?;
