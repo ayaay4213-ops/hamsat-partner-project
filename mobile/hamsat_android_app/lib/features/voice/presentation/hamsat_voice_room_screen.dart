@@ -425,6 +425,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final id = gift['id']?.toString() ?? '';
     final category = gift['category']?.toString().toLowerCase() ?? '';
     if ((gift['price'] as num?)?.toInt() == 0) return 'free';
+    if (category == 'cp') return 'cp';
     if (_premiumVideoGiftIds.contains(id)) return 'premium';
     if (id.startsWith('lucky_') || category == 'lucky') return 'lucky';
     if (category == 'custom') return 'custom';
@@ -464,6 +465,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         return 'الحظ';
       case 'custom':
         return 'مخصصة';
+      case 'cp':
+        return 'CP';
       case 'premium':
       case 'special':
         return 'فخمة';
@@ -609,7 +612,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         const quantities = [1, 10, 99, 999];
         final categories = <String>[
           if (hasFreeGifts) 'free',
-          'fixed', 'lucky', 'custom', 'premium',
+          'fixed', 'lucky',
+          if (_giftCatalog.any((gift) => gift['category']?.toString().toLowerCase() == 'cp')) 'cp',
+          'custom', 'premium',
         ];
 
         return StatefulBuilder(
