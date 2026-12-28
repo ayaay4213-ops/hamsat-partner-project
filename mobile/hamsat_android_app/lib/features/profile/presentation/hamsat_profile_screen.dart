@@ -885,7 +885,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
             ),
-            child: Icon(icon, color: const Color(0xFFFFE8B0), size: 23),
+            child: icon,
           ),
           const SizedBox(width: 8),
           Expanded(
