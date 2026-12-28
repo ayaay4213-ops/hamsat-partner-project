@@ -2366,52 +2366,35 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
   );
 
-  Widget _roomSeatsGrid() => LayoutBuilder(
-        builder: (context, constraints) {
-          // HAMSAT web v3 uses a centered host seat above a compact
-          // 4/5-column stage. Keep the same proportions on narrow phones.
-          final seatCount = widget.seatLimit.clamp(1, 15);
-          final columns = seatCount >= 10 ? 5 : 4;
-          const horizontalGap = 8.0;
-          const verticalGap = 14.0;
-          const stageInset = 5.0;
-          final availableWidth = (constraints.maxWidth - stageInset * 2)
-              .clamp(0.0, double.infinity);
-          final tileWidth = (availableWidth - (columns - 1) * horizontalGap) / columns;
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: stageInset, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0x480D0A07),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                Center(
-                  child: SizedBox(
-                    width: math.min(112, availableWidth),
-                    height: 96,
-                    child: _roomSeatTile(1, hostSeat: true),
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: horizontalGap,
-                  runSpacing: verticalGap,
-                  children: [
-                    for (var number = 2; number <= seatCount; number++)
-                      SizedBox(
-                        width: tileWidth,
-                        height: 88,
-                        child: _roomSeatTile(number),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      );
+  Widget _roomSeatsGrid() {
+    // Match the reference room: five equal seats per row, with seat 1 at
+    // the right edge in RTL. The owner identity is shown in the room header;
+    // it must not create an extra eleventh seat above the stage.
+    final seatCount = widget.seatLimit.clamp(1, 15);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0x48031B3B),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: GridView.count(
+          crossAxisCount: 5,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 7,
+          childAspectRatio: .78,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          children: [
+            for (var number = 1; number <= seatCount; number++)
+              _roomSeatTile(number),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _profileAvatar(Map<String, dynamic>? profile, {double radius = 20}) {
     final avatarUrl = profile?['avatar_url']?.toString();
