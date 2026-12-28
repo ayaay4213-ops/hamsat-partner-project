@@ -316,12 +316,12 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     GridView.count(
-                      crossAxisCount: 4,
+                      crossAxisCount: 3,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .72 : .80,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 13,
+                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .88 : .96,
                       children: [
                         _serviceTile(Icons.groups_outlined, 'الوكالات', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
                         _serviceTile(Icons.person_add_alt_1_rounded, 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite', customIcon: 'users'),
@@ -1138,8 +1138,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         borderRadius: BorderRadius.circular(15),
         onTap: () => _openServiceRoute(route),
       child: Container(
-        constraints: BoxConstraints(minHeight: compact ? 84 : 94),
-        padding: const EdgeInsets.fromLTRB(4, 7, 4, 9),
+        constraints: BoxConstraints(minHeight: compact ? 102 : 112),
+        padding: const EdgeInsets.fromLTRB(5, 9, 5, 11),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -1156,8 +1156,8 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: compact ? 45 : 55,
-              height: compact ? 45 : 55,
+              width: compact ? 56 : 62,
+              height: compact ? 56 : 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(colors: [Color(0xFF0B3970), Color(0xFF06244A)]),
@@ -1165,13 +1165,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
               child: customIcon == null
-                  ? Icon(icon, color: HamsatColors.gold, size: 30)
-                  : HamsatSvgIcon(name: customIcon, size: compact ? 40 : 46),
+                  ? Icon(icon, color: HamsatColors.gold, size: 34)
+                  : HamsatSvgIcon(name: customIcon, size: compact ? 49 : 54),
             ),
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: TextStyle(color: const Color(0xFFF0D8AA), fontSize: compact ? 8 : 9, height: 1.25, fontWeight: FontWeight.w900)),
+              style: TextStyle(color: const Color(0xFFF0D8AA), fontSize: compact ? 9 : 10, height: 1.25, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
