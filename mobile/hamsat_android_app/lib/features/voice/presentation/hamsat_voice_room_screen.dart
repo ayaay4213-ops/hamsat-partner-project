@@ -1661,8 +1661,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: GridView.count(
-            crossAxisCount: 5,
+          child: SizedBox(
+            height: 320,
+            child: GridView.count(
+              crossAxisCount: 5,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
             children: emojis.map((emoji) => InkWell(
@@ -1680,8 +1682,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ),
                 child: Text(emoji, style: const TextStyle(fontSize: 25)),
               ),
-            )).toList(),
-          ),,
+              )).toList(),
+            ),
+          ),
         ),
       ),
     );
@@ -2402,7 +2405,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // HAMSAT room layout: twelve seats in three RTL rows of four.
+    // HAMSAT room layout: five RTL columns, supporting 10/15/20/30 seat room sizes.
     // Seat 1 starts at the right edge; the host remains identified in the header.
     final seatCount = widget.seatLimit.clamp(1, 30);
     return Container(
