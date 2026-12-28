@@ -446,6 +446,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   int _giftCategoryOrder(String? category) {
     switch (category) {
+      case 'gift':
+        return 'هدية';
       case 'free':
         return -1;
       case 'app':
@@ -614,22 +616,21 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         side: BorderSide(color: HamsatColors.border),
       ),
       builder: (sheetContext) {
-        final hasFreeGifts = _giftCatalog.any((gift) => (gift['price'] as num?)?.toInt() == 0);
-        String activeCategory = hasFreeGifts ? 'free' : 'fixed';
+        String activeCategory = 'gift';
         String? selectedGiftId;
         int quantity = 1;
         const quantities = [1, 10, 99, 999];
-        final categories = <String>[
-          if (hasFreeGifts) 'free',
-          'fixed', 'lucky',
-          if (_giftCatalog.any((gift) => gift['category']?.toString().toLowerCase() == 'cp')) 'cp',
-          'custom', 'premium',
-        ];
+        const categories = <String>['gift', 'lucky', 'cp'];
 
         return StatefulBuilder(
           builder: (context, setSheetState) {
             final visibleGifts = _giftCatalog.where((gift) {
-              return _giftPickerCategory(gift) == activeCategory;
+              final category = _giftPickerCategory(gift);
+              if (activeCategory == 'gift') {
+                return category == 'free' || category == 'fixed' ||
+                    category == 'custom' || category == 'premium';
+              }
+              return category == activeCategory;
             }).toList();
             final selectedMatches = _giftCatalog.where(
               (gift) => gift['id'].toString() == selectedGiftId,
