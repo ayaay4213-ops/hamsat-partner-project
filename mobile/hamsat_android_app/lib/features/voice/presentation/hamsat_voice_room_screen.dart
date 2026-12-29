@@ -2832,7 +2832,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   colors: [
                     Color(0x55000000),
                     Color(0x22000000),
-                    Color(0xCC120E0A),
+                    Color(0xCC03172B),
                   ],
                   stops: [0, .48, 1],
                 ),
@@ -2902,33 +2902,35 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 child: Row(
                   textDirection: TextDirection.rtl,
                   children: [
-                    _roomDockIcon(Icons.chat_bubble_outline_rounded, 'كتابة رسالة', _showRoomChatComposer),
-                    _roomDockIcon(Icons.emoji_emotions_outlined, 'الإيموجي', _openEmojiPicker),
-                    _roomDockIcon(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, 'الميكروفون',
-                      _connected && _canPublish ? _toggleMute : null),
                     Expanded(
                       child: Center(
                         child: InkWell(
                           onTap: _giftCatalog.isEmpty ? null : _openGiftPicker,
                           borderRadius: BorderRadius.circular(20),
                           child: Container(
-                            width: 58, height: 52,
+                            width: 54, height: 49,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: const LinearGradient(colors: [Color(0xFFFFE7A0), Color(0xFFC58A27), Color(0xFF70420D)]),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFFFE7A0), Color(0xFFC58A27), Color(0xFF70420D)],
+                              ),
                               border: Border.all(color: const Color(0xFFFFF0C5), width: 1.5),
-                              boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .48), blurRadius: 15, spreadRadius: 2)],
+                              boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .42), blurRadius: 13, spreadRadius: 1)],
                             ),
-                            child: const Icon(Icons.card_giftcard_rounded, color: Color(0xFF251503), size: 29),
+                            child: const Icon(Icons.card_giftcard_rounded, color: Color(0xFF251503), size: 27),
                           ),
                         ),
                       ),
                     ),
-                    _roomDockIcon(_roomAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, 'صوت الغرفة',
+                    _roomDockIcon(Icons.emoji_emotions_outlined, 'الإيموجي', _openEmojiPicker),
+                    _roomDockIcon(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, 'الميكروفون',
+                      _connected && _canPublish ? _toggleMute : null),
+                    _roomDockIcon(_roomAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, 'كتم صوت الغرفة',
                       _connected ? _toggleRoomAudio : null),
                     _roomDockIcon(Icons.grid_view_rounded, 'إعدادات الغرفة', _openRoomTools),
-                    _roomDockIcon(Icons.sports_esports_rounded, 'الألعاب', _openRoomGames),
+                    _roomDockIcon(Icons.chat_bubble_outline_rounded, 'كتابة رسالة', _showRoomChatComposer),
                   ],
+                )
                 ),
               ),
             ),
@@ -3436,22 +3438,36 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // HAMSAT room layout: five RTL columns, matching the deployed database limit of 10 seats.
-    // Seat 1 starts at the right edge; the host remains identified in the header.
+    // Official HAMSAT hierarchy: host seat centered above the five-column member grid.
+    // The database currently supports up to ten seats, so the remaining nine fit in two rows.
     final seatCount = _roomSeatLimit.clamp(1, 10);
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: GridView.count(
-        crossAxisCount: _seatColumns,
-        mainAxisSpacing: 15,
-        crossAxisSpacing: 8,
-        childAspectRatio: _seatShape == 'square' ? .88 : .96,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
         children: [
-          for (var number = 1; number <= seatCount; number++)
-            _roomSeatTile(number, hostSeat: number == 1),
+          Padding(
+            padding: const EdgeInsets.only(top: 3, bottom: 2),
+            child: SizedBox(
+              width: 92,
+              child: _roomSeatTile(1, hostSeat: true),
+            ),
+          ),
+          if (seatCount > 1)
+            Expanded(
+              child: GridView.count(
+                crossAxisCount: 5,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 5,
+                childAspectRatio: _seatShape == 'square' ? 1.0 : 1.08,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(5, 2, 5, 3),
+                children: [
+                  for (var number = 2; number <= seatCount; number++)
+                    _roomSeatTile(number),
+                ],
+              ),
+            ),
         ],
       ),
     );
