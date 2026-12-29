@@ -2613,94 +2613,117 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Widget _roomHeader() {
+    final attendees = _members.take(4).toList();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+      padding: const EdgeInsets.fromLTRB(12, 7, 12, 5),
       child: Row(
         textDirection: TextDirection.rtl,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              width: 54,
-              height: 54,
-              color: const Color(0xFF173B58),
-              child: _roomCoverUrl?.isNotEmpty == true
-                  ? Image.network(_roomCoverUrl!, fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.meeting_room_rounded, color: HamsatColors.gold, size: 27))
-                  : const Icon(Icons.meeting_room_rounded, color: HamsatColors.gold, size: 27),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Builder(builder: (context) {
-            final owner = _members.where((member) => member['user_id'] == widget.ownerId).firstOrNull;
-            return _profileAvatar(owner?['profile'] as Map<String, dynamic>?, radius: 17);
-          }),
-          const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(_roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 15, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 4),
-                Row(children: [
-                  Flexible(child: Text('ID: ${_roomPublicId?.toString() ?? widget.roomId}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 10, fontWeight: FontWeight.w700))),
-                  IconButton(
-                    tooltip: 'نسخ رقم الغرفة',
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints.tightFor(width: 28, height: 25),
-                    padding: EdgeInsets.zero,
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: _roomPublicId?.toString() ?? widget.roomId));
-                      if (mounted) _notice('تم نسخ رقم الغرفة');
-                    },
-                    icon: const Icon(Icons.copy_rounded, color: HamsatColors.gold, size: 13),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xB9082342),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .2), blurRadius: 10)],
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 43, height: 43,
+                      child: _roomCoverUrl?.isNotEmpty == true
+                        ? Image.network(_roomCoverUrl!, fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(Icons.meeting_room_rounded, color: HamsatColors.gold))
+                        : const Icon(Icons.meeting_room_rounded, color: HamsatColors.gold),
+                    ),
                   ),
-                  const SizedBox(width: 4),
-                  Text('${_members.length} حاضر', style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  const SizedBox(width: 8),
+                  Flexible(child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 13, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 3),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Flexible(child: Text('ID ${_roomPublicId?.toString() ?? widget.roomId}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 9))),
+                        InkWell(
+                          onTap: () async {
+                            await Clipboard.setData(ClipboardData(text: _roomPublicId?.toString() ?? widget.roomId));
+                            if (mounted) _notice('تم نسخ رقم الغرفة');
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 4),
+                            child: Icon(Icons.copy_rounded, color: HamsatColors.gold, size: 12),
+                          ),
+                        ),
+                      ]),
+                      const SizedBox(height: 3),
+                      const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.emoji_events_rounded, color: HamsatColors.gold, size: 11),
+                        SizedBox(width: 3),
+                        Text('إجمالي الدعم', style: TextStyle(color: Colors.white70, fontSize: 8)),
+                      ]),
+                    ],
+                  )),
                 ]),
-              ],
+              ),
             ),
           ),
-          Row(
+          const SizedBox(width: 8),
+          Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                tooltip: 'تصغير والاحتفاظ بالغرفة',
-                visualDensity: VisualDensity.compact,
-                onPressed: () => setState(() => _roomMinimized = true),
-                icon: const Icon(Icons.remove_rounded, color: HamsatColors.gold, size: 21),
+              Container(
+                width: 39, height: 39,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle, color: const Color(0xFF09294A),
+                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .75)),
+                ),
+                child: PopupMenuButton<String>(
+                  padding: EdgeInsets.zero,
+                  tooltip: 'خيارات الغرفة',
+                  icon: const Icon(Icons.power_settings_new_rounded, color: HamsatColors.gold, size: 21),
+                  color: const Color(0xFF0A1E3F),
+                  onSelected: (value) async {
+                    if (value == 'minimize') setState(() => _roomMinimized = true);
+                    if (value == 'leave') {
+                      await _leaveRoom();
+                      if (mounted) Navigator.of(context).pop();
+                    }
+                    if (value == 'tools') await _openRoomTools();
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'minimize', child: Text('تصغير الغرفة', style: TextStyle(color: Colors.white))),
+                    PopupMenuItem(value: 'tools', child: Text('إعدادات الغرفة', style: TextStyle(color: Colors.white))),
+                    PopupMenuItem(value: 'leave', child: Text('الخروج من الغرفة', style: TextStyle(color: Colors.white))),
+                  ],
+                ),
               ),
-              IconButton(
-                tooltip: 'الخروج من الغرفة',
-                visualDensity: VisualDensity.compact,
-                onPressed: () async {
-                  await _leaveRoom();
-                  if (mounted) Navigator.of(context).pop();
-                },
-                icon: const Icon(Icons.logout_rounded, color: HamsatColors.gold, size: 20),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'إعدادات الغرفة',
-                color: const Color(0xFF0A1E3F),
-                icon: const Icon(Icons.more_vert_rounded, color: HamsatColors.gold),
-                onSelected: (value) async {
-                  if (value == 'tools') await _openRoomTools();
-                  if (value == 'minimize') setState(() => _roomMinimized = true);
-                  if (value == 'leave') {
-                    await _leaveRoom();
-                    if (mounted) Navigator.of(context).pop();
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'tools', child: Text('إعدادات وأدوات الغرفة', style: TextStyle(color: Colors.white))),
-                  PopupMenuItem(value: 'minimize', child: Text('تصغير الغرفة', style: TextStyle(color: Colors.white))),
-                  PopupMenuItem(value: 'leave', child: Text('الخروج من الغرفة', style: TextStyle(color: Colors.white))),
-                ],
-              ),
+              const SizedBox(height: 5),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                for (final member in attendees)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: _profileAvatar(member['profile'] as Map<String, dynamic>?, radius: 10),
+                  ),
+                Container(
+                  width: 25, height: 25, alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle, color: const Color(0xFF09294A),
+                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .6)),
+                  ),
+                  child: Text('${_members.length}', style: const TextStyle(color: HamsatColors.gold, fontSize: 9, fontWeight: FontWeight.w900)),
+                ),
+              ]),
             ],
           ),
         ],
@@ -2845,54 +2868,75 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           : SafeArea(
               top: false,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(5, 5, 5, 6),
+                padding: const EdgeInsets.fromLTRB(7, 7, 7, 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF04172D).withValues(alpha: .98),
-                  border: Border(top: BorderSide(color: HamsatColors.gold.withValues(alpha: .28))),
+                  color: const Color(0xFF04172D).withValues(alpha: .99),
+                  border: Border(top: BorderSide(color: HamsatColors.gold.withValues(alpha: .34))),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, -3))],
                 ),
                 child: Row(
                   textDirection: TextDirection.rtl,
                   children: [
-                    _roomDockIcon(Icons.card_giftcard_rounded, 'الهدايا',
-                      _giftCatalog.isEmpty ? null : _openGiftPicker),
-                    _roomDockIcon(Icons.sports_esports_rounded, 'الألعاب', _openRoomGames),
+                    _roomDockIcon(Icons.chat_bubble_outline_rounded, 'كتابة رسالة', _showRoomChatComposer),
                     _roomDockIcon(Icons.emoji_emotions_outlined, 'الإيموجي', _openEmojiPicker),
                     _roomDockIcon(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, 'الميكروفون',
                       _connected && _canPublish ? _toggleMute : null),
+                    Expanded(
+                      child: Center(
+                        child: InkWell(
+                          onTap: _giftCatalog.isEmpty ? null : _openGiftPicker,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            width: 58, height: 52,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(colors: [Color(0xFFFFE7A0), Color(0xFFC58A27), Color(0xFF70420D)]),
+                              border: Border.all(color: const Color(0xFFFFF0C5), width: 1.5),
+                              boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .48), blurRadius: 15, spreadRadius: 2)],
+                            ),
+                            child: const Icon(Icons.card_giftcard_rounded, color: Color(0xFF251503), size: 29),
+                          ),
+                        ),
+                      ),
+                    ),
                     _roomDockIcon(_roomAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, 'صوت الغرفة',
                       _connected ? _toggleRoomAudio : null),
                     _roomDockIcon(Icons.grid_view_rounded, 'إعدادات الغرفة', _openRoomTools),
-                    Expanded(
-                      child: TextField(
-                        controller: _chatController,
-                        maxLength: 1000,
-                        minLines: 1,
-                        maxLines: 1,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
-                        decoration: InputDecoration(
-                          hintText: 'اكتبي في الشات...',
-                          counterText: '',
-                          isDense: true,
-                          filled: true,
-                          fillColor: const Color(0xFF102B46),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-                        ),
-                        onSubmitted: (_) => _sendRoomMessage(),
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: _sendingChat ? null : _sendRoomMessage,
-                      icon: const Icon(Icons.send_rounded, color: HamsatColors.gold, size: 20),
-                    ),
+                    _roomDockIcon(Icons.sports_esports_rounded, 'الألعاب', _openRoomGames),
                   ],
                 ),
               ),
             ),
     ),
   );
+
+  Future<void> _showRoomChatComposer() async {
+    final controller = TextEditingController(text: _chatController.text);
+    final message = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF0A1E3F),
+        title: const Text('رسالة الغرفة', style: TextStyle(color: HamsatColors.gold)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 1000,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'اكتبي رسالتك', hintStyle: TextStyle(color: Colors.white54)),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('إرسال')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (message == null || message.trim().isEmpty) return;
+    _chatController.text = message.trim();
+    await _sendRoomMessage();
+  }
 
   Widget _compactRoomChat() {
     final visibleMessages = _roomMessages;
@@ -3335,12 +3379,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       textDirection: TextDirection.rtl,
       child: GridView.count(
         crossAxisCount: _seatColumns,
-        mainAxisSpacing: 7,
-        crossAxisSpacing: 4,
-        childAspectRatio: _seatShape == 'square' ? .88 : 1.0,
+        mainAxisSpacing: 15,
+        crossAxisSpacing: 8,
+        childAspectRatio: _seatShape == 'square' ? .88 : .96,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         children: [
           for (var number = 1; number <= seatCount; number++)
             _roomSeatTile(number, hostSeat: number == 1),
@@ -3575,7 +3619,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   ? (profile['display_name'] ?? 'عضو').toString()
                   : hostSeat
                       ? 'المضيف'
-                      : 'مقعد $number',
+                      : '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
