@@ -1038,7 +1038,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
             ),
             child: customIcon == null
-                ? Icon(icon as IconData, color: HamsatColors.gold, size: 20)
+                ? Icon(icon, color: HamsatColors.gold, size: 20)
                 : HamsatSvgIcon(name: customIcon, size: 27),
           ),
           const SizedBox(width: 10),
