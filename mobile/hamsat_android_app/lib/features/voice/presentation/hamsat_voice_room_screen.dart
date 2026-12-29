@@ -2254,6 +2254,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         if (mounted) _notice('هذا المقعد مغلق من مضيفة الغرفة.');
         return;
       }
+      final currentSeat = _seats.where((row) => row['user_id']?.toString() == _userId)
+          .firstOrNull;
+      final currentNo = (currentSeat?['seat_no'] as num?)?.toInt();
+      if (currentNo != null && currentNo != seatNo) {
+        final local = _voiceRoom?.localParticipant;
+        if (local != null) {
+          try { await local.setMicrophoneEnabled(false); } catch (_) {}
+        }
+        await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId});
+      }
       await _client.rpc('request_room_seat', params: {
         'p_room_id': widget.roomId,
         'p_seat_no': seatNo,
@@ -2269,13 +2279,56 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _leaveSeat() async {
+    if (_busy) return;
+    if (mounted) setState(() => _busy = true);
     try {
+      final local = _voiceRoom?.localParticipant;
+      if (local != null) {
+        try { await local.setMicrophoneEnabled(false); } catch (_) {}
+      }
       await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId});
+      if (mounted) setState(() {
+        _canPublish = false;
+        _muted = true;
+        _status = 'نزلتِ من المايك. ما زلتِ تستمعين.';
+      });
       await _loadRoomPeople();
       await _refreshPublishPermission();
     } catch (error) {
-      if (mounted) _notice(error.toString());
+      if (mounted) _notice('تعذّر النزول من المايك: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _showMySeatActions() async {
+    if (_busy) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF0A1E3F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Padding(
+            padding: EdgeInsets.all(14),
+            child: Text('إعدادات الميكروفون',
+              style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.mic_off_rounded, color: HamsatColors.gold),
+            title: const Text('كتم / تشغيل المايك', style: TextStyle(color: Colors.white)),
+            onTap: () { Navigator.pop(sheetContext); _toggleMute(); },
+          ),
+          ListTile(
+            leading: const Icon(Icons.exit_to_app_rounded, color: Color(0xFFFFB7A8)),
+            title: const Text('نزول من المايك', style: TextStyle(color: Colors.white)),
+            onTap: () { Navigator.pop(sheetContext); _leaveSeat(); },
+          ),
+        ]),
+      ),
+    );
   }
 
   Future<void> _toggleMute() async {
@@ -2859,7 +2912,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
             ),
             child: Row(textDirection: TextDirection.rtl, children: [
-              for (final tab in const [('all', 'الكل'), ('chat', 'محادثة'), ('gifts', 'هدايا'), ('notices', 'تنبيهات')])
+              for (final tab in const [('all', 'الكل'), ('chat', 'محادثة'), ('gifts', 'هدايا'), ('notices', 'إشعارات')])
                 Expanded(child: InkWell(
                   onTap: () => setState(() => _roomFeedTab = tab.$1),
                   child: Container(
@@ -3363,7 +3416,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               : !occupied && !hostSeat
                   ? () => _reserveSeat(number)
               : mine
-                  ? (seat == null ? () => _reserveSeat(number) : _leaveSeat)
+                  ? (seat == null ? () => _reserveSeat(number) : _showMySeatActions)
                   : () => _openSeatProfile(profile, hostSeat ? widget.ownerId : (seat?['user_id']?.toString() ?? '')),
       child: SizedBox(
         width: double.infinity,
@@ -3530,8 +3583,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            Text('كاريزما $charisma', maxLines: 1,
-              style: const TextStyle(color: Color(0xFFD9C18A), fontSize: 8, fontWeight: FontWeight.w600)),
+            if (seat != null || (hostSeat && profile != null))
+              Text('كاريزما $charisma', maxLines: 1,
+                style: const TextStyle(color: Color(0xFFD9C18A), fontSize: 8, fontWeight: FontWeight.w600))
+            else
+              Text('$number', maxLines: 1,
+                style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 10, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
