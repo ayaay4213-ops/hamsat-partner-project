@@ -89,6 +89,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }).toList();
   bool _roomMinimized = false;
   bool _roomLocked = false;
+  bool _canModerateRoomMembers = false;
+  bool _canManageRoomSeats = false;
+  bool _canManageRoomAccess = false;
   final Set<int> _lockedSeatNos = <int>{};
   late String _roomTitle;
   bool _refreshingPublishPermission = false;
@@ -123,6 +126,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       }
       if (mounted) setState(() => _roomLocked = isLocked);
+      await _refreshRoomAdminState();
       await _loadRoomPeople();
       await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb(), _loadRoomBackground()]);
       _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
@@ -1686,8 +1690,31 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return data;
   }
 
+  Future<void> _refreshRoomAdminState() async {
+    try {
+      final data = await _roomControl('get_state');
+      if (!mounted) return;
+      setState(() {
+        _roomLocked = data['is_locked'] == true;
+        _canModerateRoomMembers = data['can_moderate_members'] == true;
+        _canManageRoomSeats = data['can_manage_seats'] == true;
+        _canManageRoomAccess = data['can_manage_access'] == true;
+        _lockedSeatNos
+          ..clear()
+          ..addAll((data['locked_seats'] as List? ?? const []).map((v) => (v as num).toInt()));
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _canModerateRoomMembers = false;
+        _canManageRoomSeats = false;
+        _canManageRoomAccess = false;
+      });
+    }
+  }
+
   Future<void> _openRoomAccessControls() async {
-    if (_userId != widget.ownerId) return;
+    if (!_canManageRoomAccess) return;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
@@ -1745,7 +1772,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _openSeatLockManager() async {
-    if (_userId != widget.ownerId) return;
+    if (!_canManageRoomSeats) return;
     try {
       final data = await _roomControl('list');
       final locked = (data['locked_seats'] as List? ?? const [])
@@ -1870,7 +1897,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _openBannedMembers() async {
-    if (_userId != widget.ownerId) return;
+    if (!_canModerateRoomMembers) return;
     try {
       final data = await _roomControl('list_bans');
       final bans = (data['bans'] as List? ?? const [])
@@ -2856,13 +2883,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   title: const Text('خلفية الغرفة والغلاف', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(sheetContext); _openRoomBackground(); },
                 ),
-              if (_userId == widget.ownerId)
+              if (_canManageRoomAccess)
                 ListTile(
                   leading: Icon(_roomLocked ? Icons.lock_open_rounded : Icons.lock_rounded, color: HamsatColors.gold),
                   title: Text(_roomLocked ? 'فتح الغرفة' : 'قفل الغرفة بكلمة مرور', style: const TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(sheetContext); _openRoomAccessControls(); },
                 ),
-              if (_userId == widget.ownerId)
+              if (_canManageRoomSeats)
                 ListTile(
                   leading: const Icon(Icons.event_seat_rounded, color: HamsatColors.gold),
                   title: const Text('قفل وفتح المقاعد', style: TextStyle(color: Colors.white)),
@@ -2874,7 +2901,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   title: const Text('إدارة مشرفي الغرفة', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(sheetContext); _openModeratorsManager(); },
                 ),
-              if (_userId == widget.ownerId)
+              if (_canModerateRoomMembers)
                 ListTile(
                   leading: const Icon(Icons.block_rounded, color: Color(0xFFFF9999)),
                   title: const Text('الأعضاء المحظورون', style: TextStyle(color: Colors.white)),
@@ -3046,7 +3073,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       '${_seats.any((seat) => seat['user_id'] == member['user_id']) ? 'على المايك' : 'مستمع'}${mutedMembers[member['user_id'].toString()] == true ? ' • مكتوم' : ''}',
                       style: const TextStyle(color: Colors.white54, fontSize: 11)),
                     trailing: _userId == widget.ownerId &&
-                            member['user_id'] != widget.ownerId
+                            member['user_id'] != widget.ownerId && _canModerateRoomMembers
                         ? PopupMenuButton<String>(
                             color: const Color(0xFF102B52),
                             icon: const Icon(Icons.more_vert_rounded, color: HamsatColors.gold),
