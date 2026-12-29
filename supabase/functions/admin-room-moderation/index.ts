@@ -149,6 +149,10 @@ Deno.serve(async (req: Request) => {
       return json(400, { error: "هذا المقعد خارج عدد المقاعد الحالي." });
     }
     if (action === "lock_seat") {
+      const { data: occupiedSeat, error: occupiedError } = await service.from("room_seats")
+        .select("user_id").eq("room_id", roomId).eq("seat_no", seatNo).maybeSingle();
+      if (occupiedError) return json(500, { error: "تعذّر التحقق من إشغال المقعد." });
+      if (occupiedSeat) return json(409, { error: "أنزلي العضو من المقعد أولاً قبل قفله." });
       const { error } = await service.from("room_locked_seats").upsert(
         { room_id: roomId, seat_no: seatNo, locked_by: authData.user.id },
         { onConflict: "room_id,seat_no" },
