@@ -1952,21 +1952,42 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ],
             ),
           ),
-          PopupMenuButton<String>(
-            tooltip: 'خيارات الغرفة',
-            color: const Color(0xFF0A1E3F),
-            icon: const Icon(Icons.more_vert_rounded, color: HamsatColors.gold),
-            onSelected: (value) async {
-              if (value == 'minimize') {
-                setState(() => _roomMinimized = true);
-              } else if (value == 'leave') {
-                await _leaveRoom();
-                if (mounted) Navigator.of(context).pop();
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'minimize', child: Text('الاحتفاظ بالغرفة وتصغيرها', style: TextStyle(color: Colors.white))),
-              PopupMenuItem(value: 'leave', child: Text('الخروج من الغرفة', style: TextStyle(color: Colors.white))),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'تصغير والاحتفاظ بالغرفة',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _roomMinimized = true),
+                icon: const Icon(Icons.remove_rounded, color: HamsatColors.gold, size: 21),
+              ),
+              IconButton(
+                tooltip: 'الخروج من الغرفة',
+                visualDensity: VisualDensity.compact,
+                onPressed: () async {
+                  await _leaveRoom();
+                  if (mounted) Navigator.of(context).pop();
+                },
+                icon: const Icon(Icons.logout_rounded, color: HamsatColors.gold, size: 20),
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'إعدادات الغرفة',
+                color: const Color(0xFF0A1E3F),
+                icon: const Icon(Icons.more_vert_rounded, color: HamsatColors.gold),
+                onSelected: (value) async {
+                  if (value == 'tools') await _openRoomTools();
+                  if (value == 'minimize') setState(() => _roomMinimized = true);
+                  if (value == 'leave') {
+                    await _leaveRoom();
+                    if (mounted) Navigator.of(context).pop();
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'tools', child: Text('إعدادات وأدوات الغرفة', style: TextStyle(color: Colors.white))),
+                  PopupMenuItem(value: 'minimize', child: Text('تصغير الغرفة', style: TextStyle(color: Colors.white))),
+                  PopupMenuItem(value: 'leave', child: Text('الخروج من الغرفة', style: TextStyle(color: Colors.white))),
+                ],
+              ),
             ],
           ),
         ],
@@ -2087,7 +2108,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             children: [
                               Expanded(child: _roomSeatsGrid()),
                               const SizedBox(height: 3),
-                              _roomStatus(),
+                              if (!_connected || _error != null) _roomStatus(),
                             ],
                           ),
                         ),
@@ -2158,9 +2179,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   );
 
   Widget _compactRoomChat() {
-    final visibleMessages = _roomMessages.take(4).toList();
-    final visibleEvents = _filteredRoomActivity.where((event) =>
-      _roomFeedTab == 'all' || _roomFeedTab == 'gifts' || _roomFeedTab == 'notices' || _roomFeedTab == 'chat').take(2).toList();
+    final visibleMessages = _roomMessages;
+    final visibleEvents = _filteredRoomActivity;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -2171,18 +2191,32 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(textDirection: TextDirection.rtl, children: [
-            for (final tab in const [('all', 'الكل'), ('chat', 'محادثة'), ('gifts', 'هدايا'), ('notices', 'تنبيهات')])
-              Expanded(child: InkWell(
-                onTap: () => setState(() => _roomFeedTab = tab.$1),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(tab.$2, textAlign: TextAlign.center,
-                    style: TextStyle(color: _roomFeedTab == tab.$1 ? HamsatColors.gold : Colors.white60,
-                      fontSize: 10, fontWeight: FontWeight.w800)),
-                ),
-              )),
-          ]),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0x552A4770),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
+            ),
+            child: Row(textDirection: TextDirection.rtl, children: [
+              for (final tab in const [('all', 'الكل'), ('chat', 'محادثة'), ('gifts', 'هدايا'), ('notices', 'تنبيهات')])
+                Expanded(child: InkWell(
+                  onTap: () => setState(() => _roomFeedTab = tab.$1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(
+                        color: _roomFeedTab == tab.$1 ? HamsatColors.gold : Colors.transparent,
+                        width: 2,
+                      )),
+                    ),
+                    child: Text(tab.$2, textAlign: TextAlign.center,
+                      style: TextStyle(color: _roomFeedTab == tab.$1 ? HamsatColors.gold : Colors.white60,
+                        fontSize: 10, fontWeight: FontWeight.w800)),
+                  ),
+                )),
+            ]),
+          ),
           Expanded(
             child: ListView(
               reverse: true,
@@ -2248,7 +2282,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               if (_userId == widget.ownerId)
                 ListTile(
                   leading: const Icon(Icons.grid_view_rounded, color: HamsatColors.gold),
-                  title: const Text('شكل المايكات وترتيب المقاعد', style: TextStyle(color: Colors.white)),
+                  title: const Text('تنسيق المقاعد', style: TextStyle(color: Colors.white)),
                   subtitle: const Text('اختيار الشكل والحجم وعدد الأعمدة', style: TextStyle(color: Colors.white54, fontSize: 11)),
                   onTap: () { Navigator.pop(sheetContext); _openSeatLayoutPicker(); },
                 ),
@@ -2265,7 +2299,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.storefront_rounded, color: HamsatColors.gold),
-                title: const Text('متجر همسات', style: TextStyle(color: Colors.white)),
+                title: const Text('متجر LAVORA', style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HamsatShopScreen()));
