@@ -2609,6 +2609,18 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     style: const TextStyle(color: Colors.white)),
                   subtitle: Text(_seats.any((seat) => seat['user_id'] == member['user_id']) ? 'على المايك' : 'مستمع',
                     style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                  trailing: _userId == widget.ownerId &&
+                          member['user_id'] != widget.ownerId &&
+                          !_seats.any((seat) => seat['user_id'] == member['user_id'])
+                      ? IconButton(
+                          tooltip: 'دعوة إلى المايك',
+                          onPressed: _busy ? null : () {
+                            Navigator.pop(sheetContext);
+                            _inviteMember(member['user_id'].toString());
+                          },
+                          icon: const Icon(Icons.mic_external_on_rounded, color: HamsatColors.gold),
+                        )
+                      : null,
                 ),
             ],
           ),
