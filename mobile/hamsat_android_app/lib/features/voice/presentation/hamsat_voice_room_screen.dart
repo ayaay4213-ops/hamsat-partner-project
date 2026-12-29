@@ -1627,6 +1627,48 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     }
   }
 
+  Future<void> _renameRoom() async {
+    if (_userId != widget.ownerId) return;
+    final controller = TextEditingController(text: _roomTitle);
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF0A1E3F),
+        title: const Text('تغيير اسم الغرفة',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'اسم الغرفة'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('حفظ')),
+        ],
+      ),
+    );
+    final nextTitle = title?.trim() ?? '';
+    controller.dispose();
+    if (nextTitle.isEmpty || nextTitle == _roomTitle) return;
+    if (nextTitle.length > 40) {
+      _notice('اسم الغرفة يجب ألا يتجاوز 40 حرفاً.');
+      return;
+    }
+    try {
+      await _client.from('rooms').update({'title': nextTitle})
+          .eq('id', widget.roomId).eq('owner_id', widget.ownerId);
+      if (!mounted) return;
+      setState(() => _roomTitle = nextTitle);
+      _notice('تم تغيير اسم الغرفة.');
+    } catch (error) {
+      if (mounted) _notice('تعذّر تغيير اسم الغرفة: $error');
+    }
+  }
+
   Future<void> _inviteMember(String targetUserId) async {
     if (_userId != widget.ownerId || _busy) return;
     setState(() => _busy = true);
