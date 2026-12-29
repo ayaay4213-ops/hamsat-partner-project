@@ -76,9 +76,13 @@ Deno.serve(async (req: Request) => {
   const canModerateMembers = isPrivileged || roomPermissions.includes("moderate_members");
   const canManageSeats = isPrivileged || roomPermissions.includes("manage_seats");
   const canManageAccess = isAdmin === true || isRoomOwner || roomPermissions.includes("manage_access");
-  if (!isPrivileged && !isRoomModerator) return json(403, { error: "تحتاج هذه العملية إلى صلاحية إدارة الغرفة أو مسؤوليتها." });
+  if (!isPrivileged && !isRoomModerator && action !== "get_state") return json(403, { error: "تحتاج هذه العملية إلى صلاحية إدارة الغرفة أو مسؤوليتها." });
 
   if (action === "get_state") {
+    const { data: membership, error: membershipError } = await service.from("room_members")
+      .select("user_id").eq("room_id", roomId).eq("user_id", authData.user.id).maybeSingle();
+    if (membershipError) return json(500, { error: "تعذّر التحقق من حضورك في الغرفة." });
+    if (!isRoomOwner && !membership) return json(403, { error: "يجب دخول الغرفة أولاً." });
     const { data: lockedSeats, error: lockError } = await service.from("room_locked_seats")
       .select("seat_no").eq("room_id", roomId).order("seat_no");
     if (lockError) return json(500, { error: "تعذّر تحميل حالة المقاعد." });
