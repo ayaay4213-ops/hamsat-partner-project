@@ -2930,7 +2930,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     _roomDockIcon(Icons.grid_view_rounded, 'إعدادات الغرفة', _openRoomTools),
                     _roomDockIcon(Icons.chat_bubble_outline_rounded, 'كتابة رسالة', _showRoomChatComposer),
                   ],
-                )
                 ),
               ),
             ),
