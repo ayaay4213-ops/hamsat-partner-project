@@ -1826,6 +1826,61 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     }
   }
 
+  Future<void> _assignRoomModerator(
+    String targetUserId, {
+    List<String> initialPermissions = const ['moderate_members', 'manage_seats'],
+  }) async {
+    final selected = initialPermissions.toSet();
+    final permissions = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF0A1E3F),
+          title: const Text('صلاحيات مشرف الغرفة',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final entry in const [
+                ('moderate_members', 'كتم وطرد وحظر الأعضاء'),
+                ('manage_seats', 'قفل وفتح المقاعد'),
+                ('manage_access', 'قفل الغرفة وتغيير كلمة المرور'),
+              ])
+                CheckboxListTile(
+                  value: selected.contains(entry.$1),
+                  activeColor: HamsatColors.gold,
+                  checkColor: const Color(0xFF0A1E3F),
+                  title: Text(entry.$2, textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13)),
+                  onChanged: (value) => setDialogState(() {
+                    if (value == true) { selected.add(entry.$1); } else { selected.remove(entry.$1); }
+                  }),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: selected.isEmpty ? null : () => Navigator.pop(dialogContext, selected.toList()),
+              child: const Text('حفظ الصلاحيات'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (permissions == null || permissions.isEmpty) return;
+    try {
+      await _roomControl('assign_moderator', {
+        'participant_id': targetUserId,
+        'permissions': permissions,
+      });
+      if (mounted) _notice('تم حفظ صلاحيات المشرف.');
+    } catch (error) {
+      if (mounted) _notice('تعذّر حفظ صلاحيات المشرف: $error');
+    }
+  }
+
   Future<void> _openModeratorsManager() async {
     if (_userId != widget.ownerId) return;
     try {
@@ -1849,20 +1904,37 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ListTile(
                   title: Text((moderator['profile']?['display_name'] ?? 'مشرف').toString(),
                     style: const TextStyle(color: Colors.white)),
-                  subtitle: Text((moderator['permissions'] as List? ?? const []).join(' • '),
+                  subtitle: Text((moderator['permissions'] as List? ?? const []).map((permission) =>
+                    permission == 'manage_access' ? 'قفل الغرفة' :
+                    permission == 'manage_seats' ? 'إدارة المقاعد' : 'إدارة الأعضاء').join(' • '),
                     style: const TextStyle(color: Colors.white54, fontSize: 10)),
-                  trailing: IconButton(
-                    tooltip: 'إزالة المشرف',
-                    icon: const Icon(Icons.person_remove_alt_1_rounded, color: Color(0xFFFF9999)),
-                    onPressed: () async {
-                      try {
-                        await _roomControl('remove_moderator', {'participant_id': moderator['user_id']});
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                        if (mounted) _notice('تمت إزالة المشرف.');
-                      } catch (error) {
-                        if (mounted) _notice('تعذّرت إزالة المشرف: $error');
-                      }
-                    },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'تعديل الصلاحيات',
+                        icon: const Icon(Icons.tune_rounded, color: HamsatColors.gold),
+                        onPressed: () async {
+                          final current = (moderator['permissions'] as List? ?? const [])
+                              .map((value) => value.toString()).toList();
+                          await _assignRoomModerator(moderator['user_id'].toString(), initialPermissions: current);
+                          if (sheetContext.mounted) Navigator.pop(sheetContext);
+                        },
+                      ),
+                      IconButton(
+                        tooltip: 'إزالة المشرف',
+                        icon: const Icon(Icons.person_remove_alt_1_rounded, color: Color(0xFFFF9999)),
+                        onPressed: () async {
+                          try {
+                            await _roomControl('remove_moderator', {'participant_id': moderator['user_id']});
+                            if (sheetContext.mounted) Navigator.pop(sheetContext);
+                            if (mounted) _notice('تمت إزالة المشرف.');
+                          } catch (error) {
+                            if (mounted) _notice('تعذّرت إزالة المشرف: $error');
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
               const Divider(color: Colors.white24),
@@ -1877,13 +1949,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     tooltip: 'تعيين مشرف',
                     icon: const Icon(Icons.person_add_alt_1_rounded, color: HamsatColors.gold),
                     onPressed: () async {
-                      try {
-                        await _roomControl('assign_moderator', {'participant_id': member['user_id']});
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                        if (mounted) _notice('تم تعيين المشرف بصلاحيات إدارة الأعضاء والمقاعد.');
-                      } catch (error) {
-                        if (mounted) _notice('تعذّر تعيين المشرف: $error');
-                      }
+                      await _assignRoomModerator(member['user_id'].toString());
+                      if (sheetContext.mounted) Navigator.pop(sheetContext);
                     },
                   ),
                 ),
