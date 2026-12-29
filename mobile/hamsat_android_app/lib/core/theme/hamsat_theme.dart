@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class HamsatColors {
-  // Preserve the agreed deep, warm background while matching the web bronze/gold UI.
+  // Keep the approved deep-navy and gold palette across every native screen.
   static const background = Color(0xFF03172B);
   static const scaffoldTop = Color(0xFF062B55);
   static const surface = Color(0xFF082B55);
@@ -34,7 +34,7 @@ abstract final class HamsatTheme {
       dividerColor: HamsatColors.border.withValues(alpha: .65),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF241B10),
+        backgroundColor: const Color(0xFF061B37),
         contentTextStyle: const TextStyle(
           color: HamsatColors.paleGold,
           fontSize: 13,
@@ -82,7 +82,7 @@ abstract final class HamsatTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: HamsatColors.gold,
-          foregroundColor: const Color(0xFF171109),
+          foregroundColor: const Color(0xFF06152B),
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -100,7 +100,7 @@ abstract final class HamsatTheme {
         disabledColor: HamsatColors.surfaceDeep,
         secondarySelectedColor: HamsatColors.goldDeep,
         labelStyle: const TextStyle(color: HamsatColors.paleGold),
-        secondaryLabelStyle: const TextStyle(color: Color(0xFF171109)),
+        secondaryLabelStyle: const TextStyle(color: Color(0xFF06152B)),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         side: const BorderSide(color: HamsatColors.border),
         shape: const StadiumBorder(),
