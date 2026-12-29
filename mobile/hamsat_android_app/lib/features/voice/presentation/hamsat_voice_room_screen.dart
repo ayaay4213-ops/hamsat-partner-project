@@ -2858,6 +2858,18 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ],
             ),
           ),
+          Positioned(
+            left: 7,
+            bottom: 10,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _roomFloatingAction(Icons.event_available_rounded, 'الفعاليات', _openRoomGames),
+                const SizedBox(height: 7),
+                _roomFloatingAction(Icons.album_rounded, 'الألعاب', _openRoomGames),
+              ],
+            ),
+          ),
           if (_activeGiftProjectile != null) _giftProjectileOverlay(),
           if (_activeGiftCelebration != null) _giftCelebrationOverlay(),
           if (_activeRoomEmoji != null) _roomEmojiOverlay(),
@@ -2977,6 +2989,29 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 )),
             ]),
           ),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 5, bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+            decoration: BoxDecoration(
+              color: const Color(0x77204468),
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+            ),
+            child: const Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Icon(Icons.push_pin_rounded, color: HamsatColors.gold, size: 13),
+                SizedBox(width: 6),
+                Expanded(child: Text(
+                  'أهلاً بكم في همسات 🌟 يرجى احترام الجميع والمحافظة على أجواء ودّية داخل الغرفة.',
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 9, fontWeight: FontWeight.w600),
+                )),
+              ],
+            ),
+          ),
           Expanded(
             child: ListView(
               reverse: true,
@@ -3014,6 +3049,22 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       ),
     );
   }
+
+  Widget _roomFloatingAction(IconData icon, String tooltip, VoidCallback action) => Container(
+    width: 37, height: 37,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: const Color(0xCC062B55),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .6)),
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 8)],
+    ),
+    child: IconButton(
+      padding: EdgeInsets.zero,
+      tooltip: tooltip,
+      onPressed: action,
+      icon: Icon(icon, color: HamsatColors.gold, size: 18),
+    ),
+  );
 
   Widget _roomDockIcon(IconData icon, String tooltip, VoidCallback? action) => IconButton(
     tooltip: tooltip,
