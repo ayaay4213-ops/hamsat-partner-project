@@ -2220,6 +2220,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ),
             ),
           ),
+          const Positioned.fill(child: IgnorePointer(child: _RoomAmbientGlow())),
           _joining
         ? const Center(child: CircularProgressIndicator(color: HamsatColors.gold))
         : SafeArea(
@@ -3006,6 +3007,53 @@ class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
   }
 }
 
+
+class _RoomAmbientGlow extends StatefulWidget {
+  const _RoomAmbientGlow();
+
+  @override
+  State<_RoomAmbientGlow> createState() => _RoomAmbientGlowState();
+}
+
+class _RoomAmbientGlowState extends State<_RoomAmbientGlow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 9),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) {
+      final phase = _controller.value * math.pi * 2;
+      final opacity = .045 + ((math.sin(phase) + 1) / 2) * .055;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(
+              -.72 + math.sin(phase) * .18,
+              -.68 + math.cos(phase) * .12,
+            ),
+            radius: 1.05,
+            colors: [
+              const Color(0xFFFFD36A).withValues(alpha: opacity),
+              const Color(0xFF56B9FF).withValues(alpha: opacity * .38),
+              Colors.transparent,
+            ],
+            stops: const [0, .34, 1],
+          ),
+        ),
+      );
+    },
+  );
+}
 
 class _SpeakingSeatAura extends StatefulWidget {
   const _SpeakingSeatAura({required this.size});
