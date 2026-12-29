@@ -237,7 +237,7 @@ Deno.serve(async (req: Request) => {
         const active = await livekit.listParticipants(roomId);
         if (active.some((p) => p.identity === participantId)) await livekit.removeParticipant(roomId, participantId);
       } catch (error) {
-        return json(502, { success: true, warning: "تم تسجيل الحظر، لكن تعذّر فصل العضو عن الصوت فوراً." });
+        return json(200, { success: true, warning: "تم تسجيل الحظر، لكن تعذّر فصل العضو عن الصوت فوراً؛ يلزم إنهاء جلسته الصوتية." });
       }
     }
     const results = await Promise.all([
