@@ -76,6 +76,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _speakerOn = true;
   bool _busy = false;
   int _roomSeatLimit = 10;
+  int _roomSupportTotal = 0;
   int? _roomPublicId;
   bool _is30MicsUnlocked = false;
   String _roomFeedTab = 'all';
@@ -219,6 +220,17 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         .eq('room_id', widget.roomId)
         .order('seat_no'),
     );
+    var supportTotal = 0;
+    try {
+      final supportRows = await _client.from('gift_transactions')
+          .select('total_price')
+          .eq('room_id', widget.roomId);
+      supportTotal = (supportRows as List).fold<int>(
+        0, (sum, row) => sum + ((row['total_price'] as num?)?.toInt() ?? 0),
+      );
+    } catch (_) {
+      // Keep the last known value if gift-ledger access is temporarily unavailable.
+    }
     final members = List<Map<String, dynamic>>.from(
       await _client.from('room_members')
         .select('user_id,joined_at')
@@ -272,6 +284,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       _roomPublicId = (roomConfig?['public_id'] as num?)?.toInt();
       _roomSeatLimit = (roomConfig?['seat_limit'] as num?)?.toInt() ?? _roomSeatLimit;
       _is30MicsUnlocked = roomConfig?['is_30_mics_unlocked'] == true;
+      _roomSupportTotal = supportTotal;
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
       _members = members.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
       _incomingInvites = inviteRows.map((invite) => {
@@ -2670,7 +2683,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       const Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.emoji_events_rounded, color: HamsatColors.gold, size: 11),
                         SizedBox(width: 3),
-                        Text('إجمالي الدعم', style: TextStyle(color: Colors.white70, fontSize: 8)),
+                        Text('$_roomSupportTotal 🏆', style: const TextStyle(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.w800)),
                       ]),
                     ],
                   )),
