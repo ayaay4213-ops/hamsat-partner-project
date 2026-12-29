@@ -2179,6 +2179,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
+      final state = await _roomControl('get_state');
+      final locked = (state['locked_seats'] as List? ?? const [])
+          .map((value) => (value as num).toInt()).toSet();
+      if (mounted) setState(() { _lockedSeatNos..clear()..addAll(locked); });
+      if (locked.contains(seatNo)) {
+        if (mounted) _notice('هذا المقعد مغلق من مضيفة الغرفة.');
+        return;
+      }
       await _client.rpc('request_room_seat', params: {
         'p_room_id': widget.roomId,
         'p_seat_no': seatNo,
@@ -3305,7 +3313,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 children: [
                   if (isSpeaking)
                     _SpeakingSeatAura(size: ringSize + 8),
-                  if (seatLocked && _userId == widget.ownerId)
+                  if (seatLocked)
                     const Positioned(
                       top: -1,
                       right: -1,
