@@ -74,6 +74,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _speakerOn = true;
   bool _busy = false;
   int _roomSeatLimit = 10;
+  int? _roomPublicId;
   bool _is30MicsUnlocked = false;
   String _roomFeedTab = 'all';
 
@@ -186,7 +187,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Future<void> _loadRoomPeople() async {
     final roomConfig = await _client.from('rooms')
-        .select('seat_limit,is_30_mics_unlocked')
+        .select('public_id,seat_limit,is_30_mics_unlocked')
         .eq('id', widget.roomId)
         .maybeSingle();
     final seats = List<Map<String, dynamic>>.from(
@@ -245,6 +246,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     };
     if (!mounted) return;
     setState(() {
+      _roomPublicId = (roomConfig?['public_id'] as num?)?.toInt();
       _roomSeatLimit = (roomConfig?['seat_limit'] as num?)?.toInt() ?? _roomSeatLimit;
       _is30MicsUnlocked = roomConfig?['is_30_mics_unlocked'] == true;
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
@@ -2009,7 +2011,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   : const Icon(Icons.meeting_room_rounded, color: HamsatColors.gold, size: 27),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+          Builder(builder: (context) {
+            final owner = _members.where((member) => member['user_id'] == widget.ownerId).firstOrNull;
+            return _profileAvatar(owner?['profile'] as Map<String, dynamic>?, radius: 17);
+          }),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2020,7 +2027,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 15, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
                 Row(children: [
-                  Flexible(child: Text('ID: ${widget.roomId}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Flexible(child: Text('ID: ${_roomPublicId?.toString() ?? widget.roomId}', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Color(0xFFE9DFC9), fontSize: 10, fontWeight: FontWeight.w700))),
                   IconButton(
                     tooltip: 'نسخ رقم الغرفة',
@@ -2028,7 +2035,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     constraints: const BoxConstraints.tightFor(width: 28, height: 25),
                     padding: EdgeInsets.zero,
                     onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: widget.roomId));
+                      await Clipboard.setData(ClipboardData(text: _roomPublicId?.toString() ?? widget.roomId));
                       if (mounted) _notice('تم نسخ رقم الغرفة');
                     },
                     icon: const Icon(Icons.copy_rounded, color: HamsatColors.gold, size: 13),
@@ -2644,7 +2651,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         : hostMatches.first['profile'] as Map<String, dynamic>?;
     final profile = seat?['profile'] as Map<String, dynamic>? ?? hostProfile;
     final occupied = seat != null || hostSeat;
-    final mine = seat?['user_id'] == _userId;
+    final mine = seat?['user_id'] == _userId || (hostSeat && _userId == widget.ownerId);
     final avatarUrl = profile?['avatar_url']?.toString();
     final frameUrl = profile?['profile_frame_url']?.toString();
     final charisma = (profile?['charisma_level'] as num?)?.toInt() ?? 0;
@@ -2663,7 +2670,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           : !occupied && !hostSeat
               ? () => _reserveSeat(number)
               : mine
-                  ? _leaveSeat
+                  ? (seat == null ? () => _reserveSeat(number) : _leaveSeat)
                   : () => _openSeatProfile(profile, hostSeat ? widget.ownerId : (seat?['user_id']?.toString() ?? '')),
       child: SizedBox(
         width: double.infinity,
