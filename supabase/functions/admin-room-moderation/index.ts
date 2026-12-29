@@ -83,7 +83,10 @@ Deno.serve(async (req: Request) => {
       .select("seat_no").eq("room_id", roomId).order("seat_no");
     if (lockError) return json(500, { error: "تعذّر تحميل حالة المقاعد." });
     return json(200, { success: true, is_locked: room.is_locked === true,
-      locked_seats: (lockedSeats || []).map((row) => row.seat_no) });
+      locked_seats: (lockedSeats || []).map((row) => row.seat_no),
+      can_moderate_members: canModerateMembers,
+      can_manage_seats: canManageSeats,
+      can_manage_access: canManageAccess });
   }
 
   if (action === "list") {
