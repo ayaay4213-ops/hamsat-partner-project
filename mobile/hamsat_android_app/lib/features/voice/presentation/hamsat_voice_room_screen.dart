@@ -2588,41 +2588,120 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     );
   }
 
+  Future<bool> _moderateRoomMember(String action, String targetUserId) async {
+    final isKick = action == 'kick';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF0A1E3F),
+        title: Text(isKick ? 'طرد العضو من الغرفة؟' : action == 'mute' ? 'كتم مايك العضو؟' : 'إلغاء كتم المايك؟',
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+        content: Text(isKick
+            ? 'سيتم فصله عن الصوت وإزالته من حضور الغرفة والمقعد.'
+            : 'سيتم تطبيق الإجراء على مايك العضو داخل هذه الغرفة.',
+          textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: isKick ? const Color(0xFF9B3030) : HamsatColors.gold),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(isKick ? 'تأكيد الطرد' : 'تأكيد'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return false;
+    try {
+      final response = await _client.functions.invoke(
+        'admin-room-moderation',
+        body: {
+          'action': action,
+          'room_id': widget.roomId,
+          'participant_id': targetUserId,
+          'reason': isKick ? 'إجراء من مضيفة الغرفة' : action == 'mute' ? 'كتم من مضيفة الغرفة' : 'إلغاء كتم من مضيفة الغرفة',
+        },
+      );
+      final data = response.data is Map ? Map<String, dynamic>.from(response.data as Map) : <String, dynamic>{};
+      if (response.status != 200 || data['success'] != true) {
+        throw Exception(data['error'] ?? 'تعذّر تنفيذ الإجراء.');
+      }
+      if (mounted) {
+        final warning = data['warning']?.toString();
+        _notice(warning?.isNotEmpty == true ? warning! :
+          isKick ? 'تم طرد العضو من الغرفة.' :
+          action == 'mute' ? 'تم كتم مايك العضو.' : 'تم إلغاء كتم المايك.');
+      }
+      if (isKick) await _loadRoomPeople();
+      return true;
+    } catch (error) {
+      if (mounted) _notice('تعذّر تنفيذ الإجراء: $error');
+      return false;
+    }
+  }
+
   Future<void> _openMembersSheet() async {
+    Map<String, bool> mutedMembers = {};
+    try {
+      final rows = await _client.from('room_participant_mutes')
+          .select('user_id,muted').eq('room_id', widget.roomId);
+      for (final row in rows) {
+        mutedMembers[row['user_id'].toString()] = row['muted'] == true;
+      }
+    } catch (_) {}
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF0A1E3F),
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .72,
-          child: ListView(
-            padding: const EdgeInsets.all(14),
-            children: [
-              Text('الحاضرون في الغرفة (${_members.length})',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900, fontSize: 16)),
-              for (final member in _members)
-                ListTile(
-                  leading: _profileAvatar(member['profile'] as Map<String, dynamic>?, radius: 18),
-                  title: Text((member['profile']?['display_name'] ?? 'عضو').toString(),
-                    style: const TextStyle(color: Colors.white)),
-                  subtitle: Text(_seats.any((seat) => seat['user_id'] == member['user_id']) ? 'على المايك' : 'مستمع',
-                    style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                  trailing: _userId == widget.ownerId &&
-                          member['user_id'] != widget.ownerId &&
-                          !_seats.any((seat) => seat['user_id'] == member['user_id'])
-                      ? IconButton(
-                          tooltip: 'دعوة إلى المايك',
-                          onPressed: _busy ? null : () {
-                            Navigator.pop(sheetContext);
-                            _inviteMember(member['user_id'].toString());
-                          },
-                          icon: const Icon(Icons.mic_external_on_rounded, color: HamsatColors.gold),
-                        )
-                      : null,
-                ),
-            ],
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, updateSheet) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * .72,
+            child: ListView(
+              padding: const EdgeInsets.all(14),
+              children: [
+                Text('الحاضرون في الغرفة (${_members.length})',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900, fontSize: 16)),
+                for (final member in _members)
+                  ListTile(
+                    leading: _profileAvatar(member['profile'] as Map<String, dynamic>?, radius: 18),
+                    title: Text((member['profile']?['display_name'] ?? 'عضو').toString(),
+                      style: const TextStyle(color: Colors.white)),
+                    subtitle: Text(
+                      '${_seats.any((seat) => seat['user_id'] == member['user_id']) ? 'على المايك' : 'مستمع'}${mutedMembers[member['user_id'].toString()] == true ? ' • مكتوم' : ''}',
+                      style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                    trailing: _userId == widget.ownerId &&
+                            member['user_id'] != widget.ownerId
+                        ? PopupMenuButton<String>(
+                            color: const Color(0xFF102B52),
+                            icon: const Icon(Icons.more_vert_rounded, color: HamsatColors.gold),
+                            onSelected: (action) async {
+                              final ok = await _moderateRoomMember(action, member['user_id'].toString());
+                              if (!ok || !sheetContext.mounted) return;
+                              if (action == 'kick') {
+                                updateSheet(() => mutedMembers.remove(member['user_id'].toString()));
+                              } else {
+                                updateSheet(() => mutedMembers[member['user_id'].toString()] = action == 'mute');
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: mutedMembers[member['user_id'].toString()] == true ? 'unmute' : 'mute',
+                                child: Text(mutedMembers[member['user_id'].toString()] == true ? 'إلغاء كتم المايك' : 'كتم المايك',
+                                  style: const TextStyle(color: Colors.white)),
+                              ),
+                              const PopupMenuItem(
+                                value: 'kick',
+                                child: Text('طرد من الغرفة', style: TextStyle(color: Color(0xFFFF9999))),
+                              ),
+                            ],
+                          )
+                        : null,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
