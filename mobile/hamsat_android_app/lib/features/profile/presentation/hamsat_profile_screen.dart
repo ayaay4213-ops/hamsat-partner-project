@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -527,13 +528,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                   ),
                 ),
                 if (p.profileFrameUrl != null && p.profileFrameUrl!.isNotEmpty)
-                  Image.network(
-                    p.profileFrameUrl!,
-                    width: 118,
-                    height: 118,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                  ),
+                  _ProfileFrameEffect(imageUrl: p.profileFrameUrl!),
               ],
             ),
           ),
@@ -1161,6 +1156,81 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     ),
   );
   }
+}
+
+class _ProfileFrameEffect extends StatefulWidget {
+  const _ProfileFrameEffect({required this.imageUrl});
+  final String imageUrl;
+
+  @override
+  State<_ProfileFrameEffect> createState() => _ProfileFrameEffectState();
+}
+
+class _ProfileFrameEffectState extends State<_ProfileFrameEffect>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2800),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, child) {
+      final pulse = (math.sin(_controller.value * math.pi * 2) + 1) / 2;
+      return SizedBox(
+        width: 124,
+        height: 124,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 108 + pulse * 8,
+              height: 108 + pulse * 8,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: HamsatColors.gold.withValues(alpha: .12 + pulse * .25),
+                    blurRadius: 12 + pulse * 18,
+                    spreadRadius: pulse * 3,
+                  ),
+                ],
+              ),
+            ),
+            Transform.rotate(
+              angle: _controller.value * math.pi * 2,
+              child: Container(
+                width: 114,
+                height: 114,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: HamsatColors.gold.withValues(alpha: .12 + pulse * .5),
+                    width: 1.2,
+                  ),
+                ),
+              ),
+            ),
+            child!,
+          ],
+        ),
+      );
+    },
+    child: Image.network(
+      widget.imageUrl,
+      width: 118,
+      height: 118,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    ),
+  );
 }
 
 class _ProfileData {
