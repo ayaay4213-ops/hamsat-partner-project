@@ -1020,7 +1020,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              const Icon(Icons.monetization_on_rounded, color: HamsatColors.gold, size: 16),
+                              const HamsatSvgIcon(name: 'coins', size: 17),
                               const SizedBox(width: 5),
                               Text('رصيدك: $walletBalance',
                                 style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 12)),
@@ -2681,7 +2681,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ]),
                       const SizedBox(height: 3),
                       Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.emoji_events_rounded, color: HamsatColors.gold, size: 11),
+                        const HamsatSvgIcon(name: 'trophy', size: 12),
                         const SizedBox(width: 3),
                         Text('$_roomSupportTotal 🏆', style: const TextStyle(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.w800)),
                       ]),
@@ -2877,9 +2877,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _roomFloatingAction(Icons.event_available_rounded, 'الفعاليات', _openRoomGames),
+                _roomFloatingAction(const HamsatSvgIcon(name: 'calendar', size: 21), 'الفعاليات', _openRoomGames),
                 const SizedBox(height: 7),
-                _roomFloatingAction(Icons.album_rounded, 'الألعاب', _openRoomGames),
+                _roomFloatingAction(const HamsatSvgIcon(name: 'trophy', size: 21), 'الألعاب', _openRoomGames),
               ],
             ),
           ),
@@ -3064,7 +3064,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     );
   }
 
-  Widget _roomFloatingAction(IconData icon, String tooltip, VoidCallback action) => Container(
+  Widget _roomFloatingAction(Widget icon, String tooltip, VoidCallback action) => Container(
     width: 37, height: 37,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
@@ -3076,7 +3076,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       padding: EdgeInsets.zero,
       tooltip: tooltip,
       onPressed: action,
-      icon: Icon(icon, color: HamsatColors.gold, size: 18),
+      icon: SizedBox(width: 21, height: 21, child: icon),
     ),
   );
 
@@ -3660,7 +3660,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: const Color(0xFF171719), width: 2),
                         ),
-                        child: const Icon(Icons.mic_rounded, size: 11, color: Color(0xFF03172B)),
+                        child: const HamsatSvgIcon(name: 'mic', size: 12),
                       ),
                     ),
                 ],
