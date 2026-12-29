@@ -753,6 +753,42 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                 ),
                               );
                             }),
+                          if (!_seats.any((seat) => seat['user_id']?.toString() == widget.ownerId))
+                            Builder(builder: (context) {
+                              final host = _members.where((member) => member['user_id']?.toString() == widget.ownerId).firstOrNull;
+                              final profile = host?['profile'] as Map<String, dynamic>?;
+                              final active = activeRecipientId == widget.ownerId;
+                              final name = (profile?['display_name'] ?? 'المضيف').toString();
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => setSheetState(() {
+                                  activeRecipientId = widget.ownerId;
+                                  activeRecipientName = name;
+                                }),
+                                child: Container(
+                                  width: 58,
+                                  margin: const EdgeInsets.only(right: 7),
+                                  decoration: BoxDecoration(
+                                    color: active ? HamsatColors.gold.withValues(alpha: .18) : const Color(0xFF082B55),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: active ? HamsatColors.gold : HamsatColors.border),
+                                  ),
+                                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                    CircleAvatar(
+                                      radius: 15,
+                                      backgroundImage: (profile?['avatar_url']?.toString().isNotEmpty == true)
+                                          ? NetworkImage(profile!['avatar_url'].toString())
+                                          : null,
+                                      child: (profile?['avatar_url']?.toString().isNotEmpty == true)
+                                          ? null : const Icon(Icons.person, size: 16, color: HamsatColors.gold),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 8)),
+                                  ]),
+                                ),
+                              );
+                            }),
                         ],
                       ),
                     ),
