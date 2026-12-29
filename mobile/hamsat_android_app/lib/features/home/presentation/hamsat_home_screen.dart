@@ -143,12 +143,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   Widget _roomsPage() => SafeArea(
         child: RefreshIndicator(
           color: HamsatColors.gold,
-          backgroundColor: const Color(0xFF211A12),
+          backgroundColor: const Color(0xFF041B38),
           onRefresh: _refresh,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: _header()),
+              SliverToBoxAdapter(child: _officialHomeHighlights()),
               SliverToBoxAdapter(child: _searchBox()),
               SliverToBoxAdapter(child: _roomSortPicker()),
               SliverToBoxAdapter(child: _countryPicker()),
@@ -262,7 +263,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF19140F),
+      backgroundColor: const Color(0xFF03172B),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
@@ -275,7 +276,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
               TextField(controller: title, maxLength: 50, textDirection: TextDirection.rtl,
                 style: const TextStyle(color: Colors.white), decoration: _roomInputDecoration('عنوان الغرفة')),
               DropdownButtonFormField<String>(
-                value: topic, dropdownColor: const Color(0xFF211A12),
+                value: topic, dropdownColor: const Color(0xFF041B38),
                 style: const TextStyle(color: Color(0xFFF4E7CC)),
                 decoration: _roomInputDecoration('الموضوع'),
                 items: _topics.skip(1).map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
@@ -339,7 +340,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   }
                 },
                 style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold,
-                  foregroundColor: const Color(0xFF171109), padding: const EdgeInsets.symmetric(vertical: 14)),
+                  foregroundColor: const Color(0xFF06152B), padding: const EdgeInsets.symmetric(vertical: 14)),
                 child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Text('إنشاء الغرفة', style: TextStyle(fontWeight: FontWeight.w800)),
               ),
@@ -367,9 +368,128 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message, textDirection: TextDirection.rtl),
-      backgroundColor: const Color(0xFF302416),
+      backgroundColor: const Color(0xFF082B55),
     ));
   }
+
+  Widget _officialHomeHighlights() => Padding(
+    padding: const EdgeInsets.fromLTRB(13, 3, 13, 5),
+    child: Column(
+      children: [
+        SizedBox(
+          height: 142,
+          child: PageView(
+            children: [
+              _homeFeatureBanner(
+                kicker: 'HAMSAT · WEEKLY STAR',
+                title: 'نجوم همسات الأسبوعية',
+                subtitle: 'فعاليات وتحديات وغرف مميزة بانتظارك',
+                action: 'اكتشفي الفعالية',
+                symbol: '✦',
+                colors: const [Color(0xFF0B3970), Color(0xFF04172D)],
+              ),
+              _homeFeatureBanner(
+                kicker: 'HAMSAT · ACTIVITIES',
+                title: 'مساحتك تبدأ بلحظة',
+                subtitle: 'انضمي إلى الأنشطة واكتشفي مجتمع همسات',
+                action: 'عرض الأنشطة',
+                symbol: '♛',
+                colors: const [Color(0xFF123F70), Color(0xFF061B37)],
+              ),
+              _homeFeatureBanner(
+                kicker: 'HAMSAT · COMMUNITY',
+                title: 'عائلتك وأصدقاؤك',
+                subtitle: 'اكتشفي الروابط والمساحات المشتركة',
+                action: 'اكتشفي المزيد',
+                symbol: '❖',
+                colors: const [Color(0xFF164777), Color(0xFF03172B)],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 11),
+        Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Expanded(child: _homeRankTile('الكاريزما', '✧', 'ترتيب أعضاء همسات', '/charisma')),
+            const SizedBox(width: 8),
+            Expanded(child: _homeRankTile('قائمة CP', '♡', 'المساحات المشتركة', '/cp')),
+            const SizedBox(width: 8),
+            Expanded(child: _homeRankTile('العائلة', '♛', 'العائلات والأصدقاء', '/family')),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _homeFeatureBanner({
+    required String kicker,
+    required String title,
+    required String subtitle,
+    required String action,
+    required String symbol,
+    required List<Color> colors,
+  }) => Container(
+    margin: const EdgeInsets.symmetric(horizontal: 1),
+    padding: const EdgeInsets.fromLTRB(17, 13, 17, 12),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: colors,
+      ),
+      borderRadius: BorderRadius.circular(19),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .55)),
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 5))],
+    ),
+    child: Stack(
+      children: [
+        Positioned(left: 8, top: -15, child: Text(symbol,
+          style: TextStyle(color: HamsatColors.gold.withValues(alpha: .22), fontSize: 82, fontWeight: FontWeight.w900))),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(kicker, style: const TextStyle(color: HamsatColors.gold, fontSize: 8, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(subtitle, style: const TextStyle(color: Color(0xFFD8E4F3), fontSize: 10, fontWeight: FontWeight.w600)),
+            const Spacer(),
+            Row(children: [
+              Text(action, style: const TextStyle(color: HamsatColors.gold, fontSize: 10, fontWeight: FontWeight.w900)),
+              const SizedBox(width: 5),
+              const Icon(Icons.arrow_back_rounded, color: HamsatColors.gold, size: 14),
+            ]),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _homeRankTile(String title, String symbol, String subtitle, String route) => Container(
+    height: 86,
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xFF0B3970), Color(0xFF041B38)],
+      ),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(symbol, style: const TextStyle(color: HamsatColors.gold, fontSize: 20, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 2),
+        Text(title, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 2),
+        Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Color(0xFFB7C8DF), fontSize: 7, fontWeight: FontWeight.w600)),
+      ],
+    ),
+  );
 
   Widget _bottomNavigation() => SafeArea(
         top: false,
@@ -394,13 +514,16 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
               ),
             ],
           ),
-          child: Row(
-            children: [
-              _navItem('rooms', 'الغرف', 0),
-              _navItem('moments', 'لحظات', 1),
-              _navItem('messages', 'الرسائل', 2),
-              _navItem('profile', 'خاصتي', 3),
-            ],
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(
+              children: [
+                _navItem('rooms', 'الغرف', 0),
+                _navItem('moments', 'لحظات', 1),
+                _navItem('messages', 'الرسائل', 2),
+                _navItem('profile', 'خاصتي', 3),
+              ],
+            ),
           ),
         ),
       );
@@ -516,7 +639,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         hintStyle: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 13),
         prefixIcon: const Icon(Icons.search_rounded, color: HamsatColors.gold),
         filled: true,
-        fillColor: const Color(0xFF1C1711),
+        fillColor: const Color(0xFF041B38),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .18))),
@@ -546,7 +669,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       selected: active,
       onSelected: (_) => setState(() => _roomSort = value),
       selectedColor: HamsatColors.gold,
-      backgroundColor: const Color(0xFF251D13),
+      backgroundColor: const Color(0xFF082B55),
       labelStyle: TextStyle(
         color: active ? const Color(0xFF171109) : const Color(0xFFA8987E),
         fontSize: 10,
