@@ -36,13 +36,13 @@ Deno.serve(async (req: Request) => {
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) return json(401, { error: "يجب تسجيل الدخول أولاً." });
 
-  let body: { action?: unknown; room_id?: unknown; participant_id?: unknown; reason?: unknown };
+  let body: { action?: unknown; room_id?: unknown; participant_id?: unknown; reason?: unknown; seat_no?: unknown; is_locked?: unknown; password?: unknown; permissions?: unknown };
   try { body = await req.json(); } catch { return json(400, { error: "بيانات الطلب غير صالحة." }); }
   const action = typeof body.action === "string" ? body.action : "";
   const roomId = typeof body.room_id === "string" ? body.room_id : "";
   const participantId = typeof body.participant_id === "string" ? body.participant_id : "";
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
-  if (!["list", "mute", "unmute", "kick"].includes(action)) return json(400, { error: "نوع الإجراء غير مدعوم." });
+  if (!["list", "get_state", "mute", "unmute", "kick", "lock_room", "unlock_room", "lock_seat", "unlock_seat", "assign_moderator", "remove_moderator", "list_moderators", "list_bans", "ban", "unban"].includes(action)) return json(400, { error: "نوع الإجراء غير مدعوم." });
   if (!uuid.test(roomId)) return json(400, { error: "معرّف الغرفة غير صالح." });
   if (action !== "list" && !uuid.test(participantId)) return json(400, { error: "معرّف العضو غير صالح." });
 
@@ -65,10 +65,26 @@ Deno.serve(async (req: Request) => {
   ]);
   if (adminError || staffError) return json(500, { error: "تعذّر التحقق من صلاحيات إدارة الغرف." });
   const isRoomOwner = room.owner_id === authData.user.id;
-  const isRoomModerator = staffRole?.active === true &&
+  const isGlobalRoomModerator = staffRole?.active === true &&
     Array.isArray(staffRole.permissions) && staffRole.permissions.includes("room_moderation");
-  const allowed = isAdmin === true || isRoomModerator || isRoomOwner;
-  if (!allowed) return json(403, { error: "تحتاج هذه العملية إلى صلاحية إدارة الغرفة أو مسؤوليتها." });
+  const { data: roomModerator, error: roomModeratorError } = await service.from("room_moderators")
+    .select("permissions").eq("room_id", roomId).eq("user_id", authData.user.id).maybeSingle();
+  if (roomModeratorError) return json(500, { error: "تعذّر التحقق من صلاحيات مشرف الغرفة." });
+  const roomPermissions = Array.isArray(roomModerator?.permissions) ? roomModerator.permissions : [];
+  const isRoomModerator = roomPermissions.length > 0;
+  const isPrivileged = isAdmin === true || isGlobalRoomModerator || isRoomOwner;
+  const canModerateMembers = isPrivileged || roomPermissions.includes("moderate_members");
+  const canManageSeats = isPrivileged || roomPermissions.includes("manage_seats");
+  const canManageAccess = isAdmin === true || isRoomOwner || roomPermissions.includes("manage_access");
+  if (!isPrivileged && !isRoomModerator) return json(403, { error: "تحتاج هذه العملية إلى صلاحية إدارة الغرفة أو مسؤوليتها." });
+
+  if (action === "get_state") {
+    const { data: lockedSeats, error: lockError } = await service.from("room_locked_seats")
+      .select("seat_no").eq("room_id", roomId).order("seat_no");
+    if (lockError) return json(500, { error: "تعذّر تحميل حالة المقاعد." });
+    return json(200, { success: true, is_locked: room.is_locked === true,
+      locked_seats: (lockedSeats || []).map((row) => row.seat_no) });
+  }
 
   if (action === "list") {
     const since = new Date(Date.now() - 180_000).toISOString();
@@ -96,7 +112,126 @@ Deno.serve(async (req: Request) => {
       muted: mutes.get(row.user_id) === true,
       is_room_owner: row.user_id === room.owner_id,
     }));
-    return json(200, { success: true, members });
+    const { data: lockedSeats, error: lockedSeatsError } = await service.from("room_locked_seats")
+      .select("seat_no").eq("room_id", roomId).order("seat_no");
+    if (lockedSeatsError) return json(500, { error: "تعذّر تحميل حالة المقاعد." });
+    return json(200, { success: true, members, locked_seats: (lockedSeats || []).map((row) => row.seat_no) });
+  }
+
+  if (action === "lock_room" || action === "unlock_room") {
+    if (!canManageAccess) return json(403, { error: "لا تملكين صلاحية تغيير قفل الغرفة." });
+    const locked = action === "lock_room";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (locked && (password.length < 4 || password.length > 64)) {
+      return json(400, { error: "كلمة المرور يجب أن تكون بين 4 و64 حرفاً." });
+    }
+    const { data, error } = await service.rpc("admin_set_room_access", {
+      p_room_id: roomId, p_is_locked: locked, p_password: locked ? password : null,
+    });
+    if (error) return json(500, { error: error.message || "تعذّر تحديث قفل الغرفة." });
+    return json(200, { success: true, is_locked: locked });
+  }
+
+  if (action === "lock_seat" || action === "unlock_seat") {
+    if (!canManageSeats) return json(403, { error: "لا تملكين صلاحية إدارة المقاعد." });
+    const seatNo = Number(body.seat_no);
+    if (!Number.isInteger(seatNo) || seatNo < 2 || seatNo > 30) {
+      return json(400, { error: "رقم المقعد غير صالح؛ مقعد المضيفة لا يمكن قفله." });
+    }
+    if (seatNo > Number((await service.from("rooms").select("seat_limit").eq("id", roomId).single()).data?.seat_limit ?? 10)) {
+      return json(400, { error: "هذا المقعد خارج عدد المقاعد الحالي." });
+    }
+    if (action === "lock_seat") {
+      const { error } = await service.from("room_locked_seats").upsert(
+        { room_id: roomId, seat_no: seatNo, locked_by: authData.user.id },
+        { onConflict: "room_id,seat_no" },
+      );
+      if (error) return json(500, { error: "تعذّر قفل المقعد." });
+    } else {
+      const { error } = await service.from("room_locked_seats").delete().eq("room_id", roomId).eq("seat_no", seatNo);
+      if (error) return json(500, { error: "تعذّر فتح المقعد." });
+    }
+    return json(200, { success: true, seat_no: seatNo, locked: action === "lock_seat" });
+  }
+
+  if (action === "list_moderators") {
+    const { data, error } = await service.from("room_moderators")
+      .select("user_id,permissions,created_at")
+      .eq("room_id", roomId).order("created_at");
+    if (error) return json(500, { error: "تعذّر تحميل مشرفي الغرفة." });
+    const ids = (data || []).map((row) => row.user_id);
+    const { data: profiles, error: profileError } = ids.length
+      ? await service.from("profiles").select("id,display_name,avatar_url,public_id").in("id", ids)
+      : { data: [], error: null };
+    if (profileError) return json(500, { error: "تعذّر تحميل بيانات المشرفين." });
+    const profileMap = new Map((profiles || []).map((row) => [row.id, row]));
+    return json(200, { success: true, moderators: (data || []).map((row) => ({ ...row, profile: profileMap.get(row.user_id) || null })) });
+  }
+
+  if (action === "list_bans") {
+    const { data, error } = await service.from("room_member_bans")
+      .select("user_id,reason,created_at").eq("room_id", roomId).order("created_at", { ascending: false });
+    if (error) return json(500, { error: "تعذّر تحميل قائمة المحظورين." });
+    const ids = (data || []).map((row) => row.user_id);
+    const { data: profiles, error: profileError } = ids.length
+      ? await service.from("profiles").select("id,display_name,avatar_url,public_id").in("id", ids)
+      : { data: [], error: null };
+    if (profileError) return json(500, { error: "تعذّر تحميل بيانات المحظورين." });
+    const profileMap = new Map((profiles || []).map((row) => [row.id, row]));
+    return json(200, { success: true, bans: (data || []).map((row) => ({ ...row, profile: profileMap.get(row.user_id) || null })) });
+  }
+
+  if (action === "assign_moderator" || action === "remove_moderator") {
+    if (!isRoomOwner && isAdmin !== true) return json(403, { error: "إضافة مشرفين الغرفة متاحة للمضيفة أو السوبر أدمن فقط." });
+    if (!uuid.test(participantId) || participantId === room.owner_id) return json(400, { error: "معرّف المشرف غير صالح." });
+    if (action === "assign_moderator") {
+      const permissions = Array.isArray(body.permissions) ? body.permissions.filter((p): p is string =>
+        typeof p === "string" && ["moderate_members","manage_seats","manage_access"].includes(p)
+      ) : ["moderate_members","manage_seats"];
+      if (!permissions.length) return json(400, { error: "اختاري صلاحية واحدة على الأقل." });
+      const { error } = await service.from("room_moderators").upsert({
+        room_id: roomId, user_id: participantId, permissions, assigned_by: authData.user.id,
+      }, { onConflict: "room_id,user_id" });
+      if (error) return json(500, { error: "تعذّر حفظ صلاحيات المشرف." });
+      return json(200, { success: true, permissions });
+    }
+    const { error } = await service.from("room_moderators").delete().eq("room_id", roomId).eq("user_id", participantId);
+    if (error) return json(500, { error: "تعذّر إزالة المشرف." });
+    return json(200, { success: true, removed: true });
+  }
+
+  if (action === "ban" || action === "unban") {
+    if (!canModerateMembers) return json(403, { error: "لا تملكين صلاحية حظر أعضاء الغرفة." });
+    if (!uuid.test(participantId) || participantId === room.owner_id || participantId === authData.user.id) {
+      return json(400, { error: "لا يمكن حظر هذا الحساب." });
+    }
+    if (action === "unban") {
+      const { error } = await service.from("room_member_bans").delete().eq("room_id", roomId).eq("user_id", participantId);
+      if (error) return json(500, { error: "تعذّر إلغاء الحظر." });
+      return json(200, { success: true, unbanned: true });
+    }
+    const { data: target } = await service.from("profiles").select("id").eq("id", participantId).maybeSingle();
+    if (!target) return json(404, { error: "العضو غير موجود." });
+    const { error: banError } = await service.from("room_member_bans").upsert({
+      room_id: roomId, user_id: participantId, banned_by: authData.user.id, reason,
+    }, { onConflict: "room_id,user_id" });
+    if (banError) return json(500, { error: "تعذّر حفظ الحظر." });
+    if (livekitUrl && livekitApiKey && livekitApiSecret) {
+      try {
+        const livekit = new RoomServiceClient(livekitUrl.replace(/^wss:/i, "https:"), livekitApiKey, livekitApiSecret);
+        const active = await livekit.listParticipants(roomId);
+        if (active.some((p) => p.identity === participantId)) await livekit.removeParticipant(roomId, participantId);
+      } catch (error) {
+        return json(502, { success: true, warning: "تم تسجيل الحظر، لكن تعذّر فصل العضو عن الصوت فوراً." });
+      }
+    }
+    const results = await Promise.all([
+      service.from("room_seats").delete().eq("room_id", roomId).eq("user_id", participantId),
+      service.from("room_members").delete().eq("room_id", roomId).eq("user_id", participantId),
+      service.from("room_participant_mutes").delete().eq("room_id", roomId).eq("user_id", participantId),
+    ]);
+    if (results.some((result) => result.error)) return json(500, { success: true, warning: "تم تسجيل الحظر، لكن تعذّر تنظيف كل سجلات الحضور." });
+    return json(200, { success: true, banned: true });
   }
 
   if (participantId === authData.user.id) return json(400, { error: "لا يمكنك تنفيذ هذا الإجراء على حسابك." });
