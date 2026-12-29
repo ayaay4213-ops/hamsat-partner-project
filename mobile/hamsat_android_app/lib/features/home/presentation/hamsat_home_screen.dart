@@ -141,11 +141,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
 
   Widget _roomsPage() => SafeArea(
-        child: RefreshIndicator(
-          color: HamsatColors.gold,
-          backgroundColor: const Color(0xFF041B38),
-          onRefresh: _refresh,
-          child: CustomScrollView(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RefreshIndicator(
+            color: HamsatColors.gold,
+            backgroundColor: const Color(0xFF041B38),
+            onRefresh: _refresh,
+            child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: _header()),
@@ -232,6 +234,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 },
               ),
             ],
+            ),
           ),
         ),
       );
@@ -411,11 +414,11 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         Row(
           textDirection: TextDirection.rtl,
           children: [
-            Expanded(child: _homeRankTile('الكاريزما', '✧', 'ترتيب أعضاء همسات', '/charisma')),
+            Expanded(child: _homeRankTile('الكاريزما', '✧', 'ترتيب أعضاء همسات')),
             const SizedBox(width: 8),
-            Expanded(child: _homeRankTile('قائمة CP', '♡', 'المساحات المشتركة', '/cp')),
+            Expanded(child: _homeRankTile('قائمة CP', '♡', 'المساحات المشتركة')),
             const SizedBox(width: 8),
-            Expanded(child: _homeRankTile('العائلة', '♛', 'العائلات والأصدقاء', '/family')),
+            Expanded(child: _homeRankTile('العائلة', '♛', 'العائلات والأصدقاء')),
           ],
         ),
       ],
@@ -466,7 +469,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     ),
   );
 
-  Widget _homeRankTile(String title, String symbol, String subtitle, String route) => Container(
+  Widget _homeRankTile(String title, String symbol, String subtitle) => Container(
     height: 86,
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
     decoration: BoxDecoration(
