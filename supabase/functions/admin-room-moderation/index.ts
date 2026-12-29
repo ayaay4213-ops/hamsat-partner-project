@@ -169,6 +169,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "list_bans") {
+    if (!canModerateMembers) return json(403, { error: "لا تملكين صلاحية عرض قائمة الحظر." });
     const { data, error } = await service.from("room_member_bans")
       .select("user_id,reason,created_at").eq("room_id", roomId).order("created_at", { ascending: false });
     if (error) return json(500, { error: "تعذّر تحميل قائمة المحظورين." });
@@ -210,6 +211,9 @@ Deno.serve(async (req: Request) => {
       if (error) return json(500, { error: "تعذّر إلغاء الحظر." });
       return json(200, { success: true, unbanned: true });
     }
+    if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
+      return json(503, { error: "خدمة الصوت غير مهيأة؛ لم يتم تسجيل الحظر حتى لا يبقى العضو متصلاً." });
+    }
     const { data: target } = await service.from("profiles").select("id").eq("id", participantId).maybeSingle();
     if (!target) return json(404, { error: "العضو غير موجود." });
     const { error: banError } = await service.from("room_member_bans").upsert({
@@ -234,6 +238,9 @@ Deno.serve(async (req: Request) => {
     return json(200, { success: true, banned: true });
   }
 
+  if (["mute", "unmute", "kick"].includes(action) && !canModerateMembers) {
+    return json(403, { error: "لا تملكين صلاحية إدارة أعضاء الغرفة." });
+  }
   if (participantId === authData.user.id) return json(400, { error: "لا يمكنك تنفيذ هذا الإجراء على حسابك." });
   if (participantId === room.owner_id) return json(403, { error: "لا يمكن طرد مضيفة الغرفة أو كتمها من أدوات المسؤولين." });
   const { data: member, error: memberError } = await service.from("room_members")
