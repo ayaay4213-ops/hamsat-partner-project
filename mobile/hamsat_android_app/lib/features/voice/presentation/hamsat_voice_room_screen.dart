@@ -2917,18 +2917,18 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               border: Border.all(color: const Color(0xFFFFF0C5), width: 1.5),
                               boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .42), blurRadius: 13, spreadRadius: 1)],
                             ),
-                            child: const Icon(Icons.card_giftcard_rounded, color: Color(0xFF251503), size: 27),
+                            child: const HamsatSvgIcon(name: 'gift', size: 31),
                           ),
                         ),
                       ),
                     ),
-                    _roomDockIcon(Icons.emoji_emotions_outlined, 'الإيموجي', _openEmojiPicker),
-                    _roomDockIcon(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, 'الميكروفون',
+                    _roomDockIcon(const Icon(Icons.emoji_emotions_outlined, color: HamsatColors.gold, size: 23), 'الإيموجي', _openEmojiPicker),
+                    _roomDockIcon(_muted ? const Icon(Icons.mic_off_rounded, color: HamsatColors.gold, size: 23) : const HamsatSvgIcon(name: 'mic', size: 25), 'الميكروفون',
                       _connected && _canPublish ? _toggleMute : null),
-                    _roomDockIcon(_roomAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, 'كتم صوت الغرفة',
+                    _roomDockIcon(Icon(_roomAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: HamsatColors.gold, size: 23), 'كتم صوت الغرفة',
                       _connected ? _toggleRoomAudio : null),
-                    _roomDockIcon(Icons.grid_view_rounded, 'إعدادات الغرفة', _openRoomTools),
-                    _roomDockIcon(Icons.chat_bubble_outline_rounded, 'كتابة رسالة', _showRoomChatComposer),
+                    _roomDockIcon(const HamsatSvgIcon(name: 'settings', size: 25), 'إعدادات الغرفة', _openRoomTools),
+                    _roomDockIcon(const HamsatSvgIcon(name: 'messages', size: 25), 'كتابة رسالة', _showRoomChatComposer),
                   ],
                 ),
               ),
@@ -3080,11 +3080,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
   );
 
-  Widget _roomDockIcon(IconData icon, String tooltip, VoidCallback? action) => IconButton(
+  Widget _roomDockIcon(Widget icon, String tooltip, VoidCallback? action) => IconButton(
     tooltip: tooltip,
     visualDensity: VisualDensity.compact,
     onPressed: action,
-    icon: Icon(icon, color: action == null ? Colors.white30 : HamsatColors.gold, size: 23),
+    icon: Opacity(
+      opacity: action == null ? .35 : 1,
+      child: SizedBox(width: 25, height: 25, child: icon),
+    ),
   );
 
   Future<void> _openRoomTools() async {
