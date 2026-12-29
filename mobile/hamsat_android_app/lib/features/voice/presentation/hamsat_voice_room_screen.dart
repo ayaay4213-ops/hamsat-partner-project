@@ -2858,6 +2858,30 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ),
               if (_userId == widget.ownerId)
                 ListTile(
+                  leading: Icon(_roomLocked ? Icons.lock_open_rounded : Icons.lock_rounded, color: HamsatColors.gold),
+                  title: Text(_roomLocked ? 'فتح الغرفة' : 'قفل الغرفة بكلمة مرور', style: const TextStyle(color: Colors.white)),
+                  onTap: () { Navigator.pop(sheetContext); _openRoomAccessControls(); },
+                ),
+              if (_userId == widget.ownerId)
+                ListTile(
+                  leading: const Icon(Icons.event_seat_rounded, color: HamsatColors.gold),
+                  title: const Text('قفل وفتح المقاعد', style: TextStyle(color: Colors.white)),
+                  onTap: () { Navigator.pop(sheetContext); _openSeatLockManager(); },
+                ),
+              if (_userId == widget.ownerId)
+                ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_rounded, color: HamsatColors.gold),
+                  title: const Text('إدارة مشرفي الغرفة', style: TextStyle(color: Colors.white)),
+                  onTap: () { Navigator.pop(sheetContext); _openModeratorsManager(); },
+                ),
+              if (_userId == widget.ownerId)
+                ListTile(
+                  leading: const Icon(Icons.block_rounded, color: Color(0xFFFF9999)),
+                  title: const Text('الأعضاء المحظورون', style: TextStyle(color: Colors.white)),
+                  onTap: () { Navigator.pop(sheetContext); _openBannedMembers(); },
+                ),
+              if (_userId == widget.ownerId)
+                ListTile(
                   leading: const Icon(Icons.campaign_rounded, color: HamsatColors.gold),
                   title: const Text('إرسال إعلان متحرك للغرفة', style: TextStyle(color: Colors.white)),
                   subtitle: const Text('يظهر الإعلان لجميع الحاضرين في شريط الغرفة', style: TextStyle(color: Colors.white54, fontSize: 11)),
@@ -2934,23 +2958,27 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Future<bool> _moderateRoomMember(String action, String targetUserId) async {
     final isKick = action == 'kick';
+    final isBan = action == 'ban';
+    final label = isKick ? 'طرد العضو' : isBan ? 'حظر العضو من الغرفة' : action == 'mute' ? 'كتم مايك العضو' : 'إلغاء كتم المايك';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF0A1E3F),
-        title: Text(isKick ? 'طرد العضو من الغرفة؟' : action == 'mute' ? 'كتم مايك العضو؟' : 'إلغاء كتم المايك؟',
+        title: Text('$label؟',
           textDirection: TextDirection.rtl,
           style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
         content: Text(isKick
             ? 'سيتم فصله عن الصوت وإزالته من حضور الغرفة والمقعد.'
-            : 'سيتم تطبيق الإجراء على مايك العضو داخل هذه الغرفة.',
+            : isBan
+                ? 'سيتم فصله ومنعه من دخول هذه الغرفة حتى تلغي المضيفة الحظر.'
+                : 'سيتم تطبيق الإجراء على مايك العضو داخل هذه الغرفة.',
           textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: isKick ? const Color(0xFF9B3030) : HamsatColors.gold),
+            style: FilledButton.styleFrom(backgroundColor: isKick || isBan ? const Color(0xFF9B3030) : HamsatColors.gold),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(isKick ? 'تأكيد الطرد' : 'تأكيد'),
+            child: Text(isKick ? 'تأكيد الطرد' : isBan ? 'تأكيد الحظر' : 'تأكيد'),
           ),
         ],
       ),
@@ -2963,7 +2991,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           'action': action,
           'room_id': widget.roomId,
           'participant_id': targetUserId,
-          'reason': isKick ? 'إجراء من مضيفة الغرفة' : action == 'mute' ? 'كتم من مضيفة الغرفة' : 'إلغاء كتم من مضيفة الغرفة',
+          'reason': isKick ? 'طرد من مضيفة الغرفة' : isBan ? 'حظر من مضيفة الغرفة' : action == 'mute' ? 'كتم من مضيفة الغرفة' : 'إلغاء كتم من مضيفة الغرفة',
         },
       );
       final data = response.data is Map ? Map<String, dynamic>.from(response.data as Map) : <String, dynamic>{};
@@ -2974,9 +3002,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         final warning = data['warning']?.toString();
         _notice(warning?.isNotEmpty == true ? warning! :
           isKick ? 'تم طرد العضو من الغرفة.' :
+          isBan ? 'تم حظر العضو من الغرفة.' :
           action == 'mute' ? 'تم كتم مايك العضو.' : 'تم إلغاء كتم المايك.');
       }
-      if (isKick) await _loadRoomPeople();
+      if (isKick || isBan) await _loadRoomPeople();
       return true;
     } catch (error) {
       if (mounted) _notice('تعذّر تنفيذ الإجراء: $error');
@@ -3039,6 +3068,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               const PopupMenuItem(
                                 value: 'kick',
                                 child: Text('طرد من الغرفة', style: TextStyle(color: Color(0xFFFF9999))),
+                              ),
+                              const PopupMenuItem(
+                                value: 'ban',
+                                child: Text('حظر من الغرفة', style: TextStyle(color: Color(0xFFFF7777))),
                               ),
                             ],
                           )
@@ -3206,6 +3239,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         : hostMatches.first['profile'] as Map<String, dynamic>?;
     final profile = seat?['profile'] as Map<String, dynamic>? ?? hostProfile;
     final occupied = seat != null || hostSeat;
+    final seatLocked = _lockedSeatNos.contains(number);
     final mine = seat?['user_id'] == _userId || (hostSeat && _userId == widget.ownerId);
     final avatarUrl = profile?['avatar_url']?.toString();
     final frameUrl = profile?['profile_frame_url']?.toString();
@@ -3222,8 +3256,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       borderRadius: BorderRadius.circular(14),
       onTap: _busy
           ? null
-          : !occupied && !hostSeat
-              ? () => _reserveSeat(number)
+          : seatLocked && !hostSeat
+              ? () => _notice('هذا المقعد مغلق من مضيفة الغرفة.')
+              : !occupied && !hostSeat
+                  ? () => _reserveSeat(number)
               : mine
                   ? (seat == null ? () => _reserveSeat(number) : _leaveSeat)
                   : () => _openSeatProfile(profile, hostSeat ? widget.ownerId : (seat?['user_id']?.toString() ?? '')),
@@ -3242,6 +3278,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 children: [
                   if (isSpeaking)
                     _SpeakingSeatAura(size: ringSize + 8),
+                  if (seatLocked && _userId == widget.ownerId)
+                    const Positioned(
+                      top: -1,
+                      right: -1,
+                      child: Icon(Icons.lock_rounded, size: 15, color: HamsatColors.gold),
+                    ),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 560),
                     switchInCurve: Curves.easeOutBack,
