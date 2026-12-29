@@ -193,6 +193,10 @@ Deno.serve(async (req: Request) => {
     if (!isRoomOwner && isAdmin !== true) return json(403, { error: "إضافة مشرفين الغرفة متاحة للمضيفة أو السوبر أدمن فقط." });
     if (!uuid.test(participantId) || participantId === room.owner_id) return json(400, { error: "معرّف المشرف غير صالح." });
     if (action === "assign_moderator") {
+      const { data: activeMember, error: activeMemberError } = await service.from("room_members")
+        .select("user_id").eq("room_id", roomId).eq("user_id", participantId).maybeSingle();
+      if (activeMemberError) return json(500, { error: "تعذّر التحقق من عضوية المشرف." });
+      if (!activeMember) return json(404, { error: "يجب أن يكون المشرف حاضراً في الغرفة أولاً." });
       const permissions = Array.isArray(body.permissions) ? body.permissions.filter((p): p is string =>
         typeof p === "string" && ["moderate_members","manage_seats","manage_access"].includes(p)
       ) : ["moderate_members","manage_seats"];
