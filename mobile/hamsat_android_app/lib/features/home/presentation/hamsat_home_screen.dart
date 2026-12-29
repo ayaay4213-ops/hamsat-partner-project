@@ -603,24 +603,24 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const HamsatSearchScreen(),
           )),
-          icon: const Icon(Icons.person_search_rounded, color: Color(0xFFD8C69F)),
+          icon: const HamsatSvgIcon(name: 'profile', size: 23),
         ),
         IconButton(
           tooltip: 'الإشعارات',
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const HamsatNotificationsScreen(),
           )),
-          icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFFD8C69F)),
+          icon: const HamsatSvgIcon(name: 'calendar', size: 23),
         ),
         IconButton(
           tooltip: 'خدمات همسات',
           onPressed: () => setState(() => _selectedTab = 3),
-          icon: const Icon(Icons.apps_rounded, color: Color(0xFFD8C69F)),
+          icon: const HamsatSvgIcon(name: 'home', size: 23),
         ),
         IconButton(
           tooltip: 'إنشاء غرفة',
           onPressed: _createRoom,
-          icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFFD8C69F)),
+          icon: const HamsatSvgIcon(name: 'rooms', size: 23),
         ),
         IconButton(
           tooltip: 'تحديث الغرف',
@@ -866,8 +866,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                       const SizedBox(height: 5),
                       Row(
                         children: [
-                          const Icon(Icons.event_seat_rounded,
-                              size: 12, color: Color(0xFFF4E7CE)),
+                          const HamsatSvgIcon(name: 'chair', size: 14),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
