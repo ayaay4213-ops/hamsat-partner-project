@@ -88,6 +88,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return type == 'emoji' || type == 'chat';
   }).toList();
   bool _roomMinimized = false;
+  late String _roomTitle;
   bool _refreshingPublishPermission = false;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
   String? _error;
@@ -99,6 +100,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   void initState() {
     super.initState();
     _roomSeatLimit = widget.seatLimit;
+    _roomTitle = widget.title;
     _enterRoom();
   }
 
@@ -1961,7 +1963,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           child: HamsatRoomGamesScreen(
             roomId: widget.roomId,
-            roomTitle: widget.title,
+            roomTitle: _roomTitle,
             ownerId: widget.ownerId,
           ),
         ),
@@ -2145,7 +2147,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text(_roomTitle, maxLines: 1, overflow: TextOverflow.ellipsis,
                   textDirection: TextDirection.rtl,
                   style: const TextStyle(color: Color(0xFFFFE58A), fontSize: 15, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
