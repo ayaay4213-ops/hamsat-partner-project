@@ -88,6 +88,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return type == 'emoji' || type == 'chat';
   }).toList();
   bool _roomMinimized = false;
+  bool _roomLocked = false;
+  final Set<int> _lockedSeatNos = <int>{};
   late String _roomTitle;
   bool _refreshingPublishPermission = false;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
@@ -107,7 +109,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Future<void> _enterRoom() async {
     try {
       if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
-      await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+      final roomAccess = await _client.from('rooms').select('is_locked')
+          .eq('id', widget.roomId).single();
+      final isLocked = roomAccess['is_locked'] == true;
+      if (isLocked && _userId != widget.ownerId) {
+        final password = await _askRoomPassword();
+        if (password == null) throw Exception('تم إلغاء دخول الغرفة.');
+        await _client.rpc('join_room_presence', params: {
+          'p_room_id': widget.roomId,
+          'p_password': password,
+        });
+      } else {
+        await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+      }
+      if (mounted) setState(() => _roomLocked = isLocked);
       await _loadRoomPeople();
       await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb(), _loadRoomBackground()]);
       _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
@@ -1624,6 +1639,285 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       await _loadActivity();
     } catch (error) {
       if (mounted) _notice(error.toString());
+    }
+  }
+
+  Future<String?> _askRoomPassword() async {
+    final controller = TextEditingController();
+    final password = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF0A1E3F),
+        title: const Text('الغرفة مقفلة',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          obscureText: true,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'أدخلي كلمة مرور الغرفة'),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text), child: const Text('دخول')),
+        ],
+      ),
+    );
+    controller.dispose();
+    return password;
+  }
+
+  Future<Map<String, dynamic>> _roomControl(String action, [Map<String, dynamic> extra = const {}]) async {
+    final response = await _client.functions.invoke('admin-room-moderation', body: {
+      'action': action,
+      'room_id': widget.roomId,
+      ...extra,
+    });
+    final data = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    if (response.status != 200 || data['success'] != true) {
+      throw Exception(data['error'] ?? 'تعذّر تنفيذ الإجراء.');
+    }
+    return data;
+  }
+
+  Future<void> _openRoomAccessControls() async {
+    if (_userId != widget.ownerId) return;
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) {
+        final controller = TextEditingController();
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            backgroundColor: const Color(0xFF0A1E3F),
+            title: const Text('قفل الغرفة وحمايتها',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_roomLocked ? 'الغرفة مقفلة حالياً. يمكنك فتحها أو تغيير كلمة المرور.' : 'يمكنك قفل الغرفة بكلمة مرور لا تقل عن 4 أحرف.',
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(color: Colors.white70)),
+                if (!_roomLocked) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller,
+                    obscureText: true,
+                    maxLength: 64,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: const InputDecoration(hintText: 'كلمة المرور الجديدة'),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+              if (_roomLocked)
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, {'action': 'unlock_room'}),
+                  child: const Text('فتح الغرفة'),
+                )
+              else
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, {'action': 'lock_room', 'password': controller.text}),
+                  child: const Text('قفل الغرفة'),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (result == null) return;
+    try {
+      await _roomControl(result['action'].toString(), {'password': result['password'] ?? ''});
+      if (mounted) setState(() => _roomLocked = result['action'] == 'lock_room');
+      if (mounted) _notice(_roomLocked ? 'تم قفل الغرفة بكلمة مرور.' : 'تم فتح الغرفة.');
+    } catch (error) {
+      if (mounted) _notice('تعذّر تحديث قفل الغرفة: $error');
+    }
+  }
+
+  Future<void> _openSeatLockManager() async {
+    if (_userId != widget.ownerId) return;
+    try {
+      final data = await _roomControl('list');
+      final locked = (data['locked_seats'] as List? ?? const [])
+          .map((value) => (value as num).toInt()).toSet();
+      if (mounted) setState(() { _lockedSeatNos..clear()..addAll(locked); });
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: const Color(0xFF0A1E3F),
+        builder: (sheetContext) => StatefulBuilder(
+          builder: (sheetContext, setSheetState) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(16),
+              children: [
+                const Text('قفل وفتح المقاعد',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900, fontSize: 17)),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('المقعد الأول مخصص للمضيفة ولا يمكن قفله.',
+                    textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11)),
+                ),
+                for (int seatNo = 2; seatNo <= _roomSeatLimit; seatNo++)
+                  SwitchListTile(
+                    value: _lockedSeatNos.contains(seatNo),
+                    activeThumbColor: HamsatColors.gold,
+                    title: Text('المقعد $seatNo', style: const TextStyle(color: Colors.white)),
+                    secondary: Icon(_lockedSeatNos.contains(seatNo) ? Icons.lock_rounded : Icons.lock_open_rounded,
+                      color: HamsatColors.gold),
+                    onChanged: (value) async {
+                      try {
+                        await _roomControl(value ? 'lock_seat' : 'unlock_seat', {'seat_no': seatNo});
+                        if (!mounted) return;
+                        setState(() {
+                          if (value) { _lockedSeatNos.add(seatNo); } else { _lockedSeatNos.remove(seatNo); }
+                        });
+                        setSheetState(() {});
+                      } catch (error) {
+                        if (mounted) _notice('تعذّر تغيير حالة المقعد: $error');
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) _notice('تعذّر تحميل المقاعد: $error');
+    }
+  }
+
+  Future<void> _openModeratorsManager() async {
+    if (_userId != widget.ownerId) return;
+    try {
+      final data = await _roomControl('list_moderators');
+      final moderators = (data['moderators'] as List? ?? const [])
+          .map((row) => Map<String, dynamic>.from(row as Map)).toList();
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: const Color(0xFF0A1E3F),
+        isScrollControlled: true,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(14),
+            children: [
+              const Text('مشرفو الغرفة',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900, fontSize: 17)),
+              for (final moderator in moderators)
+                ListTile(
+                  title: Text((moderator['profile']?['display_name'] ?? 'مشرف').toString(),
+                    style: const TextStyle(color: Colors.white)),
+                  subtitle: Text((moderator['permissions'] as List? ?? const []).join(' • '),
+                    style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                  trailing: IconButton(
+                    tooltip: 'إزالة المشرف',
+                    icon: const Icon(Icons.person_remove_alt_1_rounded, color: Color(0xFFFF9999)),
+                    onPressed: () async {
+                      try {
+                        await _roomControl('remove_moderator', {'participant_id': moderator['user_id']});
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                        if (mounted) _notice('تمت إزالة المشرف.');
+                      } catch (error) {
+                        if (mounted) _notice('تعذّرت إزالة المشرف: $error');
+                      }
+                    },
+                  ),
+                ),
+              const Divider(color: Colors.white24),
+              const Text('إضافة مشرف من الحاضرين',
+                style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w700)),
+              for (final member in _members.where((m) => m['user_id'] != widget.ownerId &&
+                  !moderators.any((mod) => mod['user_id'] == m['user_id'])))
+                ListTile(
+                  title: Text((member['profile']?['display_name'] ?? 'عضو').toString(),
+                    style: const TextStyle(color: Colors.white)),
+                  trailing: IconButton(
+                    tooltip: 'تعيين مشرف',
+                    icon: const Icon(Icons.person_add_alt_1_rounded, color: HamsatColors.gold),
+                    onPressed: () async {
+                      try {
+                        await _roomControl('assign_moderator', {'participant_id': member['user_id']});
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                        if (mounted) _notice('تم تعيين المشرف بصلاحيات إدارة الأعضاء والمقاعد.');
+                      } catch (error) {
+                        if (mounted) _notice('تعذّر تعيين المشرف: $error');
+                      }
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) _notice('تعذّر تحميل المشرفين: $error');
+    }
+  }
+
+  Future<void> _openBannedMembers() async {
+    if (_userId != widget.ownerId) return;
+    try {
+      final data = await _roomControl('list_bans');
+      final bans = (data['bans'] as List? ?? const [])
+          .map((row) => Map<String, dynamic>.from(row as Map)).toList();
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: const Color(0xFF0A1E3F),
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(14),
+            children: [
+              const Text('الأعضاء المحظورون',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900, fontSize: 17)),
+              if (bans.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text('لا يوجد أعضاء محظورون.', textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white60)),
+                ),
+              for (final ban in bans)
+                ListTile(
+                  title: Text((ban['profile']?['display_name'] ?? 'عضو').toString(),
+                    style: const TextStyle(color: Colors.white)),
+                  subtitle: Text((ban['reason'] ?? 'بدون سبب').toString(),
+                    style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      try {
+                        await _roomControl('unban', {'participant_id': ban['user_id']});
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                        if (mounted) _notice('تم إلغاء حظر العضو.');
+                      } catch (error) {
+                        if (mounted) _notice('تعذّر إلغاء الحظر: $error');
+                      }
+                    },
+                    child: const Text('إلغاء الحظر'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) _notice('تعذّر تحميل قائمة الحظر: $error');
     }
   }
 
