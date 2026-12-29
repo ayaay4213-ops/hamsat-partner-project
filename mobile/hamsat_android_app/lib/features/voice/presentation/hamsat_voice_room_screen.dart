@@ -2512,6 +2512,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   title: const Text('خلفية الغرفة والغلاف', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(sheetContext); _openRoomBackground(); },
                 ),
+              if (_userId == widget.ownerId)
+                ListTile(
+                  leading: const Icon(Icons.campaign_rounded, color: HamsatColors.gold),
+                  title: const Text('إرسال إعلان متحرك للغرفة', style: TextStyle(color: Colors.white)),
+                  subtitle: const Text('يظهر الإعلان لجميع الحاضرين في شريط الغرفة', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                  onTap: () { Navigator.pop(sheetContext); _announceToRoom(); },
+                ),
               ListTile(
                 leading: const Icon(Icons.sports_esports_rounded, color: HamsatColors.gold),
                 title: const Text('ألعاب الغرفة', style: TextStyle(color: Colors.white)),
