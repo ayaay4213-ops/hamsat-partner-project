@@ -2552,6 +2552,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ),
               if (_userId == widget.ownerId)
                 ListTile(
+                  leading: const Icon(Icons.edit_rounded, color: HamsatColors.gold),
+                  title: const Text('تغيير اسم الغرفة', style: TextStyle(color: Colors.white)),
+                  onTap: () { Navigator.pop(sheetContext); _renameRoom(); },
+                ),
+              if (_userId == widget.ownerId)
+                ListTile(
                   leading: const Icon(Icons.wallpaper_rounded, color: HamsatColors.gold),
                   title: const Text('خلفية الغرفة والغلاف', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(sheetContext); _openRoomBackground(); },
