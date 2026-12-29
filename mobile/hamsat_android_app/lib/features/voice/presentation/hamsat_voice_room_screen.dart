@@ -1097,10 +1097,37 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final actor = _members.where((member) => member['user_id']?.toString() == actorId)
         .map((member) => (member['profile']?['display_name'] ?? '').toString())
         .firstOrNull;
+    final targetSeat = _seats.where(
+      (seat) => seat['user_id']?.toString() == actorId,
+    ).firstOrNull;
+    final seatNumber = (targetSeat?['seat_no'] as num?)?.toInt();
+    final targetContext = seatNumber == null
+        ? null
+        : _seatTileKeys[seatNumber]?.currentContext;
+    final targetBox = targetContext?.findRenderObject();
+    final stageBox = _roomStageKey.currentContext?.findRenderObject();
+    Offset? target;
+    if (targetBox is RenderBox && targetBox.hasSize &&
+        stageBox is RenderBox && stageBox.hasSize) {
+      target = stageBox.globalToLocal(
+        targetBox.localToGlobal(targetBox.size.center(Offset.zero)),
+      );
+    }
     return Positioned.fill(
       child: IgnorePointer(
-        child: Center(
-          child: TweenAnimationBuilder<double>(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final center = target == null
+                ? Offset(constraints.maxWidth / 2, constraints.maxHeight * .38)
+                : Offset(
+                    target.dx.clamp(55.0, constraints.maxWidth - 55.0).toDouble(),
+                    target.dy.clamp(55.0, constraints.maxHeight - 55.0).toDouble(),
+                  );
+            return Stack(children: [
+              Positioned(
+                left: center.dx - 58,
+                top: center.dy - 58,
+                child: TweenAnimationBuilder<double>(
             key: ValueKey(event['id']?.toString() ?? event['created_at']?.toString() ?? emoji),
             tween: Tween(begin: .25, end: 1.0),
             duration: const Duration(milliseconds: 520),
@@ -1123,7 +1150,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   Text(actor!, style: const TextStyle(color: Color(0xFFFFE7A0), fontSize: 12, fontWeight: FontWeight.w800)),
               ]),
             ),
-          ),
+              ),
+            ]);
+          },
         ),
       ),
     );
@@ -2770,7 +2799,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 children: [
                   if (isSpeaking)
                     _SpeakingSeatAura(size: ringSize + 8),
-                  Container(
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 560),
+                    switchInCurve: Curves.easeOutBack,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: .68, end: 1).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: Container(
+                    key: ValueKey<String>(participantId.isEmpty ? 'empty-$number' : participantId),
                     width: ringSize,
                     height: ringSize,
                     padding: const EdgeInsets.all(3),
@@ -2834,6 +2875,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             intense: hostSeat || isSpeaking,
                           ),
                       ],
+                    ),
                     ),
                   ),
                   Positioned(
