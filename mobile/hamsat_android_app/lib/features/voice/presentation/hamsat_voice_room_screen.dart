@@ -2648,13 +2648,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 : null,
           ),
           if (frameUrl != null && frameUrl.isNotEmpty)
-            Image.network(
-              frameUrl,
-              width: size,
-              height: size,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
+            _AnimatedFrameOverlay(imageUrl: frameUrl, size: size),
         ],
       ),
     );
@@ -2773,12 +2767,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               : null,
                         ),
                         if (frameUrl != null && frameUrl.isNotEmpty)
-                          Image.network(
-                            frameUrl,
-                            width: ringSize + 5,
-                            height: ringSize + 5,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          _AnimatedFrameOverlay(
+                            imageUrl: frameUrl,
+                            size: ringSize + 5,
+                            intense: hostSeat || isSpeaking,
                           ),
                       ],
                     ),
@@ -3012,6 +3004,94 @@ class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
   }
 }
 
+
+class _AnimatedFrameOverlay extends StatefulWidget {
+  const _AnimatedFrameOverlay({
+    required this.imageUrl,
+    required this.size,
+    this.intense = false,
+  });
+
+  final String imageUrl;
+  final double size;
+  final bool intense;
+
+  @override
+  State<_AnimatedFrameOverlay> createState() => _AnimatedFrameOverlayState();
+}
+
+class _AnimatedFrameOverlayState extends State<_AnimatedFrameOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, child) {
+      final wave = (math.sin(_controller.value * math.pi * 2) + 1) / 2;
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: widget.size * .94,
+            height: widget.size * .94,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD66B).withValues(
+                    alpha: (widget.intense ? .24 : .10) + wave * (widget.intense ? .38 : .20),
+                  ),
+                  blurRadius: (widget.intense ? 10 : 5) + wave * 10,
+                  spreadRadius: wave * (widget.intense ? 4 : 2),
+                ),
+              ],
+            ),
+          ),
+          Transform.rotate(
+            angle: _controller.value * math.pi * 2,
+            child: Container(
+              width: widget.size * .91,
+              height: widget.size * .91,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0xFFFFE7A0).withValues(alpha: .20 + wave * .62),
+                  width: widget.intense ? 1.8 : 1.1,
+                ),
+                gradient: SweepGradient(
+                  colors: [
+                    Colors.transparent,
+                    const Color(0xFFFFE7A0).withValues(alpha: .75),
+                    const Color(0xFF66C9FF).withValues(alpha: .42),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          child!,
+        ],
+      );
+    },
+    child: Image.network(
+      widget.imageUrl,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    ),
+  );
+}
 
 class _HamsatGiftCannonPainter extends CustomPainter {
   const _HamsatGiftCannonPainter();
