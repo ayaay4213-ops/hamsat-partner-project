@@ -471,6 +471,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   String _giftCategoryLabel(String? category) {
     switch (category) {
+      case 'gift':
+        return 'كلاسيك';
       case 'free':
         return 'مجانية';
       case 'app':
@@ -632,6 +634,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       builder: (sheetContext) {
         String activeCategory = 'gift';
         String? selectedGiftId;
+        String? activeRecipientId = recipientId;
+        String? activeRecipientName = recipientName;
         int quantity = 1;
         const quantities = [1, 10, 99];
         const categories = <String>['gift', 'lucky', 'cp'];
@@ -665,9 +669,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           const SizedBox(width: 9),
                           Expanded(
                             child: Text(
-                              recipientId == null
+                              activeRecipientId == null
                                   ? 'إهداء جميع الجالسين'
-                                  : 'إهداء إلى ${recipientName ?? 'عضو'}',
+                                  : 'إهداء إلى ${activeRecipientName ?? 'عضو'}',
                               style: const TextStyle(
                                 color: Color(0xFFF4E7CC),
                                 fontSize: 15,
@@ -679,6 +683,74 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             onPressed: () => Navigator.pop(sheetContext),
                             icon: const Icon(Icons.close, color: Colors.white70),
                           ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 58,
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => setSheetState(() {
+                              activeRecipientId = null;
+                              activeRecipientName = null;
+                            }),
+                            child: Container(
+                              width: 64,
+                              margin: const EdgeInsets.only(right: 7),
+                              decoration: BoxDecoration(
+                                color: activeRecipientId == null
+                                    ? HamsatColors.gold.withValues(alpha: .18)
+                                    : const Color(0xFF082B55),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: activeRecipientId == null ? HamsatColors.gold : HamsatColors.border),
+                              ),
+                              child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Icon(Icons.groups_rounded, color: HamsatColors.gold, size: 22),
+                                SizedBox(height: 2),
+                                Text('للجميع', style: TextStyle(color: Colors.white, fontSize: 9)),
+                              ]),
+                            ),
+                          ),
+                          for (final seat in _seats.where((s) => s['user_id']?.toString().isNotEmpty == true))
+                            Builder(builder: (context) {
+                              final profile = seat['profile'] as Map<String, dynamic>?;
+                              final id = seat['user_id'].toString();
+                              final name = (profile?['display_name'] ?? 'عضو').toString();
+                              final active = activeRecipientId == id;
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => setSheetState(() {
+                                  activeRecipientId = id;
+                                  activeRecipientName = name;
+                                }),
+                                child: Container(
+                                  width: 58,
+                                  margin: const EdgeInsets.only(right: 7),
+                                  decoration: BoxDecoration(
+                                    color: active ? HamsatColors.gold.withValues(alpha: .18) : const Color(0xFF082B55),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: active ? HamsatColors.gold : HamsatColors.border),
+                                  ),
+                                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                    CircleAvatar(
+                                      radius: 15,
+                                      backgroundImage: (profile?['avatar_url']?.toString().isNotEmpty == true)
+                                          ? NetworkImage(profile!['avatar_url'].toString())
+                                          : null,
+                                      child: (profile?['avatar_url']?.toString().isNotEmpty == true)
+                                          ? null : const Icon(Icons.person, size: 16, color: HamsatColors.gold),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 8)),
+                                  ]),
+                                ),
+                              );
+                            }),
                         ],
                       ),
                     ),
@@ -887,10 +959,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                 : () async {
                                     final giftId = selectedGift['id'].toString();
                                     Navigator.pop(sheetContext);
-                                    if (recipientId == null) {
+                                    if (activeRecipientId == null) {
                                       await _sendGiftToAll(giftId, quantity);
                                     } else {
-                                      await _sendGift(recipientId, giftId, quantity);
+                                      await _sendGift(activeRecipientId!, giftId, quantity);
                                     }
                                   },
                             style: FilledButton.styleFrom(
