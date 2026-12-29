@@ -950,6 +950,21 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               const SizedBox(width: 5),
                               Text('رصيدك: $walletBalance',
                                 style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w800, fontSize: 12)),
+                              const SizedBox(width: 7),
+                              InkWell(
+                                onTap: () {
+                                  Navigator.pop(sheetContext);
+                                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HamsatShopScreen()));
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                    Icon(Icons.add_circle_rounded, color: HamsatColors.gold, size: 16),
+                                    SizedBox(width: 3),
+                                    Text('شحن', style: TextStyle(color: HamsatColors.gold, fontSize: 11, fontWeight: FontWeight.w800)),
+                                  ]),
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -2212,6 +2227,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   children: [
                     _roomDockIcon(Icons.card_giftcard_rounded, 'الهدايا',
                       _giftCatalog.isEmpty ? null : _openGiftPicker),
+                    _roomDockIcon(Icons.sports_esports_rounded, 'الألعاب', _openRoomGames),
                     _roomDockIcon(Icons.emoji_emotions_outlined, 'الإيموجي', _openEmojiPicker),
                     _roomDockIcon(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, 'الميكروفون',
                       _connected && _canPublish ? _toggleMute : null),
@@ -2354,8 +2370,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               if (_userId == widget.ownerId)
                 ListTile(
                   leading: const Icon(Icons.grid_view_rounded, color: HamsatColors.gold),
-                  title: const Text('تنسيق المقاعد', style: TextStyle(color: Colors.white)),
-                  subtitle: const Text('اختيار الشكل والحجم وعدد الأعمدة', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                  title: const Text('تنسيق المقاعد وعددها', style: TextStyle(color: Colors.white)),
+                  subtitle: const Text('الشكل، الأعمدة، وعدد المقاعد المسموح', style: TextStyle(color: Colors.white54, fontSize: 11)),
                   onTap: () { Navigator.pop(sheetContext); _openSeatLayoutPicker(); },
                 ),
               if (_userId == widget.ownerId)
@@ -2568,7 +2584,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
         children: [
           for (var number = 1; number <= seatCount; number++)
-            _roomSeatTile(number),
+            _roomSeatTile(number, hostSeat: number == 1),
         ],
       ),
     );
@@ -2627,10 +2643,15 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         ? null
         : hostMatches.first['profile'] as Map<String, dynamic>?;
     final profile = seat?['profile'] as Map<String, dynamic>? ?? hostProfile;
-    final occupied = seat != null || (hostSeat && profile != null);
+    final occupied = seat != null || hostSeat;
     final mine = seat?['user_id'] == _userId;
     final avatarUrl = profile?['avatar_url']?.toString();
     final frameUrl = profile?['profile_frame_url']?.toString();
+    final charisma = (profile?['charisma_level'] as num?)?.toInt() ?? 0;
+    final participantId = seat?['user_id']?.toString() ?? (hostSeat ? widget.ownerId : '');
+    final isSpeaking = participantId == _userId
+        ? (_voiceRoom?.localParticipant?.isSpeaking ?? false)
+        : (_voiceRoom?.remoteParticipants.values.any((participant) => participant.identity == participantId && participant.isSpeaking) ?? false);
     final ringSize = hostSeat ? 54.0 : 47.0;
     final avatarSize = hostSeat ? 46.0 : 39.0;
 
@@ -2672,7 +2693,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             : const [Color(0xFF0B3970), Color(0xFF03172B)],
                       ),
                       border: Border.all(
-                        color: mine
+                        color: isSpeaking ? const Color(0xFF73F2B0) : mine
                             ? const Color(0xFFFFE2A1)
                             : occupied || hostSeat
                                 ? const Color(0xFFF4D36A)
@@ -2681,9 +2702,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFF4D36A).withValues(alpha: occupied ? .15 : .07),
-                          blurRadius: 13,
-                          spreadRadius: 1,
+                          color: (isSpeaking ? const Color(0xFF73F2B0) : const Color(0xFFF4D36A)).withValues(alpha: isSpeaking ? .75 : occupied ? .15 : .07),
+                          blurRadius: isSpeaking ? 20 : 13,
+                          spreadRadius: isSpeaking ? 3 : 1,
                         ),
                         const BoxShadow(
                           color: Colors.black54,
@@ -2768,7 +2789,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 5),
+            if (isSpeaking)
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(Icons.graphic_eq_rounded, color: Color(0xFF73F2B0), size: 13),
+              ),
+            const SizedBox(height: 3),
             Text(
               profile != null
                   ? (profile['display_name'] ?? 'عضو').toString()
@@ -2785,6 +2811,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 fontWeight: FontWeight.w800,
               ),
             ),
+            Text('كاريزما $charisma', maxLines: 1,
+              style: const TextStyle(color: Color(0xFFD9C18A), fontSize: 8, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
