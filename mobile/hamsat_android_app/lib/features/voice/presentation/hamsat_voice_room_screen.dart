@@ -1966,7 +1966,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              for (final count in const [10, 15])
+              for (final count in const [10])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -2441,12 +2441,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 title: Text('الحاضرون (${_members.length})', style: const TextStyle(color: Colors.white)),
                 onTap: () { Navigator.pop(sheetContext); _openMembersSheet(); },
               ),
-              if (_userId == widget.ownerId)
-                ListTile(
-                  leading: const Icon(Icons.tune_rounded, color: HamsatColors.gold),
-                  title: const Text('عدد المقاعد', style: TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _openSeatCountPicker(); },
-                ),
             ],
           ),
         ),
@@ -2612,9 +2606,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // HAMSAT room layout: five RTL columns, matching the existing server limit of 15 seats.
+    // HAMSAT room layout: five RTL columns, matching the deployed database limit of 10 seats.
     // Seat 1 starts at the right edge; the host remains identified in the header.
-    final seatCount = _roomSeatLimit.clamp(1, 15);
+    final seatCount = _roomSeatLimit.clamp(1, 10);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: GridView.count(
