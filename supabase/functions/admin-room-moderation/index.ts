@@ -53,19 +53,22 @@ Deno.serve(async (req: Request) => {
   const { data: authData, error: authError } = await caller.auth.getUser(token);
   if (authError || !authData.user) return json(401, { error: "انتهت جلسة الدخول. سجّلي الدخول مجدداً." });
 
-  const [{ data: isOwner, error: ownerError }, { data: staffRole, error: staffError }] = await Promise.all([
-    caller.rpc("is_admin"),
-    caller.from("staff_roles").select("permissions,active").eq("user_id", authData.user.id).maybeSingle(),
-  ]);
-  if (ownerError || staffError) return json(500, { error: "تعذّر التحقق من صلاحيات إدارة الغرف." });
-  const allowed = isOwner === true || (staffRole?.active === true && Array.isArray(staffRole.permissions) && staffRole.permissions.includes("room_moderation"));
-  if (!allowed) return json(403, { error: "تحتاج هذه العملية إلى صلاحية إدارة الغرف." });
-
   const service = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: room, error: roomError } = await service.from("rooms")
     .select("id,public_id,title,owner_id").eq("id", roomId).maybeSingle();
   if (roomError) return json(500, { error: "تعذّر التحقق من الغرفة." });
   if (!room) return json(404, { error: "الغرفة غير موجودة." });
+
+  const [{ data: isAdmin, error: adminError }, { data: staffRole, error: staffError }] = await Promise.all([
+    caller.rpc("is_admin"),
+    caller.from("staff_roles").select("permissions,active").eq("user_id", authData.user.id).maybeSingle(),
+  ]);
+  if (adminError || staffError) return json(500, { error: "تعذّر التحقق من صلاحيات إدارة الغرف." });
+  const isRoomOwner = room.owner_id === authData.user.id;
+  const isRoomModerator = staffRole?.active === true &&
+    Array.isArray(staffRole.permissions) && staffRole.permissions.includes("room_moderation");
+  const allowed = isAdmin === true || isRoomModerator || isRoomOwner;
+  if (!allowed) return json(403, { error: "تحتاج هذه العملية إلى صلاحية إدارة الغرفة أو مسؤوليتها." });
 
   if (action === "list") {
     const since = new Date(Date.now() - 180_000).toISOString();
