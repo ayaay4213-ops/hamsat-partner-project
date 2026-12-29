@@ -2355,6 +2355,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Future<void> _leaveRoom() async {
     _heartbeat?.cancel();
+    // Explicitly release the microphone seat before removing room presence.
+    try { await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId}); } catch (_) {}
     final channel = _seatChannel;
     if (channel != null) await _client.removeChannel(channel);
     final activityChannel = _activityChannel;
@@ -2399,7 +2401,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       room.disconnect();
       room.dispose();
     }
-    _client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId});
+    unawaited(_client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId}).catchError((_) {}));
+    unawaited(_client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId}).catchError((_) {}));
     super.dispose();
   }
 
