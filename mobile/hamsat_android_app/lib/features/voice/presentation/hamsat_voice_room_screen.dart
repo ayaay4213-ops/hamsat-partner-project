@@ -3629,30 +3629,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     ),
                     ),
                   ),
-                  Positioned(
-                    top: -2,
-                    right: -1,
-                    child: Container(
-                      width: 17,
-                      height: 17,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF03172B),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFFF4D36A).withValues(alpha: .72),
-                        ),
-                      ),
-                      child: Text(
-                        '$number',
-                        style: const TextStyle(
-                          color: Color(0xFFFFE58A),
-                          fontSize: 8,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
                   if (mine)
                     Positioned(
                       right: -2,
