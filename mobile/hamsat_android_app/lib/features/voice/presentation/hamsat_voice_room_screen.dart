@@ -54,6 +54,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Timer? _giftCelebrationTimer;
   Timer? _giftProjectileTimer;
   Map<String, dynamic>? _activeGiftProjectile;
+  Map<String, dynamic>? _activeRoomEmoji;
+  Timer? _roomEmojiTimer;
   final GlobalKey _roomStageKey = GlobalKey();
   final Map<int, GlobalKey> _seatTileKeys = <int, GlobalKey>{};
   bool _activityPrimed = false;
@@ -1062,6 +1064,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
              event['event_type'] == 'user_video_entrance')) {
           freshEvents.add(event);
         }
+        if (_activityPrimed && event['event_type'] == 'emoji') {
+          _showRoomEmoji(event);
+        }
       }
       _activityPrimed = true;
       if (!mounted) return;
@@ -1071,6 +1076,57 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         _playNextGiftCelebration();
       }
     } catch (_) {}
+  }
+
+  void _showRoomEmoji(Map<String, dynamic> event) {
+    if (!mounted) return;
+    _roomEmojiTimer?.cancel();
+    setState(() => _activeRoomEmoji = event);
+    _roomEmojiTimer = Timer(const Duration(milliseconds: 1900), () {
+      if (mounted) setState(() => _activeRoomEmoji = null);
+    });
+  }
+
+  Widget _roomEmojiOverlay() {
+    final event = _activeRoomEmoji!;
+    final payload = event['payload'] is Map
+        ? Map<String, dynamic>.from(event['payload'] as Map)
+        : <String, dynamic>{};
+    final emoji = (payload['emoji'] ?? payload['value'] ?? '✨').toString();
+    final actorId = event['actor_id']?.toString();
+    final actor = _members.where((member) => member['user_id']?.toString() == actorId)
+        .map((member) => (member['profile']?['display_name'] ?? '').toString())
+        .firstOrNull;
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey(event['id']?.toString() ?? event['created_at']?.toString() ?? emoji),
+            tween: Tween(begin: .25, end: 1.0),
+            duration: const Duration(milliseconds: 520),
+            curve: Curves.elasticOut,
+            builder: (context, scale, child) => Transform.translate(
+              offset: Offset(0, -34 * scale),
+              child: Transform.scale(scale: scale, child: child),
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+              decoration: BoxDecoration(
+                color: const Color(0xD9071730),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: HamsatColors.gold.withValues(alpha: .85), width: 1.5),
+                boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .28), blurRadius: 28, spreadRadius: 3)],
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(emoji, style: const TextStyle(fontSize: 76, height: 1.05)),
+                if (actor?.isNotEmpty == true)
+                  Text(actor!, style: const TextStyle(color: Color(0xFFFFE7A0), fontSize: 12, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _startGiftProjectile(Map<String, dynamic> event) {
@@ -1812,6 +1868,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (bombChannel != null) _client.removeChannel(bombChannel);
     _giftCelebrationTimer?.cancel();
     _giftProjectileTimer?.cancel();
+    _roomEmojiTimer?.cancel();
     _chatController.dispose();
     final room = _voiceRoom;
     if (room != null) {
@@ -2254,6 +2311,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           ),
           if (_activeGiftProjectile != null) _giftProjectileOverlay(),
           if (_activeGiftCelebration != null) _giftCelebrationOverlay(),
+          if (_activeRoomEmoji != null) _roomEmojiOverlay(),
         ],
       ),
       bottomNavigationBar: _roomMinimized
