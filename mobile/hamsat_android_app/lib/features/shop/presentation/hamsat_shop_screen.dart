@@ -226,10 +226,14 @@ class _HamsatShopScreenState extends State<HamsatShopScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Expanded(child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                    child: image != null && image.isNotEmpty
-                      ? Image.network(image, fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _placeholder(item))
-                      : _placeholder(item),
+                    child: Stack(fit: StackFit.expand, children: [
+                      image != null && image.isNotEmpty
+                        ? Image.network(image, fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => _placeholder(item))
+                        : _placeholder(item),
+                      if (type == 'frame' || type == 'profile_frame' || type == 'entrance')
+                        const IgnorePointer(child: _ShopPreviewGlow()),
+                    ]),
                   )),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
@@ -294,4 +298,62 @@ class _ShopData {
   final List<Map<String, dynamic>> items;
   final Set<String> ownedIds;
   final Map<String, String> equippedIds;
+}
+
+
+class _ShopPreviewGlow extends StatefulWidget {
+  const _ShopPreviewGlow();
+
+  @override
+  State<_ShopPreviewGlow> createState() => _ShopPreviewGlowState();
+}
+
+class _ShopPreviewGlowState extends State<_ShopPreviewGlow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this, duration: const Duration(milliseconds: 2600),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) {
+      final phase = _controller.value;
+      return Stack(children: [
+        DecoratedBox(decoration: BoxDecoration(
+          border: Border.all(
+            color: HamsatColors.gold.withValues(alpha: .30 + .35 * (1 - (phase - .5).abs() * 2)),
+            width: 1.5,
+          ),
+          boxShadow: [BoxShadow(
+            color: HamsatColors.gold.withValues(alpha: .10 + .12 * (1 - (phase - .5).abs() * 2)),
+            blurRadius: 15, spreadRadius: 1,
+          )],
+        )),
+        Positioned(
+          left: -90 + phase * 260,
+          top: 0,
+          bottom: 0,
+          width: 55,
+          child: Transform.rotate(
+            angle: -.28,
+            child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                Colors.transparent,
+                HamsatColors.gold.withValues(alpha: .02),
+                HamsatColors.gold.withValues(alpha: .25),
+                Colors.transparent,
+              ]),
+            )),
+          ),
+        ),
+      ]);
+    },
+  );
 }
