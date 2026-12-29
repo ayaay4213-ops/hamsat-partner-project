@@ -2709,6 +2709,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
+                  if (isSpeaking)
+                    _SpeakingSeatAura(size: ringSize + 8),
                   Container(
                     width: ringSize,
                     height: ringSize,
@@ -2821,7 +2823,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             if (isSpeaking)
               const Padding(
                 padding: EdgeInsets.only(top: 1),
-                child: Icon(Icons.graphic_eq_rounded, color: Color(0xFF73F2B0), size: 13),
+                child: _SpeakingBars(),
               ),
             const SizedBox(height: 3),
             Text(
@@ -3004,6 +3006,103 @@ class _RoomGiftActivityArtState extends State<_RoomGiftActivityArt> {
   }
 }
 
+
+class _SpeakingSeatAura extends StatefulWidget {
+  const _SpeakingSeatAura({required this.size});
+  final double size;
+
+  @override
+  State<_SpeakingSeatAura> createState() => _SpeakingSeatAuraState();
+}
+
+class _SpeakingSeatAuraState extends State<_SpeakingSeatAura>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 850),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) {
+      final pulse = Curves.easeInOut.transform(_controller.value);
+      return Container(
+        width: widget.size * (0.91 + pulse * .09),
+        height: widget.size * (0.91 + pulse * .09),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: const Color(0xFF73F2B0).withValues(alpha: .42 + pulse * .55),
+            width: 1.2 + pulse * 1.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF43E6A0).withValues(alpha: .20 + pulse * .36),
+              blurRadius: 8 + pulse * 17,
+              spreadRadius: 1 + pulse * 3,
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _SpeakingBars extends StatefulWidget {
+  const _SpeakingBars();
+
+  @override
+  State<_SpeakingBars> createState() => _SpeakingBarsState();
+}
+
+class _SpeakingBarsState extends State<_SpeakingBars>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 540),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) => SizedBox(
+      width: 22,
+      height: 14,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: List.generate(4, (index) {
+          final wave = math.sin((_controller.value * math.pi * 2) + index * .9).abs();
+          return Container(
+            width: 3,
+            height: 4 + wave * 9,
+            margin: const EdgeInsets.symmetric(horizontal: 1),
+            decoration: BoxDecoration(
+              color: const Color(0xFF73F2B0),
+              borderRadius: BorderRadius.circular(3),
+              boxShadow: const [
+                BoxShadow(color: Color(0x6673F2B0), blurRadius: 4),
+              ],
+            ),
+          );
+        }),
+      ),
+    ),
+  );
+}
 
 class _AnimatedFrameOverlay extends StatefulWidget {
   const _AnimatedFrameOverlay({
