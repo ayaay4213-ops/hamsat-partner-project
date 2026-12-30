@@ -1142,7 +1142,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               height: compact ? 56 : 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: const RadialGradient(colors: [Color(0xFF0B3970), Color(0xFF21170D)]),
+                gradient: const RadialGradient(colors: [Color(0xFF1761A8), Color(0xFF06244A)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
