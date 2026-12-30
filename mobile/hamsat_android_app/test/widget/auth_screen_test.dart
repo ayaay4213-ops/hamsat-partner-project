@@ -66,11 +66,11 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'كلمة المرور الجديدة'),
+        find.byType(TextField).at(0),
         'StrongPass123',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'تأكيد كلمة المرور'),
+        find.byType(TextField).at(1),
         'DifferentPass123',
       );
       await tester.tap(find.text('حفظ كلمة المرور'));
