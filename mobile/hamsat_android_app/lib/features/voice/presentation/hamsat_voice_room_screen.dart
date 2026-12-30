@@ -3716,7 +3716,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     margin: const EdgeInsets.only(top: 2),
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
     decoration: BoxDecoration(
-      color: const Color(0xAA03172B),
+      color: const Color(0xAA100D08),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .16)),
     ),
@@ -3905,7 +3905,7 @@ class _RoomAmbientGlowState extends State<_RoomAmbientGlow>
             radius: 1.05,
             colors: [
               const Color(0xFFFFD36A).withValues(alpha: opacity),
-              const Color(0xFF56B9FF).withValues(alpha: opacity * .38),
+              const Color(0xFFC18B3B).withValues(alpha: opacity * .22),
               Colors.transparent,
             ],
             stops: const [0, .34, 1],
