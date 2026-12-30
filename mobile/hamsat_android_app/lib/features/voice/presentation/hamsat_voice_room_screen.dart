@@ -993,7 +993,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
                       decoration: const BoxDecoration(
-                        color: Color(0xFF06244A),
+                        color: Color(0xFF21170D),
                         border: Border(top: BorderSide(color: HamsatColors.border)),
                       ),
                       child: Column(
@@ -2865,7 +2865,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     child: Column(
                       children: [
                         Expanded(
-                          flex: 6,
+                          flex: 7,
                           child: Column(
                             children: [
                               Expanded(child: _roomSeatsGrid()),
@@ -2875,7 +2875,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           ),
                         ),
                         const SizedBox(height: 5),
-                        Expanded(flex: 4, child: _compactRoomChat()),
+                        Expanded(flex: 3, child: _compactRoomChat()),
                       ],
                     ),
                   ),
@@ -3435,7 +3435,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: [Color(0xE50A3568), Color(0xE503172B)],
+        colors: [Color(0xE52B2115), Color(0xE5100D08)],
       ),
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
