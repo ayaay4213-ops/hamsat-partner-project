@@ -85,10 +85,12 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     try {
       final email = _email.text.trim().toLowerCase();
       if (_creatingAccount) {
-        final result = await HamsatSupabase.client.auth.signUp(
-          email: email,
-          password: _password.text,
-        ).timeout(const Duration(seconds: 20));
+        final result = await HamsatSupabase.client.auth
+            .signUp(
+              email: email,
+              password: _password.text,
+            )
+            .timeout(const Duration(seconds: 20));
         if (!mounted) return;
         if (result.session == null) {
           _showResult(
@@ -100,10 +102,12 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
           _showResult('تم إنشاء الحساب والدخول بنجاح.');
         }
       } else {
-        await HamsatSupabase.client.auth.signInWithPassword(
-          email: email,
-          password: _password.text,
-        ).timeout(const Duration(seconds: 20));
+        await HamsatSupabase.client.auth
+            .signInWithPassword(
+              email: email,
+              password: _password.text,
+            )
+            .timeout(const Duration(seconds: 20));
         TextInput.finishAutofillContext();
         // AuthGate observes Supabase auth state and opens the home screen.
       }
@@ -197,9 +201,8 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     if (detail.isEmpty) {
       return 'تعذّر تسجيل الدخول بسبب خطأ غير معروف. حاولي مجدداً.';
     }
-    final safeDetail = detail.length > 150
-        ? '${detail.substring(0, 150)}…'
-        : detail;
+    final safeDetail =
+        detail.length > 150 ? '${detail.substring(0, 150)}…' : detail;
     return 'تعذّر تسجيل الدخول: $safeDetail';
   }
 
