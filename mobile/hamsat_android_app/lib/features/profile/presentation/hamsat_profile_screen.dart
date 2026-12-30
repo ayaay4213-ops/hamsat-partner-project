@@ -398,7 +398,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ],
             ),
           ),
-          HamsatSvgIcon(name: 'home', size: 20),
+          HamsatSvgIcon(name: 'moments', size: 20),
         ],
       ),
     ),
@@ -705,7 +705,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               borderRadius: BorderRadius.circular(11),
             ),
             child: const Text('GO', style: TextStyle(
-              color: Color(0xFF06244A), fontWeight: FontWeight.w900, fontSize: 10)),
+              color: Color(0xFF21170D), fontWeight: FontWeight.w900, fontSize: 10)),
           ),
         ],
       ),
@@ -934,7 +934,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: const RadialGradient(
-              colors: [Color(0xFF49351C), Color(0xFF06244A)],
+              colors: [Color(0xFF49351C), Color(0xFF21170D)],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
@@ -1093,7 +1093,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           iconColor: HamsatColors.gold,
           collapsedIconColor: HamsatColors.gold,
-          leading: const HamsatSvgIcon(name: 'home', size: 25),
+          leading: const HamsatSvgIcon(name: 'shop', size: 25),
           title: const Text('كل الخدمات', style: TextStyle(
             color: Color(0xFFF4E7CC), fontSize: 15, fontWeight: FontWeight.w900)),
           subtitle: const Text('افتحي القائمة عند الحاجة', style: TextStyle(
@@ -1142,7 +1142,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               height: compact ? 56 : 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: const RadialGradient(colors: [Color(0xFF49351C), Color(0xFF06244A)]),
+                gradient: const RadialGradient(colors: [Color(0xFF49351C), Color(0xFF21170D)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
