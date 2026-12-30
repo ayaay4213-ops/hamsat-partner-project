@@ -198,7 +198,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
         _client.rpc('heartbeat_room_presence', params: {'p_room_id': widget.roomId});
       });
-      await _connectAudio();
+
+      // Render the room as soon as its room data is ready. LiveKit connection
+      // can take longer on mobile networks and must never keep the whole room
+      // (header, seats and chat) hidden behind the joining state.
+      if (mounted) setState(() => _joining = false);
+      unawaited(_connectAudio().catchError((Object error) {
+        if (!mounted) return;
+        setState(() {
+          _connected = false;
+          _error = error.toString();
+          _status = 'الغرفة مفتوحة، لكن تعذّر الاتصال بالصوت. يمكنك إعادة المحاولة.';
+        });
+      }));
     } catch (error) {
       if (mounted) setState(() {
         _error = error.toString();
