@@ -96,7 +96,7 @@ jobs:
           <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
           <uses-permission android:name="android.permission.CAMERA"/>"""
           if "android.permission.RECORD_AUDIO" not in s:
-              s = s.replace(marker, marker + "\\n    " + permissions)
+              s = s.replace(marker, marker + "\n    " + permissions)
 
           # Register the custom scheme used by Supabase confirmation/recovery emails.
           callback_filter = """            <intent-filter>
@@ -109,7 +109,7 @@ jobs:
               activity_end = s.find("</activity>")
               if activity_end < 0:
                   raise SystemExit("MainActivity closing tag was not found")
-              s = s[:activity_end] + callback_filter + "\\n        " + s[activity_end:]
+              s = s[:activity_end] + callback_filter + "\n        " + s[activity_end:]
           p.write_text(s)
           PY
 
