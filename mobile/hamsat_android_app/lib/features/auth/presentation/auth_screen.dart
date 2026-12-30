@@ -88,6 +88,7 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         final result = await HamsatSupabase.client.auth.signUp(
           email: email,
           password: _password.text,
+          emailRedirectTo: _authRedirectUri,
         );
         if (!mounted) return;
         if (result.session == null) {
