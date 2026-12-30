@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -86,7 +88,7 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         final result = await HamsatSupabase.client.auth.signUp(
           email: email,
           password: _password.text,
-        );
+        ).timeout(const Duration(seconds: 20));
         if (!mounted) return;
         if (result.session == null) {
           _showResult(
@@ -101,9 +103,16 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         await HamsatSupabase.client.auth.signInWithPassword(
           email: email,
           password: _password.text,
-        );
+        ).timeout(const Duration(seconds: 20));
         TextInput.finishAutofillContext();
         // AuthGate observes Supabase auth state and opens the home screen.
+      }
+    } on TimeoutException {
+      if (mounted) {
+        _showResult(
+          'استغرق الاتصال وقتاً طويلاً. تحققي من الإنترنت ثم حاولي مجدداً.',
+          error: true,
+        );
       }
     } on AuthException catch (error) {
       if (mounted) _showResult(_friendlyAuthError(error), error: true);
@@ -161,7 +170,14 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
       return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
     }
     if (message.contains('email not confirmed')) {
-      return 'هذا الحساب ينتظر تفعيل الدخول بالبريد دون تأكيد. يرجى المحاولة لاحقاً أو التواصل مع الدعم.';
+      return 'البريد الإلكتروني لهذا الحساب غير مؤكّد في Supabase. لا تنشئي حساباً جديداً؛ يجب مراجعة إعداد تأكيد البريد للحسابات القديمة.';
+    }
+    if (message.contains('user not found') ||
+        message.contains('no user found')) {
+      return 'لم يُعثر على هذا البريد في مشروع الحسابات المتصل. سنحتاج التحقق من تطابق مشروع Supabase مع همسات الأصلي.';
+    }
+    if (message.contains('disabled') || message.contains('banned')) {
+      return 'هذا الحساب موقوف أو معطّل. يلزم فحص حالة الحساب من لوحة الإدارة.';
     }
     if (message.contains('user already registered')) {
       return 'هذا البريد مسجّل مسبقاً. اختاري تسجيل الدخول بدلاً من إنشاء حساب جديد.';
@@ -177,7 +193,14 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     if (message.contains('network') || message.contains('socket')) {
       return 'تعذّر الاتصال بالإنترنت. تحققي من الشبكة ثم حاولي مجدداً.';
     }
-    return 'تعذّرت العملية. تحققي من البيانات وحاولي مجدداً.';
+    final detail = error.message.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (detail.isEmpty) {
+      return 'تعذّر تسجيل الدخول بسبب خطأ غير معروف. حاولي مجدداً.';
+    }
+    final safeDetail = detail.length > 150
+        ? '${detail.substring(0, 150)}…'
+        : detail;
+    return 'تعذّر تسجيل الدخول: $safeDetail';
   }
 
   void _showResult(String message, {bool error = false}) {
