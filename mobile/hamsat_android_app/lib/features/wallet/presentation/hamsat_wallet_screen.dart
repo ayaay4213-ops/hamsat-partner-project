@@ -227,20 +227,34 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 ]),
               ),
               const SizedBox(height: 12),
-              if (!_showDiamonds) const SizedBox.shrink(),
-              const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: data.claimedRecently || _claiming ? null : _claimDaily,
-                icon: _claiming
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const HamsatSvgIcon(name: 'gift', size: 22),
-                label: Text(data.claimedRecently ? 'المكافأة التالية بعد ${_remaining(data.nextDailyAt!)}' : 'استلام المكافأة اليومية (+20)'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: HamsatColors.gold,
-                  foregroundColor: const Color(0xFF171109),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+              if (_showDiamonds)
+                Container(
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF071D3B),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+                  ),
+                  child: const Text(
+                    'تُحتسب الماسات من دفتر التسويات المعتمد للهدايا. هذا الرصيد منفصل عن عملة همسات ولا تتم إضافة أي مبلغ تقديري.',
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: Color(0xFFDCEBFF), fontSize: 12, height: 1.6),
+                  ),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: data.claimedRecently || _claiming ? null : _claimDaily,
+                  icon: _claiming
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const HamsatSvgIcon(name: 'gift', size: 22),
+                  label: Text(data.claimedRecently ? 'المكافأة التالية بعد ${_remaining(data.nextDailyAt!)}' : 'استلام المكافأة اليومية (+20)'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: HamsatColors.gold,
+                    foregroundColor: const Color(0xFF171109),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
                 ),
-              ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(
