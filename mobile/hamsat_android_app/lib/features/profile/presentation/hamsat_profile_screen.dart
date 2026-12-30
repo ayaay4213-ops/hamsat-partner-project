@@ -1056,7 +1056,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               ],
             ),
           ),
-          HamsatSvgIcon(name: 'home', size: 18),
+          const SizedBox(width: 18),
         ],
       ),
     ),
