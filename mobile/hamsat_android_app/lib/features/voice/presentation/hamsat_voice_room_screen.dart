@@ -3601,35 +3601,20 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     height: ringSize,
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
+                      // Keep the seats visually floating over the room artwork.
+                      // The member's equipped profile frame remains rendered above the avatar.
                       shape: _seatShape == 'square' ? BoxShape.rectangle : BoxShape.circle,
                       borderRadius: _seatShape == 'square' ? BorderRadius.circular(13) : null,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: occupied || hostSeat
-                            ? const [Color(0xFF14518B), Color(0xFF06244A)]
-                            : const [Color(0xFF0B3970), Color(0xFF001329)],
-                      ),
-                      border: Border.all(
-                        color: isSpeaking ? const Color(0xFF73F2B0) : mine
-                            ? const Color(0xFFFFE2A1)
-                            : occupied || hostSeat
-                                ? const Color(0xFFF4D36A)
-                                : const Color(0xFF8E8068).withValues(alpha: .65),
-                        width: mine ? 2.0 : 1.4,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (isSpeaking ? const Color(0xFF73F2B0) : const Color(0xFFF4D36A)).withValues(alpha: isSpeaking ? .75 : occupied ? .15 : .07),
-                          blurRadius: isSpeaking ? 20 : 13,
-                          spreadRadius: isSpeaking ? 3 : 1,
-                        ),
-                        const BoxShadow(
-                          color: Colors.black54,
-                          blurRadius: 9,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
+                      color: Colors.transparent,
+                      boxShadow: isSpeaking
+                          ? [
+                              BoxShadow(
+                                color: const Color(0xFF73F2B0).withValues(alpha: .58),
+                                blurRadius: 18,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : const [],
                     ),
                     child: Stack(
                       alignment: Alignment.center,
