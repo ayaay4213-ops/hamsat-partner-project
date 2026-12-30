@@ -30,7 +30,9 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
     if (_busy) return;
     final password = _password.text;
     if (password.length < 8) {
-      setState(() => _message = 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.');
+      setState(
+        () => _message = 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.',
+      );
       return;
     }
     if (password != _confirmPassword.text) {
@@ -49,13 +51,18 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       if (mounted) {
         setState(() {
           _passwordUpdated = true;
-          _message = 'تم تحديث كلمة المرور بنجاح. اضغطي للعودة وتسجيل الدخول بكلمتك الجديدة.';
+          _message =
+              'تم تحديث كلمة المرور بنجاح. اضغطي للعودة وتسجيل الدخول بكلمتك الجديدة.';
         });
       }
     } on AuthException catch (error) {
-      if (mounted) setState(() => _message = 'تعذّر تحديث كلمة المرور: ${error.message}');
+      if (mounted) {
+        setState(() => _message = 'تعذّر تحديث كلمة المرور: ${error.message}');
+      }
     } catch (_) {
-      if (mounted) setState(() => _message = 'حدث خطأ أثناء تحديث كلمة المرور. حاولي مجدداً.');
+      if (mounted) {
+        setState(() => _message = 'حدث خطأ أثناء تحديث كلمة المرور. حاولي مجدداً.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -79,7 +86,11 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.lock_reset_rounded, color: HamsatColors.gold, size: 54),
+                  const Icon(
+                    Icons.lock_reset_rounded,
+                    color: HamsatColors.gold,
+                    size: 54,
+                  ),
                   const SizedBox(height: 20),
                   const Text(
                     'أنشئي كلمة مرور جديدة لحساب همسات.',
@@ -87,13 +98,15 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                     style: TextStyle(color: Colors.white, fontSize: 17),
                   ),
                   const SizedBox(height: 24),
-                  if (!_passwordUpdated) TextField(
+                  if (!_passwordUpdated)
+                    TextField(
                     controller: _password,
                     obscureText: !_showPassword,
                     decoration: InputDecoration(
                       labelText: 'كلمة المرور الجديدة',
                       suffixIcon: IconButton(
-                        onPressed: () => setState(() => _showPassword = !_showPassword),
+                        onPressed: () =>
+                            setState(() => _showPassword = !_showPassword),
                         icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
                       ),
                     ),
@@ -116,7 +129,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                             ? () => HamsatSupabase.client.auth.signOut()
                             : _savePassword,
                     child: _busy
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(\n                            width: 20,\n                            height: 20,\n                            child: CircularProgressIndicator(strokeWidth: 2),\n                          )
                         : Text(_passwordUpdated ? 'العودة إلى تسجيل الدخول' : 'حفظ كلمة المرور'),
                   ),
                 ],
