@@ -321,7 +321,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: 8,
-                      mainAxisSpacing: 16,
+                      mainAxisSpacing: 10,
                       childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .78 : .88,
                       children: [
                         _serviceTile(HamsatSvgIcon(name: 'agency', size: 39), 'الوكالة', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
@@ -612,7 +612,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   Widget _profileStatsRow(_ProfileData p) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
     decoration: BoxDecoration(
-      color: const Color(0xFF17130D),
+      color: const Color(0xFF031A35),
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .18)),
     ),
