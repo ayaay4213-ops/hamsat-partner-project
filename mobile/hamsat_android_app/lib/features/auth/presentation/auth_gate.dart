@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/network/supabase_service.dart';
+import '../../../core/theme/hamsat_theme.dart';
 import '../../home/presentation/hamsat_home_screen.dart';
 import 'auth_screen.dart';
 
@@ -13,7 +14,19 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
-  late final Future<void> _initialization = HamsatSupabase.initialize();
+  late Future<void> _initialization;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialization = HamsatSupabase.initialize();
+  }
+
+  void _retryInitialization() {
+    setState(() {
+      _initialization = HamsatSupabase.initialize();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +34,7 @@ class _AuthGateState extends State<AuthGate> {
       future: _initialization,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _StartupError(message: snapshot.error.toString());
+          return _StartupError(onRetry: _retryInitialization);
         }
         if (snapshot.connectionState != ConnectionState.done) {
           return const _StartupLoading();
@@ -30,6 +43,12 @@ class _AuthGateState extends State<AuthGate> {
         return StreamBuilder<AuthState>(
           stream: HamsatSupabase.client.auth.onAuthStateChange,
           builder: (context, authSnapshot) {
+            if (authSnapshot.hasError) {
+              return _StartupError(onRetry: _retryInitialization);
+            }
+
+            // Supabase restores the persisted session during initialization.
+            // The current session is also used before the first stream event.
             final session = authSnapshot.data?.session ??
                 HamsatSupabase.client.auth.currentSession;
             if (session == null) return const AuthScreen();
@@ -46,25 +65,49 @@ class _StartupLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
+        backgroundColor: HamsatColors.background,
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFFC9A45C)),
+          child: CircularProgressIndicator(color: HamsatColors.gold),
         ),
       );
 }
 
 class _StartupError extends StatelessWidget {
-  const _StartupError({required this.message});
+  const _StartupError({required this.onRetry});
 
-  final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: HamsatColors.background,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              'تعذّر تهيئة الحسابات. تحققي من إعدادات الاتصال ثم أعيدي المحاولة.\n$message',
-              textAlign: TextAlign.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.cloud_off_rounded,
+                  color: HamsatColors.gold,
+                  size: 42,
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'تعذّر تهيئة خدمة الحسابات. تحققي من الاتصال بالإنترنت ثم حاولي مجدداً.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, height: 1.6),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('إعادة المحاولة'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: HamsatColors.gold,
+                    foregroundColor: HamsatColors.background,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
