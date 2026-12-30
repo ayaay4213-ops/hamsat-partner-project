@@ -306,7 +306,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                         Container(
                           width: 27, height: 27, alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF03172B),
+                            color: const Color(0xFF100D08),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
                           ),
@@ -360,7 +360,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF082B55), Color(0xFF041B38)],
+          colors: [Color(0xFF251D13), Color(0xFF18130C)],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
@@ -377,7 +377,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             height: 43,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF041B38),
+              color: const Color(0xFF18130C),
               borderRadius: BorderRadius.circular(13),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
             ),
@@ -432,7 +432,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0xFF0B3970), Color(0xFF082B55), Color(0xFF03172B)],
+                colors: [Color(0xFF49351C), Color(0xFF251D13), Color(0xFF100D08)],
               ),
               image: p.coverUrl != null && p.coverUrl!.isNotEmpty
                   ? DecorationImage(
@@ -520,7 +520,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                   ),
                   child: CircleAvatar(
                     radius: 42,
-                    backgroundColor: const Color(0xFF0B3970),
+                    backgroundColor: const Color(0xFF49351C),
                     backgroundImage: p.avatarUrl != null && p.avatarUrl!.isNotEmpty
                         ? NetworkImage(p.avatarUrl!)
                         : null,
@@ -654,7 +654,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF082B55), Color(0xFF03172B)],
+          colors: [Color(0xFF251D13), Color(0xFF100D08)],
         ),
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
@@ -675,7 +675,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             child: Container(
               width: 39, height: 39,
               decoration: const BoxDecoration(
-                color: Color(0xFF041B38), shape: BoxShape.circle,
+                color: Color(0xFF18130C), shape: BoxShape.circle,
               ),
               child: const Icon(Icons.casino_rounded, color: HamsatColors.gold, size: 24),
             ),
@@ -749,7 +749,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF082B55), Color(0xFF03172B)],
+        colors: [Color(0xFF251D13), Color(0xFF100D08)],
       ),
       borderRadius: BorderRadius.circular(17),
       border: Border.all(
@@ -771,7 +771,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFF041B38),
+            color: const Color(0xFF18130C),
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: HamsatColors.gold.withValues(alpha: .27)),
           ),
@@ -934,7 +934,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: const RadialGradient(
-              colors: [Color(0xFF0B3970), Color(0xFF06244A)],
+              colors: [Color(0xFF49351C), Color(0xFF06244A)],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
@@ -1035,7 +1035,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             width: 36, height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF082B55),
+              color: const Color(0xFF251D13),
               borderRadius: BorderRadius.circular(11),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
             ),
@@ -1126,7 +1126,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF082B55), Color(0xFF041B38)],
+            colors: [Color(0xFF251D13), Color(0xFF18130C)],
           ),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
@@ -1142,7 +1142,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               height: compact ? 56 : 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: const RadialGradient(colors: [Color(0xFF0B3970), Color(0xFF06244A)]),
+                gradient: const RadialGradient(colors: [Color(0xFF49351C), Color(0xFF06244A)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
