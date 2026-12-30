@@ -186,12 +186,12 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: https://httanutoeoowexejhiqc.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_XXjaOyedSM5K_iS3qJG_gw_mtdfFF8Q
         run: |
           set -euo pipefail
-          test -n "$SUPABASE_URL" || { echo "Missing repository variable SUPABASE_URL"; exit 1; }
-          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "Missing repository secret SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          test "$SUPABASE_URL" = "https://httanutoeoowexejhiqc.supabase.co" || { echo "HAMSAT APK must use the original HAMSAT Supabase project"; exit 1; }
+          test "$SUPABASE_PUBLISHABLE_KEY" = "sb_publishable_XXjaOyedSM5K_iS3qJG_gw_mtdfFF8Q" || { echo "HAMSAT public client key mismatch"; exit 1; }
           flutter build apk --release \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
