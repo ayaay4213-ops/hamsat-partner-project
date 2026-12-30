@@ -126,13 +126,21 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
                 .inFilter('id', ids),
           );
     final byId = {for (final person in people) person['id']: person};
-    final permissionResults = await Future.wait(rows.map((row) => client.rpc(
-      'hamsat_can_comment_on_moment',
-      params: {'p_moment_id': row['id'], 'p_user_id': currentUserId},
-    )));
+    // Comment permission is supplementary UI state: a missing or temporarily
+    // failing RPC must not take down the entire moments feed.
     final canCommentById = <String, bool>{};
-    for (var i = 0; i < rows.length; i++) {
-      canCommentById[rows[i]['id'].toString()] = permissionResults[i].data == true;
+    if (currentUserId != null) {
+      await Future.wait(rows.map((row) async {
+        try {
+          final result = await client.rpc(
+            'hamsat_can_comment_on_moment',
+            params: {'p_moment_id': row['id'], 'p_user_id': currentUserId},
+          );
+          canCommentById[row['id'].toString()] = result.data == true;
+        } catch (_) {
+          canCommentById[row['id'].toString()] = false;
+        }
+      }));
     }
     return rows.map((row) {
       final person = byId[row['user_id']] ?? <String, dynamic>{};
