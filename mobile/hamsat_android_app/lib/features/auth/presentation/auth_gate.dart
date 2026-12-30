@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -16,11 +18,28 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> {
   late Future<void> _initialization;
+  StreamSubscription<AuthState>? _authSubscription;
+  bool _passwordRecoveryPending = false;
 
   @override
   void initState() {
     super.initState();
-    _initialization = HamsatSupabase.initialize();
+    _initialization = HamsatSupabase.initialize().then((_) {
+      _authSubscription = HamsatSupabase.client.auth.onAuthStateChange.listen((state) {
+        if (!mounted) return;
+        if (state.event == AuthChangeEvent.passwordRecovery) {
+          setState(() => _passwordRecoveryPending = true);
+        } else if (state.event == AuthChangeEvent.signedOut) {
+          setState(() => _passwordRecoveryPending = false);
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   void _retryInitialization() {
@@ -50,7 +69,8 @@ class _AuthGateState extends State<AuthGate> {
 
             // Supabase restores the persisted session during initialization.
             // The current session is also used before the first stream event.
-            if (authSnapshot.data?.event == AuthChangeEvent.passwordRecovery) {
+            if (_passwordRecoveryPending ||
+                authSnapshot.data?.event == AuthChangeEvent.passwordRecovery) {
               return const PasswordRecoveryScreen();
             }
 
