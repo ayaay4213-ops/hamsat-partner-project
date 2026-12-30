@@ -919,7 +919,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
   Widget _coverFallback(_Room room) => Container(
     decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xFF49371E), Color(0xFF1A1711)],
+      gradient: LinearGradient(colors: [Color(0xFF0B3970), Color(0xFF031329)],
         begin: Alignment.topLeft, end: Alignment.bottomRight),
     ),
     child: Stack(children: [
