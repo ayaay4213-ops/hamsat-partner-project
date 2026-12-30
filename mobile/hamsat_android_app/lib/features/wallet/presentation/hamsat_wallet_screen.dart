@@ -140,6 +140,53 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Row(
+                textDirection: TextDirection.rtl,
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF1761B0), Color(0xFF062B68)],
+                        ),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: HamsatColors.gold, width: 1.2),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          HamsatSvgIcon(name: 'coins', size: 20),
+                          SizedBox(width: 7),
+                          Text('عملة', style: TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF071D3B),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: HamsatColors.gold.withValues(alpha: .45)),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.diamond_rounded, color: Color(0xFF9EDBFF), size: 20),
+                          SizedBox(width: 7),
+                          Text('ألماس', style: TextStyle(
+                            color: Colors.white70, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -153,12 +200,12 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 child: Column(children: [
                   const HamsatSvgIcon(name: 'coins', size: 34),
                   const SizedBox(height: 9),
-                  const Text('رصيدك الحالي', style: TextStyle(color: Color(0xFFDCEBFF))),
+                  const Text('رصيدي', style: TextStyle(color: Color(0xFFDCEBFF), fontSize: 16, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 5),
                   Text(data.balance.toString(), style: const TextStyle(
                     color: HamsatColors.gold, fontSize: 30, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
-                  const Text('رصيد همسات', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                  const Text('عملة همسات', style: TextStyle(color: Colors.white54, fontSize: 11)),
                 ]),
               ),
               const SizedBox(height: 12),
