@@ -61,6 +61,19 @@ abstract final class HamsatTheme {
         foregroundColor: HamsatColors.text,
         elevation: 0,
         centerTitle: false,
+        titleTextStyle: TextStyle(
+          color: HamsatColors.gold,
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: HamsatColors.surface,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: HamsatColors.border.withValues(alpha: .30), width: 1),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
