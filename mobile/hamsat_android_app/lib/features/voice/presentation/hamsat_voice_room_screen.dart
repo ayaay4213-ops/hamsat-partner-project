@@ -2983,7 +2983,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0x33020D20),
+        color: const Color(0x33100D08),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
