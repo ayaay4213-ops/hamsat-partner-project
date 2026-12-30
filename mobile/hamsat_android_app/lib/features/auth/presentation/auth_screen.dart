@@ -124,7 +124,7 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
   Future<void> _resendConfirmationEmail() async {
     if (_busy) return;
     final email = _email.text.trim().toLowerCase();
-    if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$').hasMatch(email)) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       _showResult(
         'اكتبي بريدك الإلكتروني الصحيح أولاً لإعادة إرسال رسالة التأكيد.',
         error: true,
@@ -159,7 +159,7 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
   Future<void> _resetPassword() async {
     if (_busy) return;
     final email = _email.text.trim().toLowerCase();
-    if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$').hasMatch(email)) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       _showResult('اكتبي بريدك الإلكتروني الصحيح أولاً لإرسال رابط الاستعادة.', error: true);
       return;
     }
