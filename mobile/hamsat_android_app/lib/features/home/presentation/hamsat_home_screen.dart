@@ -763,22 +763,22 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             });
             if (!context.mounted) return;
             Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => HamsatVoiceRoomScreen(
-              roomId: room.id,
-              title: room.title,
-              ownerId: room.ownerId,
-              seatLimit: room.seats,
-            ),
-          ));
+              builder: (_) => HamsatVoiceRoomScreen(
+                roomId: room.id,
+                title: room.title,
+                ownerId: room.ownerId,
+                seatLimit: room.seats,
+              ),
+            ));
           },
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFE2B84B), width: 1.2),
+              border: Border.all(color: HamsatColors.gold, width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: .32),
-                  blurRadius: 15,
+                  color: Colors.black.withValues(alpha: .30),
+                  blurRadius: 13,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -794,17 +794,17 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   )
                 else
                   _coverFallback(room),
-                DecoratedBox(
+                const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: .16),
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: .88),
+                        Color(0x33000000),
+                        Color(0x08000000),
+                        Color(0xE6001025),
                       ],
-                      stops: const [0, .38, 1],
+                      stops: [0, .42, 1],
                     ),
                   ),
                 ),
@@ -817,32 +817,64 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   top: 8,
                   left: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                     decoration: BoxDecoration(
-                      color: rank > 0
-                          ? const Color(0xFFE4B849)
-                          : const Color(0xE6251D13),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xCCFFE08F)),
+                      color: HamsatColors.gold,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      rank > 0 ? '♛ $rank' : room.publicId,
-                      style: TextStyle(
-                        color: rank > 0
-                            ? const Color(0xFF171109)
-                            : const Color(0xFFFFE08F),
-                        fontSize: 8,
+                      '🔥 ${room.memberCount}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF171109),
                         fontWeight: FontWeight.w900,
                       ),
                     ),
                   ),
                 ),
+                Center(
+                  child: Container(
+                    width: 66,
+                    height: 66,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFF031A35).withValues(alpha: .92),
+                      border: Border.all(
+                        color: HamsatColors.gold.withValues(alpha: .8),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: .25),
+                          blurRadius: 10,
+                        ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: room.ownerAvatarUrl != null &&
+                            room.ownerAvatarUrl!.startsWith('https://')
+                        ? Image.network(
+                            room.ownerAvatarUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.graphic_eq_rounded,
+                              color: HamsatColors.gold,
+                              size: 32,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.graphic_eq_rounded,
+                            color: HamsatColors.gold,
+                            size: 32,
+                          ),
+                  ),
+                ),
                 Positioned(
-                  left: 9,
-                  right: 9,
-                  bottom: 9,
+                  left: 10,
+                  right: 10,
+                  bottom: 10,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
@@ -852,54 +884,34 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                         textDirection: TextDirection.rtl,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 14,
                           fontWeight: FontWeight.w900,
                           shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 4),
                       Row(
                         children: [
-                          const HamsatSvgIcon(name: 'chair', size: 14),
-                          const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              '${room.memberCount} متواجد · حتى ${room.seats} مقعداً',
+                              room.ownerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFFF4E7CE),
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
+                                color: Colors.white70,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          if (room.ownerAvatarUrl != null &&
-                              room.ownerAvatarUrl!.startsWith('https://'))
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(start: 5),
-                              child: CircleAvatar(
-                                radius: 12,
-                                backgroundColor: HamsatColors.gold,
-                                backgroundImage: NetworkImage(room.ownerAvatarUrl!),
-                              ),
-                            )
-                          else
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(start: 5),
-                              child: CircleAvatar(
-                                radius: 12,
-                                backgroundColor: const Color(0xFF0B3970),
-                                child: Text(
-                                  room.ownerName.isNotEmpty ? room.ownerName.substring(0, 1) : 'ع',
-                                  style: const TextStyle(
-                                    color: HamsatColors.gold,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
+                          Text(
+                            room.publicId,
+                            style: const TextStyle(
+                              color: Color(0xFFF3B73F),
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
                             ),
-                          const Icon(Icons.arrow_forward_rounded,
-                              size: 15, color: Color(0xFFF3B73F)),
+                          ),
                         ],
                       ),
                     ],
