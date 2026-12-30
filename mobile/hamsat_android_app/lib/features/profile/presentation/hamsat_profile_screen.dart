@@ -331,7 +331,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                         _serviceTile(HamsatSvgIcon(name: 'tasks', size: 25), 'مركز المهام', 'المهام والمكافآت', '/tasks', customIcon: 'tasks'),
                         _serviceTile(HamsatSvgIcon(name: 'level', size: 25), 'المستويات', 'مستويات الحساب', '/levels', customIcon: 'level'),
                         _serviceTile(HamsatSvgIcon(name: 'vip', size: 25), 'VIP والنبلاء', 'مزايا العضويات الملكية', '/aristocracy', customIcon: 'vip'),
-                        _serviceTile(HamsatSvgIcon(name: 'trophy', size: 25), 'الشارات والإنجازات', 'إنجازاتك ومستوياتك', '/levels', customIcon: 'trophy'),
+                        _serviceTile(HamsatSvgIcon(name: 'trophy', size: 25), 'ترتيب الكاريزما', 'ترتيب الأعضاء حسب الكاريزما', '/charisma', customIcon: 'trophy'),
                       ],
                     ),
                   ],
