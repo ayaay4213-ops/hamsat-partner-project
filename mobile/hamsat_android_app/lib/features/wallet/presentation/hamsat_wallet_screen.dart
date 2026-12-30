@@ -15,6 +15,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
   late Future<_WalletData> _data;
   RealtimeChannel? _walletChannel;
   bool _claiming = false;
+  bool _showDiamonds = false;
 
   @override
   void initState() {
@@ -144,43 +145,53 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 textDirection: TextDirection.rtl,
                 children: [
                   Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF1761B0), Color(0xFF062B68)],
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(28),
+                      onTap: () => setState(() => _showDiamonds = false),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          gradient: !_showDiamonds ? const LinearGradient(
+                            colors: [Color(0xFF1761B0), Color(0xFF062B68)],
+                          ) : null,
+                          color: _showDiamonds ? const Color(0xFF071D3B) : null,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: HamsatColors.gold.withValues(alpha: !_showDiamonds ? 1 : .45), width: !_showDiamonds ? 1.2 : 1),
                         ),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: HamsatColors.gold, width: 1.2),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          HamsatSvgIcon(name: 'coins', size: 20),
-                          SizedBox(width: 7),
-                          Text('عملة', style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w900)),
-                        ],
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            HamsatSvgIcon(name: 'coins', size: 20),
+                            SizedBox(width: 7),
+                            Text('عملة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF071D3B),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: HamsatColors.gold.withValues(alpha: .45)),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.diamond_rounded, color: Color(0xFF9EDBFF), size: 20),
-                          SizedBox(width: 7),
-                          Text('ألماس', style: TextStyle(
-                            color: Colors.white70, fontWeight: FontWeight.w800)),
-                        ],
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(28),
+                      onTap: () => setState(() => _showDiamonds = true),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          gradient: _showDiamonds ? const LinearGradient(
+                            colors: [Color(0xFF1761B0), Color(0xFF062B68)],
+                          ) : null,
+                          color: _showDiamonds ? null : const Color(0xFF071D3B),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: HamsatColors.gold.withValues(alpha: _showDiamonds ? 1 : .45), width: _showDiamonds ? 1.2 : 1),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.diamond_rounded, color: Color(0xFF9EDBFF), size: 20),
+                            SizedBox(width: 7),
+                            Text('ألماس', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -198,75 +209,25 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
                 ),
                 child: Column(children: [
-                  const HamsatSvgIcon(name: 'coins', size: 34),
+                  if (_showDiamonds)
+                    const Icon(Icons.diamond_rounded, color: Color(0xFF9EDBFF), size: 34)
+                  else
+                    const HamsatSvgIcon(name: 'coins', size: 34),
                   const SizedBox(height: 9),
-                  const Text('رصيدي', style: TextStyle(color: Color(0xFFDCEBFF), fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text(_showDiamonds ? 'الماسات المستحقة' : 'رصيدي',
+                    style: const TextStyle(color: Color(0xFFDCEBFF), fontSize: 16, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 5),
-                  Text(data.balance.toString(), style: const TextStyle(
-                    color: HamsatColors.gold, fontSize: 30, fontWeight: FontWeight.w900)),
+                  Text(_showDiamonds
+                      ? (data.diamondLedgerError == null ? data.diamondBalance.toString() : 'غير متاح')
+                      : data.balance.toString(),
+                    style: const TextStyle(color: HamsatColors.gold, fontSize: 30, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
-                  const Text('عملة همسات', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                  Text(_showDiamonds ? 'دفتر الماسات المعتمد' : 'عملة همسات',
+                    style: const TextStyle(color: Colors.white54, fontSize: 11)),
                 ]),
               ),
               const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(17),
-                decoration: BoxDecoration(
-                  color: HamsatColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: HamsatColors.gold.withValues(alpha: .28),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.diamond_outlined,
-                      color: HamsatColors.gold,
-                      size: 30,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const Text(
-                            'الماسات المستحقة',
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(
-                              color: Color(0xFFFFFFFF),
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            data.diamondLedgerError == null
-                                ? data.diamondBalance.toString()
-                                : 'تعذر تحميل دفتر الماسات',
-                            textDirection: TextDirection.rtl,
-                            style: const TextStyle(
-                              color: HamsatColors.gold,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          const Text(
-                            'تُحتسب بعد اعتماد تسوية الهدايا المدفوعة؛ وليست رصيد Coins.',
-                            textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              color: Colors.white54,
-                              fontSize: 10,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if (!_showDiamonds) const SizedBox.shrink(),
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: data.claimedRecently || _claiming ? null : _claimDaily,
