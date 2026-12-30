@@ -6,7 +6,6 @@ import '../../../core/theme/hamsat_theme.dart';
 import '../../home/presentation/hamsat_home_screen.dart';
 import 'auth_screen.dart';
 import 'password_recovery_screen.dart';
-import 'password_recovery_screen.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
