@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - flutter/android-migration
+      - flutter/rebuild-clean
   workflow_dispatch:
 
 permissions:
