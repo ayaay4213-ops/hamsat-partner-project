@@ -30,8 +30,17 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icons/
-    - assets/auth/hamsat-welcome.mp4
-    - assets/auth/hamsat-logo.png
+    - assets/auth/
+    - assets/me-page/
+    - assets/gifts/
+    - assets/gifts/luxury/
+    - assets/gifts/custom/
+    - assets/entrances/
+    - assets/animated-frames/
+    - assets/room-backgrounds/
+    - assets/خلفية الايميل/
+    - assets/hamsat-hero.svg
+    - assets/me-icons.svg
 
 flutter_launcher_icons:
   android: true
