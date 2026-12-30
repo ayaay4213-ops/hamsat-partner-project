@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 abstract final class HamsatColors {
   // HAMSAT original premium identity: warm charcoal, espresso and champagne bronze.
@@ -29,6 +30,7 @@ abstract final class HamsatTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme),
       scaffoldBackgroundColor: HamsatColors.background,
       colorScheme: scheme,
       dividerColor: HamsatColors.border.withValues(alpha: .65),
