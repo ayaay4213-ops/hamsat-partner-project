@@ -119,15 +119,14 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     }
   }
 
+  static const _authRedirectUri = 'com.hamsat.app://login-callback';
+
   Future<void> _resendConfirmationEmail() async {
     if (_busy) return;
     final email = _email.text.trim().toLowerCase();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+
-    if (_busy) return;
-    final email = _email.text.trim().toLowerCase();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+    if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$').hasMatch(email)) {
       _showResult(
-        'اكتبي بريدك الإلكتروني الصحيح أولاً لإرسال رابط الاستعادة.',
+        'اكتبي بريدك الإلكتروني الصحيح أولاً لإعادة إرسال رسالة التأكيد.',
         error: true,
       );
       return;
@@ -140,18 +139,49 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     });
 
     try {
-      await HamsatSupabase.client.auth.resetPasswordForEmail(email);
+      await HamsatSupabase.client.auth.resend(
+        type: OtpType.signup,
+        email: email,
+        emailRedirectTo: _authRedirectUri,
+      );
       if (mounted) {
-        _showResult(
-          'إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. افحصي صندوق الوارد والرسائل غير المرغوب فيها.',
-        );
+        _showResult('أعدنا إرسال رسالة تأكيد البريد. افحصي الوارد والرسائل غير المرغوب فيها.');
       }
     } on AuthException catch (error) {
       if (mounted) _showResult(_friendlyAuthError(error), error: true);
     } catch (_) {
+      if (mounted) _showResult('تعذّر إعادة إرسال رسالة التأكيد. حاولي لاحقاً.', error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    if (_busy) return;
+    final email = _email.text.trim().toLowerCase();
+    if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$').hasMatch(email)) {
+      _showResult('اكتبي بريدك الإلكتروني الصحيح أولاً لإرسال رابط الاستعادة.', error: true);
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+
+    try {
+      await HamsatSupabase.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: _authRedirectUri,
+      );
       if (mounted) {
-        _showResult('تعذّر إرسال رابط الاستعادة. حاولي لاحقاً.', error: true);
+        _showResult('إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. افتحيها على هذا الهاتف للعودة إلى همسات.');
       }
+    } on AuthException catch (error) {
+      if (mounted) _showResult(_friendlyAuthError(error), error: true);
+    } catch (_) {
+      if (mounted) _showResult('تعذّر إرسال رابط الاستعادة. حاولي لاحقاً.', error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -740,7 +770,7 @@ class _GlowOrb extends StatelessWidget {
     });
 
     try {
-      await HamsatSupabase.client.auth.resetPasswordForEmail(email);
+      await HamsatSupabase.client.auth.resetPasswordForEmail(\n        email,\n        redirectTo: _authRedirectUri,\n      );
       if (mounted) {
         _showResult(
           'إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. افحصي صندوق الوارد والرسائل غير المرغوب فيها.',
