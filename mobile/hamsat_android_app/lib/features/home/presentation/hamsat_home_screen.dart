@@ -780,7 +780,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFB18A43), width: 1.2),
+              border: Border.all(color: const Color(0xFFE2B84B), width: 1.2),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: .32),
@@ -893,7 +893,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                               padding: const EdgeInsetsDirectional.only(start: 5),
                               child: CircleAvatar(
                                 radius: 12,
-                                backgroundColor: const Color(0xFF49371E),
+                                backgroundColor: const Color(0xFF0B3970),
                                 child: Text(
                                   room.ownerName.isNotEmpty ? room.ownerName.substring(0, 1) : 'ع',
                                   style: const TextStyle(
