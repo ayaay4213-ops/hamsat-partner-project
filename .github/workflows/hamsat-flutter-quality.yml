@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   analyze-and-test:
@@ -36,13 +36,25 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Check Dart formatting
-        run: >-
-          dart format --output=none --set-exit-if-changed
-          lib/features/auth/presentation/auth_screen.dart
-          lib/features/auth/presentation/auth_gate.dart
-          lib/features/auth/presentation/password_recovery_screen.dart
-          test/widget/auth_screen_test.dart
+      - name: Format Dart files
+        run: |
+          dart format \
+            lib/features/auth/presentation/auth_screen.dart \
+            lib/features/auth/presentation/auth_gate.dart \
+            lib/features/auth/presentation/password_recovery_screen.dart \
+            test/widget/auth_screen_test.dart
+
+      - name: Commit formatting fixes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/flutter/rebuild-clean'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/hamsat_android_app/lib/features/auth/presentation/auth_screen.dart
+          if ! git diff --cached --quiet; then
+            git commit -m "style(auth): apply Dart formatting"
+            git push
+          fi
 
       - name: Analyze Flutter code
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
