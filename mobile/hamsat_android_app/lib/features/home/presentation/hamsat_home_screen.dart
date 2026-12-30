@@ -758,9 +758,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         child: InkWell(
           onTap: () async {
             await HamsatRecentRoomsService.remember({
-              'id': room.id, 'title': room.title, 'topic': room.topic,
-              'coverUrl': room.coverUrl, 'emoji': room.emoji,
-              'ownerId': room.ownerId, 'ownerName': room.ownerName,
+              'id': room.id,
+              'title': room.title,
+              'topic': room.topic,
+              'coverUrl': room.coverUrl,
+              'emoji': room.emoji,
+              'ownerId': room.ownerId,
+              'ownerName': room.ownerName,
             });
             if (!context.mounted) return;
             Navigator.of(context).push(MaterialPageRoute(
@@ -801,121 +805,152 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color(0x33000000),
-                        Color(0x08000000),
-                        Color(0xE6000000),
+                        Color(0x290A0703),
+                        Color(0x080A0703),
+                        Color(0xE0000000),
                       ],
-                      stops: [0, .42, 1],
+                      stops: [0, .38, 1],
                     ),
                   ),
                 ),
                 Positioned(
-                  top: 8,
-                  right: 8,
+                  top: 9,
+                  right: 9,
                   child: _pill(Icons.graphic_eq_rounded, room.topic),
                 ),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: HamsatColors.gold,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '🔥 ${room.memberCount}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF171109),
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: Container(
-                    width: 66,
-                    height: 66,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF251D13).withValues(alpha: .92),
-                      border: Border.all(
-                        color: HamsatColors.gold.withValues(alpha: .8),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: .25),
-                          blurRadius: 10,
+                if (rank > 0 && rank <= 3)
+                  Positioned(
+                    top: 8,
+                    left: 9,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFF3B73F), Color(0xFF9D6718)],
                         ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: room.ownerAvatarUrl != null &&
-                            room.ownerAvatarUrl!.startsWith('https://')
-                        ? Image.network(
-                            room.ownerAvatarUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                              Icons.graphic_eq_rounded,
-                              color: HamsatColors.gold,
-                              size: 32,
-                            ),
-                          )
-                        : const Icon(
-                            Icons.graphic_eq_rounded,
-                            color: HamsatColors.gold,
-                            size: 32,
-                          ),
-                  ),
-                ),
-                Positioned(
-                  left: 10,
-                  right: 10,
-                  bottom: 10,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        room.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              room.ownerName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            room.publicId,
-                            style: const TextStyle(
-                              color: Color(0xFFF3B73F),
-                              fontSize: 8,
-                              fontWeight: FontWeight.w800,
-                            ),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0xFFFFE08F).withValues(alpha: .8)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: .35),
+                            blurRadius: 7,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                    ],
+                      child: Text(
+                        '♛ $rank',
+                        style: const TextStyle(
+                          color: Color(0xFF1B1206),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(10, 27, 10, 10),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Color(0xE8000000)],
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                room.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: TextDirection.rtl,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w900,
+                                  shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  const Icon(Icons.people_alt_rounded,
+                                      color: Color(0xFFF4E7CE), size: 12),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      '\${room.memberCount} متواجد',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color(0xFFF4E7CE),
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Container(
+                          width: 31,
+                          height: 31,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF251D13),
+                            border: Border.all(color: HamsatColors.gold, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: .45),
+                                blurRadius: 7,
+                              ),
+                            ],
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: room.ownerAvatarUrl != null &&
+                                  room.ownerAvatarUrl!.startsWith('https://')
+                              ? Image.network(
+                                  room.ownerAvatarUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Center(
+                                    child: Text(
+                                      room.ownerName.isNotEmpty
+                                          ? room.ownerName.substring(0, 1)
+                                          : '✦',
+                                      style: const TextStyle(
+                                        color: HamsatColors.gold,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Center(
+                                  child: Text(
+                                    room.ownerName.isNotEmpty
+                                        ? room.ownerName.substring(0, 1)
+                                        : '✦',
+                                    style: const TextStyle(
+                                      color: HamsatColors.gold,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
