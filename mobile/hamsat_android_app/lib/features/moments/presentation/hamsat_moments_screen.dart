@@ -708,9 +708,21 @@ class _HamsatMomentsScreenState extends State<HamsatMomentsScreen> {
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(13),
-            child: Image.network(moment.imageUrl!, fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox(
-                height: 90, child: Center(child: Icon(Icons.broken_image_outlined, color: HamsatColors.gold)),
+            child: SizedBox(
+              width: double.infinity,
+              height: 220,
+              child: Image.network(
+                moment.imageUrl!,
+                width: double.infinity,
+                height: 220,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                errorBuilder: (_, __, ___) => const ColoredBox(
+                  color: HamsatColors.surfaceDeep,
+                  child: Center(
+                    child: Icon(Icons.broken_image_outlined, color: HamsatColors.gold),
+                  ),
+                ),
               ),
             ),
           ),
