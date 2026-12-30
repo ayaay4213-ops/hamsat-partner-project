@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 abstract final class HamsatColors {
   // HAMSAT original premium identity: warm charcoal, espresso and champagne bronze.
-  static const background = Color(0xFF100D08);
-  static const scaffoldTop = Color(0xFF211A12);
-  static const surface = Color(0xFF251D13);
-  static const surfaceDeep = Color(0xFF18130C);
-  static const border = Color(0xFF6E5630);
-  static const borderStrong = Color(0xFFB18A43);
-  static const gold = Color(0xFFE7C77E);
-  static const goldDeep = Color(0xFFC18B3B);
-  static const text = Color(0xFFFFF7E8);
-  static const muted = Color(0xFFA8987E);
-  static const paleGold = Color(0xFFEADCC2);
+  static const background = Color(0xFF001329);
+  static const scaffoldTop = Color(0xFF06244A);
+  static const surface = Color(0xFF082B56);
+  static const surfaceDeep = Color(0xFF031A35);
+  static const border = Color(0xFF8A6A2A);
+  static const borderStrong = Color(0xFFE2B84B);
+  static const gold = Color(0xFFFFD86A);
+  static const goldDeep = Color(0xFFB98224);
+  static const text = Color(0xFFFFFFFF);
+  static const muted = Color(0xFFB8C8DD);
+  static const paleGold = Color(0xFFFFE9A6);
 }
 
 abstract final class HamsatTheme {
@@ -34,7 +34,7 @@ abstract final class HamsatTheme {
       dividerColor: HamsatColors.border.withValues(alpha: .65),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF061B37),
+        backgroundColor: const Color(0xFF06244A),
         contentTextStyle: const TextStyle(
           color: HamsatColors.paleGold,
           fontSize: 13,
