@@ -47,11 +47,11 @@ void main() {
     expect(find.text('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.'), findsOneWidget);
   });
 
-  testWidgets('password recovery rejects mismatched confirmation locally', (tester) async {
+  testWidgets(\n    'password recovery rejects mismatched confirmation locally',\n    (tester) async {
     await tester.pumpWidget(const MaterialApp(home: PasswordRecoveryScreen()));
 
-    await tester.enterText(find.widgetWithText(TextField, 'كلمة المرور الجديدة'), 'StrongPass123');
-    await tester.enterText(find.widgetWithText(TextField, 'تأكيد كلمة المرور'), 'DifferentPass123');
+    await tester.enterText(\n      find.widgetWithText(TextField, 'كلمة المرور الجديدة'),\n      'StrongPass123',\n    );
+    await tester.enterText(\n      find.widgetWithText(TextField, 'تأكيد كلمة المرور'),\n      'DifferentPass123',\n    );
     await tester.tap(find.text('حفظ كلمة المرور'));
     await tester.pump();
 
