@@ -3458,7 +3458,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: GridView.count(
-        crossAxisCount: 5,
+        // Respect the column count selected by the room owner in the layout tools.
+        crossAxisCount: _seatColumns.clamp(4, 6),
         mainAxisSpacing: 9,
         crossAxisSpacing: 4,
         childAspectRatio: _seatShape == 'square' ? .94 : 1.02,
