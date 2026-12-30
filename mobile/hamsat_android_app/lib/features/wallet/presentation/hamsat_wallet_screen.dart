@@ -153,7 +153,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                 child: Column(children: [
                   const HamsatSvgIcon(name: 'coins', size: 34),
                   const SizedBox(height: 9),
-                  const Text('رصيدك الحالي', style: TextStyle(color: Color(0xFFE9DFC9))),
+                  const Text('رصيدك الحالي', style: TextStyle(color: Color(0xFFDCEBFF))),
                   const SizedBox(height: 5),
                   Text(data.balance.toString(), style: const TextStyle(
                     color: HamsatColors.gold, fontSize: 30, fontWeight: FontWeight.w900)),
@@ -187,7 +187,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                             'الماسات المستحقة',
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
-                              color: Color(0xFFF4E7CC),
+                              color: Color(0xFFFFFFFF),
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -259,7 +259,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                   ),
                 ),
               const Text('آخر الحركات', textDirection: TextDirection.rtl,
-                style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: Color(0xFFFFFFFF), fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 9),
               if (data.transactions.isEmpty)
                 const Padding(
@@ -281,7 +281,7 @@ class _HamsatWalletScreenState extends State<HamsatWalletScreen> {
                       leading: Icon(positive ? Icons.add_circle_outline : Icons.remove_circle_outline,
                         color: positive ? Colors.greenAccent : Colors.orangeAccent),
                       title: Text((tx['label'] ?? tx['transaction_type'] ?? 'حركة رصيد').toString(),
-                        style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 13)),
+                        style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 13)),
                       subtitle: Text(_date(tx['created_at']?.toString()),
                         style: const TextStyle(color: Colors.white38, fontSize: 10)),
                       trailing: Text('${positive ? '+' : ''}$amount',
