@@ -145,7 +145,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           textDirection: TextDirection.rtl,
           child: RefreshIndicator(
             color: HamsatColors.gold,
-            backgroundColor: const Color(0xFF041B38),
+            backgroundColor: const Color(0xFF18130C),
             onRefresh: _refresh,
             child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -266,7 +266,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF03172B),
+      backgroundColor: const Color(0xFF100D08),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
@@ -279,7 +279,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
               TextField(controller: title, maxLength: 50, textDirection: TextDirection.rtl,
                 style: const TextStyle(color: Colors.white), decoration: _roomInputDecoration('عنوان الغرفة')),
               DropdownButtonFormField<String>(
-                value: topic, dropdownColor: const Color(0xFF041B38),
+                value: topic, dropdownColor: const Color(0xFF18130C),
                 style: const TextStyle(color: Color(0xFFF4E7CC)),
                 decoration: _roomInputDecoration('الموضوع'),
                 items: _topics.skip(1).map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
@@ -371,7 +371,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message, textDirection: TextDirection.rtl),
-      backgroundColor: const Color(0xFF082B55),
+      backgroundColor: const Color(0xFF251D13),
     ));
   }
 
@@ -389,7 +389,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 subtitle: 'فعاليات وتحديات وغرف مميزة بانتظارك',
                 action: 'اكتشفي الفعالية',
                 symbol: '✦',
-                colors: const [Color(0xFF0B3970), Color(0xFF04172D)],
+                colors: const [Color(0xFF49351C), Color(0xFF04172D)],
               ),
               _homeFeatureBanner(
                 kicker: 'HAMSAT · ACTIVITIES',
@@ -405,7 +405,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 subtitle: 'اكتشفي الروابط والمساحات المشتركة',
                 action: 'اكتشفي المزيد',
                 symbol: '❖',
-                colors: const [Color(0xFF164777), Color(0xFF03172B)],
+                colors: const [Color(0xFF164777), Color(0xFF100D08)],
               ),
             ],
           ),
@@ -476,7 +476,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: [Color(0xFF0B3970), Color(0xFF041B38)],
+        colors: [Color(0xFF49351C), Color(0xFF18130C)],
       ),
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
@@ -642,7 +642,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         hintStyle: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 13),
         prefixIcon: const Icon(Icons.search_rounded, color: HamsatColors.gold),
         filled: true,
-        fillColor: const Color(0xFF041B38),
+        fillColor: const Color(0xFF18130C),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .18))),
@@ -672,7 +672,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       selected: active,
       onSelected: (_) => setState(() => _roomSort = value),
       selectedColor: HamsatColors.gold,
-      backgroundColor: const Color(0xFF082B55),
+      backgroundColor: const Color(0xFF251D13),
       labelStyle: TextStyle(
         color: active ? const Color(0xFF171109) : const Color(0xFFA8987E),
         fontSize: 10,
