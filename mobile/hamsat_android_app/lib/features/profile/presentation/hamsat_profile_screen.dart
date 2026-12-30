@@ -295,18 +295,18 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('HAMSAT SERVICES', style: TextStyle(
-                                color: Color(0xFFC7A96E), fontSize: 8,
+                                color: Color(0xFFE2B84B), fontSize: 8,
                                 letterSpacing: 1.2, fontWeight: FontWeight.w900)),
                               SizedBox(height: 3),
                               Text('الخدمات والأدوات', style: TextStyle(
-                                color: Color(0xFFF4E7CC), fontWeight: FontWeight.w900, fontSize: 16)),
+                                color: Color(0xFFFFFFFF), fontWeight: FontWeight.w900, fontSize: 16)),
                             ],
                           ),
                         ),
                         Container(
                           width: 27, height: 27, alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF100D08),
+                            color: const Color(0xFF001329),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(color: HamsatColors.gold.withValues(alpha: .35)),
                           ),
@@ -320,18 +320,18 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                       crossAxisCount: 4,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 13,
-                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .72 : .82,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: MediaQuery.sizeOf(context).width <= 360 ? .78 : .88,
                       children: [
-                        _serviceTile(HamsatSvgIcon(name: 'agency', size: 25), 'الوكالة', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
-                        _serviceTile(HamsatSvgIcon(name: 'users', size: 25), 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite', customIcon: 'users'),
-                        _serviceTile(HamsatSvgIcon(name: 'shop', size: 25), 'متجر العناصر', 'الإطارات والعناصر', '/shop', customIcon: 'shop'),
-                        _serviceTile(HamsatSvgIcon(name: 'bag', size: 25), 'الحقيبة', 'عناصرك وتجهيزها', '/inventory', customIcon: 'bag'),
-                        _serviceTile(HamsatSvgIcon(name: 'tasks', size: 25), 'مركز المهام', 'المهام والمكافآت', '/tasks', customIcon: 'tasks'),
-                        _serviceTile(HamsatSvgIcon(name: 'level', size: 25), 'المستويات', 'مستويات الحساب', '/levels', customIcon: 'level'),
-                        _serviceTile(HamsatSvgIcon(name: 'vip', size: 25), 'VIP والنبلاء', 'مزايا العضويات الملكية', '/aristocracy', customIcon: 'vip'),
-                        _serviceTile(HamsatSvgIcon(name: 'trophy', size: 25), 'ترتيب الكاريزما', 'ترتيب الأعضاء حسب الكاريزما', '/charisma', customIcon: 'trophy'),
+                        _serviceTile(HamsatSvgIcon(name: 'agency', size: 39), 'الوكالة', 'الانتسابات وسجل الشحن', '/agency', customIcon: 'agency'),
+                        _serviceTile(HamsatSvgIcon(name: 'users', size: 39), 'دعوة مستخدم', 'دعوة الأصدقاء إلى همسات', '/invite', customIcon: 'users'),
+                        _serviceTile(HamsatSvgIcon(name: 'shop', size: 39), 'متجر العناصر', 'الإطارات والعناصر', '/shop', customIcon: 'shop'),
+                        _serviceTile(HamsatSvgIcon(name: 'bag', size: 39), 'الحقيبة', 'عناصرك وتجهيزها', '/inventory', customIcon: 'bag'),
+                        _serviceTile(HamsatSvgIcon(name: 'tasks', size: 39), 'مركز المهام', 'المهام والمكافآت', '/tasks', customIcon: 'tasks'),
+                        _serviceTile(HamsatSvgIcon(name: 'level', size: 39), 'المستويات', 'مستويات الحساب', '/levels', customIcon: 'level'),
+                        _serviceTile(HamsatSvgIcon(name: 'vip', size: 39), 'VIP والنبلاء', 'مزايا العضويات الملكية', '/aristocracy', customIcon: 'vip'),
+                        _serviceTile(HamsatSvgIcon(name: 'trophy', size: 39), 'ترتيب الكاريزما', 'ترتيب الأعضاء حسب الكاريزما', '/charisma', customIcon: 'trophy'),
                       ],
                     ),
                   ],
@@ -360,7 +360,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF251D13), Color(0xFF18130C)],
+          colors: [Color(0xFF082B56), Color(0xFF031A35)],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
@@ -377,7 +377,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             height: 43,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF18130C),
+              color: const Color(0xFF031A35),
               borderRadius: BorderRadius.circular(13),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
             ),
@@ -432,7 +432,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0xFF49351C), Color(0xFF251D13), Color(0xFF100D08)],
+                colors: [Color(0xFF0B3970), Color(0xFF082B56), Color(0xFF001329)],
               ),
               image: p.coverUrl != null && p.coverUrl!.isNotEmpty
                   ? DecorationImage(
@@ -520,7 +520,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
                   ),
                   child: CircleAvatar(
                     radius: 42,
-                    backgroundColor: const Color(0xFF49351C),
+                    backgroundColor: const Color(0xFF0B3970),
                     backgroundImage: p.avatarUrl != null && p.avatarUrl!.isNotEmpty
                         ? NetworkImage(p.avatarUrl!)
                         : null,
@@ -541,7 +541,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 17),
         child: Column(children: [
           Text(p.displayName, textAlign: TextAlign.center, style: const TextStyle(
-            color: Color(0xFFF4E7CC), fontWeight: FontWeight.w800, fontSize: 20,
+            color: Color(0xFFFFFFFF), fontWeight: FontWeight.w800, fontSize: 20,
           )),
           if (p.handle.isNotEmpty) ...[
             const SizedBox(height: 3),
@@ -581,7 +581,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           if (p.bio.isNotEmpty) ...[
             const SizedBox(height: 11),
             Text(p.bio, textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFE9DFC9), height: 1.6)),
+              style: const TextStyle(color: Color(0xFFDCEBFF), height: 1.6)),
           ],
           if (p.country.isNotEmpty || p.age != null) ...[
             const SizedBox(height: 9),
@@ -654,7 +654,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF251D13), Color(0xFF100D08)],
+          colors: [Color(0xFF082B56), Color(0xFF001329)],
         ),
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
@@ -675,7 +675,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             child: Container(
               width: 39, height: 39,
               decoration: const BoxDecoration(
-                color: Color(0xFF18130C), shape: BoxShape.circle,
+                color: Color(0xFF031A35), shape: BoxShape.circle,
               ),
               child: const Icon(Icons.casino_rounded, color: HamsatColors.gold, size: 24),
             ),
@@ -686,7 +686,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('LUCKY SPIN · DIAMONDS', style: TextStyle(
-                  color: Color(0xFFC7A96E), fontSize: 8, letterSpacing: 1,
+                  color: Color(0xFFE2B84B), fontSize: 8, letterSpacing: 1,
                   fontWeight: FontWeight.w900)),
                 SizedBox(height: 3),
                 Text('عجلة الحظ والسحب', style: TextStyle(
@@ -749,7 +749,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF251D13), Color(0xFF100D08)],
+        colors: [Color(0xFF082B56), Color(0xFF001329)],
       ),
       borderRadius: BorderRadius.circular(17),
       border: Border.all(
@@ -771,7 +771,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFF18130C),
+            color: const Color(0xFF031A35),
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: HamsatColors.gold.withValues(alpha: .27)),
           ),
@@ -830,7 +830,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         child: _membershipTile(
           title: 'عضوية VIP',
           subtitle: 'اكتشفي مزايا VIP',
-          icon: HamsatSvgIcon(name: 'vip', size: 25),
+          icon: HamsatSvgIcon(name: 'vip', size: 39),
           colors: const [Color(0xFF176044), Color(0xFF0C2D22)],
         ),
       ),
@@ -839,7 +839,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         child: _membershipTile(
           title: 'النبيل',
           subtitle: 'المزايا والشارات الملكية',
-          icon: HamsatSvgIcon(name: 'trophy', size: 25),
+          icon: HamsatSvgIcon(name: 'trophy', size: 39),
           colors: const [Color(0xFF6E1D20), Color(0xFF2C0E10)],
         ),
       ),
@@ -934,7 +934,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: const RadialGradient(
-              colors: [Color(0xFF49351C), Color(0xFF21170D)],
+              colors: [Color(0xFF0B3970), Color(0xFF21170D)],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
@@ -1035,7 +1035,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
             width: 36, height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF251D13),
+              color: const Color(0xFF082B56),
               borderRadius: BorderRadius.circular(11),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
             ),
@@ -1093,9 +1093,9 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           iconColor: HamsatColors.gold,
           collapsedIconColor: HamsatColors.gold,
-          leading: const HamsatSvgIcon(name: 'shop', size: 25),
+          leading: const HamsatSvgIcon(name: 'shop', size: 39),
           title: const Text('كل الخدمات', style: TextStyle(
-            color: Color(0xFFF4E7CC), fontSize: 15, fontWeight: FontWeight.w900)),
+            color: Color(0xFFFFFFFF), fontSize: 15, fontWeight: FontWeight.w900)),
           subtitle: const Text('افتحي القائمة عند الحاجة', style: TextStyle(
             color: Color(0xFFA99D88), fontSize: 10)),
           children: [
@@ -1126,7 +1126,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF251D13), Color(0xFF18130C)],
+            colors: [Color(0xFF082B56), Color(0xFF031A35)],
           ),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
@@ -1142,7 +1142,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
               height: compact ? 56 : 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: const RadialGradient(colors: [Color(0xFF49351C), Color(0xFF21170D)]),
+                gradient: const RadialGradient(colors: [Color(0xFF0B3970), Color(0xFF21170D)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
