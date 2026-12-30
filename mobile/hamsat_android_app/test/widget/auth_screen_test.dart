@@ -35,27 +35,48 @@ void main() {
     await tester.pump();
 
     expect(find.text('أدخلي بريداً إلكترونياً صحيحاً'), findsOneWidget);
-    expect(find.text('كلمة المرور يجب أن تكون 6 أحرف على الأقل'),
-        findsOneWidget);
-  });
-  testWidgets('password recovery validates the new password locally', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: PasswordRecoveryScreen()));
-
-    await tester.tap(find.text('حفظ كلمة المرور'));
-    await tester.pump();
-
-    expect(find.text('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.'), findsOneWidget);
+    expect(
+      find.text('كلمة المرور يجب أن تكون 6 أحرف على الأقل'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets(\n    'password recovery rejects mismatched confirmation locally',\n    (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: PasswordRecoveryScreen()));
+  testWidgets(
+    'password recovery validates the new password locally',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: PasswordRecoveryScreen()),
+      );
 
-    await tester.enterText(\n      find.widgetWithText(TextField, 'كلمة المرور الجديدة'),\n      'StrongPass123',\n    );
-    await tester.enterText(\n      find.widgetWithText(TextField, 'تأكيد كلمة المرور'),\n      'DifferentPass123',\n    );
-    await tester.tap(find.text('حفظ كلمة المرور'));
-    await tester.pump();
+      await tester.tap(find.text('حفظ كلمة المرور'));
+      await tester.pump();
 
-    expect(find.text('كلمتا المرور غير متطابقتين.'), findsOneWidget);
-  });
+      expect(
+        find.text('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.'),
+        findsOneWidget,
+      );
+    },
+  );
 
+  testWidgets(
+    'password recovery rejects mismatched confirmation locally',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: PasswordRecoveryScreen()),
+      );
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'كلمة المرور الجديدة'),
+        'StrongPass123',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'تأكيد كلمة المرور'),
+        'DifferentPass123',
+      );
+      await tester.tap(find.text('حفظ كلمة المرور'));
+      await tester.pump();
+
+      expect(find.text('كلمتا المرور غير متطابقتين.'), findsOneWidget);
+    },
+  );
 }
