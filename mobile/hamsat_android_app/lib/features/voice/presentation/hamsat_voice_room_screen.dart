@@ -2639,7 +2639,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xB9082342),
+                  color: const Color(0xB9251D13),
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .2), blurRadius: 10)],
@@ -2698,7 +2698,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               Container(
                 width: 39, height: 39,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: const Color(0xFF09294A),
+                  shape: BoxShape.circle, color: const Color(0xFF302315),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .75)),
                 ),
                 child: PopupMenuButton<String>(
@@ -2731,7 +2731,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 Container(
                   width: 25, height: 25, alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: const Color(0xFF09294A),
+                    shape: BoxShape.circle, color: const Color(0xFF302315),
                     border: Border.all(color: HamsatColors.gold.withValues(alpha: .6)),
                   ),
                   child: Text('${_members.length}', style: const TextStyle(color: HamsatColors.gold, fontSize: 9, fontWeight: FontWeight.w900)),
@@ -2750,7 +2750,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final payload = latest.last['payload'] is Map ? Map<String, dynamic>.from(latest.last['payload'] as Map) : <String, dynamic>{};
     final message = payload['message']?.toString().trim() ?? '';
     if (message.isEmpty) return const SizedBox.shrink();
-    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC062B55), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 11, fontWeight: FontWeight.w700)))]));
+    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC251D13), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 11, fontWeight: FontWeight.w700)))]));
   }
   @override
   Widget build(BuildContext context) => PopScope(
@@ -2808,7 +2808,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF49351C), Color(0xFF100D08)],
+                          colors: [Color(0xFF302315), Color(0xFF100D08)],
                         ),
                       ),
                     ),
@@ -2818,7 +2818,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF49351C), Color(0xFF100D08)],
+                        colors: [Color(0xFF302315), Color(0xFF100D08)],
                       ),
                     ),
                   ),
@@ -3068,7 +3068,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     width: 37, height: 37,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: const Color(0xCC062B55),
+      color: const Color(0xCC251D13),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .6)),
       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 8)],
     ),
@@ -3591,8 +3591,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: occupied || hostSeat
-                            ? const [Color(0xFF174D91), Color(0xFF5A3B12)]
-                            : const [Color(0xFF49351C), Color(0xFF100D08)],
+                            ? const [Color(0xFF4A351C), Color(0xFF21170D)]
+                            : const [Color(0xFF302315), Color(0xFF100D08)],
                       ),
                       border: Border.all(
                         color: isSpeaking ? const Color(0xFF73F2B0) : mine
