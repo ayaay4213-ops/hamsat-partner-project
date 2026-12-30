@@ -23,7 +23,6 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
   bool _showPassword = false;
   bool _showConfirmPassword = false;
   bool _busy = false;
-  bool _verificationPending = false;
   String? _message;
   bool _isError = false;
 
@@ -79,7 +78,6 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     setState(() {
       _busy = true;
       _message = null;
-      _verificationPending = false;
     });
 
     try {
@@ -88,22 +86,23 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         final result = await HamsatSupabase.client.auth.signUp(
           email: email,
           password: _password.text,
-          emailRedirectTo: _authRedirectUri,
         );
         if (!mounted) return;
         if (result.session == null) {
-          setState(() => _verificationPending = true);
           _showResult(
-            'تم إرسال طلب إنشاء الحساب. افتحي رسالة تأكيد البريد إن طُلب منك ذلك، ثم عودي لتسجيل الدخول.',
+            'لم يكتمل الدخول الفوري. يجب تعطيل تأكيد البريد في إعدادات Supabase ثم المحاولة مجدداً.',
+            error: true,
           );
         } else {
-          _showResult('تم إنشاء الحساب بنجاح.');
+          TextInput.finishAutofillContext();
+          _showResult('تم إنشاء الحساب والدخول بنجاح.');
         }
       } else {
         await HamsatSupabase.client.auth.signInWithPassword(
           email: email,
           password: _password.text,
         );
+        TextInput.finishAutofillContext();
         // AuthGate observes Supabase auth state and opens the home screen.
       }
     } on AuthException catch (error) {
@@ -121,44 +120,6 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
   }
 
   static const _authRedirectUri = 'com.hamsat.app://login-callback';
-
-  Future<void> _resendConfirmationEmail() async {
-    if (_busy) return;
-    final email = _email.text.trim().toLowerCase();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      _showResult(
-        'اكتبي بريدك الإلكتروني الصحيح أولاً لإعادة إرسال رسالة التأكيد.',
-        error: true,
-      );
-      return;
-    }
-
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _busy = true;
-      _message = null;
-    });
-
-    try {
-      await HamsatSupabase.client.auth.resend(
-        type: OtpType.signup,
-        email: email,
-        emailRedirectTo: _authRedirectUri,
-      );
-      if (mounted) {
-        _showResult(
-            'أعدنا إرسال رسالة تأكيد البريد. افحصي الوارد والرسائل غير المرغوب فيها.');
-      }
-    } on AuthException catch (error) {
-      if (mounted) _showResult(_friendlyAuthError(error), error: true);
-    } catch (_) {
-      if (mounted)
-        _showResult('تعذّر إعادة إرسال رسالة التأكيد. حاولي لاحقاً.',
-            error: true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
   Future<void> _resetPassword() async {
     if (_busy) return;
@@ -200,7 +161,7 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
       return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
     }
     if (message.contains('email not confirmed')) {
-      return 'يرجى تأكيد بريدك الإلكتروني من الرسالة التي وصلتك قبل تسجيل الدخول.';
+      return 'هذا الحساب ينتظر تفعيل الدخول بالبريد دون تأكيد. يرجى المحاولة لاحقاً أو التواصل مع الدعم.';
     }
     if (message.contains('user already registered')) {
       return 'هذا البريد مسجّل مسبقاً. اختاري تسجيل الدخول بدلاً من إنشاء حساب جديد.';
@@ -231,7 +192,6 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     if (_busy) return;
     setState(() {
       _creatingAccount = !_creatingAccount;
-      _verificationPending = false;
       _message = null;
       _formKey.currentState?.reset();
       _password.clear();
@@ -493,20 +453,6 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
           if (_message != null) ...[
             const SizedBox(height: 10),
             _buildMessage(),
-          ],
-          if (_verificationPending) ...[
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _resendConfirmationEmail,
-              icon: const Icon(Icons.mark_email_unread_outlined, size: 18),
-              label: const Text('إعادة إرسال رسالة التأكيد'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: HamsatColors.paleGold,
-                side: BorderSide(
-                  color: HamsatColors.gold.withValues(alpha: .55),
-                ),
-              ),
-            ),
           ],
           const SizedBox(height: 17),
           SizedBox(
