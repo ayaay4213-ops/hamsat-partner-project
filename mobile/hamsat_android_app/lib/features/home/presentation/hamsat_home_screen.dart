@@ -145,7 +145,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           textDirection: TextDirection.rtl,
           child: RefreshIndicator(
             color: HamsatColors.gold,
-            backgroundColor: const Color(0xFF18130C),
+            backgroundColor: const Color(0xFF031A35),
             onRefresh: _refresh,
             child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -162,7 +162,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   child: Row(
                     children: [
                       const Text('الغرف الصوتية', style: TextStyle(
-                        color: Color(0xFFF4E7CC), fontSize: 19, fontWeight: FontWeight.w700,
+                        color: Color(0xFFFFFFFF), fontSize: 19, fontWeight: FontWeight.w700,
                       )),
                       const Spacer(),
                       Text('اكتشف الأصدقاء والمساحات', style: TextStyle(
@@ -266,7 +266,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF100D08),
+      backgroundColor: const Color(0xFF001329),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
@@ -274,13 +274,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               const Text('غرفة جديدة', textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFFF4E7CC), fontSize: 20, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: Color(0xFFFFFFFF), fontSize: 20, fontWeight: FontWeight.w800)),
               const SizedBox(height: 18),
               TextField(controller: title, maxLength: 50, textDirection: TextDirection.rtl,
                 style: const TextStyle(color: Colors.white), decoration: _roomInputDecoration('عنوان الغرفة')),
               DropdownButtonFormField<String>(
-                value: topic, dropdownColor: const Color(0xFF18130C),
-                style: const TextStyle(color: Color(0xFFF4E7CC)),
+                value: topic, dropdownColor: const Color(0xFF031A35),
+                style: const TextStyle(color: Color(0xFFFFFFFF)),
                 decoration: _roomInputDecoration('الموضوع'),
                 items: _topics.skip(1).map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
                 onChanged: busy ? null : (value) { if (value != null) setSheetState(() => topic = value); },
@@ -357,8 +357,8 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   }
 
   InputDecoration _roomInputDecoration(String label) => InputDecoration(
-    labelText: label, labelStyle: const TextStyle(color: Color(0xFFB8AA91)),
-    filled: true, fillColor: const Color(0xFF211A12),
+    labelText: label, labelStyle: const TextStyle(color: Color(0xFFB8C8DD)),
+    filled: true, fillColor: const Color(0xFF06244A),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .25))),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
@@ -371,7 +371,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message, textDirection: TextDirection.rtl),
-      backgroundColor: const Color(0xFF251D13),
+      backgroundColor: const Color(0xFF082B56),
     ));
   }
 
@@ -389,7 +389,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 subtitle: 'فعاليات وتحديات وغرف مميزة بانتظارك',
                 action: 'اكتشفي الفعالية',
                 symbol: '✦',
-                colors: const [Color(0xFF49351C), Color(0xFF04172D)],
+                colors: const [Color(0xFF0B3970), Color(0xFF04172D)],
               ),
               _homeFeatureBanner(
                 kicker: 'HAMSAT · ACTIVITIES',
@@ -405,7 +405,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 subtitle: 'اكتشفي الروابط والمساحات المشتركة',
                 action: 'اكتشفي المزيد',
                 symbol: '❖',
-                colors: const [Color(0xFF164777), Color(0xFF100D08)],
+                colors: const [Color(0xFF164777), Color(0xFF001329)],
               ),
             ],
           ),
@@ -476,7 +476,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: [Color(0xFF49351C), Color(0xFF18130C)],
+        colors: [Color(0xFF0B3970), Color(0xFF031A35)],
       ),
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .3)),
@@ -594,7 +594,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
               color: HamsatColors.gold, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 2,
             )),
             SizedBox(height: 2),
-            Text('مساحتك للصوت واللقاء', style: TextStyle(color: Color(0xFFB8AA91), fontSize: 12)),
+            Text('مساحتك للصوت واللقاء', style: TextStyle(color: Color(0xFFB8C8DD), fontSize: 12)),
           ],
         ),
         const Spacer(),
@@ -642,7 +642,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         hintStyle: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 13),
         prefixIcon: const Icon(Icons.search_rounded, color: HamsatColors.gold),
         filled: true,
-        fillColor: const Color(0xFF18130C),
+        fillColor: const Color(0xFF031A35),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .18))),
@@ -672,7 +672,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       selected: active,
       onSelected: (_) => setState(() => _roomSort = value),
       selectedColor: HamsatColors.gold,
-      backgroundColor: const Color(0xFF251D13),
+      backgroundColor: const Color(0xFF082B56),
       labelStyle: TextStyle(
         color: active ? const Color(0xFF171109) : const Color(0xFFA8987E),
         fontSize: 10,
@@ -711,7 +711,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 selected: active,
                 onSelected: (_) => setState(() => _country = country),
                 selectedColor: HamsatColors.gold,
-                backgroundColor: const Color(0xFF251D13),
+                backgroundColor: const Color(0xFF082B56),
                 labelStyle: TextStyle(
                   color: active ? const Color(0xFF171109) : const Color(0xFFA8987E),
                   fontSize: 11,
@@ -743,7 +743,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           selected: active,
           onSelected: (_) => setState(() => _topic = topic),
           selectedColor: HamsatColors.gold,
-          backgroundColor: const Color(0xFF211A12),
+          backgroundColor: const Color(0xFF06244A),
           labelStyle: TextStyle(
             color: active ? const Color(0xFF171109) : const Color(0xFFD8CDB8),
             fontSize: 12, fontWeight: active ? FontWeight.w700 : FontWeight.w500,
@@ -757,7 +757,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   );
 
   Widget _roomCard(_Room room, {int rank = 0}) => Material(
-        color: const Color(0xFF251D13),
+        color: const Color(0xFF082B56),
         borderRadius: BorderRadius.circular(17),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -950,7 +950,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, color: HamsatColors.gold, size: 42),
         const SizedBox(height: 14),
-        Text(title, style: const TextStyle(color: Color(0xFFF4E7CC), fontSize: 17, fontWeight: FontWeight.w700)),
+        Text(title, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 7),
         Text(body, textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withValues(alpha: .58), height: 1.6)),
       ]),
