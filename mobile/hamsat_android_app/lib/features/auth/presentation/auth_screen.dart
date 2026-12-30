@@ -146,12 +146,15 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         emailRedirectTo: _authRedirectUri,
       );
       if (mounted) {
-        _showResult('أعدنا إرسال رسالة تأكيد البريد. افحصي الوارد والرسائل غير المرغوب فيها.');
+        _showResult(
+            'أعدنا إرسال رسالة تأكيد البريد. افحصي الوارد والرسائل غير المرغوب فيها.');
       }
     } on AuthException catch (error) {
       if (mounted) _showResult(_friendlyAuthError(error), error: true);
     } catch (_) {
-      if (mounted) _showResult('تعذّر إعادة إرسال رسالة التأكيد. حاولي لاحقاً.', error: true);
+      if (mounted)
+        _showResult('تعذّر إعادة إرسال رسالة التأكيد. حاولي لاحقاً.',
+            error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -161,7 +164,8 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
     if (_busy) return;
     final email = _email.text.trim().toLowerCase();
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      _showResult('اكتبي بريدك الإلكتروني الصحيح أولاً لإرسال رابط الاستعادة.', error: true);
+      _showResult('اكتبي بريدك الإلكتروني الصحيح أولاً لإرسال رابط الاستعادة.',
+          error: true);
       return;
     }
 
@@ -177,12 +181,14 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         redirectTo: _authRedirectUri,
       );
       if (mounted) {
-        _showResult('إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. افتحيها على هذا الهاتف للعودة إلى همسات.');
+        _showResult(
+            'إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. افتحيها على هذا الهاتف للعودة إلى همسات.');
       }
     } on AuthException catch (error) {
       if (mounted) _showResult(_friendlyAuthError(error), error: true);
     } catch (_) {
-      if (mounted) _showResult('تعذّر إرسال رابط الاستعادة. حاولي لاحقاً.', error: true);
+      if (mounted)
+        _showResult('تعذّر إرسال رابط الاستعادة. حاولي لاحقاً.', error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -590,8 +596,8 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         if (!_creatingAccount) _submit();
       },
       style: const TextStyle(color: Colors.white, fontSize: 14),
-      decoration: _decoration('كلمة المرور', Icons.lock_outline_rounded)
-          .copyWith(
+      decoration:
+          _decoration('كلمة المرور', Icons.lock_outline_rounded).copyWith(
         suffixIcon: IconButton(
           tooltip: _showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور',
           onPressed: () => setState(() => _showPassword = !_showPassword),
@@ -625,9 +631,8 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         Icons.verified_user_outlined,
       ).copyWith(
         suffixIcon: IconButton(
-          tooltip: _showConfirmPassword
-              ? 'إخفاء كلمة المرور'
-              : 'إظهار كلمة المرور',
+          tooltip:
+              _showConfirmPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور',
           onPressed: () => setState(
             () => _showConfirmPassword = !_showConfirmPassword,
           ),
@@ -639,9 +644,8 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
           ),
         ),
       ),
-      validator: (value) => value != _password.text
-          ? 'كلمتا المرور غير متطابقتين'
-          : null,
+      validator: (value) =>
+          value != _password.text ? 'كلمتا المرور غير متطابقتين' : null,
     );
   }
 
