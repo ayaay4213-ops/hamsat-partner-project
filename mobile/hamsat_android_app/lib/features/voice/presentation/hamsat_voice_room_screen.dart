@@ -2435,7 +2435,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     const emojis = ['👏', '❤️', '🔥', '😂', '🎉', '🌹', '😍', '💎', '🥳', '😘', '😎', '🥰', '🤩', '💋', '🫶', '🌟', '🍀', '🎲', '🎰', '👑'];
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF17120D),
+      backgroundColor: const Color(0xFF03172F),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -2457,7 +2457,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B3970),
+                  color: const Color(0xFF082B56),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
                 ),
@@ -3435,7 +3435,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: [Color(0xE52B2115), Color(0xE5100D08)],
+        colors: [Color(0xF00B3970), Color(0xF0001329)],
       ),
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
@@ -3588,7 +3588,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: occupied || hostSeat
-                            ? const [Color(0xFF4A351C), Color(0xFF21170D)]
+                            ? const [Color(0xFF14518B), Color(0xFF06244A)]
                             : const [Color(0xFF0B3970), Color(0xFF001329)],
                       ),
                       border: Border.all(
