@@ -124,7 +124,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
+      extendBody: false,
       backgroundColor: HamsatColors.background,
       body: IndexedStack(
         index: _selectedTab,
@@ -214,7 +214,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                     );
                   }
                   return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 112),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 84),
                     sliver: SliverGrid(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: MediaQuery.of(context).size.width >= 620 ? 3 : 2,
@@ -494,28 +494,22 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     ),
   );
 
+  // Integrated bottom navigation: occupies its own layout space and never
+  // overlays the room list or the other tab contents.
   Widget _bottomNavigation() => SafeArea(
         top: false,
         child: Container(
-          height: 72,
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          height: 68,
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xF7041B38),
-            borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: const Color(0xFFD9A83E), width: 1.4),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .42),
-                blurRadius: 26,
-                offset: const Offset(0, 8),
+            color: HamsatColors.surfaceDeep,
+            border: Border(
+              top: BorderSide(
+                color: HamsatColors.gold.withValues(alpha: .38),
+                width: 1,
               ),
-              BoxShadow(
-                color: const Color(0xFFF3B73F).withValues(alpha: .08),
-                blurRadius: 12,
-                spreadRadius: -2,
-              ),
-            ],
+            ),
           ),
           child: Directionality(
             textDirection: TextDirection.rtl,
