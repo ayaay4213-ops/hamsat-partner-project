@@ -16,6 +16,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   final _confirmPassword = TextEditingController();
   bool _busy = false;
   bool _showPassword = false;
+  bool _passwordUpdated = false;
   String? _message;
 
   @override
@@ -45,9 +46,11 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       await HamsatSupabase.client.auth.updateUser(
         UserAttributes(password: password),
       );
-      await HamsatSupabase.client.auth.signOut();
       if (mounted) {
-        setState(() => _message = 'تم تحديث كلمة المرور. سجّلي الدخول بكلمتك الجديدة.');
+        setState(() {
+          _passwordUpdated = true;
+          _message = 'تم تحديث كلمة المرور بنجاح. اضغطي للعودة وتسجيل الدخول بكلمتك الجديدة.';
+        });
       }
     } on AuthException catch (error) {
       if (mounted) setState(() => _message = 'تعذّر تحديث كلمة المرور: ${error.message}');
@@ -84,7 +87,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                     style: TextStyle(color: Colors.white, fontSize: 17),
                   ),
                   const SizedBox(height: 24),
-                  TextField(
+                  if (!_passwordUpdated) TextField(
                     controller: _password,
                     obscureText: !_showPassword,
                     decoration: InputDecoration(
@@ -96,7 +99,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  TextField(
+                  if (!_passwordUpdated) TextField(
                     controller: _confirmPassword,
                     obscureText: true,
                     decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور'),
@@ -107,10 +110,14 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                   ],
                   const SizedBox(height: 22),
                   FilledButton(
-                    onPressed: _busy ? null : _savePassword,
+                    onPressed: _busy
+                        ? null
+                        : _passwordUpdated
+                            ? () => HamsatSupabase.client.auth.signOut()
+                            : _savePassword,
                     child: _busy
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('حفظ كلمة المرور'),
+                        : Text(_passwordUpdated ? 'العودة إلى تسجيل الدخول' : 'حفظ كلمة المرور'),
                   ),
                 ],
               ),
