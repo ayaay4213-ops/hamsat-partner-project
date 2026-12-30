@@ -2697,6 +2697,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         const SizedBox(width: 3),
                         Text('$_roomSupportTotal 🏆', style: const TextStyle(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.w800)),
                       ]),
+                      const SizedBox(height: 2),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.people_alt_rounded, color: Color(0xFFDCEBFF), size: 11),
+                        const SizedBox(width: 3),
+                        Text('${_members.length} مستمع', style: const TextStyle(color: Color(0xFFDCEBFF), fontSize: 8, fontWeight: FontWeight.w700)),
+                      ]),
                     ],
                   )),
                 ]),
