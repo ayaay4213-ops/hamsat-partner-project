@@ -66,8 +66,6 @@ class _AuthScreenState extends State<AuthScreen> {
         final result = await HamsatSupabase.client.auth.signUp(
           email: email,
           password: _password.text,
-          emailRedirectTo:
-              'https://hamsat-preview-git-hamsat-official-hamsat.vercel.app/',
         );
         if (!mounted) return;
         if (result.session == null) {
@@ -82,7 +80,7 @@ class _AuthScreenState extends State<AuthScreen> {
         );
       }
     } on AuthException catch (error) {
-      if (mounted) _showResult(error.message, error: true);
+      if (mounted) _showResult(_friendlyAuthError(error), error: true);
     } catch (_) {
       if (mounted) {
         _showResult('تعذّر الاتصال. تحققي من الإنترنت وحاولي مجدداً.', error: true);
@@ -105,8 +103,6 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       await HamsatSupabase.client.auth.resetPasswordForEmail(
         email,
-        redirectTo:
-            'https://hamsat-preview-git-hamsat-official-hamsat.vercel.app/',
       );
       if (mounted) _showResult('إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور.');
     } on AuthException catch (error) {
@@ -116,6 +112,29 @@ class _AuthScreenState extends State<AuthScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  String _friendlyAuthError(AuthException error) {
+    final message = error.message.toLowerCase();
+    if (message.contains('invalid login credentials')) {
+      return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    }
+    if (message.contains('email not confirmed')) {
+      return 'يرجى تأكيد بريدك الإلكتروني من الرسالة التي وصلتك قبل تسجيل الدخول.';
+    }
+    if (message.contains('user already registered')) {
+      return 'هذا البريد مسجّل مسبقاً. جرّبي تسجيل الدخول بدلاً من إنشاء حساب جديد.';
+    }
+    if (message.contains('password should be at least')) {
+      return 'كلمة المرور قصيرة جداً. اختاري كلمة مرور أطول.';
+    }
+    if (message.contains('rate limit') || message.contains('too many requests')) {
+      return 'حاولتِ مرات كثيرة خلال وقت قصير. انتظري قليلاً ثم أعيدي المحاولة.';
+    }
+    if (message.contains('network') || message.contains('socket')) {
+      return 'تعذّر الاتصال بالإنترنت. تحققي من الشبكة ثم حاولي مجدداً.';
+    }
+    return 'تعذّرت العملية. تحققي من البيانات وحاولي مجدداً.';
   }
 
   void _showResult(String message, {bool error = false}) {
