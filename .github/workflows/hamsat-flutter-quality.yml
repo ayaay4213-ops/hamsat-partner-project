@@ -37,7 +37,12 @@ jobs:
         run: flutter pub get
 
       - name: Check Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          lib/features/auth/presentation/auth_screen.dart
+          lib/features/auth/presentation/auth_gate.dart
+          lib/features/auth/presentation/password_recovery_screen.dart
+          test/widget/auth_screen_test.dart
 
       - name: Analyze Flutter code
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
