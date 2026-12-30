@@ -14,6 +14,7 @@ class PasswordRecoveryScreen extends StatefulWidget {
 class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
+
   bool _busy = false;
   bool _showPassword = false;
   bool _passwordUpdated = false;
@@ -28,6 +29,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
 
   Future<void> _savePassword() async {
     if (_busy) return;
+
     final password = _password.text;
     if (password.length < 8) {
       setState(
@@ -35,6 +37,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       );
       return;
     }
+
     if (password != _confirmPassword.text) {
       setState(() => _message = 'كلمتا المرور غير متطابقتين.');
       return;
@@ -44,6 +47,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       _busy = true;
       _message = null;
     });
+
     try {
       await HamsatSupabase.client.auth.updateUser(
         UserAttributes(password: password),
@@ -61,7 +65,23 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _message = 'حدث خطأ أثناء تحديث كلمة المرور. حاولي مجدداً.');
+        setState(
+          () => _message = 'حدث خطأ أثناء تحديث كلمة المرور. حاولي مجدداً.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _returnToSignIn() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await HamsatSupabase.client.auth.signOut();
+    } on AuthException catch (error) {
+      if (mounted) {
+        setState(() => _message = 'تعذّر تسجيل الخروج: ${error.message}');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -100,37 +120,57 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                   const SizedBox(height: 24),
                   if (!_passwordUpdated)
                     TextField(
-                    controller: _password,
-                    obscureText: !_showPassword,
-                    decoration: InputDecoration(
-                      labelText: 'كلمة المرور الجديدة',
-                      suffixIcon: IconButton(
-                        onPressed: () =>
-                            setState(() => _showPassword = !_showPassword),
-                        icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                      controller: _password,
+                      obscureText: !_showPassword,
+                      decoration: InputDecoration(
+                        labelText: 'كلمة المرور الجديدة',
+                        suffixIcon: IconButton(
+                          onPressed: () => setState(
+                            () => _showPassword = !_showPassword,
+                          ),
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  if (!_passwordUpdated) TextField(
-                    controller: _confirmPassword,
-                    obscureText: true,
-                    decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور'),
-                  ),
+                  if (!_passwordUpdated) const SizedBox(height: 14),
+                  if (!_passwordUpdated)
+                    TextField(
+                      controller: _confirmPassword,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'تأكيد كلمة المرور',
+                      ),
+                    ),
                   if (_message != null) ...[
                     const SizedBox(height: 16),
-                    Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: HamsatColors.gold)),
+                    Text(
+                      _message!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: HamsatColors.gold),
+                    ),
                   ],
                   const SizedBox(height: 22),
                   FilledButton(
                     onPressed: _busy
                         ? null
                         : _passwordUpdated
-                            ? () => HamsatSupabase.client.auth.signOut()
+                            ? _returnToSignIn
                             : _savePassword,
                     child: _busy
-                        ? const SizedBox(\n                            width: 20,\n                            height: 20,\n                            child: CircularProgressIndicator(strokeWidth: 2),\n                          )
-                        : Text(_passwordUpdated ? 'العودة إلى تسجيل الدخول' : 'حفظ كلمة المرور'),
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            _passwordUpdated
+                                ? 'العودة إلى تسجيل الدخول'
+                                : 'حفظ كلمة المرور',
+                          ),
                   ),
                 ],
               ),
