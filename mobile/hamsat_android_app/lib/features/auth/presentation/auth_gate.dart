@@ -25,14 +25,16 @@ class _AuthGateState extends State<AuthGate> {
   void initState() {
     super.initState();
     _initialization = HamsatSupabase.initialize().then((_) {
-      _authSubscription = HamsatSupabase.client.auth.onAuthStateChange.listen((state) {
+      _authSubscription = HamsatSupabase.client.auth.onAuthStateChange.listen(
+        (state) {
         if (!mounted) return;
         if (state.event == AuthChangeEvent.passwordRecovery) {
           setState(() => _passwordRecoveryPending = true);
-        } else if (state.event == AuthChangeEvent.signedOut) {
-          setState(() => _passwordRecoveryPending = false);
-        }
-      });
+          } else if (state.event == AuthChangeEvent.signedOut) {
+            setState(() => _passwordRecoveryPending = false);
+          }
+        },
+      );
     });
   }
 
