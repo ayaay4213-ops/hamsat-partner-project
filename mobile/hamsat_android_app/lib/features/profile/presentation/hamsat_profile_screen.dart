@@ -426,7 +426,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         alignment: Alignment.bottomCenter,
         children: [
           Container(
-            height: 220,
+            height: 180,
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
               gradient: const LinearGradient(
@@ -1120,7 +1120,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
         borderRadius: BorderRadius.circular(15),
         onTap: () => _openServiceRoute(route),
       child: Container(
-        constraints: BoxConstraints(minHeight: compact ? 102 : 112),
+        constraints: BoxConstraints(minHeight: compact ? 94 : 102),
         padding: const EdgeInsets.fromLTRB(5, 9, 5, 11),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
@@ -1138,20 +1138,20 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: compact ? 56 : 62,
-              height: compact ? 56 : 62,
+              width: compact ? 50 : 54,
+              height: compact ? 50 : 54,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(colors: [Color(0xFF1761A8), Color(0xFF06244A)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
               ),
-              child: customIcon == null ? icon : HamsatSvgIcon(name: customIcon, size: compact ? 49 : 54),
+              child: customIcon == null ? icon : HamsatSvgIcon(name: customIcon, size: compact ? 43 : 47),
             ),
             const SizedBox(height: 7),
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: TextStyle(color: const Color(0xFFF0D8AA), fontSize: compact ? 9 : 10, height: 1.25, fontWeight: FontWeight.w900)),
+              style: TextStyle(color: const Color(0xFFF0D8AA), fontSize: compact ? 9 : 10, height: 1.15, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
