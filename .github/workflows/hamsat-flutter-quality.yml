@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mobile/hamsat_android_app/lib/features/auth/presentation/auth_screen.dart
+          git add mobile/hamsat_android_app/lib/features/auth/presentation/auth_screen.dart mobile/hamsat_android_app/lib/features/auth/presentation/auth_gate.dart mobile/hamsat_android_app/lib/features/auth/presentation/password_recovery_screen.dart mobile/hamsat_android_app/test/widget/auth_screen_test.dart
           if ! git diff --cached --quiet; then
             git commit -m "style(auth): apply Dart formatting"
             git push
