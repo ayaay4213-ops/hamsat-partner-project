@@ -2924,10 +2924,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: const LinearGradient(
-                                colors: [Color(0xFFFFE7A0), Color(0xFFC58A27), Color(0xFF70420D)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFFFD700), Color(0xFFFF8C00)],
                               ),
                               border: Border.all(color: const Color(0xFFFFF0C5), width: 1.5),
-                              boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .42), blurRadius: 13, spreadRadius: 1)],
+                              boxShadow: [BoxShadow(color: const Color(0xFFFFB300).withValues(alpha: .40), blurRadius: 10, spreadRadius: 1)],
                             ),
                             child: const HamsatSvgIcon(name: 'gift', size: 31),
                           ),
