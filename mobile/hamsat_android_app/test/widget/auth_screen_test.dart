@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hamsat/features/auth/presentation/auth_screen.dart';
+import 'package:hamsat/features/auth/presentation/password_recovery_screen.dart';
 
 void main() {
   Widget buildSubject() => const MaterialApp(home: AuthScreen());
@@ -37,4 +38,24 @@ void main() {
     expect(find.text('كلمة المرور يجب أن تكون 6 أحرف على الأقل'),
         findsOneWidget);
   });
+  testWidgets('password recovery validates the new password locally', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: PasswordRecoveryScreen()));
+
+    await tester.tap(find.text('حفظ كلمة المرور'));
+    await tester.pump();
+
+    expect(find.text('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.'), findsOneWidget);
+  });
+
+  testWidgets('password recovery rejects mismatched confirmation locally', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: PasswordRecoveryScreen()));
+
+    await tester.enterText(find.widgetWithText(TextField, 'كلمة المرور الجديدة'), 'StrongPass123');
+    await tester.enterText(find.widgetWithText(TextField, 'تأكيد كلمة المرور'), 'DifferentPass123');
+    await tester.tap(find.text('حفظ كلمة المرور'));
+    await tester.pump();
+
+    expect(find.text('كلمتا المرور غير متطابقتين.'), findsOneWidget);
+  });
+
 }
