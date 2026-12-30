@@ -3102,10 +3102,43 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     ),
   );
 
+  Widget _roomToolTile({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color iconColor = HamsatColors.gold,
+  }) => InkWell(
+    borderRadius: BorderRadius.circular(14),
+    onTap: onTap,
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 88),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0B3970), Color(0xFF031A35)],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: iconColor, size: 25),
+          const SizedBox(height: 7),
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        ],
+      ),
+    ),
+  );
+
   Future<void> _openRoomTools() async {
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF06244A),
+      backgroundColor: const Color(0xFF041C39),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -3113,81 +3146,66 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
-          child: Wrap(
-            runSpacing: 5,
-            children: [
-              const Center(child: Text('إعدادات وأدوات الغرفة',
-                style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900))),
-              if (_userId == widget.ownerId)
-                ListTile(
-                  leading: const Icon(Icons.grid_view_rounded, color: HamsatColors.gold),
-                  title: const Text('تنسيق المقاعد وعددها', style: TextStyle(color: Colors.white)),
-                  subtitle: const Text('الشكل، الأعمدة، وعدد المقاعد المسموح', style: TextStyle(color: Colors.white54, fontSize: 11)),
-                  onTap: () { Navigator.pop(sheetContext); _openSeatLayoutPicker(); },
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 42, height: 4,
+                  decoration: BoxDecoration(color: HamsatColors.gold.withValues(alpha: .5),
+                    borderRadius: BorderRadius.circular(8))),
+                const SizedBox(height: 12),
+                const Text('إعدادات وأدوات الغرفة',
+                  style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 14),
+                GridView.count(
+                  crossAxisCount: 3,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 9,
+                  crossAxisSpacing: 9,
+                  childAspectRatio: 1.08,
+                  children: [
+                    if (_userId == widget.ownerId)
+                      _roomToolTile(icon: Icons.grid_view_rounded, title: 'تنسيق المقاعد',
+                        onTap: () { Navigator.pop(sheetContext); _openSeatLayoutPicker(); }),
+                    if (_userId == widget.ownerId)
+                      _roomToolTile(icon: Icons.edit_rounded, title: 'اسم الغرفة',
+                        onTap: () { Navigator.pop(sheetContext); _renameRoom(); }),
+                    if (_userId == widget.ownerId)
+                      _roomToolTile(icon: Icons.wallpaper_rounded, title: 'الخلفية والغلاف',
+                        onTap: () { Navigator.pop(sheetContext); _openRoomBackground(); }),
+                    if (_canManageRoomAccess)
+                      _roomToolTile(icon: _roomLocked ? Icons.lock_open_rounded : Icons.lock_rounded,
+                        title: _roomLocked ? 'فتح الغرفة' : 'قفل الغرفة',
+                        onTap: () { Navigator.pop(sheetContext); _openRoomAccessControls(); }),
+                    if (_canManageRoomSeats)
+                      _roomToolTile(icon: Icons.event_seat_rounded, title: 'قفل المقاعد',
+                        onTap: () { Navigator.pop(sheetContext); _openSeatLockManager(); }),
+                    if (_userId == widget.ownerId)
+                      _roomToolTile(icon: Icons.admin_panel_settings_rounded, title: 'المشرفون',
+                        onTap: () { Navigator.pop(sheetContext); _openModeratorsManager(); }),
+                    if (_canModerateRoomMembers)
+                      _roomToolTile(icon: Icons.block_rounded, title: 'الأعضاء المحظورون',
+                        iconColor: const Color(0xFFFF9999),
+                        onTap: () { Navigator.pop(sheetContext); _openBannedMembers(); }),
+                    if (_userId == widget.ownerId)
+                      _roomToolTile(icon: Icons.campaign_rounded, title: 'إعلان الغرفة',
+                        onTap: () { Navigator.pop(sheetContext); _announceToRoom(); }),
+                    _roomToolTile(icon: Icons.sports_esports_rounded, title: 'ألعاب الغرفة',
+                      onTap: () { Navigator.pop(sheetContext); _openRoomGames(); }),
+                    _roomToolTile(icon: Icons.storefront_rounded, title: 'المتجر',
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => const HamsatShopScreen()));
+                      }),
+                    _roomToolTile(icon: Icons.people_alt_rounded, title: 'الحاضرون ${_members.length}',
+                      onTap: () { Navigator.pop(sheetContext); _openMembersSheet(); }),
+                  ],
                 ),
-              if (_userId == widget.ownerId)
-                ListTile(
-                  leading: const Icon(Icons.edit_rounded, color: HamsatColors.gold),
-                  title: const Text('تغيير اسم الغرفة', style: TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _renameRoom(); },
-                ),
-              if (_userId == widget.ownerId)
-                ListTile(
-                  leading: const Icon(Icons.wallpaper_rounded, color: HamsatColors.gold),
-                  title: const Text('خلفية الغرفة والغلاف', style: TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _openRoomBackground(); },
-                ),
-              if (_canManageRoomAccess)
-                ListTile(
-                  leading: Icon(_roomLocked ? Icons.lock_open_rounded : Icons.lock_rounded, color: HamsatColors.gold),
-                  title: Text(_roomLocked ? 'فتح الغرفة' : 'قفل الغرفة بكلمة مرور', style: const TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _openRoomAccessControls(); },
-                ),
-              if (_canManageRoomSeats)
-                ListTile(
-                  leading: const Icon(Icons.event_seat_rounded, color: HamsatColors.gold),
-                  title: const Text('قفل وفتح المقاعد', style: TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _openSeatLockManager(); },
-                ),
-              if (_userId == widget.ownerId)
-                ListTile(
-                  leading: const Icon(Icons.admin_panel_settings_rounded, color: HamsatColors.gold),
-                  title: const Text('إدارة مشرفي الغرفة', style: TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _openModeratorsManager(); },
-                ),
-              if (_canModerateRoomMembers)
-                ListTile(
-                  leading: const Icon(Icons.block_rounded, color: Color(0xFFFF9999)),
-                  title: const Text('الأعضاء المحظورون', style: TextStyle(color: Colors.white)),
-                  onTap: () { Navigator.pop(sheetContext); _openBannedMembers(); },
-                ),
-              if (_userId == widget.ownerId)
-                ListTile(
-                  leading: const Icon(Icons.campaign_rounded, color: HamsatColors.gold),
-                  title: const Text('إرسال إعلان متحرك للغرفة', style: TextStyle(color: Colors.white)),
-                  subtitle: const Text('يظهر الإعلان لجميع الحاضرين في شريط الغرفة', style: TextStyle(color: Colors.white54, fontSize: 11)),
-                  onTap: () { Navigator.pop(sheetContext); _announceToRoom(); },
-                ),
-              ListTile(
-                leading: const Icon(Icons.sports_esports_rounded, color: HamsatColors.gold),
-                title: const Text('ألعاب الغرفة', style: TextStyle(color: Colors.white)),
-                onTap: () { Navigator.pop(sheetContext); _openRoomGames(); },
-              ),
-              ListTile(
-                leading: const Icon(Icons.storefront_rounded, color: HamsatColors.gold),
-                title: const Text('متجر LAVORA', style: TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HamsatShopScreen()));
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.people_alt_rounded, color: HamsatColors.gold),
-                title: Text('الحاضرون (${_members.length})', style: const TextStyle(color: Colors.white)),
-                onTap: () { Navigator.pop(sheetContext); _openMembersSheet(); },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
