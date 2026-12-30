@@ -2651,7 +2651,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xB9251D13),
+                  color: const Color(0xCC06244A),
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .2), blurRadius: 10)],
@@ -2762,7 +2762,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final payload = latest.last['payload'] is Map ? Map<String, dynamic>.from(latest.last['payload'] as Map) : <String, dynamic>{};
     final message = payload['message']?.toString().trim() ?? '';
     if (message.isEmpty) return const SizedBox.shrink();
-    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC251D13), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 11, fontWeight: FontWeight.w700)))]));
+    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC06244A), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 11, fontWeight: FontWeight.w700)))]));
   }
   @override
   Widget build(BuildContext context) => PopScope(
@@ -2844,7 +2844,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   colors: [
                     Color(0x55000000),
                     Color(0x22000000),
-                    Color(0xCC100D08),
+                    Color(0xCC001329),
                   ],
                   stops: [0, .48, 1],
                 ),
@@ -2983,7 +2983,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0x33100D08),
+        color: const Color(0x22001A38),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -2992,7 +2992,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
             decoration: BoxDecoration(
-              color: const Color(0x55302315),
+              color: const Color(0x663B75B8),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .14)),
             ),
@@ -3020,7 +3020,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             margin: const EdgeInsets.only(top: 5, bottom: 4),
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0x772B2115),
+              color: const Color(0x88204D83),
               borderRadius: BorderRadius.circular(9),
               border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
             ),
@@ -3452,36 +3452,21 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // Official HAMSAT hierarchy: host seat centered above the five-column member grid.
-    // The database currently supports up to ten seats, so the remaining nine fit in two rows.
+    // Ten seats in two compact rows, matching the supplied HAMSAT room reference.
+    // Seat 1 remains the host seat; seat permissions and database numbering are unchanged.
     final seatCount = _roomSeatLimit.clamp(1, 10);
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Column(
-        mainAxisSize: MainAxisSize.max,
+      child: GridView.count(
+        crossAxisCount: 5,
+        mainAxisSpacing: 9,
+        crossAxisSpacing: 4,
+        childAspectRatio: _seatShape == 'square' ? .94 : 1.02,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(2, 7, 2, 3),
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 3, bottom: 2),
-            child: SizedBox(
-              width: 92,
-              child: _roomSeatTile(1, hostSeat: true),
-            ),
-          ),
-          if (seatCount > 1)
-            Expanded(
-              child: GridView.count(
-                crossAxisCount: 5,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 5,
-                childAspectRatio: _seatShape == 'square' ? 1.0 : 1.08,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(5, 2, 5, 3),
-                children: [
-                  for (var number = 2; number <= seatCount; number++)
-                    _roomSeatTile(number),
-                ],
-              ),
-            ),
+          for (var number = 1; number <= seatCount; number++)
+            _roomSeatTile(number, hostSeat: number == 1),
         ],
       ),
     );
@@ -3544,8 +3529,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final isSpeaking = participantId == _userId
         ? (_voiceRoom?.localParticipant?.isSpeaking ?? false)
         : (_voiceRoom?.remoteParticipants.values.any((participant) => participant.identity == participantId && participant.isSpeaking) ?? false);
-    final ringSize = hostSeat ? 54.0 : 47.0;
-    final avatarSize = hostSeat ? 46.0 : 39.0;
+    final ringSize = hostSeat ? 65.0 : 61.0;
+    final avatarSize = hostSeat ? 55.0 : 51.0;
 
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
