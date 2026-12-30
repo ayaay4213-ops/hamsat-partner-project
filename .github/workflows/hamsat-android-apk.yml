@@ -66,6 +66,15 @@ jobs:
           cp /tmp/hamsat-pubspec.yaml mobile/hamsat_android_app/pubspec.yaml
           cp /tmp/hamsat-main.dart mobile/hamsat_android_app/lib/main.dart
 
+      - name: Restore original HAMSAT design assets
+        run: |
+          set -euo pipefail
+          mkdir -p mobile/hamsat_android_app/assets
+          cp -a assets/. mobile/hamsat_android_app/assets/
+          test -d mobile/hamsat_android_app/assets/me-page
+          test -d mobile/hamsat_android_app/assets/gifts
+          test -d mobile/hamsat_android_app/assets/entrances
+
       - name: Install app dependencies
         working-directory: mobile/hamsat_android_app
         run: flutter pub get
