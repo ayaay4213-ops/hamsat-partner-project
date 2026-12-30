@@ -275,7 +275,9 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
                               'همسات • لقاءات تجمعنا',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: HamsatColors.muted.withValues(alpha: .72),
+                                color: HamsatColors.muted.withValues(
+                                  alpha: .72,
+                                ),
                                 fontSize: 11,
                                 letterSpacing: .4,
                                 fontWeight: FontWeight.w600,
@@ -302,7 +304,9 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
       decoration: BoxDecoration(
         color: HamsatColors.surfaceDeep,
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: HamsatColors.borderStrong.withValues(alpha: .7)),
+        border: Border.all(
+          color: HamsatColors.borderStrong.withValues(alpha: .7),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .34),
@@ -473,7 +477,10 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
                 label: const Text('نسيت كلمة المرور؟'),
                 style: TextButton.styleFrom(
                   foregroundColor: HamsatColors.paleGold,
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
                 ),
               ),
             ),
@@ -489,7 +496,9 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
               label: const Text('إعادة إرسال رسالة التأكيد'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: HamsatColors.paleGold,
-                side: BorderSide(color: HamsatColors.gold.withValues(alpha: .55)),
+                side: BorderSide(
+                  color: HamsatColors.gold.withValues(alpha: .55),
+                ),
               ),
             ),
           ],
