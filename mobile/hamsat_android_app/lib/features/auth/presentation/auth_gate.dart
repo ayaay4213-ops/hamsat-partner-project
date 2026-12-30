@@ -6,6 +6,7 @@ import '../../../core/theme/hamsat_theme.dart';
 import '../../home/presentation/hamsat_home_screen.dart';
 import 'auth_screen.dart';
 import 'password_recovery_screen.dart';
+import 'password_recovery_screen.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -50,6 +51,10 @@ class _AuthGateState extends State<AuthGate> {
 
             // Supabase restores the persisted session during initialization.
             // The current session is also used before the first stream event.
+            if (authSnapshot.data?.event == AuthChangeEvent.passwordRecovery) {
+              return const PasswordRecoveryScreen();
+            }
+
             final session = authSnapshot.data?.session ??
                 HamsatSupabase.client.auth.currentSession;
             if (session == null) return const AuthScreen();
