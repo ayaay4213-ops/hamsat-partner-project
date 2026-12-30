@@ -505,12 +505,12 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: const Color(0xFF251D13),
-            border: Border(
-              top: BorderSide(
-                color: HamsatColors.gold.withValues(alpha: .38),
-                width: 1,
-              ),
-            ),
+            borderRadius: BorderRadius.circular(34),
+            border: Border.all(color: const Color(0xFF8E713B), width: 1.2),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: .42), blurRadius: 22, offset: const Offset(0, 6)),
+              BoxShadow(color: HamsatColors.gold.withValues(alpha: .08), blurRadius: 10, spreadRadius: -3),
+            ],
           ),
           child: Directionality(
             textDirection: TextDirection.rtl,
@@ -752,7 +752,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   );
 
   Widget _roomCard(_Room room, {int rank = 0}) => Material(
-        color: const Color(0xFF082B56),
+        color: const Color(0xFF251D13),
         borderRadius: BorderRadius.circular(17),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -926,7 +926,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
   Widget _coverFallback(_Room room) => Container(
     decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xFF0B3970), Color(0xFF031329)],
+      gradient: LinearGradient(colors: [Color(0xFF49351D), Color(0xFF120E0A)],
         begin: Alignment.topLeft, end: Alignment.bottomRight),
     ),
     child: Stack(children: [
