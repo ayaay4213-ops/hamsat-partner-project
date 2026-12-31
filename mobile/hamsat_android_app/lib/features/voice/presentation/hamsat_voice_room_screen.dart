@@ -75,7 +75,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   bool _audioPlaybackEnabled = false;
   bool _speakerOn = true;
   bool _busy = false;
-  int _roomSeatLimit = 10;
+  int _roomSeatLimit = 20;
   int _roomSupportTotal = 0;
   int? _roomPublicId;
   bool _is30MicsUnlocked = false;
@@ -2738,7 +2738,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              for (final count in const [10])
+              for (final count in const [20, 30])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -3642,9 +3642,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // Render every seat allowed by the room record, up to HAMSAT's 12-seat layout.
-    // Seat 1 remains the host seat; seat permissions and database numbering are unchanged.
-    final seatCount = _roomSeatLimit.clamp(1, 12);
+    // Render all configured seats (20 standard, 30 when the existing upgrade is unlocked).
+    // Seat 1 remains the host seat; database numbering and per-seat permissions are unchanged.
+    final seatCount = _roomSeatLimit.clamp(1, 30);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: GridView.count(
@@ -3720,8 +3720,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final isSpeaking = participantId == _userId
         ? (_voiceRoom?.localParticipant?.isSpeaking ?? false)
         : (_voiceRoom?.remoteParticipants.values.any((participant) => participant.identity == participantId && participant.isSpeaking) ?? false);
-    final ringSize = hostSeat ? 65.0 : 61.0;
-    final avatarSize = hostSeat ? 55.0 : 51.0;
+    final compactSeats = _roomSeatLimit > 12;
+    final ringSize = compactSeats ? (hostSeat ? 52.0 : 48.0) : (hostSeat ? 65.0 : 61.0);
+    final avatarSize = compactSeats ? (hostSeat ? 44.0 : 40.0) : (hostSeat ? 55.0 : 51.0);
 
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
