@@ -2628,8 +2628,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         if (local != null) {
           try { await local.setMicrophoneEnabled(false); } catch (_) {}
         }
-        await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId});
       }
+      // request_room_seat atomically moves this user's existing seat.
       await _client.rpc('request_room_seat', params: {
         'p_room_id': widget.roomId,
         'p_seat_no': seatNo,
