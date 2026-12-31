@@ -338,6 +338,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   setSheetState(() { busy = true; errorText = null; });
                   try {
                     String? coverUrl;
+                    String? uploadedStoragePath;
                     if (cover != null) {
                       final bytes = await cover!.readAsBytes();
                       final ext = cover!.name.split('.').last.toLowerCase();
@@ -346,14 +347,26 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                       final storagePath = user.id + '/rooms/' + DateTime.now().microsecondsSinceEpoch.toString() + '.' + normalized;
                       final uploaded = await client.storage.from('hamsat-media').uploadBinary(
                         storagePath, bytes, fileOptions: FileOptions(contentType: mime, upsert: false));
+                      uploadedStoragePath = uploaded;
                       coverUrl = client.storage.from('hamsat-media').getPublicUrl(uploaded);
                     }
-                    await client.rpc('create_owned_room', params: {
-                      'p_title': title.text.trim(),
-                      'p_topic': topic,
-                      'p_description': description.text.trim(),
-                      'p_cover_url': coverUrl,
-                    });
+                    try {
+                      await client.rpc('create_owned_room', params: {
+                        'p_title': title.text.trim(),
+                        'p_topic': topic,
+                        'p_description': description.text.trim(),
+                        'p_cover_url': coverUrl,
+                      });
+                    } catch (_) {
+                      if (uploadedStoragePath != null) {
+                        try {
+                          await client.storage.from('hamsat-media').remove([uploadedStoragePath]);
+                        } catch (_) {
+                          // A cleanup failure must not hide the room-creation error.
+                        }
+                      }
+                      rethrow;
+                    }
                     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                     await _refresh();
                     _showNotice('تم إنشاء الغرفة بنجاح.');
