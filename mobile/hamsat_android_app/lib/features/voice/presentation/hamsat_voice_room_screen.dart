@@ -60,6 +60,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   final Map<int, GlobalKey> _seatTileKeys = <int, GlobalKey>{};
   bool _activityPrimed = false;
   Map<String, dynamic>? _bomb;
+  Map<String, dynamic>? _dailyRewardStatus;
+  bool _claimingDailyReward = false;
   String? _roomBackgroundUrl;
   String? _roomCoverUrl;
   String _seatShape = 'circle';
@@ -129,7 +131,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (mounted) setState(() => _roomLocked = isLocked);
       await _refreshRoomAdminState();
       await _loadRoomPeople();
-      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb(), _loadRoomBackground()]);
+      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb(), _loadRoomBackground(), _loadRoomDailyReward()]);
       _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -304,6 +306,89 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'profile': byId[invite['inviter_id'].toString()],
       }).toList();
     });
+  }
+
+  Future<void> _loadRoomDailyReward() async {
+    try {
+      final result = await _client.rpc('get_room_daily_reward_status', params: {
+        'p_room_id': widget.roomId,
+      });
+      if (!mounted) return;
+      setState(() => _dailyRewardStatus = Map<String, dynamic>.from(result as Map));
+    } catch (_) {
+      // Daily reward is optional; a missing permission must not block room entry.
+    }
+  }
+
+  Future<void> _claimRoomDailyReward() async {
+    if (_claimingDailyReward) return;
+    final status = _dailyRewardStatus;
+    if (status == null || status['active'] != true || status['claimed'] == true) return;
+    setState(() => _claimingDailyReward = true);
+    try {
+      final result = await _client.rpc('claim_room_daily_reward', params: {
+        'p_room_id': widget.roomId,
+      });
+      final reward = Map<String, dynamic>.from(result as Map);
+      if (mounted) {
+        setState(() => _dailyRewardStatus = {
+          ...?_dailyRewardStatus,
+          'claimed': true,
+          'amount': reward['amount'] ?? status['amount'],
+        });
+        _notice('استلمتِ ${reward['amount'] ?? status['amount'] ?? 10} عملات إضافية كمكافأة يومية من الغرفة.');
+      }
+    } catch (error) {
+      if (mounted) {
+        _notice(error.toString().contains('بالفعل')
+          ? 'استلمتِ مكافأة هذه الغرفة اليوم بالفعل.'
+          : 'تعذّر استلام المكافأة: $error');
+        await _loadRoomDailyReward();
+      }
+    } finally {
+      if (mounted) setState(() => _claimingDailyReward = false);
+    }
+  }
+
+  Widget _roomDailyRewardCard() {
+    final status = _dailyRewardStatus;
+    if (status == null || status['active'] != true) return const SizedBox.shrink();
+    final claimed = status['claimed'] == true;
+    final amount = (status['amount'] as num?)?.toInt() ?? 10;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 2),
+      child: InkWell(
+        onTap: claimed || _claimingDailyReward ? null : _claimRoomDailyReward,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xCC24180F),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: HamsatColors.gold.withValues(alpha: .32)),
+          ),
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              const Icon(Icons.card_giftcard_rounded, color: HamsatColors.gold, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  claimed ? 'تم استلام مكافأة الغرفة اليومية' : 'مكافأتك اليومية: $amount عملات إضافية',
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (_claimingDailyReward)
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: HamsatColors.gold))
+              else
+                Text(claimed ? 'مستلمة' : 'استلام',
+                  style: TextStyle(color: claimed ? Colors.white54 : HamsatColors.gold, fontSize: 11, fontWeight: FontWeight.w900)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadBomb() async {
@@ -3085,6 +3170,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               children: [
                 _roomHeader(),
                 _roomAnnouncementTicker(),
+                _roomDailyRewardCard(),
                 if (_incomingInvites.isNotEmpty) _incomingSeatInviteBanner(),
                 Expanded(
                   child: Padding(
