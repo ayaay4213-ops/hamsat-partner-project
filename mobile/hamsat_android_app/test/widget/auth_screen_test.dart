@@ -41,6 +41,21 @@ void main() {
     );
   });
 
+
+  testWidgets('requires at least eight characters for a new password',
+      (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.text('ليس لديك حساب؟ إنشاء حساب'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField).at(0), 'member@example.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'short12');
+    await tester.enterText(find.byType(TextFormField).at(2), 'short12');
+    await tester.tap(find.text('إنشاء الحساب'));
+    await tester.pump();
+
+    expect(find.text('كلمة المرور يجب أن تكون 8 أحرف على الأقل'), findsOneWidget);
+  });
+
   testWidgets(
     'password recovery validates the new password locally',
     (tester) async {
