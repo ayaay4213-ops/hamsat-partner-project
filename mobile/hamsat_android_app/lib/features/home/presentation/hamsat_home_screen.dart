@@ -406,7 +406,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 subtitle: 'اكتشفي الروابط والمساحات المشتركة',
                 action: 'اكتشفي المزيد',
                 symbol: '❖',
-                colors: const [Color(0xFF49351D), Color(0xFF08080A)],
+                colors: const [Color(0xFF49351D), HamsatColors.background],
               ),
             ],
           ),
@@ -988,7 +988,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
   Widget _coverFallback(_Room room) => Container(
     decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xFF49351D), Color(0xFF08080A)],
+      gradient: LinearGradient(colors: [Color(0xFF49351D), HamsatColors.background],
         begin: Alignment.topLeft, end: Alignment.bottomRight),
     ),
     child: Stack(children: [
