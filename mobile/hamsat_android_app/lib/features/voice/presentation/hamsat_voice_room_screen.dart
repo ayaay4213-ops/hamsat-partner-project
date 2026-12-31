@@ -11,6 +11,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
+import '../domain/room_seat_layout.dart';
 import 'hamsat_room_games_screen.dart';
 import 'hamsat_room_background_screen.dart';
 import '../../profile/presentation/hamsat_public_profile_screen.dart';
@@ -3787,13 +3788,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   Widget _roomSeatsGrid() {
     // Render all configured seats (20 standard, 30 when the existing upgrade is unlocked).
     // Seat 1 remains the host seat; database numbering and per-seat permissions are unchanged.
-    final seatCount = _roomSeatLimit.clamp(1, 30);
+    final seatCount = normalizedRoomSeatCount(_roomSeatLimit);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: GridView.count(
         // Respect the column count selected by the room owner in the layout tools.
         // Twenty seats need at least five columns to remain compact on phone screens.
-        crossAxisCount: _seatColumns.clamp(5, 6),
+        crossAxisCount: normalizedRoomSeatColumns(_seatColumns),
         mainAxisSpacing: 9,
         crossAxisSpacing: 4,
         childAspectRatio: _seatShape == 'square' ? .94 : 1.02,
