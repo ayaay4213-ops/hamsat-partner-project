@@ -186,7 +186,9 @@ jobs:
           set -euo pipefail
           test "$SUPABASE_URL" = "https://httanutoeoowexejhiqc.supabase.co" || { echo "HAMSAT APK must use the original HAMSAT Supabase project"; exit 1; }
           test "$SUPABASE_PUBLISHABLE_KEY" = "sb_publishable_XXjaOyedSM5K_iS3qJG_gw_mtdfFF8Q" || { echo "HAMSAT public client key mismatch"; exit 1; }
-          flutter build apk --release \
+          # HAMSAT test devices (including Realme C67) use ARM64. Avoid bundling
+          # x86_64 and 32-bit ARM libraries into one oversized universal APK.
+          flutter build apk --release --target-platform android-arm64 \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
@@ -202,8 +204,11 @@ jobs:
           printf '%s\n' "$BADGING" | grep -q "targetSdkVersion:'35'"
           printf '%s\n' "$BADGING" | grep -q "package: name='com.hamsat.app.hamsat'"
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libapp.so"
-          unzip -l "$APK" | grep -q "lib/armeabi-v7a/libapp.so"
-          echo "APK package, Android SDK levels, and ARM ABIs verified."
+          if unzip -l "$APK" | grep -Eq "lib/(armeabi-v7a|x86|x86_64)/"; then
+            echo "Unexpected non-ARM64 native libraries found in the device APK"
+            exit 1
+          fi
+          echo "APK package, Android SDK levels, and ARM64 ABI verified."
       - name: Verify APK signature
         working-directory: mobile/hamsat_android_app
         run: |
