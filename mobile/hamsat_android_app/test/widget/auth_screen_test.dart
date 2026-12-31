@@ -36,7 +36,7 @@ void main() {
 
     expect(find.text('أدخلي بريداً إلكترونياً صحيحاً'), findsOneWidget);
     expect(
-      find.text('كلمة المرور يجب أن تكون 6 أحرف على الأقل'),
+      find.text('كلمة المرور يجب أن تكون 8 أحرف على الأقل'),
       findsOneWidget,
     );
   });
