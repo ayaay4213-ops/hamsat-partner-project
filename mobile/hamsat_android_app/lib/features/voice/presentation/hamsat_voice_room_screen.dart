@@ -1251,17 +1251,28 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             ],
                           ),
                           alignment: Alignment.center,
-                          child: Text(
-                            emoji,
-                            style: const TextStyle(
-                              fontSize: 68,
-                              height: 1,
-                              shadows: [
-                                Shadow(color: Color(0xFFFFD76A), blurRadius: 18),
-                                Shadow(color: Colors.black54, blurRadius: 7, offset: Offset(0, 4)),
-                              ],
-                            ),
-                          ),
+                          child: _roomEmojiAssets[emoji] != null
+                              ? Image.asset(
+                                  _roomEmojiAssets[emoji]!,
+                                  width: 76,
+                                  height: 76,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text(
+                                    '✨',
+                                    style: TextStyle(fontSize: 68, height: 1),
+                                  ),
+                                )
+                              : Text(
+                                  emoji,
+                                  style: const TextStyle(
+                                    fontSize: 68,
+                                    height: 1,
+                                    shadows: [
+                                      Shadow(color: Color(0xFFFFD76A), blurRadius: 18),
+                                      Shadow(color: Colors.black54, blurRadius: 7, offset: Offset(0, 4)),
+                                    ],
+                                  ),
+                                ),
                         ),
                         const Positioned(
                           top: 12,
@@ -2544,8 +2555,79 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     super.dispose();
   }
 
+  static const Map<String, String> _roomEmojiAssets = {
+    'hs01': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-37-10-808.png',
+    'hs02': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-37-58-716.png',
+    'hs03': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-38-38-611.png',
+    'hs04': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-39-15-707.png',
+    'hs05': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-40-20-219.png',
+    'hs06': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-41-18-163.png',
+    'hs07': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-42-05-295.png',
+    'hs08': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-42-23-721.png',
+    'hs11': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-43-20-435.png',
+    'hs12': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-44-04-111.png',
+    'hs13': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-44-50-343.png',
+    'hs14': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-45-24-486.png',
+    'hs15': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-48-10-336.png',
+    'hs16': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-49-08-835.png',
+    'hs17': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-49-48-655.png',
+    'hs18': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-50-33-877.png',
+    'hs19': 'assets/hamsat_catalog/emojis/Picsart_26-12-08_16-51-26-853.png',
+  };
+
   Future<void> _openEmojiPicker() async {
-    const emojis = ['👏', '❤️', '🔥', '😂', '🎉', '🌹', '😍', '💎', '🥳', '😘', '😎', '🥰', '🤩', '💋', '🫶', '🌟', '🍀', '🎲', '🎰', '👑'];
+    final emojiEntries = _roomEmojiAssets.entries.toList(growable: false);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF03172F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            height: 320,
+            child: GridView.builder(
+              itemCount: emojiEntries.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 5,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+              ),
+              itemBuilder: (context, index) {
+                final entry = emojiEntries[index];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _sendRoomEmoji(entry.key);
+                  },
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF082B56),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
+                    ),
+                    padding: const EdgeInsets.all(7),
+                    child: Image.asset(
+                      entry.value,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: HamsatColors.gold,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF03172F),
