@@ -30,7 +30,11 @@
 - `hamsat-official` — المصدر المرجعي الأصلي.
 - `hamsat-unified` — فرع توحيد ويب تاريخي؛ ليس بديلًا عن المصدر الرسمي الحالي.
 
-### 3. فروع النسخ الاحتياطية
+### 3. فروع مرجعية مستقلة
+- `main` — الفرع الافتراضي للمستودع؛ ليس قاعدة Flutter النشطة.
+- `hamsat-approved-baseline-2026-11-25` — خط أساس تاريخي للمراجعة، وليس فرع التطوير الحالي.
+
+### 4. فروع النسخ الاحتياطية
 - `backup/flutter-android-migration-before-original-sync-20261216`
 - `backup/hamsat-before-fixes-2026-11-23`
 - `backup/last-known-good-2026-11-20`
@@ -38,13 +42,13 @@
 
 تُحفظ كما هي للاسترجاع، ولا يُطوّر عليها ولا تُحذف ضمن التنظيف الأول.
 
-### 4. فروع التصميم
+### 5. فروع التصميم
 - `design/full-mobile-app-redesign`
 - `design/hamsat-profile-room-overhaul-2026-11-25`
 
 مراجع تاريخية للمقارنة البصرية فقط؛ لا تُدمج كاملة دون مراجعة انتقائية.
 
-### 5. فروع البناء
+### 6. فروع البناء
 - `build/hamsat-complete-app`
 - `build/hamsat-migration-order-fix`
 - `build/hamsat-review-20261203`
@@ -52,7 +56,7 @@
 
 فروع تاريخية؛ لا تستخدم لإصدار البناء الحالي ما دام Workflow الفرع النشط يعمل.
 
-### 6. فروع المزايا
+### 7. فروع المزايا
 - `feat/real-rooms-without-audio`
 - `feature/connect-supabase-auth-and-data`
 - `feature/hamsat-security-core-2026-11-23`
@@ -65,7 +69,7 @@
 
 لا تُدمج الفروع دفعة واحدة؛ تُراجع وظيفة محددة ويُنقل فقط ما يثبت أنه غير موجود في الفرع النشط.
 
-### 7. فروع الإصلاح
+### 8. فروع الإصلاح
 - `fix/auth-password-validation`
 - `fix/direct-signup-feedback`
 - `fix/hamsat-host-mic-seat-2026-11-20`
@@ -74,7 +78,7 @@
 
 تُعامل كمصادر محتملة لإصلاحات منفردة، بعد مقارنة الكود والاختبارات.
 
-### 8. فروع الاستعادة
+### 9. فروع الاستعادة
 - `recovery/consolidated-0019-0026-reference`
 - `recovery/hamsat-pre-layout-overrides-2026-11-25`
 - `recovery/0017-0018-original-source`
@@ -88,7 +92,7 @@
 
 مراجع استعادة تاريخية؛ لا تُدمج كحزمة واحدة.
 
-### 9. فروع العمل والمراجعة
+### 10. فروع العمل والمراجعة
 - `integration/hamsat-consolidation-2026-11-25`
 - `review/hamsat-safe-transfer-plan-2026-11-25`
 - `repair/unify-zip-github`
