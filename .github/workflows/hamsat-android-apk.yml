@@ -1,6 +1,12 @@
 name: HAMSAT Android APK
 on:
-  # Publish a release only when the phase is ready for its comprehensive build.
+  # Build a test APK when the reviewed Phase 3 Flutter source changes on the approved branch.
+  push:
+    branches:
+      - flutter/rebuild-clean
+    paths:
+      - "mobile/hamsat_android_app/**"
+      - ".github/workflows/hamsat-android-apk.yml"
   workflow_dispatch:
 
 permissions:
