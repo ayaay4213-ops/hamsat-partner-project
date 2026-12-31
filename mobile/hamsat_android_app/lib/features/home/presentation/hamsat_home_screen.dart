@@ -774,17 +774,23 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () async {
-            await HamsatRecentRoomsService.remember({
-              'id': room.id,
-              'title': room.title,
-              'topic': room.topic,
-              'coverUrl': room.coverUrl,
-              'emoji': room.emoji,
-              'ownerId': room.ownerId,
-              'ownerName': room.ownerName,
-            });
+            // Recent-room history is best-effort: a local history failure must
+            // never prevent the user from opening a room.
+            try {
+              await HamsatRecentRoomsService.remember({
+                'id': room.id,
+                'title': room.title,
+                'topic': room.topic,
+                'coverUrl': room.coverUrl,
+                'emoji': room.emoji,
+                'ownerId': room.ownerId,
+                'ownerName': room.ownerName,
+              });
+            } catch (_) {
+              // Room navigation is independent from recent-room persistence.
+            }
             if (!context.mounted) return;
-            Navigator.of(context).push(MaterialPageRoute(
+            await Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => HamsatVoiceRoomScreen(
                 roomId: room.id,
                 title: room.title,
