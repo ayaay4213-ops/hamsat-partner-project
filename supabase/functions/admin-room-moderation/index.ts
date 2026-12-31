@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
 
   const service = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: room, error: roomError } = await service.from("rooms")
-    .select("id,public_id,title,owner_id").eq("id", roomId).maybeSingle();
+    .select("id,public_id,title,owner_id,is_locked").eq("id", roomId).maybeSingle();
   if (roomError) return json(500, { error: "تعذّر التحقق من الغرفة." });
   if (!room) return json(404, { error: "الغرفة غير موجودة." });
 
