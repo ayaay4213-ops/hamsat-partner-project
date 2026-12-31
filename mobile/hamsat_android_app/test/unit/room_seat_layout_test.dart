@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hamsat_android_app/features/voice/domain/room_seat_layout.dart';
+import 'package:hamsat/features/voice/domain/room_seat_layout.dart';
 
 void main() {
   group('normalizedRoomSeatCount', () {
