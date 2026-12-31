@@ -32,6 +32,11 @@ flutter:
     - assets/icons/
     - assets/auth/
     - assets/hamsat_catalog/icons/app/
+    - assets/hamsat_catalog/emojis/
+    - assets/hamsat_catalog/gifts/fixed/
+    - assets/hamsat_catalog/gifts/lucky/
+    - assets/hamsat_catalog/gifts/luxury/
+    - assets/hamsat_catalog/entrances/
 
 flutter_launcher_icons:
   android: true
