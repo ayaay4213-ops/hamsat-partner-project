@@ -1128,7 +1128,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (!mounted) return;
     _roomEmojiTimer?.cancel();
     setState(() => _activeRoomEmoji = event);
-    _roomEmojiTimer = Timer(const Duration(milliseconds: 1900), () {
+    _roomEmojiTimer = Timer(const Duration(milliseconds: 2300), () {
       if (mounted) setState(() => _activeRoomEmoji = null);
     });
   }
