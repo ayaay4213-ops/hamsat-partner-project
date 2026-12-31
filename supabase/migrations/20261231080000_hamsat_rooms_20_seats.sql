@@ -8,6 +8,19 @@ alter table public.room_seat_invitations
   add constraint room_seat_invitations_seat_no_check
   check (seat_no >= 2 and seat_no <= 30);
 
+-- Raise the database constraints as well as the UI/RPC capacity.
+-- Older migrations capped rooms and room_seats at 15, which would reject
+-- the 20-seat upgrade and any reservation for seats 16 through 20.
+alter table public.rooms
+  drop constraint if exists rooms_seat_limit_check;
+alter table public.rooms
+  add constraint rooms_seat_limit_check check (seat_limit between 1 and 30);
+
+alter table public.room_seats
+  drop constraint if exists room_seats_seat_no_check;
+alter table public.room_seats
+  add constraint room_seats_seat_no_check check (seat_no between 1 and 30);
+
 create or replace function public.create_owned_room(
   p_title text,
   p_topic text default 'عام',
