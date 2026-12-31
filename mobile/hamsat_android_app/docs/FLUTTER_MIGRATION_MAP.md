@@ -2,7 +2,7 @@
 
 ## Guiding approach
 
-This is a native Flutter migration, not a WebView wrapper and not a backend rebuild. The `hamsat-official` branch is the source reference for original behavior and visuals. Work only on `flutter/android-migration`; keep the source branch untouched.
+This is a native Flutter migration, not a WebView wrapper and not a backend rebuild. The `hamsat-official` branch is the source reference for original behavior and visuals. Work only on `flutter/rebuild-clean`; keep the `hamsat-official` source branch untouched.
 
 The WebView compatibility screen and dependency have been removed. Unknown routes must show a clear native unsupported-state message rather than silently opening the website.
 
