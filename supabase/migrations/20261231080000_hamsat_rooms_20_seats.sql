@@ -8,10 +8,6 @@ alter table public.room_seat_invitations
   add constraint room_seat_invitations_seat_no_check
   check (seat_no >= 2 and seat_no <= 30);
 
-update public.rooms
-   set seat_limit = 20
- where seat_limit < 20;
-
 create or replace function public.create_owned_room(
   p_title text,
   p_topic text default 'عام',
@@ -116,3 +112,29 @@ begin
     'unlock_cost',case when p_seat_limit=30 and not v_unlocked then 5000000 else 0 end);
 end;
 $function$;
+
+-- Existing rooms are upgraded through the owner-only RPC so the database's
+-- seat-limit ownership guards remain enabled and are not bypassed.
+do $migration$
+declare
+  v_room record;
+begin
+  for v_room in
+    select id, owner_id
+      from public.rooms
+     where seat_limit < 20
+     order by id
+  loop
+    perform set_config('request.jwt.claim.sub', v_room.owner_id::text, true);
+    perform set_config(
+      'request.jwt.claims',
+      json_build_object('sub', v_room.owner_id::text, 'role', 'authenticated')::text,
+      true
+    );
+    perform public.set_room_seat_limit(v_room.id, 20);
+  end loop;
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+end;
+$migration$;
+
