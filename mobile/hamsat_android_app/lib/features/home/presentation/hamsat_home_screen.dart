@@ -11,6 +11,10 @@ import '../../messages/presentation/hamsat_inbox_screen.dart';
 import '../../profile/presentation/hamsat_profile_screen.dart';
 import '../../voice/presentation/hamsat_voice_room_screen.dart';
 import '../../notifications/presentation/hamsat_notifications_screen.dart';
+import '../../charisma/presentation/hamsat_charisma_ranking_screen.dart';
+import '../../cp/presentation/hamsat_cp_screen.dart';
+import '../../family/presentation/hamsat_family_screen.dart';
+import '../../tasks/presentation/hamsat_tasks_screen.dart';
 import '../../search/presentation/hamsat_search_screen.dart';
 
 class HamsatHomeScreen extends StatefulWidget {
@@ -398,7 +402,12 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           height: 142,
           child: PageView(
             children: [
-              _homeFeatureBanner(
+              InkWell(
+                borderRadius: BorderRadius.circular(19),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const HamsatTasksScreen(),
+                )),
+                child: _homeFeatureBanner(
                 kicker: 'HAMSAT · WEEKLY STAR',
                 title: 'نجوم همسات الأسبوعية',
                 subtitle: 'فعاليات وتحديات وغرف مميزة بانتظارك',
@@ -406,7 +415,12 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 symbol: '✦',
                 colors: const [Color(0xFF49351D), Color(0xFF17110A)],
               ),
-              _homeFeatureBanner(
+              InkWell(
+                borderRadius: BorderRadius.circular(19),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const HamsatTasksScreen(),
+                )),
+                child: _homeFeatureBanner(
                 kicker: 'HAMSAT · ACTIVITIES',
                 title: 'مساحتك تبدأ بلحظة',
                 subtitle: 'انضمي إلى الأنشطة واكتشفي مجتمع همسات',
@@ -414,13 +428,19 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 symbol: '♛',
                 colors: const [Color(0xFF3B2B18), Color(0xFF17110A)],
               ),
-              _homeFeatureBanner(
+              InkWell(
+                borderRadius: BorderRadius.circular(19),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const HamsatFamilyScreen(),
+                )),
+                child: _homeFeatureBanner(
                 kicker: 'HAMSAT · COMMUNITY',
                 title: 'عائلتك وأصدقاؤك',
                 subtitle: 'اكتشفي الروابط والمساحات المشتركة',
                 action: 'اكتشفي المزيد',
                 symbol: '❖',
                 colors: const [Color(0xFF49351D), HamsatColors.background],
+                ),
               ),
             ],
           ),
@@ -429,11 +449,29 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         Row(
           textDirection: TextDirection.rtl,
           children: [
-            Expanded(child: _homeRankTile('الكاريزما', '✧', 'ترتيب أعضاء همسات')),
+            Expanded(child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const HamsatCharismaRankingScreen(),
+              )),
+              child: _homeRankTile('الكاريزما', '✧', 'ترتيب أعضاء همسات'),
+            )),
             const SizedBox(width: 8),
-            Expanded(child: _homeRankTile('قائمة CP', '♡', 'المساحات المشتركة')),
+            Expanded(child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const HamsatCpScreen(),
+              )),
+              child: _homeRankTile('قائمة CP', '♡', 'المساحات المشتركة'),
+            )),
             const SizedBox(width: 8),
-            Expanded(child: _homeRankTile('العائلة', '♛', 'العائلات والأصدقاء')),
+            Expanded(child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const HamsatFamilyScreen(),
+              )),
+              child: _homeRankTile('العائلة', '♛', 'العائلات والأصدقاء'),
+            )),
           ],
         ),
       ],
