@@ -53,3 +53,30 @@ The native route map covers the app's known service destinations. Unknown routes
 6. Only mark the feature accepted after the above evidence exists.
 
 A successful CI analyzer run or signed APK build does not substitute for real-device acceptance. The two-device voice-room test and manager-account admin tests remain external acceptance checks.
+
+
+## Phase 3 progress update — 2026-12-31
+
+The following implementation and automated checks are now present on `flutter/rebuild-clean`:
+
+| Area | Verified in source / backend history | Remaining acceptance evidence |
+|---|---|---|
+| Room capacity | Standard capacity is 20 seats for new rooms; the five existing rooms were migrated to 20. The seat RPC and invitation range support the configured capacity, and the UI renders the configured count up to 30. | Open old and new rooms on Android and confirm all 20 seats are visible, correctly ordered and usable. |
+| Room startup | Room entry is no longer held behind optional startup requests. After presence succeeds, the screen leaves its joining state and optional room data loads independently with bounded timeouts. | Confirm on a real device that rooms open reliably on slow/interrupted networks and that LiveKit audio joins independently. |
+| Room events | The room-events action opens the event history; games remain a separate action. | Verify both controls from an active room. |
+| Room emoji | Listener emoji can fall back to a room-message event when the mic-seat RPC rejects a listener, preserving free emoji behavior. | Verify synchronization and rate/permission behavior with a seated speaker and a listener on separate accounts. |
+| Room moderation | The edge function validates participant IDs only for participant-targeted actions; room-level state/lock/list operations no longer require a participant ID. The deployed function also reads the room owner and lock state. | Exercise lock/unlock, seat lock, mute, kick, ban and moderator assignment with an authorized manager account. |
+| My / Admin visual palette | Hard-coded blue panels and gift-cannon accents were aligned to the warm brown/bronze/gold palette with restrained teal accents. | Compare screenshots on the target phone against the approved original HAMSAT screens. |
+| Automated quality | Flutter format, analyzer and automated tests passed in HAMSAT Flutter Quality Checks run #568 for commit `e279aa9af4591fded37ad4fee5427dc2eeb0e8f1`. | Keep device acceptance separate from CI; CI does not verify audio, backend permissions or visual parity. |
+
+### Phase 3 exit gate — still open
+
+- [ ] Verify home and room cards against the original reference at phone widths.
+- [ ] Enter both an existing room and a newly created room; verify all 20 seats and seat invitations.
+- [ ] Test room audio, mute, reconnect and minimize/resume with two accounts on two devices.
+- [ ] Verify gifts, free emoji, events and games with test accounts; confirm no duplicate charge.
+- [ ] Test My page profile editing, wallet display, levels, badges and every service shortcut.
+- [ ] Test the admin console with the authorized manager account, including role boundaries and room moderation.
+- [ ] Build one APK after the code review is complete, then record the real-device results before closing Phase 3.
+
+Do not mark Phase 3 accepted or begin Phase 4 until the exit gate has evidence. Do not add sample financial, agency, package or staff data to make empty admin sections look populated.
