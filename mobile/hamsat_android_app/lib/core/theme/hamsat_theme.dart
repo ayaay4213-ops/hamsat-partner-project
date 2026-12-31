@@ -2,28 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 abstract final class HamsatColors {
-  // HAMSAT original premium identity: warm charcoal, espresso and champagne bronze.
-  static const background = Color(0xFF001329);
-  static const scaffoldTop = Color(0xFF06244A);
-  static const surface = Color(0xFF082B56);
-  static const surfaceDeep = Color(0xFF031A35);
-  static const border = Color(0xFF8A6A2A);
-  static const borderStrong = Color(0xFFE2B84B);
-  static const gold = Color(0xFFFFD86A);
-  static const goldDeep = Color(0xFFB98224);
+  // HAMSAT royal-night identity: metallic gold with a restrained neon-violet accent.
+  static const background = Color(0xFF08080A);
+  static const scaffoldTop = Color(0xFF0F0A07);
+  static const surface = Color(0xFF1E1108);
+  static const surfaceDeep = Color(0xFF0F0A07);
+  static const border = Color(0xFFA66808);
+  static const borderStrong = Color(0xFFF5B727);
+  static const gold = Color(0xFFF5B727);
+  static const goldDeep = Color(0xFF8C5304);
+  static const goldLight = Color(0xFFFFF380);
   static const text = Color(0xFFFFFFFF);
-  static const muted = Color(0xFFB8C8DD);
-  static const paleGold = Color(0xFFFFE9A6);
+  static const muted = Color(0xFFB9A98E);
+  static const paleGold = Color(0xFFFFE47A);
+  static const purplePrimary = Color(0xFF9B1FE8);
+  static const purpleNeon = Color(0xFFD56BFF);
+  static const purpleDark = Color(0xFF4A0875);
+
+  static const LinearGradient metallicGoldGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [goldLight, gold, goldDeep],
+    stops: [0.0, 0.5, 1.0],
+  );
+
+  static const LinearGradient royalPurpleGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [purpleNeon, purplePrimary, purpleDark],
+  );
+
+  static const List<BoxShadow> goldGlow = [
+    BoxShadow(
+      color: Color(0x66F5B727),
+      blurRadius: 12,
+      spreadRadius: 1,
+    ),
+  ];
 }
 
 abstract final class HamsatTheme {
   static ThemeData get dark {
     final scheme = const ColorScheme.dark(
       primary: HamsatColors.gold,
-      secondary: HamsatColors.goldDeep,
+      secondary: HamsatColors.purplePrimary,
       surface: HamsatColors.surface,
       onPrimary: Color(0xFF171109),
-      onSecondary: Color(0xFF171109),
+      onSecondary: Color(0xFFFFFFFF),
       onSurface: HamsatColors.text,
     );
 
@@ -36,7 +61,7 @@ abstract final class HamsatTheme {
       dividerColor: HamsatColors.border.withValues(alpha: .65),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: HamsatColors.surface,
         contentTextStyle: const TextStyle(
           color: HamsatColors.paleGold,
           fontSize: 13,
@@ -53,7 +78,7 @@ abstract final class HamsatTheme {
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: HamsatColors.gold,
-        selectionColor: Color(0x66F3B73F),
+        selectionColor: Color(0x66F5B727),
         selectionHandleColor: HamsatColors.gold,
       ),
       appBarTheme: const AppBarTheme(
@@ -62,7 +87,7 @@ abstract final class HamsatTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: HamsatColors.gold,
+          color: HamsatColors.goldLight,
           fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
@@ -97,7 +122,7 @@ abstract final class HamsatTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: HamsatColors.gold,
-          foregroundColor: const Color(0xFF06152B),
+          foregroundColor: const Color(0xFF08080A),
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -115,7 +140,7 @@ abstract final class HamsatTheme {
         disabledColor: HamsatColors.surfaceDeep,
         secondarySelectedColor: HamsatColors.goldDeep,
         labelStyle: const TextStyle(color: HamsatColors.paleGold),
-        secondaryLabelStyle: const TextStyle(color: Color(0xFF06152B)),
+        secondaryLabelStyle: const TextStyle(color: Color(0xFF08080A)),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         side: const BorderSide(color: HamsatColors.border),
         shape: const StadiumBorder(),
