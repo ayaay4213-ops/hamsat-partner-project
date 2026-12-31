@@ -148,7 +148,12 @@ Deno.serve(async (req: Request) => {
     if (!Number.isInteger(seatNo) || seatNo < 2 || seatNo > 30) {
       return json(400, { error: "رقم المقعد غير صالح؛ مقعد المضيفة لا يمكن قفله." });
     }
-    if (seatNo > Number((await service.from("rooms").select("seat_limit").eq("id", roomId).single()).data?.seat_limit ?? 10)) {
+    const { data: roomSeatConfig, error: roomSeatConfigError } = await service.from("rooms")
+      .select("seat_limit").eq("id", roomId).single();
+    if (roomSeatConfigError || !roomSeatConfig) {
+      return json(500, { error: "تعذّر التحقق من عدد مقاعد الغرفة." });
+    }
+    if (seatNo > Number(roomSeatConfig.seat_limit ?? 0)) {
       return json(400, { error: "هذا المقعد خارج عدد المقاعد الحالي." });
     }
     if (action === "lock_seat") {
