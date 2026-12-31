@@ -226,7 +226,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   Future<void> _loadRoomPeople() async {
     final roomConfig = await _client.from('rooms')
-        .select('public_id,seat_limit,is_30_mics_unlocked')
+        .select('public_id,seat_limit,is_30_mics_unlocked,seat_shape,seat_columns')
         .eq('id', widget.roomId)
         .maybeSingle();
     final seats = List<Map<String, dynamic>>.from(
@@ -299,6 +299,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       _roomPublicId = (roomConfig?['public_id'] as num?)?.toInt();
       _roomSeatLimit = (roomConfig?['seat_limit'] as num?)?.toInt() ?? _roomSeatLimit;
       _is30MicsUnlocked = roomConfig?['is_30_mics_unlocked'] == true;
+      _seatShape = roomConfig?['seat_shape']?.toString() == 'square' ? 'square' : 'circle';
+      _seatColumns = (roomConfig?['seat_columns'] as num?)?.toInt() == 6 ? 6 : 5;
       _roomSupportTotal = supportTotal;
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
       _members = members.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
@@ -3671,9 +3673,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ]),
               const SizedBox(height: 14),
               FilledButton(
-                onPressed: () {
-                  setState(() { _seatShape = shape; _seatColumns = columns; });
-                  Navigator.pop(sheetContext);
+                onPressed: () async {
+                  try {
+                    await _client.from('rooms').update({
+                      'seat_shape': shape,
+                      'seat_columns': columns,
+                    }).eq('id', widget.roomId).eq('owner_id', _userId!);
+                    if (!mounted) return;
+                    setState(() { _seatShape = shape; _seatColumns = columns; });
+                    Navigator.pop(sheetContext);
+                    _notice('تم حفظ ترتيب المقاعد لهذه الغرفة.');
+                  } catch (error) {
+                    if (mounted) _notice('تعذّر حفظ ترتيب المقاعد: $error');
+                  }
                 },
                 child: const Text('اعتماد ترتيب المقاعد'),
               ),
