@@ -115,6 +115,19 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     }).toList();
   }
 
+  // Normalize Arabic text so search works with common keyboard variants,
+  // optional diacritics, and room IDs entered with or without the ROOM prefix.
+  String _normalizeSearch(String value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا')
+        .replaceAll('ى', 'ي');
+  }
+
   Future<void> _refresh() async {
     final next = _loadRooms();
     setState(() => _roomsFuture = next);
@@ -191,16 +204,17 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                       ),
                     );
                   }
-                  final query = _search.text.trim().toLowerCase();
+                  final query = _normalizeSearch(_search.text);
                   final rooms = (snapshot.data ?? []).where((room) {
                     final topicMatches = _topic == 'الكل' || room.topic == _topic;
                     final countryMatches = _country == 'all' ||
-                        room.ownerCountry.trim().toLowerCase() == _country.toLowerCase();
+                        _normalizeSearch(room.ownerCountry) == _normalizeSearch(_country);
                     final textMatches = query.isEmpty ||
-                        room.title.toLowerCase().contains(query) ||
-                        room.topic.toLowerCase().contains(query) ||
-                        room.publicId.toLowerCase().contains(query) ||
-                        room.ownerName.toLowerCase().contains(query);
+                        _normalizeSearch(room.title).contains(query) ||
+                        _normalizeSearch(room.topic).contains(query) ||
+                        _normalizeSearch(room.publicId).contains(query) ||
+                        _normalizeSearch(room.publicId.replaceAll(RegExp(r'[^0-9]'), '')).contains(query) ||
+                        _normalizeSearch(room.ownerName).contains(query);
                     return topicMatches && countryMatches && textMatches;
                   }).toList()
                     ..sort((a, b) => _roomSort == 'new'
