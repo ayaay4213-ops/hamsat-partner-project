@@ -2728,6 +2728,85 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       ),
     );
   }
+  Future<void> _openRoomEvents() async {
+    await _loadActivity();
+    if (!mounted) return;
+    final events = _activity.where((event) {
+      final type = event['event_type']?.toString() ?? '';
+      return type == 'system' || type == 'gift' ||
+          type == 'user_video_entrance' || type == 'emoji';
+    }).toList()
+      ..sort((a, b) {
+        final aDate = DateTime.tryParse(a['created_at']?.toString() ?? '') ?? DateTime(2000);
+        final bDate = DateTime.tryParse(b['created_at']?.toString() ?? '') ?? DateTime(2000);
+        return bDate.compareTo(aDate);
+      });
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF160E07),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: HamsatColors.border),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .72,
+          child: Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 10),
+                child: Text('فعاليات الغرفة',
+                  style: TextStyle(color: HamsatColors.gold, fontSize: 17, fontWeight: FontWeight.w900)),
+              ),
+              const Divider(color: HamsatColors.border, height: 1),
+              Expanded(
+                child: events.isEmpty
+                  ? const Center(child: Text('لا توجد فعاليات مسجلة حتى الآن.',
+                      style: TextStyle(color: Colors.white60)))
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: events.length,
+                      separatorBuilder: (_, __) => const Divider(color: HamsatColors.border, height: 1),
+                      itemBuilder: (context, index) {
+                        final event = events[index];
+                        final type = event['event_type']?.toString() ?? '';
+                        final payload = event['payload'] is Map
+                            ? Map<String, dynamic>.from(event['payload'] as Map)
+                            : <String, dynamic>{};
+                        final message = (payload['message'] ?? payload['gift_name'] ??
+                            payload['name'] ?? payload['emoji'] ?? 'حدث في الغرفة').toString();
+                        final title = switch (type) {
+                          'system' => 'إعلان الغرفة',
+                          'gift' => 'هدية',
+                          'user_video_entrance' => 'دخول عضو',
+                          'emoji' => 'إيموجي',
+                          _ => 'فعالية',
+                        };
+                        final created = DateTime.tryParse(event['created_at']?.toString() ?? '');
+                        final localTime = created?.toLocal();
+                        final time = localTime == null ? '' :
+                            '${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}';
+                        return ListTile(
+                          dense: true,
+                          leading: const Icon(Icons.event_note_rounded, color: HamsatColors.gold),
+                          title: Text(title, textDirection: TextDirection.rtl,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                          subtitle: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                          trailing: Text(time, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                        );
+                      },
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openRoomGames() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -3203,7 +3282,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _roomFloatingAction(const HamsatSvgIcon(name: 'calendar', size: 21), 'الفعاليات', _openRoomGames),
+                _roomFloatingAction(const HamsatSvgIcon(name: 'calendar', size: 21), 'الفعاليات', _openRoomEvents),
                 const SizedBox(height: 7),
                 _roomFloatingAction(const HamsatSvgIcon(name: 'trophy', size: 21), 'الألعاب', _openRoomGames),
               ],
