@@ -1856,6 +1856,23 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         'p_emoji': emoji,
       });
     } catch (error) {
+      // Match the original HAMSAT room: listeners can still send an emoji
+      // into chat even when they are not seated on a microphone.
+      if (error.toString().contains('مقاعد المايك')) {
+        try {
+          await _client.from('room_messages').insert({
+            'room_id': widget.roomId,
+            'user_id': _userId,
+            'body': emoji,
+          });
+          await _loadRoomMessages();
+          if (mounted) _notice('تم إرسال الإيموجي في الدردشة.');
+          return;
+        } catch (fallbackError) {
+          if (mounted) _notice('تعذّر إرسال الإيموجي: $fallbackError');
+          return;
+        }
+      }
       if (mounted) _notice(error.toString());
     }
   }
