@@ -414,6 +414,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 action: 'اكتشفي الفعالية',
                 symbol: '✦',
                 colors: const [Color(0xFF49351D), Color(0xFF17110A)],
+                ),
               ),
               InkWell(
                 borderRadius: BorderRadius.circular(19),
@@ -427,6 +428,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 action: 'عرض الأنشطة',
                 symbol: '♛',
                 colors: const [Color(0xFF3B2B18), Color(0xFF17110A)],
+                ),
               ),
               InkWell(
                 borderRadius: BorderRadius.circular(19),
