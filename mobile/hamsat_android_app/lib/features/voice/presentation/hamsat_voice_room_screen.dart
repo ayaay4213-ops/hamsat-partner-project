@@ -4536,7 +4536,7 @@ class _AnimatedFrameOverlayState extends State<_AnimatedFrameOverlay>
                   colors: [
                     Colors.transparent,
                     const Color(0xFFFFE7A0).withValues(alpha: .75),
-                    const Color(0xFF66C9FF).withValues(alpha: .42),
+                    const Color(0xFF65C9A8).withValues(alpha: .42),
                     Colors.transparent,
                   ],
                 ),
@@ -4566,15 +4566,15 @@ class _HamsatGiftCannonPainter extends CustomPainter {
       ..shader = const LinearGradient(
         colors: [Color(0xFFFFEFA8), Color(0xFFE7A927), Color(0xFF9B5B12)],
       ).createShader(Offset.zero & size);
-    final blue = Paint()
+    final teal = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFF65C9F5), Color(0xFF0756A8), Color(0xFF170D05)],
+        colors: [Color(0xFF4FAE9B), Color(0xFF245C52), Color(0xFF170D05)],
       ).createShader(Offset.zero & size);
     final goldStroke = Paint()
       ..color = const Color(0xFFFFE49A)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
-    final wheelPaint = Paint()..color = const Color(0xFF082A58);
+    final wheelPaint = Paint()..color = const Color(0xFF24180F);
     for (final center in [
       Offset(size.width * .30, size.height * .72),
       Offset(size.width * .72, size.height * .72),
@@ -4592,7 +4592,7 @@ class _HamsatGiftCannonPainter extends CustomPainter {
       ..lineTo(size.width * .18, size.height * .59)
       ..quadraticBezierTo(size.width * .06, size.height * .48, size.width * .10, size.height * .26)
       ..close();
-    canvas.drawPath(barrel, blue);
+    canvas.drawPath(barrel, teal);
     canvas.drawPath(barrel, goldStroke);
     final muzzle = Rect.fromCenter(
       center: Offset(size.width * .12, size.height * .40),
