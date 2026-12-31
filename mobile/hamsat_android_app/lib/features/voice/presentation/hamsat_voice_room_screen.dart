@@ -3305,9 +3305,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             ),
           ),
           const Positioned.fill(child: IgnorePointer(child: _RoomAmbientGlow())),
-          _joining
-        ? const Center(child: CircularProgressIndicator(color: HamsatColors.gold))
-        : SafeArea(
+          // Keep the room stage visible while joining. Previously the
+          // loading branch replaced the entire room body while the bottom
+          // dock remained visible, leaving users with icons on an empty screen.
+          SafeArea(
             child: Column(
               children: [
                 _roomHeader(),
