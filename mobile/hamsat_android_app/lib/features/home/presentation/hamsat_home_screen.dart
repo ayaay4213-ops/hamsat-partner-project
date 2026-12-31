@@ -121,7 +121,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     return value
         .trim()
         .toLowerCase()
-        .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
         .replaceAll('أ', 'ا')
         .replaceAll('إ', 'ا')
         .replaceAll('آ', 'ا')
