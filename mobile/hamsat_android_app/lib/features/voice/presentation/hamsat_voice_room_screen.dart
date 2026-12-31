@@ -1638,11 +1638,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final premiumVideoGift = isEntranceEvent || _isPremiumVideoGiftEvent(event);
 
     return Positioned.fill(
-      child: Material(
-        color: Colors.black.withValues(alpha: .82),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
+      // Celebrations are visual overlays only: microphone, chat and room
+      // controls must remain interactive while a gift animation is playing.
+      child: IgnorePointer(
+        child: Material(
+          color: Colors.black.withValues(alpha: .82),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
             if (isLuckyWin)
               Positioned.fill(
                 child: IgnorePointer(
@@ -1826,7 +1829,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               ),
             ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
