@@ -1,9 +1,6 @@
 name: HAMSAT Android APK
 on:
-  push:
-    branches:
-      - flutter/android-migration
-      - flutter/rebuild-clean
+  # Publish a release only when the phase is ready for its comprehensive build.
   workflow_dispatch:
 
 permissions:
