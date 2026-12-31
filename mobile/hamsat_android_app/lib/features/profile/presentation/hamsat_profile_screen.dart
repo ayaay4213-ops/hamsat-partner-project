@@ -72,7 +72,13 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
     } catch (_) {
       // Keep the profile usable if the optional social counters are unavailable.
     }
-    final isAdmin = await client.rpc('is_admin') == true;
+    var isAdmin = false;
+    try {
+      isAdmin = await client.rpc('is_admin') == true;
+    } catch (_) {
+      // Admin visibility is optional; a permission/RPC hiccup must not hide
+      // the member's own profile or wallet.
+    }
     return _ProfileData(
       displayName: (profile['display_name'] ?? 'عضو همسات').toString(),
       handle: (profile['handle'] ?? '').toString(),
