@@ -1166,37 +1166,150 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             final center = target == null
                 ? Offset(constraints.maxWidth / 2, constraints.maxHeight * .38)
                 : Offset(
-                    target.dx.clamp(55.0, constraints.maxWidth - 55.0).toDouble(),
-                    target.dy.clamp(55.0, constraints.maxHeight - 55.0).toDouble(),
+                    target.dx.clamp(58.0, constraints.maxWidth - 58.0).toDouble(),
+                    target.dy.clamp(58.0, constraints.maxHeight - 58.0).toDouble(),
                   );
             return Stack(children: [
               Positioned(
-                left: center.dx - 58,
-                top: center.dy - 58,
+                left: center.dx - 65,
+                top: center.dy - 65,
                 child: TweenAnimationBuilder<double>(
-            key: ValueKey(event['id']?.toString() ?? event['created_at']?.toString() ?? emoji),
-            tween: Tween(begin: .25, end: 1.0),
-            duration: const Duration(milliseconds: 520),
-            curve: Curves.elasticOut,
-            builder: (context, scale, child) => Transform.translate(
-              offset: Offset(0, -34 * scale),
-              child: Transform.scale(scale: scale, child: child),
-            ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-              decoration: BoxDecoration(
-                color: const Color(0xD9071730),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: HamsatColors.gold.withValues(alpha: .85), width: 1.5),
-                boxShadow: [BoxShadow(color: HamsatColors.gold.withValues(alpha: .28), blurRadius: 28, spreadRadius: 3)],
-              ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(emoji, style: const TextStyle(fontSize: 76, height: 1.05)),
-                if (actor?.isNotEmpty == true)
-                  Text(actor!, style: const TextStyle(color: Color(0xFFFFE7A0), fontSize: 12, fontWeight: FontWeight.w800)),
-              ]),
-            ),
-              ),
+                  key: ValueKey(event['id']?.toString() ??
+                      event['created_at']?.toString() ?? emoji),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 2200),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, progress, child) {
+                    final entrance = Curves.elasticOut.transform(
+                      (progress / .42).clamp(0.0, 1.0),
+                    );
+                    final fade = progress < .12
+                        ? progress / .12
+                        : progress > .88 ? (1 - progress) / .12 : 1.0;
+                    return Opacity(
+                      opacity: fade.clamp(0.0, 1.0),
+                      child: Transform.translate(
+                        offset: Offset(0, -18 * progress),
+                        child: Transform.scale(
+                          scale: .62 + (.38 * entrance),
+                          child: Transform.rotate(
+                            angle: math.sin(progress * math.pi * 4) * .045,
+                            child: child,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: SizedBox(
+                    width: 130,
+                    height: 130,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: 112,
+                          height: 112,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                const Color(0xFFFFE9A6).withValues(alpha: .30),
+                                const Color(0xFFF5B727).withValues(alpha: .13),
+                                const Color(0xFF8C5304).withValues(alpha: .02),
+                              ],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFF5B727).withValues(alpha: .38),
+                                blurRadius: 34,
+                                spreadRadius: 5,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 94,
+                          height: 94,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xE8171009),
+                            border: Border.all(
+                              color: const Color(0xFFFFE47A),
+                              width: 1.8,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFF5B727).withValues(alpha: .28),
+                                blurRadius: 18,
+                                spreadRadius: 2,
+                              ),
+                              const BoxShadow(
+                                color: Colors.black54,
+                                blurRadius: 12,
+                                offset: Offset(0, 7),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            emoji,
+                            style: const TextStyle(
+                              fontSize: 68,
+                              height: 1,
+                              shadows: [
+                                Shadow(color: Color(0xFFFFD76A), blurRadius: 18),
+                                Shadow(color: Colors.black54, blurRadius: 7, offset: Offset(0, 4)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Positioned(
+                          top: 12,
+                          right: 17,
+                          child: Icon(Icons.auto_awesome, size: 17, color: Color(0xFFFFF1B8)),
+                        ),
+                        const Positioned(
+                          bottom: 14,
+                          left: 13,
+                          child: Icon(Icons.star_rounded, size: 14, color: Color(0xFFF5B727)),
+                        ),
+                        const Positioned(
+                          top: 31,
+                          left: 5,
+                          child: Icon(Icons.circle, size: 5, color: Color(0xFFFFE47A)),
+                        ),
+                        const Positioned(
+                          bottom: 27,
+                          right: 5,
+                          child: Icon(Icons.circle, size: 4, color: Color(0xFFFFE47A)),
+                        ),
+                        if (actor?.isNotEmpty == true)
+                          Positioned(
+                            bottom: 0,
+                            child: Container(
+                              constraints: const BoxConstraints(maxWidth: 126),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xF21A1008),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: const Color(0xCCF5B727)),
+                              ),
+                              child: Text(
+                                actor!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFFFFE7A0),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ]);
           },
