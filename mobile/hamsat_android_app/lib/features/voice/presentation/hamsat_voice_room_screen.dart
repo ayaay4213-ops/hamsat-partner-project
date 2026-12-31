@@ -3915,19 +3915,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final seatCount = normalizedRoomSeatCount(_roomSeatLimit);
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: GridView.count(
-        // Respect the column count selected by the room owner in the layout tools.
-        // Twenty seats need at least five columns to remain compact on phone screens.
-        crossAxisCount: normalizedRoomSeatColumns(_seatColumns),
-        mainAxisSpacing: 9,
-        crossAxisSpacing: 4,
-        childAspectRatio: _seatShape == 'square' ? .94 : 1.02,
+      child: GridView.builder(
+        // Fixed compact row height keeps all 20 seats visible without clipping.
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: normalizedRoomSeatColumns(_seatColumns),
+          mainAxisSpacing: 5,
+          crossAxisSpacing: 4,
+          mainAxisExtent: _roomSeatLimit > 12 ? 70 : 92,
+        ),
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(2, 7, 2, 3),
-        children: [
-          for (var number = 1; number <= seatCount; number++)
-            _roomSeatTile(number, hostSeat: number == 1),
-        ],
+        padding: const EdgeInsets.fromLTRB(2, 5, 2, 3),
+        itemCount: seatCount,
+        itemBuilder: (context, index) =>
+            _roomSeatTile(index + 1, hostSeat: index == 0),
       ),
     );
   }
@@ -3990,8 +3990,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         ? (_voiceRoom?.localParticipant?.isSpeaking ?? false)
         : (_voiceRoom?.remoteParticipants.values.any((participant) => participant.identity == participantId && participant.isSpeaking) ?? false);
     final compactSeats = _roomSeatLimit > 12;
-    final ringSize = compactSeats ? (hostSeat ? 52.0 : 48.0) : (hostSeat ? 65.0 : 61.0);
-    final avatarSize = compactSeats ? (hostSeat ? 44.0 : 40.0) : (hostSeat ? 55.0 : 51.0);
+    final ringSize = compactSeats ? (hostSeat ? 44.0 : 40.0) : (hostSeat ? 65.0 : 61.0);
+    final avatarSize = compactSeats ? (hostSeat ? 36.0 : 32.0) : (hostSeat ? 55.0 : 51.0);
 
     return InkWell(
       key: _seatTileKeys.putIfAbsent(number, () => GlobalKey()),
