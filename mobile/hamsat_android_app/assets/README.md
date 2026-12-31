@@ -12,7 +12,7 @@ The canonical runtime asset collection for the Android app is maintained under t
 - `hamsat_catalog/gifts/luxury/`: luxury gift videos.
 - `hamsat_catalog/entrances/`: entrance videos.
 - `hamsat_catalog/icons/app/`: bottom navigation artwork.
-- `hamsat_catalog/icons/profile/`: profile/service artwork.
+- `hamsat_catalog/icons/profile/`: pending reference artwork; it is not currently listed in `pubspec.yaml`, and the inspected profile screen uses the shared SVG icon sheet instead of loading these PNG files.
 
 ## Asset handling rules
 
