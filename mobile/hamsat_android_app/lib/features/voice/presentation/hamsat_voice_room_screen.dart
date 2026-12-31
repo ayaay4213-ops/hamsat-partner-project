@@ -99,6 +99,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   final Set<int> _lockedSeatNos = <int>{};
   late String _roomTitle;
   bool _refreshingPublishPermission = false;
+  int _roomPeopleLoadGeneration = 0;
   String _status = 'جارٍ الانضمام إلى الغرفة...';
   String? _error;
 
@@ -256,6 +257,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _loadRoomPeople() async {
+    // Realtime and startup refreshes can overlap. Only the newest snapshot may
+    // replace visible seats; an older, slower response must not roll the grid back.
+    final loadGeneration = ++_roomPeopleLoadGeneration;
     // Seat data is the critical room UI state. Optional profile, frame, invite,
     // and gift-ledger queries must never prevent seats from being rendered.
     Map<String, dynamic>? roomConfig;
@@ -371,7 +375,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           'profile_frame_url': frameUrls[p['equipped_profile_frame_id']?.toString()],
         },
     };
-    if (!mounted) return;
+    if (!mounted || loadGeneration != _roomPeopleLoadGeneration) return;
     setState(() {
       if (roomConfig != null) {
         _roomPublicId = (roomConfig['public_id'] as num?)?.toInt();
