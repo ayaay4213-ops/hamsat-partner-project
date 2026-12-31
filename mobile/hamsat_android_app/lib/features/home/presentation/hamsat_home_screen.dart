@@ -107,7 +107,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         description: (row['description'] ?? '').toString(),
         coverUrl: row['cover_url']?.toString(),
         emoji: (row['room_emoji'] ?? '🎙️').toString(),
-        seats: (row['seat_limit'] as num?)?.toInt() ?? 12,
+        seats: (row['seat_limit'] as num?)?.toInt() ?? 20,
         createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '')
                 ?.millisecondsSinceEpoch ??
             0,
