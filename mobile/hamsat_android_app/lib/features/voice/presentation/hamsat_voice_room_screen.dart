@@ -339,7 +339,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF082B56),
+        color: const Color(0xFF1C140C),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
       ),
@@ -406,7 +406,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     child: Container(
       height: 66,
       decoration: BoxDecoration(
-        color: const Color(0xFF082B56),
+        color: const Color(0xFF1C140C),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .24)),
         image: _roomBackgroundUrl != null && _roomBackgroundUrl!.isNotEmpty
@@ -676,7 +676,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF03172F),
+      backgroundColor: const Color(0xFF100802),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         side: BorderSide(color: HamsatColors.border),
@@ -754,7 +754,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               decoration: BoxDecoration(
                                 color: activeRecipientId == null
                                     ? HamsatColors.gold.withValues(alpha: .18)
-                                    : const Color(0xFF082B55),
+                                    : const Color(0xFF24180F),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: activeRecipientId == null ? HamsatColors.gold : HamsatColors.border),
                               ),
@@ -781,7 +781,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                   width: 58,
                                   margin: const EdgeInsets.only(right: 7),
                                   decoration: BoxDecoration(
-                                    color: active ? HamsatColors.gold.withValues(alpha: .18) : const Color(0xFF082B55),
+                                    color: active ? HamsatColors.gold.withValues(alpha: .18) : const Color(0xFF24180F),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: active ? HamsatColors.gold : HamsatColors.border),
                                   ),
@@ -817,7 +817,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                   width: 58,
                                   margin: const EdgeInsets.only(right: 7),
                                   decoration: BoxDecoration(
-                                    color: active ? HamsatColors.gold.withValues(alpha: .18) : const Color(0xFF082B55),
+                                    color: active ? HamsatColors.gold.withValues(alpha: .18) : const Color(0xFF24180F),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: active ? HamsatColors.gold : HamsatColors.border),
                                   ),
@@ -846,7 +846,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF174D91), Color(0xFF09264E)],
+                            colors: [Color(0xFF49351D), Color(0xFF24180F)],
                           ),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: HamsatColors.gold.withValues(alpha: .55)),
@@ -932,7 +932,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                               decoration: BoxDecoration(
                                 color: selected
                                     ? HamsatColors.gold.withValues(alpha: .13)
-                                    : const Color(0xFF082B55),
+                                    : const Color(0xFF24180F),
                                 borderRadius: BorderRadius.circular(13),
                                 border: Border.all(
                                   color: selected ? HamsatColors.gold : HamsatColors.border,
@@ -1764,7 +1764,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final message = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF082B56),
+        backgroundColor: const Color(0xFF1C140C),
         title: const Text('إعلان الغرفة', style: TextStyle(color: HamsatColors.gold)),
         content: TextField(
           controller: controller,
@@ -1801,7 +1801,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         title: const Text('الغرفة مقفلة',
           textDirection: TextDirection.rtl,
           style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
@@ -1870,7 +1870,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         final controller = TextEditingController();
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            backgroundColor: const Color(0xFF06244A),
+            backgroundColor: const Color(0xFF24180F),
             title: const Text('قفل الغرفة وحمايتها',
               textDirection: TextDirection.rtl,
               style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
@@ -1930,7 +1930,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (!mounted) return;
       await showModalBottomSheet<void>(
         context: context,
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         builder: (sheetContext) => StatefulBuilder(
           builder: (sheetContext, setSheetState) => SafeArea(
             child: ListView(
@@ -1984,7 +1984,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF06244A),
+          backgroundColor: const Color(0xFF24180F),
           title: const Text('صلاحيات مشرف الغرفة',
             textDirection: TextDirection.rtl,
             style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
@@ -1999,7 +1999,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 CheckboxListTile(
                   value: selected.contains(entry.$1),
                   activeColor: HamsatColors.gold,
-                  checkColor: const Color(0xFF06244A),
+                  checkColor: const Color(0xFF24180F),
                   title: Text(entry.$2, textDirection: TextDirection.rtl,
                     style: const TextStyle(color: Colors.white, fontSize: 13)),
                   onChanged: (value) => setDialogState(() {
@@ -2039,7 +2039,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (!mounted) return;
       await showModalBottomSheet<void>(
         context: context,
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         isScrollControlled: true,
         builder: (sheetContext) => SafeArea(
           child: ListView(
@@ -2121,7 +2121,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       if (!mounted) return;
       await showModalBottomSheet<void>(
         context: context,
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         builder: (sheetContext) => SafeArea(
           child: ListView(
             shrinkWrap: true,
@@ -2170,7 +2170,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final title = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         title: const Text('تغيير اسم الغرفة',
           textDirection: TextDirection.rtl,
           style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
@@ -2461,7 +2461,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (_busy) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF06244A),
+      backgroundColor: const Color(0xFF24180F),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -2586,7 +2586,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final emojiEntries = _roomEmojiAssets.entries.toList(growable: false);
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF03172F),
+      backgroundColor: const Color(0xFF100802),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -2613,7 +2613,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                   child: Container(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF082B56),
+                      color: const Color(0xFF1C140C),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
                     ),
@@ -2722,7 +2722,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (_userId != widget.ownerId) return;
     final selected = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: const Color(0xFF06244A),
+      backgroundColor: const Color(0xFF24180F),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         side: BorderSide(color: HamsatColors.border),
@@ -2746,7 +2746,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(color: _roomSeatLimit == count ? HamsatColors.gold : HamsatColors.border),
                     ),
-                    tileColor: const Color(0xFF102B52),
+                    tileColor: const Color(0xFF24180F),
                     title: Text('$count مقعداً',
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
@@ -2815,7 +2815,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xCC06244A),
+                  color: const Color(0xCC24180F),
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .38)),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .2), blurRadius: 10)],
@@ -2880,14 +2880,14 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               Container(
                 width: 39, height: 39,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: const Color(0xFF0B3970),
+                  shape: BoxShape.circle, color: const Color(0xFF170D05),
                   border: Border.all(color: HamsatColors.gold.withValues(alpha: .75)),
                 ),
                 child: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
                   tooltip: 'خيارات الغرفة',
                   icon: const Icon(Icons.power_settings_new_rounded, color: HamsatColors.gold, size: 21),
-                  color: const Color(0xFF06244A),
+                  color: const Color(0xFF24180F),
                   onSelected: (value) async {
                     if (value == 'minimize') setState(() => _roomMinimized = true);
                     if (value == 'leave') {
@@ -2913,7 +2913,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                 Container(
                   width: 25, height: 25, alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: const Color(0xFF0B3970),
+                    shape: BoxShape.circle, color: const Color(0xFF170D05),
                     border: Border.all(color: HamsatColors.gold.withValues(alpha: .6)),
                   ),
                   child: Text('${_members.length}', style: const TextStyle(color: HamsatColors.gold, fontSize: 9, fontWeight: FontWeight.w900)),
@@ -2932,7 +2932,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final payload = latest.last['payload'] is Map ? Map<String, dynamic>.from(latest.last['payload'] as Map) : <String, dynamic>{};
     final message = payload['message']?.toString().trim() ?? '';
     if (message.isEmpty) return const SizedBox.shrink();
-    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC06244A), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 11, fontWeight: FontWeight.w700)))]));
+    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(color: const Color(0xCC24180F), borderRadius: BorderRadius.circular(11), border: Border.all(color: HamsatColors.gold.withValues(alpha: .28))), child: Row(textDirection: TextDirection.rtl, children: [const Icon(Icons.campaign_rounded, color: HamsatColors.gold, size: 17), const SizedBox(width: 8), Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 11, fontWeight: FontWeight.w700)))]));
   }
   @override
   Widget build(BuildContext context) => PopScope(
@@ -2947,7 +2947,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       body: _roomMinimized
         ? Center(
             child: Card(
-              color: const Color(0xFF082B56),
+              color: const Color(0xFF1C140C),
               margin: const EdgeInsets.all(24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
@@ -2990,7 +2990,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF0B3970), Color(0xFF001329)],
+                          colors: [Color(0xFF170D05), Color(0xFF100802)],
                         ),
                       ),
                     ),
@@ -3000,7 +3000,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF0B3970), Color(0xFF001329)],
+                        colors: [Color(0xFF170D05), Color(0xFF100802)],
                       ),
                     ),
                   ),
@@ -3077,7 +3077,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(7, 7, 7, 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF001329).withValues(alpha: .99),
+                  color: const Color(0xFF100802).withValues(alpha: .99),
                   border: Border(top: BorderSide(color: HamsatColors.gold.withValues(alpha: .34))),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, -3))],
                 ),
@@ -3125,7 +3125,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final message = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         title: const Text('رسالة الغرفة', style: TextStyle(color: HamsatColors.gold)),
         content: TextField(
           controller: controller,
@@ -3289,7 +3289,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0B3970), Color(0xFF031A35)],
+          colors: [Color(0xFF170D05), Color(0xFF031A35)],
         ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
@@ -3389,7 +3389,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     var columns = _seatColumns;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF06244A),
+      backgroundColor: const Color(0xFF24180F),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         side: BorderSide(color: HamsatColors.border),
@@ -3435,7 +3435,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF06244A),
+        backgroundColor: const Color(0xFF24180F),
         title: Text('$label؟',
           textDirection: TextDirection.rtl,
           style: const TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
@@ -3497,7 +3497,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF06244A),
+      backgroundColor: const Color(0xFF24180F),
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, updateSheet) => SafeArea(
@@ -3520,7 +3520,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     trailing: _userId == widget.ownerId &&
                             member['user_id'] != widget.ownerId && _canModerateRoomMembers
                         ? PopupMenuButton<String>(
-                            color: const Color(0xFF102B52),
+                            color: const Color(0xFF24180F),
                             icon: const Icon(Icons.more_vert_rounded, color: HamsatColors.gold),
                             onSelected: (action) async {
                               final ok = await _moderateRoomMember(action, member['user_id'].toString());
@@ -3580,7 +3580,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                     colors: [Color(0xFFF3B73F), Color(0xFFC88A1E)],
                   )
                 : null,
-            color: featured || onPressed == null ? null : const Color(0xFF082B56),
+            color: featured || onPressed == null ? null : const Color(0xFF1C140C),
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: featured && onPressed != null
@@ -3675,7 +3675,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: [
           CircleAvatar(
             radius: radius,
-            backgroundColor: const Color(0xFF0B3970),
+            backgroundColor: const Color(0xFF170D05),
             backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
                 ? NetworkImage(avatarUrl)
                 : null,
@@ -3797,7 +3797,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                           decoration: BoxDecoration(
                             shape: _seatShape == 'square' ? BoxShape.rectangle : BoxShape.circle,
                             borderRadius: _seatShape == 'square' ? BorderRadius.circular(10) : null,
-                            color: const Color(0xFF0B3970),
+                            color: const Color(0xFF170D05),
                             image: avatarUrl != null && avatarUrl.isNotEmpty
                                 ? DecorationImage(image: NetworkImage(avatarUrl), fit: BoxFit.cover)
                                 : null,
@@ -4273,7 +4273,7 @@ class _HamsatGiftCannonPainter extends CustomPainter {
       ).createShader(Offset.zero & size);
     final blue = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFF65C9F5), Color(0xFF0756A8), Color(0xFF071B42)],
+        colors: [Color(0xFF65C9F5), Color(0xFF0756A8), Color(0xFF170D05)],
       ).createShader(Offset.zero & size);
     final goldStroke = Paint()
       ..color = const Color(0xFFFFE49A)
@@ -4307,7 +4307,7 @@ class _HamsatGiftCannonPainter extends CustomPainter {
     canvas.drawRRect(RRect.fromRectAndRadius(muzzle, const Radius.circular(3)), gold);
     canvas.drawRRect(
       RRect.fromRectAndRadius(muzzle.deflate(3), const Radius.circular(2)),
-      Paint()..color = const Color(0xFF071B42),
+      Paint()..color = const Color(0xFF170D05),
     );
     final crown = Path()
       ..moveTo(size.width * .45, size.height * .18)
