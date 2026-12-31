@@ -612,33 +612,29 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         ),
         const Spacer(),
         IconButton(
-          tooltip: 'البحث عن الأعضاء',
+          tooltip: 'البحث عن غرفة أو عضو',
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const HamsatSearchScreen(),
           )),
-          icon: const HamsatSvgIcon(name: 'profile', size: 23),
+          icon: const Icon(Icons.search_rounded, color: HamsatColors.gold, size: 23),
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints.tightFor(width: 38, height: 42),
         ),
         IconButton(
           tooltip: 'الإشعارات',
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const HamsatNotificationsScreen(),
           )),
-          icon: const HamsatSvgIcon(name: 'calendar', size: 23),
-        ),
-        IconButton(
-          tooltip: 'خدمات همسات',
-          onPressed: () => setState(() => _selectedTab = 3),
-          icon: const HamsatSvgIcon(name: 'home', size: 23),
+          icon: const Icon(Icons.notifications_none_rounded, color: HamsatColors.gold, size: 23),
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints.tightFor(width: 38, height: 42),
         ),
         IconButton(
           tooltip: 'إنشاء غرفة',
           onPressed: _createRoom,
-          icon: const HamsatSvgIcon(name: 'rooms', size: 23),
-        ),
-        IconButton(
-          tooltip: 'تحديث الغرف',
-          onPressed: _refresh,
-          icon: const Icon(Icons.refresh_rounded, color: Color(0xFFD8C69F)),
+          icon: const Icon(Icons.add_circle_outline_rounded, color: HamsatColors.gold, size: 25),
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints.tightFor(width: 38, height: 42),
         ),
       ],
     ),
@@ -654,6 +650,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         hintText: 'ابحث عن غرفة أو معرّف...',
         hintStyle: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 13),
         prefixIcon: const Icon(Icons.search_rounded, color: HamsatColors.gold),
+        suffixIcon: _search.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'مسح البحث',
+                onPressed: _search.clear,
+                icon: const Icon(Icons.close_rounded, color: HamsatColors.muted),
+              ),
         filled: true,
         fillColor: const Color(0xFF1E1108),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
