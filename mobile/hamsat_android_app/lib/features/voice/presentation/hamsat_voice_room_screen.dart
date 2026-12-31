@@ -2300,26 +2300,33 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final room = Room(
       roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
     );
-    await room.connect(
-      credentials['url'].toString(),
-      credentials['token'].toString(),
-    );
-    _voiceRoom = room;
-    _speakerOn = AudioManager.instance.isSpeakerOutputPreferred;
-    _canPublish = hasPublishSeat && microphoneAllowed;
-    if (_canPublish) {
-      await room.localParticipant!.setMicrophoneEnabled(true);
+    try {
+      await room.connect(
+        credentials['url'].toString(),
+        credentials['token'].toString(),
+      );
+      _voiceRoom = room;
+      _speakerOn = AudioManager.instance.isSpeakerOutputPreferred;
+      _canPublish = hasPublishSeat && microphoneAllowed;
+      if (_canPublish) {
+        await room.localParticipant!.setMicrophoneEnabled(true);
+      }
+      room.addListener(_onVoiceRoomChanged);
+      if (mounted) setState(() {
+        _connected = true;
+        _muted = !_canPublish;
+        _status = _canPublish
+          ? 'اتصلتِ بالغرفة والميكروفون يعمل'
+          : hasPublishSeat && !microphoneAllowed
+            ? 'أنتِ متصلة كمستمعة. اسمحي باستخدام الميكروفون للتحدث.'
+            : 'أنتِ مستمعة الآن. احجزي مقعداً للتحدث.';
+      });
+    } catch (_) {
+      if (identical(_voiceRoom, room)) _voiceRoom = null;
+      try { await room.disconnect(); } catch (_) {}
+      try { await room.dispose(); } catch (_) {}
+      rethrow;
     }
-    room.addListener(_onVoiceRoomChanged);
-    if (mounted) setState(() {
-      _connected = true;
-      _muted = !_canPublish;
-      _status = _canPublish
-        ? 'اتصلتِ بالغرفة والميكروفون يعمل'
-        : hasPublishSeat && !microphoneAllowed
-          ? 'أنتِ متصلة كمستمعة. اسمحي باستخدام الميكروفون للتحدث.'
-          : 'أنتِ مستمعة الآن. احجزي مقعداً للتحدث.';
-    });
   }
 
   void _onVoiceRoomChanged() {
@@ -3635,9 +3642,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         children: children)));
 
   Widget _roomSeatsGrid() {
-    // Ten seats in two compact rows, matching the supplied HAMSAT room reference.
+    // Render every seat allowed by the room record, up to HAMSAT's 12-seat layout.
     // Seat 1 remains the host seat; seat permissions and database numbering are unchanged.
-    final seatCount = _roomSeatLimit.clamp(1, 10);
+    final seatCount = _roomSeatLimit.clamp(1, 12);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: GridView.count(
