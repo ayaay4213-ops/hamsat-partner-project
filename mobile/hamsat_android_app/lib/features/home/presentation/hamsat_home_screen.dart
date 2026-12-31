@@ -145,7 +145,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           textDirection: TextDirection.rtl,
           child: RefreshIndicator(
             color: HamsatColors.gold,
-            backgroundColor: const Color(0xFF0F0A07),
+            backgroundColor: HamsatColors.surfaceDeep,
             onRefresh: _refresh,
             child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -612,7 +612,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         ),
         const Spacer(),
         IconButton(
-          tooltip: 'البحث عن غرفة أو عضو',
+          tooltip: 'البحث عن الأعضاء',
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const HamsatSearchScreen(),
           )),
