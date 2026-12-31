@@ -2801,6 +2801,55 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     if (changed == true) await _loadRoomBackground();
   }
 
+  Widget _incomingSeatInviteBanner() {
+    final invite = _incomingInvites.first;
+    final profile = invite['profile'] as Map<String, dynamic>?;
+    final inviterName = profile?['display_name']?.toString() ?? 'مضيفة الغرفة';
+    final seatNo = (invite['seat_no'] as num?)?.toInt() ?? 0;
+    final invitationId = invite['id'].toString();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 3, 12, 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xEE24180F),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: HamsatColors.gold.withValues(alpha: .55)),
+      ),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          const Icon(Icons.mic_external_on_rounded, color: HamsatColors.gold, size: 19),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              '$inviterName دعتك إلى المايك ${seatNo > 0 ? 'رقم $seatNo' : ''}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: 'رفض الدعوة',
+            onPressed: _busy ? null : () => _respondToInvite(invitationId, false),
+            icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 19),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: HamsatColors.gold,
+              foregroundColor: const Color(0xFF170D05),
+              minimumSize: const Size(56, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            onPressed: _busy ? null : () => _respondToInvite(invitationId, true),
+            child: const Text('قبول', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _roomHeader() {
     final attendees = _members.take(4).toList();
     return Padding(
@@ -3029,6 +3078,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               children: [
                 _roomHeader(),
                 _roomAnnouncementTicker(),
+                if (_incomingInvites.isNotEmpty) _incomingSeatInviteBanner(),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
@@ -3410,7 +3460,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               const SizedBox(height: 10),
               const Text('عدد الأعمدة', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white70)),
               Wrap(spacing: 8, children: [
-                for (final count in [4, 5, 6])
+                for (final count in [5, 6])
                   ChoiceChip(label: Text('$count'), selected: columns == count, onSelected: (_) => updateSheet(() => columns = count)),
               ]),
               const SizedBox(height: 14),
@@ -3649,7 +3699,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       textDirection: TextDirection.rtl,
       child: GridView.count(
         // Respect the column count selected by the room owner in the layout tools.
-        crossAxisCount: _seatColumns.clamp(4, 6),
+        // Twenty seats need at least five columns to remain compact on phone screens.
+        crossAxisCount: _seatColumns.clamp(5, 6),
         mainAxisSpacing: 9,
         crossAxisSpacing: 4,
         childAspectRatio: _seatShape == 'square' ? .94 : 1.02,
