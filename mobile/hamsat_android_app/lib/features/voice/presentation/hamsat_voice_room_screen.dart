@@ -2628,44 +2628,6 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       ),
     );
   }
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF03172F),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            height: 320,
-            child: GridView.count(
-              crossAxisCount: 5,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            children: emojis.map((emoji) => InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _sendRoomEmoji(emoji);
-              },
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF082B56),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: HamsatColors.gold.withValues(alpha: .25)),
-                ),
-                child: Text(emoji, style: const TextStyle(fontSize: 25)),
-              ),
-              )).toList(),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _openRoomGames() async {
     await showModalBottomSheet<void>(
       context: context,
