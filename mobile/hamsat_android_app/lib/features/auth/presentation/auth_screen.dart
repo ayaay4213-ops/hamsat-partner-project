@@ -94,7 +94,7 @@ class _AuthScreenState extends State<AuthScreen> with WidgetsBindingObserver {
         if (!mounted) return;
         if (result.session == null) {
           _showResult(
-            'لم يكتمل الدخول الفوري. يجب تعطيل تأكيد البريد في إعدادات Supabase ثم المحاولة مجدداً.',
+            'تم إنشاء طلب الحساب، لكن تسجيل الدخول يحتاج تأكيد البريد. افحصي صندوق الوارد والرسائل غير المرغوب فيها ثم افتحي رابط التأكيد.',
             error: true,
           );
         } else {
