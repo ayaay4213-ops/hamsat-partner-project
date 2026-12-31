@@ -2258,7 +2258,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                         end: Alignment.bottomRight,
                       )
                     : const LinearGradient(
-                        colors: [Color(0xFF082B55), Color(0xFF041B38)],
+                        colors: [Color(0xFF24180F), Color(0xFF100802)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -2276,14 +2276,14 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                 textDirection: TextDirection.rtl,
                 children: [
                   Icon(icon, size: 22,
-                    color: selected ? const Color(0xFF06244A) : HamsatColors.gold),
+                    color: selected ? const Color(0xFF120E0A) : HamsatColors.gold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(label, maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: selected ? const Color(0xFF06244A) : const Color(0xFFF4E7CC),
+                        color: selected ? const Color(0xFF120E0A) : const Color(0xFFF4E7CC),
                         fontWeight: FontWeight.w800,
                         fontSize: 10,
                         height: 1.15,
@@ -2303,7 +2303,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF082B55), Color(0xFF041B38)],
+          colors: [Color(0xFF24180F), Color(0xFF100802)],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: HamsatColors.gold.withValues(alpha: .28)),
@@ -2458,7 +2458,7 @@ class _HamsatAdminScreenState extends State<HamsatAdminScreen> {
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B3970),
+                    color: const Color(0xFF3B2817),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: Colors.orangeAccent.withValues(alpha: .55)),
                   ),
