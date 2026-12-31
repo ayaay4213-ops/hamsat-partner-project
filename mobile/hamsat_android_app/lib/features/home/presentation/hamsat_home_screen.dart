@@ -647,7 +647,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       textDirection: TextDirection.rtl,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
-        hintText: 'ابحث عن غرفة أو معرّف...',
+        hintText: 'ابحث عن غرفة أو معرّف أو اسم عضو...',
         hintStyle: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 13),
         prefixIcon: const Icon(Icons.search_rounded, color: HamsatColors.gold),
         suffixIcon: _search.text.isEmpty
