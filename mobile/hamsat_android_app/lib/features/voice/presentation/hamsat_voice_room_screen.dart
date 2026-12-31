@@ -200,7 +200,11 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
             column: 'room_id',
             value: widget.roomId,
           ),
-          callback: (_) => _refreshPublishPermission(),
+          callback: (_) {
+            // Seat changes must refresh the visible grid, not only mic rights.
+            unawaited(_loadRoomPeople());
+            unawaited(_refreshPublishPermission());
+          },
         )
         ..subscribe();
       _inviteChannel = _client.channel('flutter-room-invites-${widget.roomId}')
@@ -252,17 +256,63 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _loadRoomPeople() async {
-    final roomConfig = await _client.from('rooms')
-        .select('public_id,seat_limit,is_30_mics_unlocked,seat_shape,seat_columns')
-        .eq('id', widget.roomId)
-        .maybeSingle();
-    final seats = List<Map<String, dynamic>>.from(
-      await _client.from('room_seats')
-        .select('seat_no,user_id,seated_at')
-        .eq('room_id', widget.roomId)
-        .order('seat_no'),
-    );
-    var supportTotal = 0;
+    // Seat data is the critical room UI state. Optional profile, frame, invite,
+    // and gift-ledger queries must never prevent seats from being rendered.
+    Map<String, dynamic>? roomConfig;
+    try {
+      roomConfig = await _client.from('rooms')
+          .select('public_id,seat_limit,is_30_mics_unlocked,seat_shape,seat_columns')
+          .eq('id', widget.roomId)
+          .maybeSingle();
+    } catch (error) {
+      debugPrint('HAMSAT room config load failed: $error');
+    }
+
+    late final List<Map<String, dynamic>> seats;
+    try {
+      seats = List<Map<String, dynamic>>.from(
+        await _client.from('room_seats')
+          .select('seat_no,user_id,seated_at')
+          .eq('room_id', widget.roomId)
+          .order('seat_no'),
+      );
+    } catch (error) {
+      // Keep the last known seat state instead of replacing it with an empty grid.
+      debugPrint('HAMSAT room seats load failed [room=${widget.roomId}]: $error');
+      return;
+    }
+
+    List<Map<String, dynamic>> members = _members;
+    try {
+      members = List<Map<String, dynamic>>.from(
+        await _client.from('room_members')
+          .select('user_id,joined_at')
+          .eq('room_id', widget.roomId)
+          .order('joined_at'),
+      );
+    } catch (error) {
+      debugPrint('HAMSAT room members load failed: $error');
+    }
+
+    var inviteRows = _incomingInvites;
+    try {
+      if (_userId == null) {
+        inviteRows = <Map<String, dynamic>>[];
+      } else {
+        inviteRows = List<Map<String, dynamic>>.from(await _client
+            .from('room_seat_invitations')
+            .select('id,inviter_id,invitee_id,seat_no,expires_at')
+            .eq('room_id', widget.roomId)
+            .eq('invitee_id', _userId!)
+            .eq('status', 'pending')
+            .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+            .order('created_at', ascending: false));
+      }
+    } catch (error) {
+      debugPrint('HAMSAT room invitations load failed: $error');
+    }
+
+    var supportTotal = _roomSupportTotal;
     try {
       final supportRows = await _client.from('gift_transactions')
           .select('total_price')
@@ -270,50 +320,50 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       supportTotal = (supportRows as List).fold<int>(
         0, (sum, row) => sum + ((row['total_price'] as num?)?.toInt() ?? 0),
       );
-    } catch (_) {
-      // Keep the last known value if gift-ledger access is temporarily unavailable.
+    } catch (error) {
+      debugPrint('HAMSAT room gift total load failed: $error');
     }
-    final members = List<Map<String, dynamic>>.from(
-      await _client.from('room_members')
-        .select('user_id,joined_at')
-        .eq('room_id', widget.roomId)
-        .order('joined_at'),
-    );
-    final inviteRows = _userId == null
-      ? <Map<String, dynamic>>[]
-      : List<Map<String, dynamic>>.from(await _client
-          .from('room_seat_invitations')
-          .select('id,inviter_id,invitee_id,seat_no,expires_at')
-          .eq('room_id', widget.roomId)
-          .eq('invitee_id', _userId!)
-          .eq('status', 'pending')
-          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
-          .order('created_at', ascending: false));
+
     final ids = <String>{
       ...seats.map((e) => e['user_id'].toString()),
       ...members.map((e) => e['user_id'].toString()),
       ...inviteRows.map((e) => e['inviter_id'].toString()),
-    }.toList();
-    final profiles = ids.isEmpty
-      ? <Map<String, dynamic>>[]
-      : List<Map<String, dynamic>>.from(await _client.from('profiles')
-          .select('id,public_id,display_name,handle,avatar_url,cover_url,country,age,bio,vip_level,wealth_level,charisma_level,equipped_profile_frame_id')
-          .inFilter('id', ids));
+    }.where((id) => id.isNotEmpty && id != 'null').toList();
+
+    var profiles = <Map<String, dynamic>>[];
+    if (ids.isNotEmpty) {
+      try {
+        profiles = List<Map<String, dynamic>>.from(await _client.from('profiles')
+            .select('id,public_id,display_name,handle,avatar_url,cover_url,country,age,bio,vip_level,wealth_level,charisma_level,equipped_profile_frame_id')
+            .inFilter('id', ids));
+      } catch (error) {
+        debugPrint('HAMSAT room profiles load failed: $error');
+      }
+    }
+
+    var frameUrls = <String, String?>{};
     final frameIds = profiles
         .map((p) => p['equipped_profile_frame_id']?.toString() ?? '')
         .where((id) => id.isNotEmpty)
         .toSet()
         .toList();
-    final frameRows = frameIds.isEmpty
-        ? <Map<String, dynamic>>[]
-        : List<Map<String, dynamic>>.from(await _client.from('shop_items')
-            .select('id,image_url')
-            .eq('item_type', 'profile_frame')
-            .inFilter('id', frameIds));
-    final frameUrls = {
-      for (final row in frameRows)
-        row['id'].toString(): row['image_url']?.toString(),
-    };
+    if (frameIds.isNotEmpty) {
+      try {
+        final frameRows = List<Map<String, dynamic>>.from(
+          await _client.from('shop_items')
+              .select('id,image_url')
+              .eq('item_type', 'profile_frame')
+              .inFilter('id', frameIds),
+        );
+        frameUrls = {
+          for (final row in frameRows)
+            row['id'].toString(): row['image_url']?.toString(),
+        };
+      } catch (error) {
+        debugPrint('HAMSAT room frames load failed: $error');
+      }
+    }
+
     final byId = {
       for (final p in profiles)
         p['id'].toString(): {
@@ -323,14 +373,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     };
     if (!mounted) return;
     setState(() {
-      _roomPublicId = (roomConfig?['public_id'] as num?)?.toInt();
-      _roomSeatLimit = (roomConfig?['seat_limit'] as num?)?.toInt() ?? _roomSeatLimit;
-      _is30MicsUnlocked = roomConfig?['is_30_mics_unlocked'] == true;
-      _seatShape = roomConfig?['seat_shape']?.toString() == 'square' ? 'square' : 'circle';
-      _seatColumns = (roomConfig?['seat_columns'] as num?)?.toInt() == 6 ? 6 : 5;
+      if (roomConfig != null) {
+        _roomPublicId = (roomConfig['public_id'] as num?)?.toInt();
+        _roomSeatLimit = (roomConfig['seat_limit'] as num?)?.toInt() ?? _roomSeatLimit;
+        _is30MicsUnlocked = roomConfig['is_30_mics_unlocked'] == true;
+        _seatShape = roomConfig['seat_shape']?.toString() == 'square' ? 'square' : 'circle';
+        _seatColumns = (roomConfig['seat_columns'] as num?)?.toInt() == 6 ? 6 : 5;
+      }
       _roomSupportTotal = supportTotal;
       _seats = seats.map((s) => {...s, 'profile': byId[s['user_id'].toString()]}).toList();
-      _members = members.map((m) => {...m, 'profile': byId[m['user_id'].toString()]}).toList();
+      _members = members.map((m) => {
+        ...m,
+        'profile': byId[m['user_id'].toString()] ?? m['profile'],
+      }).toList();
       _incomingInvites = inviteRows.map((invite) => {
         ...invite,
         'profile': byId[invite['inviter_id'].toString()],
