@@ -117,7 +117,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     try {
       if (_userId == null) throw Exception('يرجى تسجيل الدخول أولاً.');
       final roomAccess = await _client.from('rooms').select('is_locked')
-          .eq('id', widget.roomId).single();
+          .eq('id', widget.roomId).single()
+          .timeout(const Duration(seconds: 12));
       final isLocked = roomAccess['is_locked'] == true;
       if (isLocked && _userId != widget.ownerId) {
         final password = await _askRoomPassword();
@@ -125,9 +126,10 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         await _client.rpc('join_room_presence', params: {
           'p_room_id': widget.roomId,
           'p_password': password,
-        });
+        }).timeout(const Duration(seconds: 12));
       } else {
-        await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
+        await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId})
+            .timeout(const Duration(seconds: 12));
       }
       if (mounted) {
         setState(() {
@@ -602,12 +604,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     final category = gift['category']?.toString().toLowerCase() ?? '';
     if ((gift['price'] as num?)?.toInt() == 0) return 'free';
     if (category == 'cp') return 'cp';
-    if (_premiumVideoGiftIds.contains(id)) return 'premium';
+    // Keep every premium/special and luxury video gift in its own tab.
+    if (_premiumVideoGiftIds.contains(id) ||
+        category == 'premium' || category == 'special' ||
+        id.startsWith('luxury_')) return 'premium';
     if (id.startsWith('lucky_') || category == 'lucky') return 'lucky';
     if (category == 'custom') return 'custom';
-    // The original web picker hides other luxury_ IDs unless they are one
-    // of its four approved premium-video gifts; do not mislabel them.
-    if (id.startsWith('luxury_')) return 'hidden';
     return 'fixed';
   }
 
@@ -635,7 +637,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   String _giftCategoryLabel(String? category) {
     switch (category) {
       case 'gift':
-        return 'كلاسيك';
+        return 'ثابتة';
       case 'free':
         return 'مجانية';
       case 'app':
@@ -819,7 +821,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         String? activeRecipientName = recipientName;
         int quantity = 1;
         const quantities = [1, 10, 99];
-        const categories = <String>['gift', 'lucky', 'cp'];
+        const categories = <String>['gift', 'premium', 'lucky', 'cp'];
 
         return StatefulBuilder(
           builder: (context, setSheetState) {
@@ -827,7 +829,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
               final category = _giftPickerCategory(gift);
               if (activeCategory == 'gift') {
                 return category == 'free' || category == 'fixed' ||
-                    category == 'custom' || category == 'premium';
+                    category == 'custom';
               }
               return category == activeCategory;
             }).toList();
