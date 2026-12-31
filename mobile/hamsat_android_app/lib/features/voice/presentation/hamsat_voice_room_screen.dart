@@ -129,10 +129,26 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       } else {
         await _client.rpc('join_room_presence', params: {'p_room_id': widget.roomId});
       }
-      if (mounted) setState(() => _roomLocked = isLocked);
-      await _refreshRoomAdminState();
-      await _loadRoomPeople();
-      await Future.wait([_loadActivity(), _loadRoomMessages(), _loadGiftCatalog(), _loadBomb(), _loadRoomBackground(), _loadRoomDailyReward()]);
+      if (mounted) {
+        setState(() {
+          _roomLocked = isLocked;
+          // Open the room immediately after server-side presence succeeds.
+          // Optional room data must never hold the entire screen on loading.
+          _joining = false;
+        });
+      }
+
+      // Load each room feature independently. A failure in gifts, activity,
+      // backgrounds or rewards must not prevent seats and room controls showing.
+      unawaited(_runRoomStartupTask('صلاحيات الغرفة', _refreshRoomAdminState));
+      unawaited(_runRoomStartupTask('الأعضاء والمقاعد', _loadRoomPeople));
+      unawaited(_runRoomStartupTask('الفعاليات', _loadActivity));
+      unawaited(_runRoomStartupTask('الرسائل', _loadRoomMessages));
+      unawaited(_runRoomStartupTask('الهدايا', _loadGiftCatalog));
+      unawaited(_runRoomStartupTask('القنبلة', _loadBomb));
+      unawaited(_runRoomStartupTask('خلفية الغرفة', _loadRoomBackground));
+      unawaited(_runRoomStartupTask('المكافأة اليومية', _loadRoomDailyReward));
+
       _chatChannel = _client.channel('flutter-room-chat-${widget.roomId}')
         ..onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -202,10 +218,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         _client.rpc('heartbeat_room_presence', params: {'p_room_id': widget.roomId});
       });
 
-      // Render the room as soon as its room data is ready. LiveKit connection
-      // can take longer on mobile networks and must never keep the whole room
-      // (header, seats and chat) hidden behind the joining state.
-      if (mounted) setState(() => _joining = false);
+      // Audio connects independently; the room UI is already visible.
       unawaited(_connectAudio().catchError((Object error) {
         if (!mounted) return;
         setState(() {
@@ -221,6 +234,18 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       });
     } finally {
       if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  Future<void> _runRoomStartupTask(
+    String feature,
+    Future<void> Function() task,
+  ) async {
+    try {
+      await task().timeout(const Duration(seconds: 18));
+    } catch (error) {
+      // Keep the room usable even when an optional feature/API is unavailable.
+      debugPrint('HAMSAT room startup [$feature] failed: $error');
     }
   }
 
