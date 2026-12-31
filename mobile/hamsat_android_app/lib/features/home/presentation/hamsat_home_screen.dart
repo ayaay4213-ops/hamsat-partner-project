@@ -528,6 +528,13 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
   Widget _navItem(String iconName, String label, int tab) {
     final active = _selectedTab == tab;
+    final assetPath = switch (iconName) {
+      'rooms' => 'assets/hamsat_catalog/icons/app/الغرفPicsart_26-12-10_23-51-56-985.png',
+      'moments' => 'assets/hamsat_catalog/icons/app/لحظات Picsart_26-12-10_23-57-39-226.png',
+      'messages' => 'assets/hamsat_catalog/icons/app/الرسائل Picsart_26-12-10_23-53-27-218.png',
+      'profile' => 'assets/hamsat_catalog/icons/app/خاصتي Picsart_26-12-10_23-55-02-448.png',
+      _ => '',
+    };
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(28),
@@ -540,7 +547,17 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              HamsatSvgIcon(name: iconName, size: active ? 37 : 32),
+              if (assetPath.isNotEmpty)
+                Image.asset(
+                  assetPath,
+                  width: active ? 37 : 32,
+                  height: active ? 37 : 32,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) =>
+                      HamsatSvgIcon(name: iconName, size: active ? 37 : 32),
+                )
+              else
+                HamsatSvgIcon(name: iconName, size: active ? 37 : 32),
               const SizedBox(height: 2),
               Text(
                 label,
