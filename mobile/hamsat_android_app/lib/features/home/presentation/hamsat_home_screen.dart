@@ -125,7 +125,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: false,
-      backgroundColor: const Color(0xFF08080A),
+      backgroundColor: HamsatColors.background,
       body: IndexedStack(
         index: _selectedTab,
         children: [
@@ -218,9 +218,10 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                     sliver: SliverGrid(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: MediaQuery.of(context).size.width >= 620 ? 3 : 2,
-                        childAspectRatio: .94,
-                        crossAxisSpacing: 11,
-                        mainAxisSpacing: 11,
+                        // Match the original HAMSAT room-card proportion (1:1.08).
+                        childAspectRatio: 1 / 1.08,
+                        crossAxisSpacing: 9,
+                        mainAxisSpacing: 9,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) => _roomCard(
@@ -770,7 +771,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
 
   Widget _roomCard(_Room room, {int rank = 0}) => Material(
         color: const Color(0xFF1E1108),
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () async {
@@ -801,8 +802,8 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           },
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFB18A43), width: 1.5),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFB18A43), width: 1),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: .30),
