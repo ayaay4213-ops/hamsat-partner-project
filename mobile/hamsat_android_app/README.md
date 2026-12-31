@@ -12,7 +12,7 @@ This is not yet a declaration of full feature parity. A successful analyzer run 
 
 ## Safety rules
 
-- Work only on `flutter/android-migration`.
+- Work only on `flutter/rebuild-clean` for current Flutter development.
 - Never edit or replace `hamsat-official` as part of Flutter work.
 - Preserve the existing Supabase project, schema, auth rules, storage, RLS and realtime contracts unless a specific approved migration is required.
 - Preserve the existing LiveKit project and room/token flow.
