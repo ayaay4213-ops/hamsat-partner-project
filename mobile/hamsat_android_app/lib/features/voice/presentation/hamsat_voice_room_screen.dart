@@ -2337,9 +2337,16 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _refreshPublishPermission() async {
-    // Seat actions set _busy while they run; permission refresh must still
-    // execute before that action completes or the newly reserved mic stays off.
-    if (_voiceRoom == null || !_connected || _refreshingPublishPermission) return;
+    // Realtime seat events must refresh the visible seat grid even while
+    // LiveKit is connecting or a permission refresh is already in progress.
+    if (_refreshingPublishPermission) {
+      await _loadRoomPeople();
+      return;
+    }
+    if (_voiceRoom == null || !_connected) {
+      await _loadRoomPeople();
+      return;
+    }
     _refreshingPublishPermission = true;
     try {
       final credentials = await _getVoiceCredentials();
