@@ -222,7 +222,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         )
         ..subscribe();
       _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
-        _client.rpc('heartbeat_room_presence', params: {'p_room_id': widget.roomId});
+        unawaited(_sendRoomHeartbeat());
       });
 
       // Audio connects independently; the room UI is already visible.
@@ -241,6 +241,19 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       });
     } finally {
       if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  Future<void> _sendRoomHeartbeat() async {
+    try {
+      await _client.rpc(
+        'heartbeat_room_presence',
+        params: {'p_room_id': widget.roomId},
+      );
+    } catch (error) {
+      // A temporary network failure should not create an unhandled async error.
+      // The next heartbeat can restore the room-presence lease.
+      debugPrint('HAMSAT room heartbeat failed [room=${widget.roomId}]: $error');
     }
   }
 
