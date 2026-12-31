@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 abstract final class HamsatColors {
-  // HAMSAT royal-night identity: metallic gold with a restrained neon-violet accent.
-  static const background = Color(0xFF08080A);
-  static const scaffoldTop = Color(0xFF0F0A07);
-  static const surface = Color(0xFF1E1108);
-  static const surfaceDeep = Color(0xFF0F0A07);
-  static const border = Color(0xFFA66808);
-  static const borderStrong = Color(0xFFF5B727);
-  static const gold = Color(0xFFF5B727);
-  static const goldDeep = Color(0xFF8C5304);
-  static const goldLight = Color(0xFFFFF380);
+  // HAMSAT warm dark identity: deep brown, bronze and metallic gold; no purple.
+  static const background = Color(0xFF120E0A);
+  static const scaffoldTop = Color(0xFF170D05);
+  static const surface = Color(0xFF24180F);
+  static const surfaceDeep = Color(0xFF100802);
+  static const border = Color(0xFF75552A);
+  static const borderStrong = Color(0xFFF6C52D);
+  static const gold = Color(0xFFF6C52D);
+  static const goldDeep = Color(0xFFC58C19);
+  static const goldLight = Color(0xFFFFE083);
   static const text = Color(0xFFFFFFFF);
-  static const muted = Color(0xFFB9A98E);
-  static const paleGold = Color(0xFFFFE47A);
-  static const purplePrimary = Color(0xFF9B1FE8);
-  static const purpleNeon = Color(0xFFD56BFF);
-  static const purpleDark = Color(0xFF4A0875);
+  static const muted = Color(0xFFB7A184);
+  static const paleGold = Color(0xFFFFE7A8);
+  // Retained names for compatibility with existing widgets; values follow HAMSAT's warm palette.
+  static const purplePrimary = Color(0xFF0F766E);
+  static const purpleNeon = Color(0xFF1D4D55);
+  static const purpleDark = Color(0xFF6B4B2E);
 
   static const LinearGradient metallicGoldGradient = LinearGradient(
     begin: Alignment.topLeft,
