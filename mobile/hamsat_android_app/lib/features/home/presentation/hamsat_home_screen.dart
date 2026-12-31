@@ -33,6 +33,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   String _country = 'all';
   String _roomSort = 'popular';
   int _selectedTab = 0;
+  bool _hasOwnedRoom = false;
 
   static const _topics = ['الكل', 'عام', 'دردشة', 'شعر وأدب', 'موسيقى', 'تقنية', 'رياضة', 'تعارف', 'ألعاب'];
 
@@ -40,6 +41,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   void initState() {
     super.initState();
     _roomsFuture = _loadRooms();
+    _refreshOwnedRoomState();
     _search.addListener(() {
       if (mounted) setState(() {});
     });
@@ -132,10 +134,31 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
         .replaceAll('ى', 'ي');
   }
 
+  Future<void> _refreshOwnedRoomState() async {
+    final userId = HamsatSupabase.client.auth.currentUser?.id;
+    if (userId == null) {
+      if (mounted) setState(() => _hasOwnedRoom = false);
+      return;
+    }
+    try {
+      final owned = await HamsatSupabase.client
+          .from('rooms')
+          .select('id')
+          .eq('owner_id', userId)
+          .limit(1)
+          .timeout(const Duration(seconds: 10));
+      if (mounted) setState(() => _hasOwnedRoom = owned.isNotEmpty);
+    } catch (_) {
+      // The server-side unique index still prevents duplicates if this read fails.
+      if (mounted) setState(() => _hasOwnedRoom = false);
+    }
+  }
+
   Future<void> _refresh() async {
     final next = _loadRooms();
     setState(() => _roomsFuture = next);
     await next;
+    await _refreshOwnedRoomState();
   }
 
   @override
@@ -367,6 +390,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                       }
                       rethrow;
                     }
+                    if (mounted) setState(() => _hasOwnedRoom = true);
                     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                     await _refresh();
                     _showNotice('تم إنشاء الغرفة بنجاح.');
@@ -696,13 +720,14 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           visualDensity: VisualDensity.compact,
           constraints: const BoxConstraints.tightFor(width: 38, height: 42),
         ),
-        IconButton(
-          tooltip: 'إنشاء غرفة',
-          onPressed: _createRoom,
-          icon: const Icon(Icons.add_circle_outline_rounded, color: HamsatColors.gold, size: 25),
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 38, height: 42),
-        ),
+        if (!_hasOwnedRoom)
+          IconButton(
+            tooltip: 'إنشاء غرفة',
+            onPressed: _createRoom,
+            icon: const Icon(Icons.add_circle_outline_rounded, color: HamsatColors.gold, size: 25),
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 38, height: 42),
+          ),
       ],
     ),
   );
