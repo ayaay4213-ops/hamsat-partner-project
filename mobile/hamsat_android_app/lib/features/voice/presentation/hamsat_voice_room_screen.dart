@@ -637,6 +637,24 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     return 'هدية $shortName';
   }
 
+  Widget _giftFallbackArt(Map<String, dynamic>? gift, {double size = 27}) {
+    final icon = gift?['icon']?.toString() ?? '';
+    const namedIcons = <String, IconData>{
+      'flower-2': Icons.local_florist_rounded,
+      'car-front': Icons.directions_car_filled_rounded,
+      'gem': Icons.diamond_rounded,
+    };
+    final materialIcon = namedIcons[icon];
+    if (materialIcon != null) {
+      return Icon(materialIcon, size: size, color: HamsatColors.gold);
+    }
+    return Text(
+      icon.isEmpty ? '🎁' : icon,
+      style: TextStyle(fontSize: size),
+      textAlign: TextAlign.center,
+    );
+  }
+
   Future<void> _loadGiftCatalog() async {
     try {
       final rows = List<Map<String, dynamic>>.from(await _client
@@ -1034,17 +1052,11 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                                             imageUrl,
                                             fit: BoxFit.contain,
                                             errorBuilder: (_, __, ___) => Center(
-                                              child: Text(
-                                                (gift['icon'] ?? '🎁').toString(),
-                                                style: const TextStyle(fontSize: 27),
-                                              ),
+                                              child: _giftFallbackArt(gift),
                                             ),
                                           )
                                         : Center(
-                                            child: Text(
-                                              (gift['icon'] ?? '🎁').toString(),
-                                              style: const TextStyle(fontSize: 27),
-                                            ),
+                                            child: _giftFallbackArt(gift),
                                           ),
                                   ),
                                   const SizedBox(height: 4),
@@ -1748,7 +1760,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
                             height: 190,
                             child: animationUrl?.isNotEmpty == true || imageUrl?.isNotEmpty == true
                                 ? _RoomGiftActivityArt(animationUrl: animationUrl, imageUrl: imageUrl)
-                                : const Center(child: Text('🎁', style: TextStyle(fontSize: 100))),
+                                : Center(child: _giftFallbackArt(gift, size: 100)),
                           )
                         else
                           const Padding(
