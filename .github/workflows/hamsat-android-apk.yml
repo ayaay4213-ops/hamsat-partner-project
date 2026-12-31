@@ -241,5 +241,5 @@ jobs:
           TAG="hamsat-android-build-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" "$APK#HAMSAT-Android.apk" \
             --title "HAMSAT Android build ${GITHUB_RUN_NUMBER}" \
-            --notes "Automated HAMSAT Android APK build from flutter/android-migration. Install the APK directly; no ZIP extraction is needed." \
+            --notes "Automated HAMSAT Android APK build from flutter/rebuild-clean. Install the APK directly; no ZIP extraction is needed." \
             --latest=false
