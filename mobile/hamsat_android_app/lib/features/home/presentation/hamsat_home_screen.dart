@@ -267,7 +267,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF08080A),
+      backgroundColor: HamsatColors.background,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
@@ -280,7 +280,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
               TextField(controller: title, maxLength: 50, textDirection: TextDirection.rtl,
                 style: const TextStyle(color: Colors.white), decoration: _roomInputDecoration('عنوان الغرفة')),
               DropdownButtonFormField<String>(
-                value: topic, dropdownColor: const Color(0xFF0F0A07),
+                value: topic, dropdownColor: HamsatColors.surfaceDeep,
                 style: const TextStyle(color: Color(0xFFFFFFFF)),
                 decoration: _roomInputDecoration('الموضوع'),
                 items: _topics.skip(1).map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
@@ -344,7 +344,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   }
                 },
                 style: FilledButton.styleFrom(backgroundColor: HamsatColors.gold,
-                  foregroundColor: const Color(0xFF06152B), padding: const EdgeInsets.symmetric(vertical: 14)),
+                  foregroundColor: HamsatColors.surfaceDeep, padding: const EdgeInsets.symmetric(vertical: 14)),
                 child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Text('إنشاء الغرفة', style: TextStyle(fontWeight: FontWeight.w800)),
               ),
@@ -358,8 +358,8 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   }
 
   InputDecoration _roomInputDecoration(String label) => InputDecoration(
-    labelText: label, labelStyle: const TextStyle(color: Color(0xFFB8C8DD)),
-    filled: true, fillColor: const Color(0xFF1E1108),
+    labelText: label, labelStyle: const TextStyle(color: HamsatColors.muted),
+    filled: true, fillColor: HamsatColors.surface,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .25))),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
@@ -372,7 +372,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message, textDirection: TextDirection.rtl),
-      backgroundColor: const Color(0xFF1E1108),
+      backgroundColor: HamsatColors.surface,
     ));
   }
 
@@ -505,7 +505,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1108),
+            color: HamsatColors.surface,
             borderRadius: BorderRadius.circular(34),
             border: Border.all(color: const Color(0xFF8E713B), width: 1.2),
             boxShadow: [
@@ -567,7 +567,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                   fontSize: 10,
                   height: 1.1,
                   fontWeight: active ? FontWeight.w900 : FontWeight.w700,
-                  color: active ? const Color(0xFFF5B727) : const Color(0xFFB9A98E),
+                  color: active ? HamsatColors.gold : HamsatColors.muted,
                 ),
               ),
             ],
@@ -658,7 +658,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 icon: const Icon(Icons.close_rounded, color: HamsatColors.muted),
               ),
         filled: true,
-        fillColor: const Color(0xFF1E1108),
+        fillColor: HamsatColors.surface,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: HamsatColors.gold.withValues(alpha: .18))),
@@ -688,7 +688,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
       selected: active,
       onSelected: (_) => setState(() => _roomSort = value),
       selectedColor: HamsatColors.gold,
-      backgroundColor: const Color(0xFF1E1108),
+      backgroundColor: HamsatColors.surface,
       labelStyle: TextStyle(
         color: active ? const Color(0xFF171109) : const Color(0xFFB9A98E),
         fontSize: 10,
@@ -727,7 +727,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                 selected: active,
                 onSelected: (_) => setState(() => _country = country),
                 selectedColor: HamsatColors.gold,
-                backgroundColor: const Color(0xFF1E1108),
+                backgroundColor: HamsatColors.surface,
                 labelStyle: TextStyle(
                   color: active ? const Color(0xFF171109) : const Color(0xFFB9A98E),
                   fontSize: 11,
@@ -759,7 +759,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
           selected: active,
           onSelected: (_) => setState(() => _topic = topic),
           selectedColor: HamsatColors.gold,
-          backgroundColor: const Color(0xFF1E1108),
+          backgroundColor: HamsatColors.surface,
           labelStyle: TextStyle(
             color: active ? const Color(0xFF171109) : const Color(0xFFD8CDB8),
             fontSize: 12, fontWeight: active ? FontWeight.w700 : FontWeight.w500,
@@ -773,7 +773,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
   );
 
   Widget _roomCard(_Room room, {int rank = 0}) => Material(
-        color: const Color(0xFF1E1108),
+        color: HamsatColors.surface,
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -916,7 +916,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
-                                      '\${room.memberCount} متواجد',
+                                      '${room.memberCount} متواجد',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -937,7 +937,7 @@ class _HamsatHomeScreenState extends State<HamsatHomeScreen> {
                           height: 31,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: const Color(0xFF1E1108),
+                            color: HamsatColors.surface,
                             border: Border.all(color: HamsatColors.gold, width: 1.5),
                             boxShadow: [
                               BoxShadow(
