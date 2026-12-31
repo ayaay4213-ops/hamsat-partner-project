@@ -31,6 +31,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/auth/
+    - assets/hamsat_catalog/icons/app/
 
 flutter_launcher_icons:
   android: true
