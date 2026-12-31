@@ -44,7 +44,10 @@ Deno.serve(async (req: Request) => {
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
   if (!["list", "get_state", "mute", "unmute", "kick", "lock_room", "unlock_room", "lock_seat", "unlock_seat", "assign_moderator", "remove_moderator", "list_moderators", "list_bans", "ban", "unban"].includes(action)) return json(400, { error: "نوع الإجراء غير مدعوم." });
   if (!uuid.test(roomId)) return json(400, { error: "معرّف الغرفة غير صالح." });
-  if (action !== "list" && !uuid.test(participantId)) return json(400, { error: "معرّف العضو غير صالح." });
+  const participantActions = ["mute", "unmute", "kick", "ban", "unban", "assign_moderator", "remove_moderator"];
+  if (participantActions.includes(action) && !uuid.test(participantId)) {
+    return json(400, { error: "معرّف العضو غير صالح." });
+  }
 
   const caller = createClient(supabaseUrl, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
