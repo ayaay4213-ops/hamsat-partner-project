@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter/services.dart';
 import '../../../core/widgets/hamsat_svg_icon.dart';
 import 'package:livekit_client/livekit_client.dart';
