@@ -2558,10 +2558,29 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   void _onVoiceRoomChanged() {
+    final room = _voiceRoom;
+    if (!mounted || _roomCleanupStarted || room == null) return;
+
+    final connected = room.connectionState == ConnectionState.connected;
     if (_roomAudioMuted) {
       unawaited(_setRemoteAudioEnabled(false).catchError((_) {}));
     }
-    if (mounted) setState(() {});
+    if (_connected != connected) {
+      setState(() {
+        _connected = connected;
+        if (!connected) {
+          _status = room.connectionState == ConnectionState.reconnecting
+              ? 'انقطع الاتصال مؤقتاً، جارٍ إعادة الاتصال...'
+              : 'انقطع الاتصال بالغرفة. تحققي من الإنترنت وحاولي إعادة الاتصال.';
+        } else {
+          _status = _canPublish
+              ? 'عاد الاتصال بالغرفة والميكروفون جاهز'
+              : 'عاد الاتصال بالغرفة. أنتِ مستمعة الآن.';
+        }
+      });
+    } else {
+      setState(() {});
+    }
   }
 
   Future<void> _refreshPublishPermission() async {
