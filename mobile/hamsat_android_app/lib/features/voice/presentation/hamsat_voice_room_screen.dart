@@ -2526,6 +2526,13 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
         credentials['url'].toString(),
         credentials['token'].toString(),
       );
+      // The user may leave while LiveKit is still connecting. In that case
+      // dispose the late connection instead of attaching it to a dead screen.
+      if (!mounted || _roomCleanupStarted) {
+        await room.disconnect();
+        await room.dispose();
+        return;
+      }
       _voiceRoom = room;
       _speakerOn = AudioManager.instance.isSpeakerOutputPreferred;
       _canPublish = hasPublishSeat && microphoneAllowed;
