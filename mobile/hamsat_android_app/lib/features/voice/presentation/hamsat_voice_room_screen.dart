@@ -43,6 +43,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   RealtimeChannel? _chatChannel;
   RealtimeChannel? _bombChannel;
   Timer? _heartbeat;
+  bool _roomCleanupStarted = false;
   List<Map<String, dynamic>> _seats = [];
   List<Map<String, dynamic>> _members = [];
   List<Map<String, dynamic>> _incomingInvites = [];
@@ -2737,6 +2738,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _leaveRoom() async {
+    if (_roomCleanupStarted) return;
+    _roomCleanupStarted = true;
     _heartbeat?.cancel();
     // Explicitly release the microphone seat before removing room presence.
     try { await _client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId}); } catch (_) {}
@@ -2763,8 +2766,12 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   @override
   void dispose() {
-    _heartbeat?.cancel();
-    final channel = _seatChannel;
+    // _leaveRoom() may already be cleaning up after Navigator.pop().
+    // Avoid issuing duplicate leave RPCs or disposing the LiveKit room twice.
+    if (!_roomCleanupStarted) {
+      _roomCleanupStarted = true;
+      _heartbeat?.cancel();
+      final channel = _seatChannel;
     if (channel != null) _client.removeChannel(channel);
     final activityChannel = _activityChannel;
     if (activityChannel != null) _client.removeChannel(activityChannel);
@@ -2784,8 +2791,9 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       room.disconnect();
       room.dispose();
     }
-    unawaited(_client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId}).catchError((_) {}));
-    unawaited(_client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId}).catchError((_) {}));
+      unawaited(_client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId}).catchError((_) {}));
+      unawaited(_client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId}).catchError((_) {}));
+    }
     super.dispose();
   }
 
