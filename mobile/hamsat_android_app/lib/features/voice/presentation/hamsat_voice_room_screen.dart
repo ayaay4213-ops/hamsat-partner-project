@@ -2766,31 +2766,33 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
 
   @override
   void dispose() {
-    // _leaveRoom() may already be cleaning up after Navigator.pop().
-    // Avoid issuing duplicate leave RPCs or disposing the LiveKit room twice.
-    if (!_roomCleanupStarted) {
-      _roomCleanupStarted = true;
-      _heartbeat?.cancel();
-      final channel = _seatChannel;
-    if (channel != null) _client.removeChannel(channel);
-    final activityChannel = _activityChannel;
-    if (activityChannel != null) _client.removeChannel(activityChannel);
-    final inviteChannel = _inviteChannel;
-    if (inviteChannel != null) _client.removeChannel(inviteChannel);
-    final chatChannel = _chatChannel;
-    if (chatChannel != null) _client.removeChannel(chatChannel);
-    final bombChannel = _bombChannel;
-    if (bombChannel != null) _client.removeChannel(bombChannel);
+    // UI-owned resources must always be released, even when _leaveRoom()
+    // already started its asynchronous room cleanup.
+    _heartbeat?.cancel();
     _giftCelebrationTimer?.cancel();
     _giftProjectileTimer?.cancel();
     _roomEmojiTimer?.cancel();
     _chatController.dispose();
-    final room = _voiceRoom;
-    if (room != null) {
-      room.removeListener(_onVoiceRoomChanged);
-      room.disconnect();
-      room.dispose();
-    }
+
+    // Avoid duplicate leave RPCs, channel removal, and LiveKit disposal.
+    if (!_roomCleanupStarted) {
+      _roomCleanupStarted = true;
+      final channel = _seatChannel;
+      if (channel != null) _client.removeChannel(channel);
+      final activityChannel = _activityChannel;
+      if (activityChannel != null) _client.removeChannel(activityChannel);
+      final inviteChannel = _inviteChannel;
+      if (inviteChannel != null) _client.removeChannel(inviteChannel);
+      final chatChannel = _chatChannel;
+      if (chatChannel != null) _client.removeChannel(chatChannel);
+      final bombChannel = _bombChannel;
+      if (bombChannel != null) _client.removeChannel(bombChannel);
+      final room = _voiceRoom;
+      if (room != null) {
+        room.removeListener(_onVoiceRoomChanged);
+        room.disconnect();
+        room.dispose();
+      }
       unawaited(_client.rpc('leave_room_seat', params: {'p_room_id': widget.roomId}).catchError((_) {}));
       unawaited(_client.rpc('leave_room_presence', params: {'p_room_id': widget.roomId}).catchError((_) {}));
     }
