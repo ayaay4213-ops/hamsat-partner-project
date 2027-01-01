@@ -61,8 +61,31 @@ jobs:
               raise SystemExit(f"Could not set targetSdk=35 in {path}")
           if "minSdk = 24" not in source and "minSdkVersion 24" not in source:
               raise SystemExit(f"Could not set minSdk=24 in {path}")
+          # Restrict native Android plugins (including WebRTC) to the test-device ABI.
+          if path.name.endswith(".kts"):
+              abi_block = """
+          android {
+              defaultConfig {
+                  ndk {
+                      abiFilters += setOf("arm64-v8a")
+                  }
+              }
+          }
+          """
+          else:
+              abi_block = """
+          android {
+              defaultConfig {
+                  ndk {
+                      abiFilters "arm64-v8a"
+                  }
+              }
+          }
+          """
+          if "abiFilters" not in source:
+              source += abi_block
           path.write_text(source)
-          print(f"Android SDK levels pinned: minSdk=24, targetSdk=35 ({path})")
+          print(f"Android SDK levels and ARM64-only native ABI pinned ({path})")
           PY
 
       - name: Restore Hamsat app source
@@ -206,7 +229,12 @@ jobs:
           # Verify the packaged device ABI from Android's manifest metadata.
           # A recursive ZIP path match can incorrectly flag bundled Flutter assets.
           printf '%s\n' "$BADGING" | grep -q "native-code: 'arm64-v8a'"
-          echo "APK package, Android SDK levels, and ARM64 ABI verified."
+          if unzip -Z1 "$APK" | grep -Eq '^lib/(armeabi-v7a|x86|x86_64|mips|mips64)/'; then
+            echo "Unexpected non-ARM64 native libraries found in APK"
+            unzip -Z1 "$APK" | grep -E '^lib/(armeabi-v7a|x86|x86_64|mips|mips64)/'
+            exit 1
+          fi
+          echo "APK package, Android SDK levels, and ARM64-only native libraries verified."
       - name: Verify APK signature
         working-directory: mobile/hamsat_android_app
         run: |
@@ -219,6 +247,10 @@ jobs:
           printf '%s\n' "$VERIFY_OUTPUT"
           echo "$VERIFY_OUTPUT" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
           echo "APK v2 signature verification passed."
+          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
+          test -n "$ZIPALIGN"
+          "$ZIPALIGN" -c -v 4 "$APK"
+          echo "APK zip alignment verification passed."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
