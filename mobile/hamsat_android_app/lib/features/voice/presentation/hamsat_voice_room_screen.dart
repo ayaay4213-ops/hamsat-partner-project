@@ -2565,6 +2565,8 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
   }
 
   Future<void> _refreshPublishPermission() async {
+    // A permission refresh must never reconnect LiveKit after room cleanup starts.
+    if (!mounted || _roomCleanupStarted) return;
     // Realtime seat events must refresh the visible seat grid even while
     // LiveKit is connecting or a permission refresh is already in progress.
     if (_refreshingPublishPermission) {
@@ -2578,6 +2580,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
     _refreshingPublishPermission = true;
     try {
       final credentials = await _getVoiceCredentials();
+      if (!mounted || _roomCleanupStarted) return;
       final nextCanPublish = credentials['can_publish'] == true;
       if (nextCanPublish == _canPublish) {
         await _loadRoomPeople();
@@ -2585,6 +2588,7 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
       }
       if (nextCanPublish) {
         final permission = await Permission.microphone.request();
+        if (!mounted || _roomCleanupStarted) return;
         if (!permission.isGranted) {
           if (mounted) setState(() {
             _status = 'تم حجز صلاحية المايك، لكن يلزم السماح للهمسات باستخدام الميكروفون.';
@@ -2592,19 +2596,21 @@ class _HamsatVoiceRoomScreenState extends State<HamsatVoiceRoomScreen> {
           return;
         }
       }
-      final room = _voiceRoom!;
+      final room = _voiceRoom;
+      if (room == null || !mounted || _roomCleanupStarted) return;
       final wasMuted = _muted;
       var disconnectedForRefresh = false;
       try {
         await room.localParticipant!.setMicrophoneEnabled(false);
+        if (!mounted || _roomCleanupStarted || !identical(_voiceRoom, room)) return;
         await room.disconnect();
         disconnectedForRefresh = true;
-        if (!mounted || !identical(_voiceRoom, room)) return;
+        if (!mounted || _roomCleanupStarted || !identical(_voiceRoom, room)) return;
         await room.connect(
           credentials['url'].toString(),
           credentials['token'].toString(),
         );
-        if (!mounted || !identical(_voiceRoom, room)) {
+        if (!mounted || _roomCleanupStarted || !identical(_voiceRoom, room)) {
           await room.disconnect();
           return;
         }
