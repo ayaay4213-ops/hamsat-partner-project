@@ -101,6 +101,7 @@ class _HamsatProfileScreenState extends State<HamsatProfileScreen> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     final next = _loadProfile();
     setState(() => _profile = next);
     await next;
