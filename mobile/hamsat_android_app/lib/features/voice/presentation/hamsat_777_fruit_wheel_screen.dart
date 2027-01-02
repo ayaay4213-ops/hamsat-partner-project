@@ -45,6 +45,7 @@ class _Hamsat777FruitWheelScreenState extends State<Hamsat777FruitWheelScreen>
       if (status == AnimationStatus.completed && mounted) {
         final item = segments[_winner!];
         setState(() {
+          _startAngle += _deltaAngle;
           _spinning = false;
           _points += item.points;
           _result = item.emoji + ' ' + item.name + ' — +' + item.points.toString() + ' نقطة';
@@ -65,7 +66,6 @@ class _Hamsat777FruitWheelScreenState extends State<Hamsat777FruitWheelScreen>
     _controller.reset();
     setState(() { _spinning = true; _result = 'العجلة تدور...'; });
     await _controller.forward();
-    _startAngle += _deltaAngle;
   }
 
   @override
