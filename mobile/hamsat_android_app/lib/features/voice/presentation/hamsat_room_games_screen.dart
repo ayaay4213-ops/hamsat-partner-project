@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../../core/theme/hamsat_theme.dart';
-import 'hamsat_777_fruit_wheel_screen.dart';
 
 class HamsatRoomGamesScreen extends StatefulWidget {
   const HamsatRoomGamesScreen({super.key, required this.roomId, required this.roomTitle, required this.ownerId});
@@ -145,31 +144,14 @@ class _HamsatRoomGamesScreenState extends State<HamsatRoomGamesScreen> {
 
   List<Widget> _catalogWidgets() {
     if(_uid!=widget.ownerId) return [const Padding(padding:EdgeInsets.only(top:18),child:Text('لا توجد جولة مفتوحة. مضيف الغرفة يستطيع بدء لعبة.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70)))];
-    if(_games.isEmpty) return [_fruitWheelTile(), const Padding(padding:EdgeInsets.only(top:18),child:Text('لا توجد ألعاب أسئلة متاحة حالياً.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70)))];
+    if(_games.isEmpty) return [const Padding(padding:EdgeInsets.only(top:18),child:Text('لا توجد ألعاب أسئلة متاحة حالياً.',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70)))];
     return [const Padding(padding:EdgeInsets.only(top:18),child:Text('اختاري لعبة لبدء جولة',textDirection:TextDirection.rtl,style:TextStyle(color:Color(0xFFF4E7CC),fontWeight:FontWeight.bold,fontSize:17))),
-      _fruitWheelTile(),
       ..._games.map((g)=>Card(color:HamsatColors.surface,child:ListTile(
         leading:CircleAvatar(backgroundColor:HamsatColors.scaffoldTop,child:Text((g['icon']??'🎮').toString())),
         title:Text(g['name'].toString(),style:const TextStyle(color:Color(0xFFF4E7CC))),
         subtitle:Text((g['description']??'').toString(),style:const TextStyle(color:Colors.white54)),
         trailing:const Icon(Icons.play_circle,color:HamsatColors.gold),onTap:_busy?null:()=>_create(g['id'].toString()))))];
   }
-
-  Widget _fruitWheelTile() => Card(
-    color: HamsatColors.surface,
-    child: ListTile(
-      leading: const CircleAvatar(
-        backgroundColor: HamsatColors.scaffoldTop,
-        child: Text('777', style: TextStyle(color: HamsatColors.gold, fontWeight: FontWeight.w900)),
-      ),
-      title: const Text('777 فواكه الحظ', style: TextStyle(color: Color(0xFFF4E7CC), fontWeight: FontWeight.bold)),
-      subtitle: const Text('عجلة فواكه دائرية — دوران مجاني ونقاط لعب', style: TextStyle(color: Colors.white54)),
-      trailing: const Icon(Icons.play_circle, color: HamsatColors.gold),
-      onTap: _busy ? null : () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => Hamsat777FruitWheelScreen(roomId: widget.roomId, roomTitle: widget.roomTitle),
-      )),
-    ),
-  );
 
   List<Widget> _sessionWidgets() {
     final s=_state??<String,dynamic>{};
